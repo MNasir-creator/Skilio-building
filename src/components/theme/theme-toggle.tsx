@@ -92,12 +92,12 @@ export function ThemeToggle({ className }: { className?: string }) {
             title={label}
             onClick={() => choose(value)}
             className={cn(
-              "inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors",
+              "inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors sm:size-8",
               "hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               selected && "bg-background text-foreground shadow-sm",
             )}
           >
-            <Icon className="size-3.5" aria-hidden="true" />
+            <Icon className="size-4 sm:size-3.5" aria-hidden="true" />
           </button>
         );
       })}

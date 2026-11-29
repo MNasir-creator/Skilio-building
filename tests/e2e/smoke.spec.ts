@@ -53,6 +53,35 @@ test.describe("theme", () => {
   });
 });
 
+test.describe("landing page", () => {
+  test("every in-page link lands on a section that exists", async ({ page }) => {
+    await page.goto("/");
+    const hrefs = await page
+      .locator('a[href*="#"]')
+      .evaluateAll((links) => links.map((l) => l.getAttribute("href") ?? ""));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of new Set(hrefs)) {
+      const id = href.split("#")[1];
+      await expect(page.locator(`[id="${id}"]`), `target for ${href}`).toHaveCount(1);
+    }
+  });
+
+  test("the product preview is labelled as sample data", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("img", { name: /sample of the planned problem screen/i }),
+    ).toBeVisible();
+  });
+
+  test("FAQ answers open with the keyboard", async ({ page }) => {
+    await page.goto("/");
+    const question = page.getByText("Can I sign up today?");
+    await question.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText(/Sign-up opens with the first release/)).toBeVisible();
+  });
+});
+
 test.describe("keyboard", () => {
   test("skip link is the first focusable element and moves focus to main", async ({ page }) => {
     await page.goto("/");
@@ -69,6 +98,12 @@ for (const scheme of ["light", "dark"] as const) {
     test(`no accessibility violations on ${path} (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(path);
+      // Let the one-time entrance animation finish so contrast is measured at rest.
+      await page.waitForFunction(() =>
+        document
+          .getAnimations()
+          .every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+      );
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();
@@ -76,3 +111,13 @@ for (const scheme of ["light", "dark"] as const) {
     });
   }
 }
+
+test("with reduced motion the hero is fully visible straight away", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const opacities = await page
+    .locator(".m-enter")
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
+  expect(opacities.length).toBeGreaterThan(0);
+  for (const o of opacities) expect(o).toBe("1");
+});

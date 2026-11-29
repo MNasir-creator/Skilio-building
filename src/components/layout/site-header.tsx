@@ -3,10 +3,17 @@ import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { siteConfig } from "@/config/site";
 
+const nav = [
+  { href: "/#path", label: "Learning path" },
+  { href: "/#grading", label: "Grading" },
+  { href: "/#later", label: "Roadmap" },
+  { href: "/#faq", label: "Questions" },
+] as const;
+
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         <Link
           href="/"
           className="rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -14,6 +21,20 @@ export function SiteHeader() {
         >
           <Logo />
         </Link>
+        <nav aria-label="Main" className="mr-auto hidden md:block">
+          <ul className="flex items-center gap-6 text-sm text-muted-foreground">
+            {nav.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="m-link rounded-sm py-1 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <ThemeToggle />
       </div>
     </header>
