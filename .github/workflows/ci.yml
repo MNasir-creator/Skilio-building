@@ -75,6 +75,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Build the grading sandbox image
+        run: npm run grader:image
       - name: Start local Supabase (database, auth, API)
         run: npx supabase start
       - name: Export local Supabase URL and keys
@@ -87,10 +89,11 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ env.SUPABASE_SECRET_KEY }}
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
-      - name: End-to-end auth flows
+      - name: End-to-end auth flows (Submit graded in the Docker sandbox)
         run: npm run test:e2e -- --trace off
         env:
           E2E_AUTH: "1"
+          GRADER_BACKEND: docker
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
@@ -98,6 +101,24 @@ jobs:
           name: playwright-report-auth
           path: playwright-report
           retention-days: 7
+
+  grader:
+    name: Grading sandbox and attack tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the grading sandbox image (Python, NumPy, Pandas)
+        run: npm run grader:image
+      - name: Correct code passes, wrong code fails, attacks are blocked
+        run: npm run test:grader
+        env:
+          GRADER_TEST_BACKEND: docker
 
   secrets:
     name: Secret scan

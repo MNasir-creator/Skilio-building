@@ -12,6 +12,8 @@ Setup steps for Supabase and Vercel: [docs/SETUP.md](docs/SETUP.md).
 - `npm run format` / `npm run lint` / `npm run typecheck` / `npm run test` / `npm run build`
 - `npm run test:e2e -- --trace off`: Playwright (desktop + mobile, includes axe accessibility checks; run `npm run build` first)
 - `npm run db:start` / `npm run db:reset` / `npm run db:test` / `npm run db:lint`: local Supabase (needs Docker), migrations, pgTAP tests
+- `npm run test:grader`: runs real Python through the grading runner (correct/wrong code, attacks). Locally it uses `unshare -rn` (no network); CI uses `GRADER_TEST_BACKEND=docker` after `npm run grader:image`.
+- `npm run content:build`: regenerates seeds and bundled files from `content/` and `grader/` (tests fail if you forget).
 - `npm run test:integration`: RLS tests through the real Supabase API (needs `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`; refuses non-local URLs). `E2E_AUTH=1 npm run test:e2e` adds the auth flows.
 
 ## Conventions

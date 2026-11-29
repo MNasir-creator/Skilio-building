@@ -5,6 +5,8 @@
 **Phase 0:** done in CI (all jobs green). Vercel preview still needs the product owner (SETUP.md Parts A–C).
 **Phase 1, milestone 1 (accounts and access):** code complete, verified in CI against a local Supabase. Migrations applied to the hosted development project `skilio` on 2026-11-29 (all 6 tables have RLS; Supabase security advisor shows only expected notices). Vercel connection pending.
 
+**Phase 1, milestones 4–5 (problems, Run, Submit):** code complete. Migration `problems` and the 5 sample problems are loaded in the dev project `skilio`. Submit needs an E2B key in Vercel (SETUP.md Part H); until then it answers "Grading is not set up on this server yet" and Run still works.
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -52,12 +54,26 @@
   - Fixed: on phones the signed-in pages and course pages were ~650px wide (horizontal menu stretched the layout); every page is now checked to fit the screen.
   - CI run #27: all jobs green (lint, types, unit, build, e2e, database, real-Supabase auth/RLS/publish-to-progress flows, secret scan).
 
+- 2026-11-29 — Phase 1, milestones 4–5: coding problems with Run and Submit
+  - Migration `problems`: `problems`, `problem_sample_tests` (public), `problem_hidden_tests` and `problem_grading` (no grants: server only), `submissions` (owner read; written only by `start_submission` / `finish_submission`; finished rows can never be edited; one running submission per learner).
+  - Pages: `/problems` (list with difficulty, topic, Solved tick) and `/problems/<slug>` (statement, examples, Monaco editor, Run, Stop, Submit, results, submission history). Unsent code is kept as a draft in the browser.
+  - Run: Pyodide 314.0.8 in a Web Worker, sample tests only, 10 s timeout, Stop button (the worker is killed and restarted), output cap. Awards nothing.
+  - Submit: graded on the server. The sandbox gets the code and test inputs only; expected outputs stay on the server, which decides pass/fail. Hidden tests show only "Hidden test N: passed/failed". Rate limits 10 per minute and 200 per day.
+  - Sandbox: `E2BGrader` (production, internet off, fresh micro-VM per submission) and `DockerGrader` (CI: no network, read-only, no capabilities, unprivileged user, memory and process limits). Same runner: one child process per test with time, memory, CPU, file and process limits.
+  - 5 sample problems (marked Sample): Sum of even numbers, Word counts (Python), Moving average (NumPy), Revenue by city, Monthly revenue growth (Pandas), each with 2–3 examples and 4–7 hidden tests.
+  - Tests: 28 new pgTAP tests (125 total), 21 new unit tests (grading, comparison, forged sandbox output, Run timeout/Stop, repo guards that answers never reach browser code), 30 grader tests with real Python (every reference solution passes, every starter fails, 15 attacks blocked), 4 new end-to-end flows (submit wrong → Wrong answer, correct → Accepted, history, infinite loop → Time limit; hidden tests absent from the page HTML).
+  - Fixed during testing: whole numbers were compared with float tolerance, so for large inputs `7x` counted as equal to `7x + 3`. Whole numbers now must match exactly.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
 | ---------- | --------------------------------------------------------------------------------------------------------------- |
 | 2026-11-29 | Payments: decide later. Mock provider behind `PaymentProvider`.                                                 |
 | 2026-11-29 | Grading: self-hosted Piston (the public Piston API is closed to commercial use since 15 Feb 2026).              |
+| 2026-11-29 | Grading changed to **E2B** (paid, per second) at the product owner's request; Docker backend for CI.            |
+| 2026-11-29 | Expected outputs never enter the sandbox; the server compares return values. Forging a pass = solving it.       |
+| 2026-11-29 | Hidden tests show only number + status; their inputs, outputs and error messages are never returned.            |
+| 2026-11-29 | Problem content lives in `content/problems/`; the seed keeps tests in sync, admin publish choice is kept.       |
 | 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
 | 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
 | 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
@@ -76,7 +92,13 @@
 
 ## Mocked or unfinished
 
-- Not built yet: code editor and coding problems (Run/Submit), XP, levels, streaks and leaderboard (next milestones).
+- Not built yet: XP, levels, streaks and leaderboard (next milestone). Solving a problem awards nothing yet.
+- Submit on Vercel needs `E2B_API_KEY` (SETUP.md Part H). Until it is set, Submit politely refuses; Run works.
+- Not tested against the real E2B service from here (its site is blocked from the build container). The E2B code follows the installed SDK's types; the same runner is tested for real in Docker. First real check: submit once after adding the key.
+- The E2B default template (`code-interpreter-v1`) is believed to include NumPy and Pandas, but its exact versions are E2B's. If a Pandas problem behaves differently from Run, we build a custom template with pinned versions.
+- No admin editor for problems yet: problems are edited as files in `content/problems/` and loaded with the seed.
+- Monaco and Pyodide load from the jsDelivr CDN. If that is blocked, the editor falls back to a plain text box, but Run cannot work.
+- No Content-Security-Policy header yet (now that Monaco/Pyodide sources are known, it can be added next).
 - Content editor gaps: renaming or reordering paths, courses and modules, moving lessons, and deleting content are not in the UI yet (only by SQL). Lessons cannot be deleted from the UI on purpose for now.
 - Completing a lesson awards no XP yet (XP ledger arrives with gamification).
 - Courses: no "Try it yourself" runner yet (Python runs in the browser with Pyodide in the code-editor milestone; C++ needs server-side compiling in the grading sandbox). Examples show expected output instead.
@@ -84,13 +106,27 @@
 - Google sign-in is not covered by automated tests (needs real Google credentials). Test by hand after SETUP.md Part E.
 - Not built yet: changing date of birth (column `dob_change_count` exists), changing username, changing account type, avatar upload, data export and account deletion (planned milestone 8).
 - Supabase's built-in email sender is for testing only (few emails per hour). A real email provider is a paid service: decision needed before launch.
-- Content-Security-Policy header is deferred to Phase 1 (it must allow Monaco and Pyodide).
 - Old `rate_limits` rows are cleaned only by calling `private.prune_rate_limits()`. Scheduled cleanup (pg_cron) is planned for Phase 1.
 - Database tests ran locally against plain Postgres 16 with a stand-in for Supabase roles (the Supabase Docker images are blocked in the build container). The real check is the GitHub Actions database job on Supabase's Postgres 17.
 
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: problems, Run and Submit (milestones 4–5)
+
+1. Open `/problems` on the preview site: five problems, each marked **Sample**, with Easy/Medium/Hard.
+2. Open **Sum of even numbers** while signed out. The editor shows starter code and the button says **Sign in to submit**.
+3. Click **Run**. The first time, "Loading Python in your browser…" appears for a few seconds. The examples show **Wrong answer** (the starter returns 0).
+4. Change the code to `return sum(n for n in numbers if n % 2 == 0)` and click **Run**: all examples **Passed**. Press Ctrl+Enter (Cmd+Enter on Mac): it runs again.
+5. Replace the body with `while True: pass` and click **Run**. Click **Stop**: it stops at once. Run again and wait: after 10 seconds it says the code ran too long.
+6. Sign in, open the problem again (your draft is still there) and click **Submit**.
+   - Without the E2B key: a message says grading is not set up. This is expected until Part H is done.
+   - With the key: **Accepted**, "Every test passed, including the hidden ones". Hidden tests show only numbers and Passed.
+7. Submit `return sum(numbers)`: **Wrong answer**. Hidden tests show which failed, but not their inputs.
+8. Open the **Submissions** tab: both attempts with code and results. Open `/problems`: **Solved** tick.
+9. Submit 11 times within a minute: the 11th is refused with "You are submitting very quickly".
+10. Try a Pandas problem (Revenue by city): Run loads Pandas the first time (slower), then works.
 
 ## Manual test steps: learning content (milestones 2–3)
 

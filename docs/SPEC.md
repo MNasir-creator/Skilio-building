@@ -22,12 +22,12 @@ Rule: public sign-up must never grant mentor, judge or admin. Roles are stored i
 
 ## 3. Decisions made (2026-11-29)
 
-| Topic                  | Decision                                                                                                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Payment provider       | Decide later. Build a `PaymentProvider` interface plus a mock provider. Pick a real one before Phase 5.                                                                        |
-| Server grading sandbox | **Self-hosted Piston** (open source, MIT) behind a `Grader` interface. The public emkc.org Piston API is closed to commercial projects as of 15 Feb 2026, so we cannot use it. |
-| AI tutor provider      | Provider-neutral `AiProvider` adapter plus a mock. Model name in an environment variable. Choose the provider in Phase 5.                                                      |
-| Minimum age            | 13+ to sign up. Portfolio listing in client search, receiving hire requests and the client role require 18+.                                                                   |
+| Topic                  | Decision                                                                                                                                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Payment provider       | Decide later. Build a `PaymentProvider` interface plus a mock provider. Pick a real one before Phase 5.                                                                                                                                            |
+| Server grading sandbox | **E2B** hosted sandboxes (one micro-VM per submission, internet off) behind a `Grader` interface. A locked-down Docker backend runs the same code in CI. (Earlier plan: self-hosted Piston; changed on 2026-11-29 at the product owner's request.) |
+| AI tutor provider      | Provider-neutral `AiProvider` adapter plus a mock. Model name in an environment variable. Choose the provider in Phase 5.                                                                                                                          |
+| Minimum age            | 13+ to sign up. Portfolio listing in client search, receiving hire requests and the client role require 18+.                                                                                                                                       |
 
 ## 4. Age rules
 
@@ -148,7 +148,7 @@ All values are stored in the `game_settings` table and read by server code. The 
 
 ## 7. Stack
 
-Next.js (App Router), TypeScript (strict), Tailwind CSS, shadcn/ui, Supabase (Postgres, Auth, Storage, Realtime), Zod, Monaco editor, Pyodide in a Web Worker, self-hosted Piston for server grading, Vitest, Playwright, GitHub Actions, Vercel. Use current stable versions. Check the official docs at setup time instead of relying on memory.
+Next.js (App Router), TypeScript (strict), Tailwind CSS, shadcn/ui, Supabase (Postgres, Auth, Storage, Realtime), Zod, Monaco editor, Pyodide in a Web Worker, E2B sandboxes for server grading, Vitest, Playwright, GitHub Actions, Vercel. Use current stable versions. Check the official docs at setup time instead of relying on memory.
 
 ## 8. Security rules (never break these)
 

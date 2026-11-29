@@ -11,19 +11,21 @@ Browser (Next.js pages, Monaco, Pyodide Web Worker)
 Next.js on Vercel
    ├─ Server Components / Server Actions / Route Handlers (Zod-validated)
    ├─ src/server/**  ← "server-only" modules; the only place the Supabase secret key is used
-   │     ├─ grading/      Grader interface → PistonGrader (prod) | LocalMockGrader (tests)
+   │     ├─ grading/      Grader interface → E2BGrader (prod) | DockerGrader (CI, self-hosting)
    │     ├─ payments/     PaymentProvider interface → MockPaymentProvider (until chosen)
    │     ├─ ai/           AiProvider interface → MockAiProvider (until chosen)
    │     └─ gamification/ award_xp, streaks, levels, medals (calls SECURITY DEFINER SQL)
    ▼
 Supabase (Postgres + RLS, Auth, Storage, Realtime)
 
-Grading server (separate VPS, not Vercel)
-   Caddy/nginx reverse proxy (TLS + shared-secret header + IP allow-list)
-   └─ Piston container (Isolate sandbox, outbound network disabled)
+E2B (hosted sandboxes, paid per second)
+   └─ one fresh Firecracker micro-VM per submission, internet off, no app secrets,
+      destroyed after grading. Runs grader/runner.py → one limited child process per test.
 ```
 
-Why a separate grading server: Piston needs Docker in privileged mode with cgroup v2. Vercel cannot run that. Piston has no built-in authentication, so a reverse proxy in front of it checks a shared secret and only accepts calls from our backend.
+Why E2B: Vercel cannot run untrusted code safely, and E2B gives each submission its own
+throw-away micro-VM with networking switched off, from a normal API call. The same runner
+also works in a locked-down Docker container (`grader/Dockerfile`), which CI uses.
 
 ## 2. Folder layout (planned)
 
@@ -118,12 +120,14 @@ Migration `20261129155359_content.sql`. Tested by `supabase/tests/database/02_co
 
 ### 4.3 Progress and grading (Phase 1)
 
-| Table                                                                                                                                  | Notes                                                                                           |
-| -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `lesson_completions` (user, lesson) unique                                                                                             | Insert via server action.                                                                       |
-| `quiz_attempts` (user, quiz, answers jsonb, score, passed)                                                                             | Owner read. Server writes score.                                                                |
-| `submissions` (user, problem, code, status: queued/running/accepted/wrong/error/timeout, passed_count, total_count, grader_meta jsonb) | Owner read. Server writes status. Hidden test details are never stored here in a readable form. |
-| `problem_solves` (user, problem, first_accepted_submission) unique                                                                     | Server writes.                                                                                  |
+| Table                                                                                                                                                                     | Notes                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lesson_completions` (user, lesson) unique                                                                                                                                | Insert via server action.                                                                                                                                                                                 |
+| `quiz_attempts` (user, quiz, answers jsonb, score, passed)                                                                                                                | Owner read. Server writes score.                                                                                                                                                                          |
+| `submissions` (user, problem, code, status: running/accepted/wrong_answer/runtime_error/time_limit/output_limit/internal_error, passed, total, results jsonb, runtime_ms) | **Built.** Owner read. Only `start_submission` / `finish_submission` (service_role) write. Finished rows are never edited. `results` holds sample tests in full and hidden tests as number + status only. |
+| `problem_solves`                                                                                                                                                          | Not built: "solved" is derived from accepted submissions. Added with XP if needed.                                                                                                                        |
+
+**Built (migration `problems`):** `problems` (public when published), `problem_sample_tests` (public with the problem), `problem_hidden_tests` and `problem_grading` (compare settings + reference solution; no grants at all, server only), `submissions`. Content lives in `content/problems/NN-slug/` and is turned into `supabase/seeds/problems.sql` by `npm run content:build`.
 
 ### 4.4 Gamification (Phase 1)
 
@@ -196,49 +200,55 @@ All inputs are validated with Zod. All mutations check the session on the server
 
 ## 7. Grading flow
 
-### 7.1 Run (browser, awards nothing)
+### 7.1 Run (browser, awards nothing) — built
 
-1. Monaco sends code to `pyodide.worker.ts`.
-2. The worker runs code against **sample tests only**, with a timeout (worker is terminated and restarted if it hangs).
-3. Results are shown. Nothing is sent to the server, no XP.
+1. The editor (Monaco, with a plain text box until it loads or if it cannot) sends code to the Web Worker `public/workers/python-run.js`.
+2. The worker loads Pyodide 314.0.8 (Python 3.14, NumPy 2.4, Pandas 3.0) from jsDelivr and runs the code against **sample tests only**, through the same `grader/harness.py` the server uses. Printed output is capped at 10,000 characters.
+3. A 10-second timer (after Python has loaded) and the **Stop** button call `worker.terminate()`, which ends even an infinite loop; the next Run starts a fresh worker.
+4. Results are compared in the browser with the same `valuesMatch()` as the server. Nothing is sent to the server, nothing is awarded.
 
-### 7.2 Submit (server)
+### 7.2 Submit (server) — built
 
 ```
-Browser ──submitSolution(problemId, code)──▶ Next.js server action
-  1. Auth check, Zod (code ≤ 64 KB), rate limit, problem published?
-  2. Insert submissions row (status=queued)
-  3. Load hidden test INPUTS + expected outputs with the secret key (server memory only)
-  4. Build a harness: user code + test inputs + random per-run nonce.
-     Expected outputs are NOT sent to the sandbox.
-  5. POST to grading proxy → Piston  (run_timeout, run_memory_limit, compile limits;
-     outbound network disabled; no env secrets; stdout limit)
-  6. Parse stdout strictly: only lines framed with the nonce, JSON per test,
-     anything else ignored; malformed → "error"
-  7. Compare each test's actual output with the expected output ON OUR SERVER
-  8. Update submission (accepted / wrong / timeout / error, passed_count)
-  9. If accepted and first solve → problem_solves + award_xp (idempotent) + record_streak_activity
-Browser polls /api/submissions/[id] (or gets result directly if fast)
+Browser ──submitSolutionAction(slug, code)──▶ Next.js server action (maxDuration 60 s)
+  1. requireOnboardedUser, Zod (code ≤ 20,000 chars), rate limits (10/min, 200/day, fail closed)
+  2. Load sample + hidden tests and compare settings with the secret key (server memory only)
+  3. start_submission(): row with status=running; refuses a second one while one runs
+  4. grade(): job = code + test INPUTS + opaque random ids + a random nonce.
+     Expected outputs and the sample/hidden flag are NOT sent.
+  5. Grader.run(job) → E2B micro-VM (internet off) or Docker (--network none, read-only,
+     no capabilities, user 65534, memory/pids limits)
+       runner.py: one child process per test with rlimits (address space, CPU, file
+       size, open files, processes), a wall-clock timeout that kills the process group,
+       a byte cap on what the child may send back, stdout/stderr thrown away.
+  6. parse: only the block framed with this nonce, ≤ 2 MB, Zod schema, exactly one
+     result per test id in order; anything else → internal_error (not counted)
+  7. Compare return values with expected outputs ON OUR SERVER (valuesMatch: whole
+     numbers exact, decimals with tolerance, NaN = NaN, DataFrame/Series aware)
+  8. finish_submission(): status, passed/total, learner-safe results
+  9. (Later, with gamification) first accept → award_xp (idempotent)
 ```
 
 Why the user cannot fake a pass:
 
 - The pass/fail decision is made by our server, never by code in the sandbox. The sandbox only returns the values the user's code produced.
 - Expected outputs never leave our server, so printing "PASSED" or reading files in the sandbox reveals nothing useful.
-- Hidden test inputs do enter the sandbox (they must, to run the code). User code could print them, but output shown to the user is limited to a pass/fail count and the first failing **sample** test, so inputs are not leaked back.
+- Hidden test inputs do enter the sandbox (they must, to run the code). User code could print them, but output is thrown away, the network is off, and for hidden tests the learner only sees "Hidden test 3: Wrong answer" (no input, output or error message).
 - The nonce changes every run, so user code cannot forge result lines it hasn't seen. Even a forged line must still match the expected output, which is the same as solving the problem.
 - Limits: wall/CPU time per test, memory, output size, process count; network off; container has no app secrets.
 
 ### 7.3 Python packages
 
-Pyodide ships NumPy and Pandas. Piston's Python runtime does not include them by default, so for the NumPy/Pandas paths we build a custom Piston Python package with pinned NumPy/Pandas versions that match Pyodide's as closely as possible. Until then, NumPy/Pandas problems are graded only by `LocalMockGrader` in development.
+Pyodide 314.0.8 ships NumPy 2.4.6 and Pandas 3.0.2. The Docker image pins the same versions. The E2B template is set by `E2B_TEMPLATE` (default `code-interpreter-v1`, which includes NumPy and Pandas; its exact versions are E2B's choice, so a custom template with pinned versions is the next step if differences show up).
+
+Attack tests (`tests/grader/attacks.test.ts`, run in CI against the Docker sandbox): infinite loops, endless printing, huge return values, memory bombs, HTTP and raw-socket network access, searching files/env/processes for answers, forged result blocks, writing to the result pipe, exiting or killing the runner, and patching the harness. None can produce a pass.
 
 ## 8. Interfaces kept replaceable
 
 ```ts
 interface Grader {
-  grade(req: GradeRequest): Promise<GradeResult>;
-} // PistonGrader, LocalMockGrader
+  run(job: RunnerJob): Promise<{ stdout: string }>; // untrusted output; grade() decides
+} // E2BGrader, DockerGrader
 interface PaymentProvider {
   createCheckout();
   cancel();
@@ -251,7 +261,7 @@ interface AiProvider {
 
 ## 9. Environment variables
 
-See `.env.example` (created in Phase 0). Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`. Server only: `SUPABASE_SECRET_KEY`, `GRADER_URL`, `GRADER_SHARED_SECRET`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `AI_MONTHLY_BUDGET_USD`, `PAYMENT_PROVIDER`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET`.
+See `.env.example` (created in Phase 0). Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`. Server only: `SUPABASE_SECRET_KEY`, `GRADER_BACKEND`, `E2B_API_KEY`, `E2B_TEMPLATE`, `GRADER_DOCKER_IMAGE`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `AI_MONTHLY_BUDGET_USD`, `PAYMENT_PROVIDER`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET`.
 
 ## 10. Testing and CI
 

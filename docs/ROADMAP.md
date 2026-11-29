@@ -19,7 +19,7 @@ Built in small milestones, each merged separately:
 2. **Content model and admin manager:** paths/courses/modules/lessons, quizzes, problems, sample and hidden tests, skill tags, publish workflow, labelled sample content (Python → NumPy → Pandas).
 3. **Lessons and quizzes:** sanitized Markdown rendering, server-graded quizzes.
 4. **Editor and Run:** Monaco + Pyodide Web Worker with timeouts, sample tests only.
-5. **Submit and grading:** `Grader` interface, `LocalMockGrader`, `PistonGrader`, harness with nonce, server-side comparison, rate limits.
+5. **Submit and grading:** `Grader` interface, `E2BGrader`, `DockerGrader` (CI), harness with nonce, server-side comparison, rate limits. **Built 2026-11-29** together with milestone 4 (problem pages, Monaco, Pyodide Run).
 6. **Gamification:** `game_settings`, `xp_ledger`, levels, skill levels, medals, streaks with freezes and time zone limit, rebuild function.
 7. **Dashboard and leaderboard:** opt-in leaderboard, dashboard widgets.
 8. **Account data:** export (JSON) and delete.

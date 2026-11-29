@@ -118,7 +118,21 @@ The client secret goes only into Supabase. It never goes into the code, Vercel o
 
 ## Part G: GitHub Actions (nothing to set up)
 
-CI runs automatically on every push. To see it: GitHub repository → **Actions** tab → **CI** workflow → the latest run. All three jobs (**Lint, types, unit tests, build, e2e**, **Migrations and database tests**, **Secret scan**) should have a green tick. CI uses its own temporary local database and needs no secrets.
+CI runs automatically on every push. To see it: GitHub repository → **Actions** tab → **CI** workflow → the latest run. All five jobs (**Lint, types, unit tests, build, e2e**, **Migrations and database tests**, **Auth and RLS against a real local Supabase**, **Grading sandbox and attack tests**, **Secret scan**) should have a green tick. CI uses its own temporary database and a local Docker sandbox, and needs no secrets.
+
+## Part H: Turn on Submit with E2B (10 minutes, paid service)
+
+E2B runs each submission in its own throw-away sandbox with the internet switched off. It is a paid service billed per second of sandbox time (each submission uses a few seconds). Check the current prices and free credit on e2b.dev before you start.
+
+1. Go to **e2b.dev** and sign up.
+2. Dashboard → **API Keys** → copy your key (it starts with `e2b_`). Do not paste it into chat, code or GitHub.
+3. Set a spending limit in the E2B dashboard (billing/usage settings) if one is offered.
+4. Vercel → your project → **Settings** → **Environment Variables** → **Add**:
+   - Key `E2B_API_KEY`, value: your key, tick **Sensitive**, environments: Production and Preview.
+5. Vercel → **Deployments** → the latest one → **⋯** → **Redeploy** (variables apply only to new deployments).
+6. Test: open a problem, submit a correct answer, and you should see **Accepted**.
+
+Optional: `E2B_TEMPLATE` picks another sandbox template (default `code-interpreter-v1`, which has Python, NumPy and Pandas).
 
 ## Running locally (optional, for developers)
 
