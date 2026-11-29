@@ -63,7 +63,7 @@ test("solving a problem earns XP once, shows on the dashboard, and opting in sho
   const username = await newLearner(page);
 
   // A new learner starts at level 1 with no XP.
-  await expect(page.getByRole("heading", { name: "Level" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Level", exact: true })).toBeVisible();
   await expect(page.getByText("No XP yet")).toBeVisible();
   await expect(
     page.getByText("Pass a quiz or solve a new problem to start a streak."),
@@ -85,10 +85,10 @@ test("solving a problem earns XP once, shows on the dashboard, and opting in sho
   await expect(page.getByText("+30 XP")).toHaveCount(0);
 
   await page.goto("/dashboard");
-  const level = page.getByRole("region", { name: "Level" });
+  const level = page.getByRole("region", { name: "Level", exact: true });
   await expect(level.getByText("30", { exact: true })).toBeVisible();
   await expect(
-    page.getByRole("region", { name: "Streak" }).getByText("Today counts."),
+    page.getByRole("region", { name: "Streak", exact: true }).getByText("Today counts."),
   ).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Recent XP" }).getByText("Problem solved"),
