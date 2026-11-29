@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-export function AppNav({ items }: { items: { href: string; label: string }[] }) {
+export function AppNav({ items }: { items: { href: string; label: string; exact?: boolean }[] }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Account" className="-mx-1 overflow-x-auto">
       <ul className="flex gap-1 md:flex-col">
         {items.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active =
+            pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`));
           return (
             <li key={item.href}>
               <Link

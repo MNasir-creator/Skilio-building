@@ -91,7 +91,18 @@ Server-only functions (EXECUTE granted to `service_role` only; each re-checks it
 `has_role(role)` is callable by signed-in users and answers only for themselves.
 A trigger on `auth.users` creates the empty profile and private-by-default privacy row at sign-up. Deleting a user cascades.
 
-### 4.2 Content (Phase 1)
+### 4.2 Content, quizzes and progress (Phase 1) — built
+
+Migration `20261129155359_content.sql`. Tested by `supabase/tests/database/02_content.test.sql`, `tests/integration/rls-api.test.ts`, `tests/e2e/auth.spec.ts`.
+
+- `learning_paths` > `courses` > `modules` > `lessons` (status draft/published on paths, courses, lessons; `is_sample` flag).
+- `quizzes` (one per lesson, `pass_percent`), `quiz_questions` (options JSON without correctness), `quiz_answer_keys` (**no browser privileges at all**).
+- `quiz_attempts` (append-only history), `lesson_completions` (unique per user and lesson).
+- Read policies: published content whose parents are published (`private.lesson_is_public`, `private.course_is_public`); own attempts and completions.
+- Server-only functions: `submit_quiz_attempt` (grades in the database; returns answers only when passed), `complete_lesson` (requires a passed quiz if one exists).
+- Admin reads and writes use the secret key in `src/server/admin-content.ts` and `src/server/actions/content-admin.ts`, each guarded by `requireAdmin()` and audit-logged.
+
+### 4.2b Content (original plan, kept for reference)
 
 | Table                                                                                                       | Notes                                                                                     |
 | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |

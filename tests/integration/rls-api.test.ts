@@ -184,6 +184,45 @@ describe.skipIf(!configured)("RLS through the public API", () => {
     }
   });
 
+  it("nobody outside the server can read quiz answer keys", async () => {
+    for (const client of [alice, anon]) {
+      const { data, error } = await client.from("quiz_answer_keys").select("*").limit(1);
+      expect(error !== null || (data ?? []).length === 0).toBe(true);
+    }
+  });
+
+  it("drafts are hidden and progress cannot be written directly", async () => {
+    const { data: drafts } = await anon.from("lessons").select("slug").eq("status", "draft");
+    expect(drafts ?? []).toEqual([]);
+
+    const { data: anyLesson } = await admin.from("lessons").select("id").limit(1).single();
+    if (anyLesson) {
+      const insert = await alice
+        .from("lesson_completions")
+        .insert({ user_id: ids.alice!, lesson_id: anyLesson.id });
+      expect(insert.error).not.toBeNull();
+    }
+    const { data: quiz } = await admin.from("quizzes").select("id").limit(1).single();
+    if (quiz) {
+      const fake = await alice.from("quiz_attempts").insert({
+        user_id: ids.alice!,
+        quiz_id: quiz.id,
+        answers: {},
+        correct_count: 3,
+        total_count: 3,
+        score_percent: 100,
+        passed: true,
+      });
+      expect(fake.error).not.toBeNull();
+      const rpc = await alice.rpc("submit_quiz_attempt", {
+        p_user: ids.alice,
+        p_quiz: quiz.id,
+        p_answers: {},
+      });
+      expect(rpc.error).not.toBeNull();
+    }
+  });
+
   it("anonymous visitors can read nothing", async () => {
     for (const table of ["profiles", "profile_private", "privacy_settings", "user_roles"]) {
       const { data, error } = await anon.from(table).select("*").limit(1);

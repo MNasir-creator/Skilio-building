@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="flex items-center gap-2">
           <LogoMark className="size-5" />
-          <span>{siteConfig.name} · early development preview. No real users or data yet.</span>
+          <span>{siteConfig.name} · early preview. Sample content is labelled as sample.</span>
         </p>
         <ThemeToggle className="w-fit sm:hidden" />
         <Link

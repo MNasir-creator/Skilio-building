@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowDown, FolderGit2, Medal, SearchCheck, Users } from "lucide-react";
+import { ArrowRight, FolderGit2, Medal, SearchCheck, Users } from "lucide-react";
 import { GradingDiagram } from "@/components/marketing/grading-diagram";
 import { ProblemPreview } from "@/components/marketing/problem-preview";
+import { SkillMap } from "@/components/marketing/skill-map";
 import { Section } from "@/components/marketing/section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,7 @@ const later = [
 const faq = [
   {
     q: "Can I sign up today?",
-    a: `Not yet. ${siteConfig.name} is being built in phases. Sign-up opens with the first release: lessons, quizzes and coding problems for Python, NumPy and Pandas.`,
+    a: `Yes, as an early preview. ${siteConfig.name} is being built in phases: the first sample Python lessons and quizzes are in review now, and coding problems, NumPy and Pandas come next.`,
   },
   {
     q: "Will it cost money?",
@@ -76,43 +77,46 @@ export default function HomePage() {
       {/* Hero: the product, named, with one hard fact and two actions. */}
       <section aria-labelledby="hero-title" className="overflow-hidden">
         <div className="mx-auto w-full max-w-6xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-28">
-          <div className="flex max-w-3xl flex-col gap-6">
-            <Badge variant="outline" className="m-enter">
-              In development · not open yet
-            </Badge>
-            <h1
-              id="hero-title"
-              className="m-enter text-4xl font-semibold tracking-tight text-balance sm:text-6xl"
-              style={{ "--d": 1 } as React.CSSProperties}
-            >
-              Data science practice with code that gets checked.
-            </h1>
-            <p
-              className="m-enter max-w-2xl text-lg text-pretty text-muted-foreground"
-              style={{ "--d": 2 } as React.CSSProperties}
-            >
-              Short lessons, quizzes and coding problems. Run your code in the browser, then submit
-              it to be graded on our servers, so your progress shows work you really did.
-            </p>
-            <p
-              className="m-enter font-mono text-sm text-muted-foreground"
-              style={{ "--d": 3 } as React.CSSProperties}
-            >
-              First path: Python → NumPy → Pandas · problems at 3 levels
-            </p>
-            <div
-              className="m-enter flex flex-col gap-3 sm:flex-row"
-              style={{ "--d": 4 } as React.CSSProperties}
-            >
-              <Button asChild size="lg">
-                <Link href="#path">
-                  See the learning path <ArrowDown aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="#grading">See how grading works</Link>
-              </Button>
+          <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="flex max-w-3xl flex-col gap-6">
+              <Badge variant="outline" className="m-enter">
+                Early preview · sample lessons
+              </Badge>
+              <h1
+                id="hero-title"
+                className="m-enter text-4xl font-semibold tracking-tight text-balance sm:text-6xl"
+                style={{ "--d": 1 } as React.CSSProperties}
+              >
+                Data science practice with code that gets checked.
+              </h1>
+              <p
+                className="m-enter max-w-2xl text-lg text-pretty text-muted-foreground"
+                style={{ "--d": 2 } as React.CSSProperties}
+              >
+                Short lessons, quizzes and coding problems. Run your code in the browser, then
+                submit it to be graded on our servers, so your progress shows work you really did.
+              </p>
+              <p
+                className="m-enter font-mono text-sm text-muted-foreground"
+                style={{ "--d": 3 } as React.CSSProperties}
+              >
+                First path: Python → NumPy → Pandas · problems at 3 levels
+              </p>
+              <div
+                className="m-enter flex flex-col gap-3 sm:flex-row"
+                style={{ "--d": 4 } as React.CSSProperties}
+              >
+                <Button asChild size="lg">
+                  <Link href="/learn">
+                    Browse learning paths <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <Link href="#grading">See how grading works</Link>
+                </Button>
+              </div>
             </div>
+            <SkillMap className="m-enter mx-auto w-full max-w-md lg:max-w-none" />
           </div>
 
           <div className="m-enter mt-16 sm:mt-20" style={{ "--d": 5 } as React.CSSProperties}>
@@ -214,7 +218,7 @@ export default function HomePage() {
               Learn the skill, prove it with checked work, then get found for it.
             </p>
             <Button asChild size="lg" variant="outline">
-              <Link href="#path">See the learning path</Link>
+              <Link href="/learn">Browse learning paths</Link>
             </Button>
           </div>
         </div>

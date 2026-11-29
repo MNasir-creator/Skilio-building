@@ -6,7 +6,7 @@ test.describe("smoke", () => {
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByText(/in development/i)).toBeVisible();
+    await expect(page.getByText(/early preview/i).first()).toBeVisible();
   });
 
   test("security headers are set", async ({ request }) => {
@@ -78,7 +78,7 @@ test.describe("landing page", () => {
     const question = page.getByText("Can I sign up today?");
     await question.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByText(/Sign-up opens with the first release/)).toBeVisible();
+    await expect(page.getByText(/sample Python lessons and quizzes are in review/)).toBeVisible();
   });
 });
 
@@ -123,6 +123,7 @@ for (const scheme of ["light", "dark"] as const) {
     "/sign-in",
     "/sign-up",
     "/forgot-password",
+    "/learn",
   ]) {
     test(`no accessibility violations on ${path} (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });

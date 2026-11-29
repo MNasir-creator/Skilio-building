@@ -158,7 +158,10 @@ test("under-18s cannot choose a client account", async ({ page }) => {
 
 test("non-admins get 404 from the admin area and see no admin link", async ({ page }) => {
   await newUser(page);
-  await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Users and roles" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Content" })).toHaveCount(0);
+  const contentResponse = await page.goto("/admin/content");
+  expect(contentResponse?.status()).toBe(404);
   const response = await page.goto("/admin");
   expect(response?.status()).toBe(404);
 });
@@ -191,4 +194,92 @@ test("an admin can grant a role, and it is audited", async ({ page, browser }) =
   ).toBeVisible();
   await expect(page.getByText("role.granted").first()).toBeVisible();
   await expectNoA11yViolations(page);
+});
+
+test("an admin publishes a lesson; a learner finishes it and sees progress", async ({
+  page,
+  browser,
+}) => {
+  // Admin publishes the first sample lesson (seeded as a draft).
+  const me = await newUser(page, "editor");
+  const admin = adminClient();
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("username", me.username)
+    .single();
+  await admin.from("user_roles").insert({ user_id: profile!.id, role: "admin" });
+
+  await page.goto("/admin/content");
+  await expect(page.getByRole("heading", { name: "Content", level: 1 })).toBeVisible();
+  const publish = page.getByRole("button", { name: "Publish lesson Your first Python program" });
+  if (await publish.isVisible()) await publish.click();
+  await expect(
+    page.getByRole("button", { name: "Unpublish lesson Your first Python program" }),
+  ).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  // A learner in another browser.
+  const learnerContext = await browser.newContext();
+  const learner = await learnerContext.newPage();
+  await useOwnAddress(learner);
+  await newUser(learner, "learner");
+
+  const lessonUrl = "/learn/lesson/your-first-python-program";
+  // Before submitting, the page must not contain any answer or explanation.
+  const html = await (await learner.request.get(lessonUrl)).text();
+  expect(html).not.toContain("Without quotes, 2 + 3 is maths");
+  expect(html).not.toContain("correct_option_ids");
+  expect(html).not.toMatch(/correctOptionIds/);
+
+  await learner.goto("/learn/python");
+  await expect(learner.getByRole("link", { name: /Your first Python program/ })).toBeVisible();
+  await learner.goto(lessonUrl);
+  await expect(
+    learner.getByRole("heading", { name: "Your first Python program", level: 1 }),
+  ).toBeVisible();
+  await expect(learner.getByText("Sample").first()).toBeVisible();
+  await expectNoA11yViolations(learner);
+
+  // Completing before passing is refused.
+  await learner.getByRole("button", { name: "Mark lesson as complete" }).click();
+  await expect(
+    learner.getByText("Pass the quiz first, then mark the lesson as complete."),
+  ).toBeVisible();
+
+  const q = (n: number) => learner.locator("fieldset").nth(n);
+  // A wrong attempt: shows which are wrong, but not the answers.
+  await q(0).getByLabel("2 + 3", { exact: true }).check();
+  await q(1).getByLabel("# say hello").check();
+  await q(2).getByLabel("Bottom to top").check();
+  await learner.getByRole("button", { name: "Check my answers" }).click();
+  await expect(learner.getByText(/Not passed yet: 1 of 3 correct/)).toBeVisible();
+  await expect(learner.getByText("Without quotes, 2 + 3 is maths")).toHaveCount(0);
+  await expect(learner.getByText("Correct answer")).toHaveCount(0);
+
+  // A passing attempt reveals answers and explanations.
+  await q(0).getByLabel("5", { exact: true }).check();
+  await q(2).getByLabel("Top to bottom").check();
+  await learner.getByRole("button", { name: "Submit again" }).click();
+  await expect(learner.getByText(/Passed: 3 of 3 correct/)).toBeVisible();
+  await expect(
+    learner.getByText("Without quotes, 2 + 3 is maths, so Python prints the result: 5."),
+  ).toBeVisible();
+
+  await learner.getByRole("button", { name: "Mark lesson as complete" }).click();
+  await expect(learner.getByText("Lesson complete", { exact: true })).toBeVisible();
+
+  // Progress shows on the path page and the dashboard.
+  await learner.goto("/learn/python");
+  await expect(learner.getByText(/^1\/\d+ lessons$/).first()).toBeVisible();
+  await expect(learner.getByRole("img", { name: "Completed" }).first()).toBeVisible();
+  await learner.goto("/dashboard");
+  await expect(learner.getByText(/^1\/\d+ lessons$/).first()).toBeVisible();
+  await learnerContext.close();
+});
+
+test("draft lessons are invisible to learners", async ({ page }) => {
+  await newUser(page);
+  const response = await page.goto("/learn/lesson/making-decisions-with-if");
+  expect(response?.status()).toBe(404);
 });

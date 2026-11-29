@@ -13,7 +13,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { href: "/dashboard", label: "Dashboard" },
     { href: "/settings/profile", label: "Profile" },
     { href: "/settings/privacy", label: "Privacy and time zone" },
-    ...(admin ? [{ href: "/admin", label: "Admin" }] : []),
+    { href: "/learn", label: "Learning paths" },
+    ...(admin
+      ? [
+          { href: "/admin", label: "Users and roles", exact: true },
+          { href: "/admin/content", label: "Content" },
+        ]
+      : []),
   ];
 
   return (

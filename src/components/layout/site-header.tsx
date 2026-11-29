@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { siteConfig } from "@/config/site";
 
 const nav = [
-  { href: "/#path", label: "Learning path" },
+  { href: "/learn", label: "Learn" },
   { href: "/#grading", label: "Grading" },
   { href: "/#later", label: "Roadmap" },
   { href: "/#faq", label: "Questions" },

@@ -30,6 +30,17 @@
   - Rate limits on sign-in, sign-up, password reset, settings and admin actions (fail closed).
   - Tests: 46 unit, 50 pgTAP identity tests (+17 foundation), 9 API-level RLS tests, 7 end-to-end auth flows, 58 smoke/accessibility tests.
 
+- 2026-11-29 — Phase 1, milestones 2–3: content, quizzes and progress
+  - Migration `content`: learning_paths > courses > modules > lessons (Markdown), quizzes, quiz_questions, private `quiz_answer_keys`, quiz_attempts (history, never edited), lesson_completions. RLS on every table.
+  - Visibility: a lesson is shown only when it, its course and its path are all published.
+  - Quizzes graded inside the database (`submit_quiz_attempt`, server-only). Before submitting, the browser never receives answers. After a failed attempt: only which questions were wrong. After a pass: correct answers and explanations.
+  - `complete_lesson` (server-only) requires a passed quiz when the lesson has one. Progress shows on the path page, the learning paths page and the dashboard.
+  - Learner pages: `/learn`, `/learn/[path]`, `/learn/lesson/[slug]` (Markdown rendered safely: no raw HTML, unsafe links removed).
+  - Admin editor `/admin/content`: tree with Draft/Published badges and Publish/Unpublish buttons for paths, courses and lessons; add path/course/module/lesson; lesson editor with Write/Preview; quiz editor (questions, options, correct answers, explanation, pass mark). Every change is audit-logged. Publishing is refused if a quiz question has no correct answer.
+  - Sample content (`supabase/seed.sql`): Python path → Python basics → Getting started → 3 lessons as DRAFTS with 3-question quizzes, all marked Sample. Loaded into the dev project `skilio`.
+  - Home page: original "skill map" illustration in the hero (no stock photo: the skill's library had nothing relevant and photo sites are unreachable from the build container).
+  - Tests: 30 new pgTAP tests (97 total), 2 new API-level tests, 2 new end-to-end flows (admin publishes → learner fails, passes, completes, sees progress; drafts return 404), answer-leak check on the lesson HTML.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
@@ -45,10 +56,16 @@
 | 2026-11-29 | Usernames cannot be changed after onboarding (prevents impersonation; revisit later).                           |
 | 2026-11-29 | Under-13 sign-ups: the auth account is deleted at once and no details are stored.                               |
 | 2026-11-29 | Admin pages return 404 (not 403) to non-admins so the area is not advertised.                                   |
+| 2026-11-29 | Quiz answers: hidden until submission; after a fail only right/wrong per question; full answers after a pass.   |
+| 2026-11-29 | Lesson slugs are unique site-wide; lessons live at `/learn/lesson/<slug>`.                                      |
+| 2026-11-29 | Sample content is seed data (not a migration), so a future production database starts empty.                    |
+| 2026-11-29 | Lesson catalogue is public (signed-out visitors can read published lessons); quizzes and progress need sign-in. |
 
 ## Mocked or unfinished
 
-- No content or game features yet (next Phase 1 milestones).
+- Not built yet: code editor and coding problems (Run/Submit), XP, levels, streaks and leaderboard (next milestones).
+- Content editor gaps: renaming or reordering paths, courses and modules, moving lessons, and deleting content are not in the UI yet (only by SQL). Lessons cannot be deleted from the UI on purpose for now.
+- Completing a lesson awards no XP yet (XP ledger arrives with gamification).
 - Password-reset and email-confirmation links are not covered by automated tests (they need an inbox). Test them by hand (below).
 - Google sign-in is not covered by automated tests (needs real Google credentials). Test by hand after SETUP.md Part E.
 - Not built yet: changing date of birth (column `dob_change_count` exists), changing username, changing account type, avatar upload, data export and account deletion (planned milestone 8).
@@ -60,6 +77,21 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: learning content (milestones 2–3)
+
+1. Make yourself admin (SETUP.md Part F) and sign in on the preview site.
+2. Left menu → **Content**. You see Python → Python basics → Getting started with 3 lessons marked **Draft** and **Sample**.
+3. Click **Edit** on "Your first Python program". Check the text (Write/Preview) and the 3 quiz questions with their correct answers. Change anything and click **Save lesson**.
+4. Click **Publish** (top right). The badge becomes **Published**.
+5. In a private/incognito window, sign up as a second user (the learner) and finish onboarding.
+6. Open **Learn** → **Python**. Only the published lesson is listed. The other two drafts are not visible, and opening `/learn/lesson/making-decisions-with-if` shows "Page not found".
+7. Open the lesson. Right-click → **View page source** and search for "Without quotes" (an explanation): it is not there.
+8. Click **Mark lesson as complete** → "Pass the quiz first".
+9. Answer one question wrong → "Not passed yet", wrong question marked, no correct answers shown.
+10. Answer all correctly → "Passed", correct answers and explanations appear. Click **Mark lesson as complete** → "Lesson complete".
+11. Go to **Learn → Python** and **Dashboard**: progress shows **1/1 lessons** with a check mark.
+12. Back as admin: **Unpublish** the lesson → the learner no longer sees it.
 
 ## Manual test steps
 
