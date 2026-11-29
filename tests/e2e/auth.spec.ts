@@ -345,3 +345,44 @@ test("draft lessons are invisible to learners", async ({ page }) => {
   await page.goto("/learn/python");
   await expect(page.getByText("Making decisions with if")).toHaveCount(0);
 });
+
+test("courses: read a page, move with Next, copy an example, and pass its check", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await newUser(page, "reader");
+  await page.goto("/courses");
+  await page
+    .getByRole("link", { name: /^NumPy/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/courses\/numpy-tutorial\/numpy-intro$/);
+  await expect(page.getByRole("heading", { name: "NumPy introduction", level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Copy Python example/ }).first()).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  // Next goes to the following page in the sidebar order.
+  await page.getByRole("link", { name: "Next: Creating NumPy arrays" }).first().click();
+  await expect(
+    page.getByRole("heading", { name: "Creating NumPy arrays", level: 1 }),
+  ).toBeVisible();
+
+  // Answer the check and complete the page.
+  const q = (n: number) => page.locator("fieldset").nth(n);
+  await q(0).getByLabel("[0 2 4 6 8]", { exact: true }).check();
+  await q(1).getByLabel("[0. 0. 0.] as floats").check();
+  await page.getByRole("button", { name: "Check my answers" }).click();
+  await expect(page.getByText(/Passed: 2 of 2 correct/)).toBeVisible();
+  await page.getByRole("button", { name: "Mark lesson as complete" }).click();
+  await expect(page.getByText("Lesson complete", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/^1\/8 pages completed in this course$/)).toBeVisible();
+});
+
+test("courses: pages from another course are not shown under the wrong course", async ({
+  page,
+}) => {
+  await newUser(page);
+  await page.goto("/courses/cpp-tutorial/numpy-intro");
+  await expect(page.getByText("Page not found")).toBeVisible();
+});

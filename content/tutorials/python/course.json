@@ -1,0 +1,6 @@
+{
+  "path": { "slug": "python", "title": "Python", "summary": "Start from zero and write real Python: values, variables, decisions, loops and functions." },
+  "course": { "slug": "python-tutorial", "title": "Python tutorial", "summary": "A step-by-step Python reference: syntax, types, collections, conditions, loops and functions.", "position": 2 },
+  "short": "Python",
+  "accent": "blue"
+}

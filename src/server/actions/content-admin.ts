@@ -386,3 +386,70 @@ export async function updatePassPercentAction(
   refresh(lessonId);
   return { status: "success", message: `Pass mark set to ${pass.data}%.` };
 }
+
+// --- Bulk: publish or unpublish every lesson of a course -------------------------------
+
+export async function setCourseLessonsStatusAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { user, blocked } = await guard();
+  if (blocked) return TOO_MANY;
+  const parsed = z
+    .object({ courseId: z.uuid(), status: statusSchema })
+    .safeParse({ courseId: formData.get("courseId"), status: formData.get("status") });
+  if (!parsed.success) return { status: "error", message: "Invalid request." };
+  const { courseId, status } = parsed.data;
+  const admin = createSupabaseAdminClient();
+  const { data: modules } = await admin.from("modules").select("id").eq("course_id", courseId);
+  const moduleIds = (modules ?? []).map((m) => m.id as string);
+  if (moduleIds.length === 0) return { status: "error", message: "This course has no lessons." };
+
+  if (status === "published") {
+    // Same rule as single publishing: every quiz question needs a correct answer.
+    const { data: lessons } = await admin
+      .from("lessons")
+      .select("id, quizzes(quiz_questions(id, quiz_answer_keys(question_id)))")
+      .in("module_id", moduleIds);
+    type Q = { quiz_answer_keys: unknown };
+    const missing = (lessons ?? []).some((l) => {
+      const quizzes = (Array.isArray(l.quizzes) ? l.quizzes : l.quizzes ? [l.quizzes] : []) as {
+        quiz_questions: Q[];
+      }[];
+      return quizzes.some((qz) =>
+        (qz.quiz_questions ?? []).some(
+          (q) =>
+            !q.quiz_answer_keys ||
+            (Array.isArray(q.quiz_answer_keys) && q.quiz_answer_keys.length === 0),
+        ),
+      );
+    });
+    if (missing)
+      return {
+        status: "error",
+        message: "A quiz question in this course has no correct answer yet.",
+      };
+  }
+
+  const { data: changed, error } = await admin
+    .from("lessons")
+    .update({ status })
+    .in("module_id", moduleIds)
+    .neq("status", status)
+    .select("id");
+  if (error) return dbError(error);
+  await audit(
+    user.id,
+    `content.course.lessons_${status === "published" ? "published" : "unpublished"}`,
+    "course",
+    courseId,
+    {
+      count: changed?.length ?? 0,
+    },
+  );
+  refresh();
+  return {
+    status: "success",
+    message: `${changed?.length ?? 0} lesson(s) ${status === "published" ? "published" : "moved to draft"}.`,
+  };
+}

@@ -1,5 +1,7 @@
+import { isValidElement } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { CodeBlock } from "@/components/content/code-block";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,6 +20,13 @@ export function Markdown({ source, className }: { source: string; className?: st
               {children}
             </a>
           ),
+          pre: ({ children }) => {
+            const className = isValidElement<{ className?: string }>(children)
+              ? (children.props.className ?? "")
+              : "";
+            const language = /language-([\w+-]+)/.exec(className)?.[1] ?? null;
+            return <CodeBlock language={language}>{children}</CodeBlock>;
+          },
           table: ({ children }) => (
             <div className="md-table">
               <table>{children}</table>

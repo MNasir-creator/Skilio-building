@@ -7,6 +7,8 @@ import {
   NewModuleForm,
   NewPathForm,
 } from "@/components/admin/create-forms";
+import { BulkLessonStatus } from "@/components/admin/bulk-status";
+import { ImportTutorials } from "@/components/admin/import-tutorials";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { StatusToggle } from "@/components/admin/status-toggle";
 import { PageHeader } from "@/components/app/page-header";
@@ -26,6 +28,7 @@ export default async function AdminContentPage() {
         description="Drafts are visible only here. Learners see a lesson once it, its course and its path are all published."
       />
       <div className="flex flex-col gap-8">
+        <ImportTutorials />
         {paths.length === 0 ? (
           <EmptyState title="No learning paths yet" description="Add the first one below." />
         ) : null}
@@ -69,6 +72,7 @@ export default async function AdminContentPage() {
                       label={course.title}
                     />
                   </div>
+                  <BulkLessonStatus courseId={course.id} courseTitle={course.title} />
 
                   {course.modules.map((mod) => (
                     <div key={mod.id} className="flex flex-col gap-2">

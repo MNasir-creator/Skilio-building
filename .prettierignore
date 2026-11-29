@@ -9,3 +9,6 @@ next-env.d.ts
 .claude/skills
 .agents
 skills-lock.json
+src/generated
+content
+supabase/seeds
