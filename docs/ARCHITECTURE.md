@@ -129,7 +129,9 @@ Migration `20261129155359_content.sql`. Tested by `supabase/tests/database/02_co
 
 **Built (migration `problems`):** `problems` (public when published), `problem_sample_tests` (public with the problem), `problem_hidden_tests` and `problem_grading` (compare settings + reference solution; no grants at all, server only), `submissions`. Content lives in `content/problems/NN-slug/` and is turned into `supabase/seeds/problems.sql` by `npm run content:build`.
 
-### 4.4 Gamification (Phase 1)
+### 4.4 Gamification (Phase 1) — built
+
+Built as planned below (migration `gamification`), with these changes: awards come from triggers on `quiz_attempts`, `lesson_completions` and `submissions` (so `award_xp` / `record_streak_day` are private and called only inside those transactions); `activity_skills` covers courses and problems (lessons and quizzes use their course's skill); `user_stats` also keeps `streak_started_on`; `leaderboard(period)` is a SECURITY DEFINER function callable by signed-in users only, returning opted-in learners; the ledger guard allows deletes only by the cascade from a deleted account.
 
 | Table                                                                                                                             | Notes                                                                                             |
 | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |

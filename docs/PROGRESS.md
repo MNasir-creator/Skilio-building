@@ -7,6 +7,8 @@
 
 **Phase 1, milestones 4–5 (problems, Run, Submit):** code complete. Migration `problems` and the 5 sample problems are loaded in the dev project `skilio`. Submit needs an E2B key in Vercel (SETUP.md Part H); until then it answers "Grading is not set up on this server yet" and Run still works.
 
+**Phase 1, milestones 6–7 (XP engine, dashboard, leaderboard):** code complete. Migration `gamification` applied to the dev project `skilio` (19 game settings, skills tagged on all 10 courses/problems; no past work existed to backfill).
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -66,6 +68,19 @@
   - Fixed during testing: the results panel's Expected/Your result list had invalid markup for screen readers (caught by axe in CI).
   - CI runs #37/#38: all six jobs green, including Submit graded end to end in the Docker sandbox (wrong → Wrong answer, correct → Accepted, infinite loop → Time limit) and the 30 grader attack tests.
 
+- 2026-11-29 — Phase 1, milestones 6–7: XP engine, levels, streaks, medals, dashboard, leaderboard
+  - Migration `gamification`: `game_settings` (all 19 game values, admin-editable, audited), `skills` + `activity_skills` (one primary skill per course/problem), append-only `xp_ledger` (unique idempotency key; updates and deletes refused even for the owner, except the cascade when a learner deletes their account), caches `user_stats` / `user_skill_stats`, `streak_days` (active/frozen), `user_medals`.
+  - XP is awarded only by database triggers in the same transaction as the event: passed quiz attempt (20), lesson completion (10), accepted submission (30/60/120 by difficulty). Each award first locks the learner's stats row, so simultaneous requests queue; the unique key makes repeats award nothing.
+  - Streaks: a day counts on the first _new_ pass of a quiz or problem that local day (saved time zone). Each missed day uses one freeze when the learner returns; frozen days keep the streak but don't lengthen it. Every 7th day: +20 XP and +1 freeze (max 2). A local date at or before the last counted one never counts (time zone changes can't farm days).
+  - Medals: Bronze at level 5. Silver/Gold also need verified projects, which are fixed at 0 until Phase 5.
+  - `rebuild_user_stats()` recalculates everything from the ledger and streak days; tests prove it equals the running totals. Changing point/level/medal settings recalculates every learner.
+  - Past work earned XP once in the migration (same keys, so nothing can double); no streak days were invented.
+  - Dashboard: level with progress to the next level, XP and points, streak with today's state and freezes, medals (Silver/Gold locked with what they need), skill levels, recent XP, next lesson. "+N XP" shows right after passing a quiz or solving a problem.
+  - `/leaderboard`: this week (from Monday 00:00 UTC) and all time; signed-in users only; lists only learners who opted in; a hidden learner sees how to opt in.
+  - `/admin/game`: edit every game value within safe limits; every change audit-logged. The time zone cooldown now comes from game settings too.
+  - Tests: 66 new pgTAP tests (192 total) for levels 5/12/25 boundaries, duplicates, missed days with 0/1/2 freezes, freeze cap, 7th-day bonus, UTC+14/UTC−12, time zone change, rebuild = incremental, triggers, account deletion, and every browser write path refused. 29 new unit tests (levels up to 1000, local midnight, daylight saving, leap years, streak state today). 20 parallel requests checked locally against Postgres and in CI through the real API (`tests/integration/xp-api.test.ts`). End-to-end: solve → +30 XP once → dashboard → opt in → on the leaderboard.
+  - Found and fixed while building: deleting an account would have been blocked by the append-only ledger; screen readers could not read the freeze count.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
@@ -76,6 +91,12 @@
 | 2026-11-29 | Expected outputs never enter the sandbox; the server compares return values. Forging a pass = solving it.       |
 | 2026-11-29 | Hidden tests show only number + status; their inputs, outputs and error messages are never returned.            |
 | 2026-11-29 | Problem content lives in `content/problems/`; the seed keeps tests in sync, admin publish choice is kept.       |
+| 2026-11-29 | Freezes: one per missed day; frozen days keep but don't lengthen a streak or count toward the 7th-day bonus.    |
+| 2026-11-29 | Streak days count only for first-ever passes of a quiz or problem (no farming by repeating old work).           |
+| 2026-11-29 | Past work earns XP once at launch of the XP engine; no past streak days.                                        |
+| 2026-11-29 | Leaderboard: signed-in users only, opt-in, weekly board resets Monday 00:00 UTC.                                |
+| 2026-11-29 | XP is awarded by database triggers (not app code), so no code path can skip or double an award.                 |
+| 2026-11-29 | A broken streak keeps unused freezes. Medals are permanent once earned.                                         |
 | 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
 | 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
 | 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
@@ -94,7 +115,10 @@
 
 ## Mocked or unfinished
 
-- Not built yet: XP, levels, streaks and leaderboard (next milestone). Solving a problem awards nothing yet.
+- Projects (guided 200 XP, real-world 400 XP) and verified projects come in Phases 2 and 5; their XP values exist but nothing awards them yet. Silver and Gold cannot be earned until then.
+- Lessons without a quiz award lesson XP but do not count as a streak day (SPEC: only quizzes and problems count).
+- New courses made in the admin editor get no skill, so their XP counts toward the total but no skill level. Setting a course's skill in the UI is not built yet (the Import button and seeds set it for the built-in courses).
+- Streak freezes are charged when the learner next passes something, not at midnight. The dashboard shows what will happen ("a freeze will cover it").
 - Submit on Vercel needs `E2B_API_KEY` (SETUP.md Part H). Until it is set, Submit politely refuses; Run works.
 - Not tested against the real E2B service from here (its site is blocked from the build container). The E2B code follows the installed SDK's types; the same runner is tested for real in Docker. First real check: submit once after adding the key.
 - The E2B default template (`code-interpreter-v1`) is believed to include NumPy and Pandas, but its exact versions are E2B's. If a Pandas problem behaves differently from Run, we build a custom template with pinned versions.
@@ -114,6 +138,16 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: XP, streaks, dashboard and leaderboard (milestones 6–7)
+
+1. Sign in and open **Dashboard**: Level 1, 0 XP, "No XP yet", streak "Pass a quiz or solve a new problem to start a streak", Bronze/Silver/Gold locked.
+2. Open a course page (for example NumPy), pass its quiz: the result says **+20 XP**. Click **Mark as complete**.
+3. Back on the Dashboard: 30 XP, streak **1 day** ("Today counts"), NumPy skill shows 30 XP, Recent XP lists "Quiz passed" and "Lesson completed".
+4. Pass the same quiz again: no "+20 XP" and the total stays the same.
+5. Open **Leaderboard**: a box says you are hidden. Go to **Privacy and time zone**, tick "Show me on the leaderboard", save, and open Leaderboard again: you are listed with "You" (This week and All time).
+6. As admin, open **Game settings**: change "XP for passing a quiz" to 25 and save; the audit log (Users and roles page) shows the change. Change it back to 20.
+7. Come back tomorrow and pass a new quiz: streak 2. (Freezes appear after 7 days in a row.)
 
 ## Manual test steps: problems, Run and Submit (milestones 4–5)
 
