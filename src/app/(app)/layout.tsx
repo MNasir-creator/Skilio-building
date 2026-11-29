@@ -11,6 +11,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const admin = await isAdmin();
   const items = [
     { href: "/dashboard", label: "Dashboard" },
+    { href: "/leaderboard", label: "Leaderboard" },
     { href: "/settings/profile", label: "Profile" },
     { href: "/settings/privacy", label: "Privacy and time zone" },
     { href: "/learn", label: "Learning paths" },
@@ -18,6 +19,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       ? [
           { href: "/admin", label: "Users and roles", exact: true },
           { href: "/admin/content", label: "Content" },
+          { href: "/admin/game", label: "Game settings" },
         ]
       : []),
   ];

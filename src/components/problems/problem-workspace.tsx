@@ -350,7 +350,12 @@ function ResultsPanel({ panel, problem }: { panel: Panel; problem: WorkspaceProb
         </span>
       </div>
       {v.status === "accepted" ? (
-        <p className="text-sm">Every test passed, including the hidden ones. Well done.</p>
+        <p className="text-sm">
+          Every test passed, including the hidden ones. Well done.
+          {r.xpAwarded ? (
+            <span className="ml-2 font-mono font-medium text-primary">+{r.xpAwarded} XP</span>
+          ) : null}
+        </p>
       ) : null}
       {r.message ? <p className="text-sm text-muted-foreground">{r.message}</p> : null}
       <VerdictResults results={v.results} />

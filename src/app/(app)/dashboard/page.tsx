@@ -1,14 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Flame, ShieldCheck, Trophy } from "lucide-react";
+import { ArrowRight, ShieldCheck, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { FormMessage } from "@/components/forms/form-message";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { LevelCard } from "@/components/game/level-card";
+import { Medals, type MedalView } from "@/components/game/medals";
+import { RecentXp } from "@/components/game/recent-xp";
+import { SkillLevels } from "@/components/game/skill-levels";
+import { StreakCard } from "@/components/game/streak-card";
 import { ProgressBar } from "@/components/learn/progress-bar";
+import { levelProgress, localDate, streakState } from "@/lib/game";
 import { isAdmin, requireOnboardedUser } from "@/server/auth";
-import { getCompletedLessonIds, listPublishedPaths, progressOf } from "@/server/content";
+import {
+  getCompletedLessonIds,
+  getPathTree,
+  listPublishedPaths,
+  progressOf,
+  type PathSummary,
+} from "@/server/content";
+import {
+  getGameSettings,
+  getOwnMedals,
+  getOwnSkills,
+  getOwnStats,
+  getRecentXp,
+  levelSettings,
+  settingValue,
+} from "@/server/game";
 import { signOutAction } from "@/server/actions/auth";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -17,12 +37,38 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const { profile } = await requireOnboardedUser("/dashboard");
   const params = await searchParams;
   const name = profile.display_name ?? profile.username;
-  const [paths, completed, admin] = await Promise.all([
+  const [paths, completed, admin, settings, stats, skills, medals, recent] = await Promise.all([
     listPublishedPaths(),
     getCompletedLessonIds(),
     isAdmin(),
+    getGameSettings(),
+    getOwnStats(),
+    getOwnSkills(),
+    getOwnMedals(),
+    getRecentXp(),
   ]);
-  const lessonsDone = completed.size;
+  const levels = levelSettings(settings);
+  const progress = levelProgress(stats.totalXp, levels);
+  const today = localDate(new Date(), profile.timezone);
+  const earned = new Set(medals.map((m) => m.medal));
+  const medalViews: MedalView[] = [
+    {
+      medal: "bronze",
+      earned: earned.has("bronze"),
+      requirement: `Reach level ${settingValue(settings, "medal.bronze_level", 5)}.`,
+    },
+    {
+      medal: "silver",
+      earned: earned.has("silver"),
+      requirement: `Level ${settingValue(settings, "medal.silver_level", 12)} and ${settingValue(settings, "medal.silver_projects", 1)} verified project. Projects open later.`,
+    },
+    {
+      medal: "gold",
+      earned: earned.has("gold"),
+      requirement: `Level ${settingValue(settings, "medal.gold_level", 25)} and ${settingValue(settings, "medal.gold_projects", 3)} verified projects. Projects open later.`,
+    },
+  ];
+  const next = await nextLesson(paths, completed);
 
   return (
     <>
@@ -61,25 +107,50 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </section>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          { Icon: Trophy, title: "Level", text: "Starts with your first lesson." },
-          { Icon: Flame, title: "Streak", text: "Pass a quiz or solve a problem each day." },
-          {
-            Icon: BookOpen,
-            title: "Lessons",
-            text: lessonsDone === 0 ? "None completed yet." : `${lessonsDone} completed.`,
-          },
-        ].map(({ Icon, title, text }) => (
-          <Card key={title}>
-            <CardHeader>
-              <Icon className="size-5 text-primary" aria-hidden="true" />
-              <CardTitle>{title}</CardTitle>
-              <CardDescription>{text}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <LevelCard progress={progress} />
+        <StreakCard
+          state={streakState(stats, today)}
+          freezes={stats.freezes}
+          maxFreezes={settingValue(settings, "streak.max_freezes", 2)}
+          longest={stats.longestStreak}
+        />
+        <div className="md:col-span-2 xl:col-span-1">
+          <Medals medals={medalViews} />
+        </div>
       </div>
+
+      {next ? (
+        <Link
+          href={`/learn/lesson/${next.slug}`}
+          className="group mt-4 flex items-center justify-between gap-4 rounded-xl border border-primary/30 bg-accent px-5 py-4 text-accent-foreground transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transform-none"
+        >
+          <span className="flex min-w-0 flex-col">
+            <span className="text-xs font-medium tracking-wide uppercase opacity-80">
+              Next lesson
+            </span>
+            <span className="truncate font-semibold">{next.title}</span>
+          </span>
+          <ArrowRight
+            className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
+      ) : null}
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <SkillLevels skills={skills} settings={levels} />
+        <RecentXp entries={recent} />
+      </div>
+
+      <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+        <Trophy className="size-4" aria-hidden="true" />
+        <Link href="/leaderboard" className="m-link text-primary">
+          See the leaderboard
+        </Link>
+        <span aria-hidden="true">·</span>
+        <span>{completed.size} lessons completed</span>
+      </p>
 
       <section aria-labelledby="your-paths" className="mt-10 flex flex-col gap-4">
         <h2 id="your-paths" className="text-xl font-semibold tracking-tight">
@@ -124,4 +195,17 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       </form>
     </>
   );
+}
+
+/** The first lesson not done yet, in the first path the learner has started (or the first path). */
+async function nextLesson(paths: PathSummary[], completed: Set<string>) {
+  const started = paths.find(
+    (p) =>
+      p.lessonIds.some((id) => completed.has(id)) && p.lessonIds.some((id) => !completed.has(id)),
+  );
+  const path = started ?? paths.find((p) => p.lessonIds.some((id) => !completed.has(id)));
+  if (!path) return null;
+  const tree = await getPathTree(path.slug);
+  const lessons = tree?.courses.flatMap((c) => c.modules.flatMap((m) => m.lessons)) ?? [];
+  return lessons.find((l) => !completed.has(l.id)) ?? null;
 }

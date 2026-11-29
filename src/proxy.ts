@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { readPublicEnv } from "@/lib/env";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/settings", "/onboarding", "/admin"];
+const PROTECTED_PREFIXES = ["/dashboard", "/leaderboard", "/settings", "/onboarding", "/admin"];
 
 /**
  * Runs before matching requests:

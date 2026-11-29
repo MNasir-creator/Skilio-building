@@ -6,6 +6,7 @@ import { OPTION_IDS, quizAnswersSchema } from "@/lib/validation/content";
 import { requireOnboardedUser } from "@/server/auth";
 import { consumeRateLimit } from "@/server/rate-limit";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
+import { xpFeedback } from "@/server/xp-feedback";
 
 export interface QuizResult {
   status: "idle" | "graded" | "error";
@@ -13,6 +14,8 @@ export interface QuizResult {
   passed?: boolean;
   scorePercent?: number;
   passPercent?: number;
+  /** XP earned by this attempt (first pass only). */
+  xpAwarded?: number;
   correctCount?: number;
   totalCount?: number;
   /** Per question. Correct options and explanations only when passed. */
@@ -73,6 +76,7 @@ export async function submitQuizAction(_prev: QuizResult, formData: FormData): P
 
   // Grading happens inside the database, where the answer keys are.
   const admin = createSupabaseAdminClient();
+  const xp = await xpFeedback(`quiz:${quizId}:${user.id}`);
   const { data, error } = await admin.rpc("submit_quiz_attempt", {
     p_user: user.id,
     p_quiz: quizId,
@@ -83,9 +87,12 @@ export async function submitQuizAction(_prev: QuizResult, formData: FormData): P
   const graded = gradedSchema.safeParse(data);
   if (!graded.success) return { status: "error", message: "The quiz could not be graded." };
   const g = graded.data;
+  const xpAwarded = g.passed ? await xp.after() : null;
   if (typeof lessonSlug === "string") revalidatePath(`/learn/lesson/${lessonSlug}`);
+  revalidatePath("/dashboard");
   return {
     status: "graded",
+    ...(xpAwarded ? { xpAwarded } : {}),
     passed: g.passed,
     scorePercent: g.score_percent,
     passPercent: g.pass_percent,

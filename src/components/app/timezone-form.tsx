@@ -12,10 +12,12 @@ export function TimezoneForm({
   current,
   timeZones,
   nextChange,
+  cooldownDays = 30,
 }: {
   current: string;
   timeZones: string[];
   nextChange: string | null;
+  cooldownDays?: number;
 }) {
   const [state, action] = useActionState(changeTimezoneAction, initialFormState);
   return (
@@ -27,7 +29,7 @@ export function TimezoneForm({
         hint={
           nextChange
             ? `You changed it recently. The next change is possible on ${nextChange}.`
-            : "Your streak day starts at midnight here. You can change it once every 30 days."
+            : `Your streak day starts at midnight here. You can change it once every ${cooldownDays} days.`
         }
         error={state.fields?.timezone}
       >

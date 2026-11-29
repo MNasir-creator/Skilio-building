@@ -9,11 +9,14 @@ import { grade, type Verdict } from "@/server/grading/grade";
 import { getGrader } from "@/server/grading";
 import { consumeRateLimit, RATE_LIMITS } from "@/server/rate-limit";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
+import { xpFeedback } from "@/server/xp-feedback";
 
 export interface SubmitResult {
   status: "idle" | "graded" | "error";
   message?: string;
   submissionId?: string;
+  /** XP earned by this submission (first solve only). */
+  xpAwarded?: number;
   verdict?: {
     status: SubmissionStatus;
     passed: number;
@@ -96,6 +99,7 @@ export async function submitSolutionAction(slug: string, code: string): Promise<
     ? problem.problem_grading[0]
     : problem.problem_grading;
 
+  const xp = await xpFeedback(`problem:${problem.id}:${user.id}`);
   const { data: submissionId, error: startError } = await admin.rpc("start_submission", {
     p_user: user.id,
     p_problem: problem.id,
@@ -149,12 +153,16 @@ export async function submitSolutionAction(slug: string, code: string): Promise<
   });
   if (finishError) console.error("submit: could not record verdict", finishError.message);
 
+  const xpAwarded = verdict.status === "accepted" && !finishError ? await xp.after() : null;
+
   revalidatePath(`/problems/${input.data.slug}`);
   revalidatePath("/problems");
+  revalidatePath("/dashboard");
   return {
     status: "graded",
     submissionId,
     verdict,
+    ...(xpAwarded ? { xpAwarded } : {}),
     ...(verdict.status === "internal_error"
       ? {
           message:

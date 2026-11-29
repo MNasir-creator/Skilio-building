@@ -103,6 +103,8 @@ test.describe("landing page", () => {
 test.describe("protected routes", () => {
   for (const path of [
     "/dashboard",
+    "/leaderboard",
+    "/admin/game",
     "/settings/profile",
     "/settings/privacy",
     "/admin",

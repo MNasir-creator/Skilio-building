@@ -67,6 +67,9 @@ export function QuizForm({
           <p className="font-semibold">
             {state.passed ? "Passed" : "Not passed yet"}: {state.correctCount} of {state.totalCount}{" "}
             correct ({state.scorePercent}%)
+            {state.xpAwarded ? (
+              <span className="ml-2 font-mono text-primary">+{state.xpAwarded} XP</span>
+            ) : null}
           </p>
           <p className="text-sm">
             {state.passed

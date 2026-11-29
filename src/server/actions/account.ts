@@ -140,10 +140,17 @@ export async function changeTimezoneAction(
   if (!(await settingsAllowed(user.id))) return { ...TOO_MANY, values };
 
   const admin = createSupabaseAdminClient();
+  // The cooldown is a game value (game_settings); the constant is only a fallback.
+  const { data: setting } = await admin
+    .from("game_settings")
+    .select("value")
+    .eq("key", "streak.timezone_cooldown_days")
+    .maybeSingle();
+  const cooldownDays = setting ? Number(setting.value) : TIMEZONE_CHANGE_COOLDOWN_DAYS;
   const { error } = await admin.rpc("change_timezone", {
     p_user: user.id,
     p_timezone: parsed.data,
-    p_cooldown_days: TIMEZONE_CHANGE_COOLDOWN_DAYS,
+    p_cooldown_days: cooldownDays,
   });
   if (error) {
     if (error.message.includes("timezone_change_too_soon")) {
@@ -151,7 +158,7 @@ export async function changeTimezoneAction(
       return {
         status: "error",
         fields: {
-          timezone: `You can change your time zone once every ${TIMEZONE_CHANGE_COOLDOWN_DAYS} days${
+          timezone: `You can change your time zone once every ${cooldownDays} days${
             nextDate ? `. Next change possible on ${nextDate}` : ""
           }.`,
         },

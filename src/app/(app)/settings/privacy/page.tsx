@@ -5,6 +5,7 @@ import { TimezoneForm } from "@/components/app/timezone-form";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { nextTimezoneChangeDate, supportedTimeZones } from "@/lib/timezones";
 import { requireOnboardedUser } from "@/server/auth";
+import { getGameSettings, settingValue } from "@/server/game";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 
 export const metadata: Metadata = { title: "Privacy and time zone" };
@@ -17,7 +18,9 @@ export default async function PrivacySettingsPage() {
     .select("leaderboard_visible")
     .maybeSingle<{ leaderboard_visible: boolean }>();
 
-  const nextChange = nextTimezoneChangeDate(profile.timezone_changed_at);
+  const settings = await getGameSettings();
+  const cooldownDays = settingValue(settings, "streak.timezone_cooldown_days", 30);
+  const nextChange = nextTimezoneChangeDate(profile.timezone_changed_at, new Date(), cooldownDays);
 
   return (
     <>
@@ -42,6 +45,7 @@ export default async function PrivacySettingsPage() {
             current={profile.timezone}
             timeZones={supportedTimeZones()}
             nextChange={nextChange}
+            cooldownDays={cooldownDays}
           />
         </Card>
       </div>
