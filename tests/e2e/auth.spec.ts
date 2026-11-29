@@ -201,6 +201,8 @@ test("an admin publishes a lesson; a learner finishes it and sees progress", asy
   page,
   browser,
 }) => {
+  // A long journey: two sign-ups, publishing, two quiz attempts and progress checks.
+  test.setTimeout(120_000);
   const admin = adminClient();
   // Each run gets its own draft lesson (with a quiz) so parallel runs never collide.
   const tag = uniqueName("lesson").replaceAll("_", "-");
