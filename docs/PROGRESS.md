@@ -61,8 +61,10 @@
   - Submit: graded on the server. The sandbox gets the code and test inputs only; expected outputs stay on the server, which decides pass/fail. Hidden tests show only "Hidden test N: passed/failed". Rate limits 10 per minute and 200 per day.
   - Sandbox: `E2BGrader` (production, internet off, fresh micro-VM per submission) and `DockerGrader` (CI: no network, read-only, no capabilities, unprivileged user, memory and process limits). Same runner: one child process per test with time, memory, CPU, file and process limits.
   - 5 sample problems (marked Sample): Sum of even numbers, Word counts (Python), Moving average (NumPy), Revenue by city, Monthly revenue growth (Pandas), each with 2–3 examples and 4–7 hidden tests.
-  - Tests: 28 new pgTAP tests (125 total), 21 new unit tests (grading, comparison, forged sandbox output, Run timeout/Stop, repo guards that answers never reach browser code), 30 grader tests with real Python (every reference solution passes, every starter fails, 15 attacks blocked), 4 new end-to-end flows (submit wrong → Wrong answer, correct → Accepted, history, infinite loop → Time limit; hidden tests absent from the page HTML).
+  - Tests: 29 new pgTAP tests (126 total), 21 new unit tests (grading, comparison, forged sandbox output, Run timeout/Stop, repo guards that answers never reach browser code), 30 grader tests with real Python (every reference solution passes, every starter fails, 15 attacks blocked), 4 new end-to-end flows (submit wrong → Wrong answer, correct → Accepted, history, infinite loop → Time limit; hidden tests absent from the page HTML).
   - Fixed during testing: whole numbers were compared with float tolerance, so for large inputs `7x` counted as equal to `7x + 3`. Whole numbers now must match exactly.
+  - Fixed during testing: the results panel's Expected/Your result list had invalid markup for screen readers (caught by axe in CI).
+  - CI runs #37/#38: all six jobs green, including Submit graded end to end in the Docker sandbox (wrong → Wrong answer, correct → Accepted, infinite loop → Time limit) and the 30 grader attack tests.
 
 ## Decisions log
 
