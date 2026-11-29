@@ -4,29 +4,33 @@ Status: draft v1 (2026-11-29). Owner: product owner. Maintainer: lead engineer.
 The product name lives in one place only: `src/config/site.ts` (`siteConfig.name`). Never hard-code it elsewhere.
 
 ## 1. Purpose
+
 A web platform where people learn data science and other in-demand technical skills, solve problems and projects, work in teams, join hackathons, build verified portfolios and get hired by clients.
 
 ## 2. Roles
-| Role | How obtained | Notes |
-|---|---|---|
-| Visitor | Not signed in | Sees public pages, catalog, public portfolios, certificate verify page. |
-| Learner (free) | Public sign-up | Default role. |
-| Learner (premium) | Active subscription (server-verified) | Unlocks Phase 5–6 features. |
-| Client | Public sign-up with "I want to hire" choice, 18+ only | Can search portfolios and send hire requests. |
-| Mentor / Judge | Granted by an admin only | Reviews projects, judges hackathons. |
-| Admin | Granted by an admin only (first admin by a one-time server script) | Content, users, moderation, settings. |
+
+| Role              | How obtained                                                       | Notes                                                                   |
+| ----------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Visitor           | Not signed in                                                      | Sees public pages, catalog, public portfolios, certificate verify page. |
+| Learner (free)    | Public sign-up                                                     | Default role.                                                           |
+| Learner (premium) | Active subscription (server-verified)                              | Unlocks Phase 5–6 features.                                             |
+| Client            | Public sign-up with "I want to hire" choice, 18+ only              | Can search portfolios and send hire requests.                           |
+| Mentor / Judge    | Granted by an admin only                                           | Reviews projects, judges hackathons.                                    |
+| Admin             | Granted by an admin only (first admin by a one-time server script) | Content, users, moderation, settings.                                   |
 
 Rule: public sign-up must never grant mentor, judge or admin. Roles are stored in a table that only trusted server code can write.
 
 ## 3. Decisions made (2026-11-29)
-| Topic | Decision |
-|---|---|
-| Payment provider | Decide later. Build a `PaymentProvider` interface plus a mock provider. Pick a real one before Phase 5. |
+
+| Topic                  | Decision                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Payment provider       | Decide later. Build a `PaymentProvider` interface plus a mock provider. Pick a real one before Phase 5.                                                                        |
 | Server grading sandbox | **Self-hosted Piston** (open source, MIT) behind a `Grader` interface. The public emkc.org Piston API is closed to commercial projects as of 15 Feb 2026, so we cannot use it. |
-| AI tutor provider | Provider-neutral `AiProvider` adapter plus a mock. Model name in an environment variable. Choose the provider in Phase 5. |
-| Minimum age | 13+ to sign up. Portfolio listing in client search, receiving hire requests and the client role require 18+. |
+| AI tutor provider      | Provider-neutral `AiProvider` adapter plus a mock. Model name in an environment variable. Choose the provider in Phase 5.                                                      |
+| Minimum age            | 13+ to sign up. Portfolio listing in client search, receiving hire requests and the client role require 18+.                                                                   |
 
 ## 4. Age rules
+
 - Date of birth is collected at sign-up (also after Google sign-in, before onboarding ends) and stored in a private table.
 - Under 13: sign-up refused. The date of birth is not stored.
 - 13–17 ("minor"): can learn, practise, join teams and hackathons. Cannot be a client. Cannot appear in client search. Cannot receive hire requests. Their public portfolio is off and cannot be turned on.
@@ -36,6 +40,7 @@ Rule: public sign-up must never grant mentor, judge or admin. Roles are stored i
 ## 5. Features in build order
 
 ### Phase 1 — Learn and practice (MVP)
+
 - Sign-up and sign-in with email (with verification) and Google.
 - Profiles: username, display name, avatar, bio, time zone, visibility settings. Private by default.
 - Learning paths: Python, then NumPy, then Pandas. Structure: path > course > module > lesson.
@@ -48,6 +53,7 @@ Rule: public sign-up must never grant mentor, judge or admin. Roles are stored i
 - Admin content manager: create, edit, publish and unpublish paths, courses, modules, lessons, quizzes, problems and tests. Edit game settings.
 
 ### Phase 2 — Projects and teams
+
 - Guided projects (step-by-step) and real-world projects (open brief).
 - Human review by mentors using a rubric. A passed review makes the project "verified".
 - Teams: create, invite (by username or link), accept or decline, team roles (owner, maintainer, member), leave, remove.
@@ -57,6 +63,7 @@ Rule: public sign-up must never grant mentor, judge or admin. Roles are stored i
 - Contribution history: members log contributions, the team owner or maintainer accepts them. Accepted contributions count toward team XP rules.
 
 ### Phase 3 — Hackathons
+
 - Admin creates a hackathon: schedule (registration open/close, start, submission deadline, judging end, results), rules, rubric, team size limits.
 - Registration (individual or team), team entries.
 - Deadlines enforced by the server using server time (never client time).
@@ -65,6 +72,7 @@ Rule: public sign-up must never grant mentor, judge or admin. Roles are stored i
 - Results published by an admin after judging ends. 1st, 2nd and 3rd place get Gold, Silver and Bronze event medals.
 
 ### Phase 4 — Portfolios and hiring
+
 - Opt-in public portfolio (18+ only) at `/u/[username]`.
 - Verified work (mentor-reviewed projects, hackathon results, certificates) is shown in a separate section from practice work.
 - Client search by skill and skill level. Only opted-in adult portfolios are shown.
@@ -74,29 +82,33 @@ Rule: public sign-up must never grant mentor, judge or admin. Roles are stored i
 - No payments between clients and learners on the platform.
 
 ### Phase 5 — Premium
+
 - Subscriptions through the `PaymentProvider` interface. Webhook signatures are verified. Repeated events are handled safely (idempotent).
 - Premium access is checked on the server for every premium feature.
 - AI Tutor Plus: server-side calls, per-user usage limits, a monthly spending cap. Hints first, full answer only after hints. Disabled for hackathon and ranked tasks. Never receives hidden tests, reference solutions or other users' data.
 - Verifiable certificates: unique code, public verify page `/verify/[code]`, admin revoke (verify page then shows "revoked").
 
 ### Phase 6 — Business leads (premium)
+
 - Listings reviewed by an admin. Each listing records: source, permission (lawful) basis, date checked, expiry date.
 - Search and filters. Per-user view limits. Access log of every view.
 - Public removal request form (no login needed). Admin processes requests within a set time.
 - No scraping of websites. No import of personal contact data without a recorded lawful basis. Expired listings are hidden automatically.
 
 ## 6. Game rules
+
 All values are stored in the `game_settings` table and read by server code. The numbers below are the starting values.
 
 ### 6.1 XP (awarded once per item per user)
-| Event | XP |
-|---|---|
-| Lesson completed | 10 |
-| Quiz passed | 20 |
-| Problem solved — easy / medium / hard | 30 / 60 / 120 |
-| Guided project completed (reviewed) | 200 |
-| Real-world problem/project reviewed and passed | 400 |
-| Every 7th streak day (7, 14, 21 …) | 20 |
+
+| Event                                          | XP            |
+| ---------------------------------------------- | ------------- |
+| Lesson completed                               | 10            |
+| Quiz passed                                    | 20            |
+| Problem solved — easy / medium / hard          | 30 / 60 / 120 |
+| Guided project completed (reviewed)            | 200           |
+| Real-world problem/project reviewed and passed | 400           |
+| Every 7th streak day (7, 14, 21 …)             | 20            |
 
 - Every award is a row in the append-only `xp_ledger` with a unique idempotency key. All totals can be rebuilt from the ledger.
 - Points = floor(total XP / 10).
@@ -104,26 +116,30 @@ All values are stored in the `game_settings` table and read by server code. The 
 - A user's level = the largest L where 5 × L × (L − 1) ≤ points.
 
 ### 6.2 Medals (per user)
-| Medal | Requirement |
-|---|---|
-| Bronze | Level 5 |
-| Silver | Level 12 and 1 verified project |
-| Gold | Level 25 and 3 verified projects |
+
+| Medal  | Requirement                      |
+| ------ | -------------------------------- |
+| Bronze | Level 5                          |
+| Silver | Level 12 and 1 verified project  |
+| Gold   | Level 25 and 3 verified projects |
 
 ### 6.3 Streaks
+
 - A day counts once the user passes a quiz or solves a problem for the first time on that day, using the user's saved time zone.
 - Time zone changes are limited: at most one change every 30 days (configurable). A change never creates a local date earlier than or equal to a day already counted.
 - Freezes: earn 1 freeze for every 7 streak days. Hold at most 2. A freeze is applied automatically to a single missed day so the streak continues.
 
 ### 6.4 Skills
+
 - Each activity has skill tags and exactly one primary skill. The primary skill receives the activity's XP (in addition to the user's total).
 - Skill levels use the same formula: skill points = floor(skill XP / 10), same level curve.
 
 ### 6.5 Teams
-| Event | Team XP |
-|---|---|
-| Completed team project | 500 |
-| Valid hackathon submission | 300 |
+
+| Event                      | Team XP |
+| -------------------------- | ------- |
+| Completed team project     | 500     |
+| Valid hackathon submission | 300     |
 
 - Team XP needs accepted contributions from at least 2 members on that item.
 - Team tiers by total team XP: Bronze 1,000; Silver 5,000; Gold 15,000.
@@ -131,9 +147,11 @@ All values are stored in the `game_settings` table and read by server code. The 
 - Chat messages earn nothing.
 
 ## 7. Stack
+
 Next.js (App Router), TypeScript (strict), Tailwind CSS, shadcn/ui, Supabase (Postgres, Auth, Storage, Realtime), Zod, Monaco editor, Pyodide in a Web Worker, self-hosted Piston for server grading, Vitest, Playwright, GitHub Actions, Vercel. Use current stable versions. Check the official docs at setup time instead of relying on memory.
 
 ## 8. Security rules (never break these)
+
 1. Row Level Security on every table. Automated tests prove users cannot read or change other users' private data.
 2. Only trusted server code writes XP, medals, scores, roles, certificates and subscription status.
 3. XP goes into an append-only ledger with a unique idempotency key. Totals are rebuildable from it.
@@ -147,12 +165,14 @@ Next.js (App Router), TypeScript (strict), Tailwind CSS, shadcn/ui, Supabase (Po
 11. The payment provider sits behind one interface so it can be replaced.
 
 ## 9. Design
+
 - Clean, modern, mobile-first. Light and dark mode.
 - Accessible: full keyboard use, visible focus, labels on every input, WCAG 2.2 AA contrast.
 - Every data view has loading, empty and error states.
 - Never show invented user counts, testimonials or leads as real. Sample data is clearly labelled "Sample".
 
 ## 10. Working rules
+
 - One phase at a time. Plan first, wait for approval.
 - Small changes. Database changes only through migrations in `supabase/migrations`.
 - Tests with each feature. Run lint, type check, tests and build and show the results.

@@ -3,6 +3,7 @@
 Each phase starts with a written plan that the product owner approves. Each phase ends with lint, type check, tests and build all passing, an updated [PROGRESS.md](./PROGRESS.md) and manual test steps.
 
 ## Phase 0 — Foundation (no product features)
+
 - Next.js + TypeScript strict + Tailwind + shadcn/ui scaffold, `src/config/site.ts`.
 - Supabase local setup, first migration (extensions, `audit_log`, `rate_limits`), RLS-on check.
 - Vitest, Playwright, ESLint, Prettier, GitHub Actions CI, `.env.example`, secret scanning.
@@ -11,7 +12,9 @@ Each phase starts with a written plan that the product owner approves. Each phas
 **Acceptance:** CI is green on a fresh clone. `.env.example` has every variable with empty values. A CI step fails if any table lacks RLS. No secrets in the repo.
 
 ## Phase 1 — Learn and practice (MVP)
+
 Built in small milestones, each merged separately:
+
 1. **Auth and profiles:** email (verified) + Google, onboarding (13+ check, username, time zone, learner/client with 18+ check), profile and privacy settings, roles table.
 2. **Content model and admin manager:** paths/courses/modules/lessons, quizzes, problems, sample and hidden tests, skill tags, publish workflow, labelled sample content (Python → NumPy → Pandas).
 3. **Lessons and quizzes:** sanitized Markdown rendering, server-graded quizzes.
@@ -22,6 +25,7 @@ Built in small milestones, each merged separately:
 8. **Account data:** export (JSON) and delete.
 
 **Acceptance:**
+
 - A new user can sign up (email or Google), finish onboarding, complete a lesson, pass a quiz, Run code in the browser and Submit a solution that is graded on the server.
 - Under-13 sign-up is refused. Under-18 cannot choose client.
 - XP values match `game_settings`. Repeating an action never gives XP twice (tested). `rebuild_user_stats` gives the same totals as incremental updates (tested).
@@ -33,18 +37,23 @@ Built in small milestones, each merged separately:
 - Pages work by keyboard, in light and dark mode, on mobile width, with loading/empty/error states.
 
 ## Phase 2 — Projects and teams
+
 **Acceptance:** guided and real-world projects can be submitted and reviewed by a mentor with a rubric; a passed review marks the project verified and awards XP once; teams with invites and roles work; task board and Realtime chat work for members only (RLS tested); GitHub links are validated URLs; contributions can be accepted by owner/maintainer; team XP is awarded only when ≥2 members have accepted contributions; team tiers computed from team XP; chat earns nothing.
 
 ## Phase 3 — Hackathons
+
 **Acceptance:** admin can schedule events; registration and submission are refused by the server outside their windows (tested with fixed clocks); judges can score only assigned entries without a conflict (tested); results can be published only after judging ends; top 3 receive event medals once; valid submissions earn team XP once.
 
 ## Phase 4 — Portfolios and hiring
+
 **Acceptance:** portfolios are off by default and only adults can enable them; verified work is shown separately from practice; client search shows only opted-in adults; email/phone are never returned by any API until the learner accepts that request (tested); block stops requests both ways; reports reach the admin queue; no payment features between users.
 
 ## Phase 5 — Premium
+
 Needs a decision first: payment provider and AI provider (both paid services).
 **Acceptance:** subscriptions via `PaymentProvider`; webhook signature checked; replaying a webhook changes nothing (tested); premium checks happen on the server; AI tutor gives hints before full answers, is blocked on hackathon/ranked tasks, respects per-user limits and the monthly cap (tested with the mock provider), and its prompts never contain hidden tests or other users' data (tested); certificates have a public verify page and can be revoked.
 
 ## Phase 6 — Business leads (premium)
+
 Needs a legal review of the data rules before building.
 **Acceptance:** only admin-approved listings with source, permission basis, checked date and expiry are visible; expired ones are hidden; view limits enforced on the server; every view is logged; the public removal form works without login and is rate-limited; no scraping or bulk import code exists.
