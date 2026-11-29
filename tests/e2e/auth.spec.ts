@@ -339,7 +339,7 @@ test("an admin publishes a lesson; a learner finishes it and sees progress", asy
   // Progress shows on the path page and the dashboard.
   await learner.goto("/learn/python");
   await expect(learner.getByText(/^1\/\d+ lessons$/).first()).toBeVisible();
-  await expect(learner.getByRole("img", { name: "Completed" })).toHaveCount(1);
+  await expect(learner.getByRole("img", { name: "Completed", exact: true })).toHaveCount(1);
   await learner.goto("/dashboard");
   await expect(learner.getByText(/^1\/\d+ lessons$/).first()).toBeVisible();
   await learnerContext.close();
