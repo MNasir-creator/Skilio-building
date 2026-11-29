@@ -50,6 +50,18 @@ export async function proxy(request: NextRequest) {
     url.search = `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(url);
   }
+
+  // The admin area answers a real 404 to everyone who is not an admin, before
+  // any page HTML is sent. (The admin page checks again on the server.)
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const { data: admin } = await supabase.rpc("has_role", { p_role: "admin" });
+    if (admin !== true) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/_admin-not-found";
+      url.search = "";
+      return NextResponse.rewrite(url, { status: 404 });
+    }
+  }
   return response;
 }
 

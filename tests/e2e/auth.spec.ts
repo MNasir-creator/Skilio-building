@@ -90,7 +90,7 @@ test("sign up, onboard, edit profile, privacy and time zone, sign out", async ({
 
   // Profile
   await page.goto("/settings/profile");
-  await expect(page.getByText(`@${username}`).first()).toBeVisible();
+  await expect(page.locator("dd", { hasText: `@${username}` })).toBeVisible();
   await page.getByLabel("Display name").fill("Test Person");
   await page.getByLabel("About you").fill("Learning Pandas.");
   await page.getByRole("button", { name: "Save profile" }).click();
@@ -139,7 +139,11 @@ test("under-13s are refused and their account is removed", async ({ page }) => {
   await signUp(page, `${username}@example.test`);
   await onboard(page, { username, age: 12 });
   await expect(page).toHaveURL(/\/sign-up\?blocked=age/);
-  await expect(page.getByText(/You need to be 13 or older/)).toBeVisible();
+  await expect(
+    page.getByText(
+      "You need to be 13 or older to use this site. We did not keep any of your details.",
+    ),
+  ).toBeVisible();
   const { data } = await adminClient().from("profiles").select("id").eq("username", username);
   expect(data).toEqual([]);
 });

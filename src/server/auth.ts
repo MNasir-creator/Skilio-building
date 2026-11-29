@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { readPublicEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/server/supabase/server";
@@ -28,6 +29,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   // Always read the request first, so pages that check the session are never
   // prerendered as static HTML (even when Supabase is not configured).
   await cookies();
+  // Supabase's session code reads the clock; mark this as request-time work.
+  await connection();
   if (!readPublicEnv().ok) return null;
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getClaims();
