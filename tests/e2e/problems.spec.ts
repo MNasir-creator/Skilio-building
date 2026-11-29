@@ -116,9 +116,11 @@ test("correct code is accepted, wrong code fails, and both appear in history", a
   await expectAccessible(page);
 
   await page.getByRole("tab", { name: /Submissions \(2\)/ }).click();
-  const history = page.getByRole("tabpanel");
-  await expect(history.getByText("Accepted")).toBeVisible();
-  await expect(history.getByText("Wrong answer")).toBeVisible();
+  // One row per submission (the row summary, not the per-test badges inside it).
+  const rows = page.getByRole("tabpanel").locator("summary");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0).getByText("Accepted")).toBeVisible();
+  await expect(rows.nth(1).getByText("Wrong answer")).toBeVisible();
 
   await page.goto("/problems");
   await expect(
