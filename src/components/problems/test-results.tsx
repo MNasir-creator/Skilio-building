@@ -1,11 +1,20 @@
 import { Lock } from "lucide-react";
 import { VerdictBadge } from "@/components/problems/status-badge";
+import { cn } from "@/lib/utils";
 import { formatValue, type JsonValue } from "@/lib/grading/values";
 import type { PublicTestResult } from "@/lib/grading/verdict";
 
-function Value({ label, value }: { label: string; value: JsonValue | undefined }) {
+function Value({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: JsonValue | undefined;
+  className?: string;
+}) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="overflow-x-auto rounded-md bg-muted px-3 py-2 font-mono text-xs whitespace-pre">
         {value === undefined ? "—" : formatValue(value)}
@@ -32,12 +41,11 @@ export function SampleResult({ r }: { r: SampleView }) {
         <span className="text-sm font-medium">Example {r.n}</span>
         <VerdictBadge status={r.status} />
       </div>
-      <dl className="grid gap-3">
-        <Value label="Input" value={r.args} />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Value label="Expected" value={r.expected} />
-          <Value label="Your result" value={r.actual} />
-        </div>
+      {/* Each label/value pair is one <div> directly inside <dl>, as HTML requires. */}
+      <dl className="grid gap-3 sm:grid-cols-2">
+        <Value label="Input" value={r.args} className="sm:col-span-2" />
+        <Value label="Expected" value={r.expected} />
+        <Value label="Your result" value={r.actual} />
       </dl>
       {r.error ? (
         <pre className="overflow-x-auto rounded-md bg-destructive/10 px-3 py-2 font-mono text-xs whitespace-pre-wrap text-destructive">

@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(28);
+select plan(29);
 
 -- Fixtures ----------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -33,7 +33,10 @@ select throws_ok($$ insert into public.problems (slug, title, function_name) val
 set local role anon;
 select ok(exists(select 1 from public.problems where slug = 'pub-problem'), 'anon can read a published problem');
 select is_empty($$ select 1 from public.problems where slug = 'draft-problem' $$, 'anon cannot read a draft problem');
-select is((select count(*)::int from public.problem_sample_tests), 1, 'anon sees sample tests of published problems only');
+select is((select count(*)::int from public.problem_sample_tests
+  where problem_id = 'a1000000-0000-4000-8000-000000000001'), 1, 'anon sees the sample tests of a published problem');
+select is_empty($$ select 1 from public.problem_sample_tests
+  where problem_id = 'a1000000-0000-4000-8000-000000000002' $$, 'anon cannot see sample tests of a draft problem');
 select throws_ok($$ select * from public.problem_hidden_tests $$, '42501', null, 'anon cannot read hidden tests');
 select throws_ok($$ select * from public.problem_grading $$, '42501', null, 'anon cannot read reference solutions');
 select throws_ok($$ select * from public.submissions $$, '42501', null, 'anon cannot read submissions');
