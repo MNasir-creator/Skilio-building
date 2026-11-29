@@ -45,3 +45,34 @@ describe("repository guards", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("grading secrets stay on the server", () => {
+  const files = walk(join(root, "src")).filter((f) => /\.(ts|tsx)$/.test(f));
+
+  it("hidden tests and reference solutions are only read inside src/server", () => {
+    const offenders = files
+      .filter((f) =>
+        /problem_hidden_tests|problem_grading|reference_solution/.test(readFileSync(f, "utf8")),
+      )
+      .map((f) => relative(root, f))
+      .filter((f) => !f.startsWith(join("src", "server")));
+    expect(offenders).toEqual([]);
+  });
+
+  it("client components import nothing from src/server except server actions", () => {
+    const offenders = files
+      .filter((f) => readFileSync(f, "utf8").startsWith('"use client"'))
+      .filter((f) =>
+        /^import (?!type )[^;]*"@\/server\/(?!actions\/)/m.test(readFileSync(f, "utf8")),
+      )
+      .map((f) => relative(root, f));
+    expect(offenders).toEqual([]);
+  });
+
+  it("problem content (with answers) is never imported by app code", () => {
+    const offenders = files
+      .filter((f) => /content\/problems|scripts\/problems/.test(readFileSync(f, "utf8")))
+      .map((f) => relative(root, f));
+    expect(offenders).toEqual([]);
+  });
+});

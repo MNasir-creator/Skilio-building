@@ -20,13 +20,17 @@
     "db:lint": "supabase db lint --level warning",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
     "test:integration": "vitest run --config vitest.integration.config.mts",
-    "content:build": "node scripts/build-tutorial-seed.mjs"
+    "content:build": "node scripts/build-tutorial-seed.mjs && node scripts/build-problem-seed.mjs && node scripts/build-grader-files.mjs",
+    "test:grader": "vitest run --config vitest.grader.config.mts",
+    "grader:image": "docker build -t skilio-grader grader"
   },
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "e2b": "^2.66.0",
     "lucide-react": "^1.84.0",
     "next": "16.4.6",
     "radix-ui": "^1.8.1",
