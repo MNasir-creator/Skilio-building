@@ -20,6 +20,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function expectAccessible(page: Page) {
+  // Next.js streams the <title> in; wait for it after a refresh before scanning.
+  await expect(page).toHaveTitle(/\S/);
   const [scrollWidth, innerWidth] = await page.evaluate(() => [
     document.documentElement.scrollWidth,
     window.innerWidth,

@@ -19,6 +19,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function expectAccessible(page: Page) {
+  // Next.js streams the <title> in; wait for it after a refresh before scanning.
+  await expect(page).toHaveTitle(/\S/);
   const [scrollWidth, innerWidth] = await page.evaluate(() => [
     document.documentElement.scrollWidth,
     window.innerWidth,
@@ -43,7 +45,7 @@ async function newLearner(page: Page) {
   const dob = new Date();
   dob.setUTCFullYear(dob.getUTCFullYear() - 25);
   await page.getByLabel("Date of birth").fill(dob.toISOString().slice(0, 10));
-  await page.getByLabel("Time zone").selectOption("Asia/Kolkata");
+  await page.getByLabel("Time zone").selectOption("Asia/Tokyo");
   await page.getByRole("button", { name: "Finish setting up" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
   return username;
