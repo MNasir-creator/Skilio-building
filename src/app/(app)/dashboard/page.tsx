@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Flame, Trophy } from "lucide-react";
+import { BookOpen, Flame, ShieldCheck, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { FormMessage } from "@/components/forms/form-message";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressBar } from "@/components/learn/progress-bar";
-import { requireOnboardedUser } from "@/server/auth";
+import { isAdmin, requireOnboardedUser } from "@/server/auth";
 import { getCompletedLessonIds, listPublishedPaths, progressOf } from "@/server/content";
 import { signOutAction } from "@/server/actions/auth";
 
@@ -17,7 +17,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const { profile } = await requireOnboardedUser("/dashboard");
   const params = await searchParams;
   const name = profile.display_name ?? profile.username;
-  const [paths, completed] = await Promise.all([listPublishedPaths(), getCompletedLessonIds()]);
+  const [paths, completed, admin] = await Promise.all([
+    listPublishedPaths(),
+    getCompletedLessonIds(),
+    isAdmin(),
+  ]);
   const lessonsDone = completed.size;
 
   return (
@@ -30,6 +34,31 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <div className="mb-6">
           <FormMessage state={{ status: "success", message: "Your password was changed." }} />
         </div>
+      ) : null}
+
+      {admin ? (
+        <section
+          aria-labelledby="admin-tools"
+          className="mb-6 flex flex-col gap-3 rounded-xl border border-primary/40 bg-accent p-5 text-accent-foreground sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="size-5 shrink-0" aria-hidden="true" />
+            <div>
+              <h2 id="admin-tools" className="font-semibold">
+                Admin tools
+              </h2>
+              <p className="text-sm">You are an admin. Manage lessons, courses and staff roles.</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <Link href="/admin/content">Open content</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/admin">Users and roles</Link>
+            </Button>
+          </div>
+        </section>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">

@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 export function AppNav({ items }: { items: { href: string; label: string; exact?: boolean }[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Account" className="-mx-1 overflow-x-auto">
-      <ul className="flex gap-1 md:flex-col">
+    <nav aria-label="Account">
+      <ul className="flex flex-wrap gap-1 md:flex-col md:flex-nowrap">
         {items.map((item) => {
           const active =
             pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`));

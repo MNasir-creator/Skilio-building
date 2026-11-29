@@ -194,6 +194,12 @@ test("an admin can grant a role, and it is audited", async ({ page, browser }) =
     .single();
   await admin.from("user_roles").insert({ user_id: profile!.id, role: "admin" });
 
+  // Admins get visible shortcuts on the dashboard (no hidden menu items on phones).
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: "Admin tools" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open content" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Content", exact: true })).toBeInViewport();
+
   await page.goto("/admin");
   await expect(page.getByRole("heading", { name: "Admin", level: 1 })).toBeVisible();
   await page.getByLabel("Search by username").fill(target.username);
