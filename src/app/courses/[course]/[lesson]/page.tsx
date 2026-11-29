@@ -52,8 +52,8 @@ export default async function CoursePage({ params }: PageProps<"/courses/[course
   return (
     <div className={`accent-${accent}`}>
       <CourseTabs active={tutorial.slug} />
-      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[16rem_1fr] lg:py-10">
-        <aside>
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:py-10">
+        <aside className="min-w-0">
           <CourseSidebar tutorial={tutorial} activeSlug={lesson.slug} completed={completed} />
         </aside>
 

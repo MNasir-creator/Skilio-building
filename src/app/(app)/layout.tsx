@@ -23,8 +23,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-4 py-8 sm:px-6 md:grid-cols-[13rem_1fr] md:py-12">
-      <aside className="flex flex-col gap-4 md:sticky md:top-20 md:self-start">
+    <div className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-8 px-4 py-8 sm:px-6 md:grid-cols-[13rem_minmax(0,1fr)] md:py-12">
+      <aside className="flex min-w-0 flex-col gap-4 md:sticky md:top-20 md:self-start">
         <div className="hidden px-3 md:block">
           <p className="truncate font-medium">{profile.display_name ?? profile.username}</p>
           <p className="truncate text-sm text-muted-foreground">@{profile.username}</p>

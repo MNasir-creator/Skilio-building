@@ -161,3 +161,16 @@ test("the courses page lists the four courses", async ({ page }) => {
     await expect(tabs.getByRole("link", { name, exact: true })).toBeVisible();
   }
 });
+
+test.describe("no sideways scrolling on any width", () => {
+  for (const path of ["/", "/courses", "/learn", "/sign-in", "/sign-up", "/styleguide"]) {
+    test(`${path} fits the screen`, async ({ page }) => {
+      await page.goto(path);
+      const [scrollWidth, innerWidth] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        window.innerWidth,
+      ]);
+      expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+    });
+  }
+});

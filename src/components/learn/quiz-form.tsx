@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { startTransition, useActionState, useState } from "react";
+import { CheckCircle2, LoaderCircle, XCircle } from "lucide-react";
 import { InlineCode } from "@/components/content/inline-code";
-import { SubmitButton } from "@/components/forms/submit-button";
+import { Button } from "@/components/ui/button";
 import { submitQuizAction, type QuizResult } from "@/server/actions/learn";
 import type { QuizQuestion } from "@/server/content";
 import { cn } from "@/lib/utils";
@@ -24,11 +24,33 @@ export function QuizForm({
   questions: QuizQuestion[];
   alreadyPassed: boolean;
 }) {
-  const [state, action] = useActionState(submitQuizAction, initial);
+  const [state, dispatch, pending] = useActionState(submitQuizAction, initial);
+  // Controlled inputs: React resets uncontrolled form fields after an action,
+  // which would wipe the learner's answers between attempts.
+  const [selected, setSelected] = useState<Record<string, string[]>>({});
+  const toggle = (questionId: string, optionId: string, multiple: boolean) =>
+    setSelected((prev) => {
+      const current = prev[questionId] ?? [];
+      if (!multiple) return { ...prev, [questionId]: [optionId] };
+      return {
+        ...prev,
+        [questionId]: current.includes(optionId)
+          ? current.filter((id) => id !== optionId)
+          : [...current, optionId],
+      };
+    });
   const byQuestion = new Map(state.results?.map((r) => [r.questionId, r]) ?? []);
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form
+      className="flex flex-col gap-6"
+      onSubmit={(event) => {
+        // Submit manually: a form `action` makes React reset the answers afterwards.
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => dispatch(data));
+      }}
+    >
       <input type="hidden" name="quizId" value={quizId} />
       <input type="hidden" name="lessonSlug" value={lessonSlug} />
 
@@ -117,6 +139,8 @@ export function QuizForm({
                           type={inputType}
                           name={`q:${q.id}`}
                           value={o.id}
+                          checked={(selected[q.id] ?? []).includes(o.id)}
+                          onChange={() => toggle(q.id, o.id, q.kind === "multiple")}
                           className="size-4 accent-[var(--primary)]"
                         />
                         <span className="font-mono">{o.text}</span>
@@ -139,9 +163,18 @@ export function QuizForm({
       </ol>
 
       <div>
-        <SubmitButton size="lg" pendingLabel="Checking…">
-          {state.status === "graded" ? "Submit again" : "Check my answers"}
-        </SubmitButton>
+        <Button type="submit" size="lg" disabled={pending} aria-disabled={pending}>
+          {pending ? (
+            <>
+              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+              Checking…
+            </>
+          ) : state.status === "graded" ? (
+            "Submit again"
+          ) : (
+            "Check my answers"
+          )}
+        </Button>
       </div>
     </form>
   );

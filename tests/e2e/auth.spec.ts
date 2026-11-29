@@ -70,7 +70,16 @@ async function newUser(page: Page, prefix = "user") {
   return { username, email };
 }
 
+async function expectFitsScreen(page: Page) {
+  const [scrollWidth, innerWidth] = await page.evaluate(() => [
+    document.documentElement.scrollWidth,
+    window.innerWidth,
+  ]);
+  expect(scrollWidth, `${page.url()} is wider than the screen`).toBeLessThanOrEqual(innerWidth);
+}
+
 async function expectNoA11yViolations(page: Page) {
+  await expectFitsScreen(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
