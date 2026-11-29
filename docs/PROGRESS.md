@@ -41,6 +41,14 @@
   - Home page: original "skill map" illustration in the hero (no stock photo: the skill's library had nothing relevant and photo sites are unreachable from the build container).
   - Tests: 30 new pgTAP tests (97 total), 2 new API-level tests, 2 new end-to-end flows (admin publishes → learner fails, passes, completes, sees progress; drafts return 404), answer-leak check on the lesson HTML.
 
+- 2026-11-29 — Courses section (tutorial reference layout)
+  - `/courses`: cards for Python, NumPy, Pandas and C++. `/courses/<course>/<page>`: course tabs, sidebar table of contents with completion ticks, Previous/Next at top and bottom, labelled example boxes with Copy buttons, "Test yourself" quiz (server-graded, answers hidden until submission), Mark as complete, per-course progress.
+  - 41 original pages written as Markdown in `content/tutorials/` (Python 13, NumPy 8, Pandas 9, C++ 11), each with a 2–3 question quiz. Validated by `scripts/tutorials.mjs`; `npm run content:build` generates `supabase/seeds/tutorials.sql` and the app bundle `src/generated/tutorial-content.json`.
+  - Pages are published and marked **Sample** (AI-written, please review). Admin can hide a whole course with "Unpublish all lessons".
+  - Admin: "Import courses from content files" adds missing pages to the database without overwriting edits.
+  - Dev project: NumPy loaded; Python, Pandas and C++ are loaded with the Import button (needs an admin account).
+  - Fixed: lesson editor header covered the Publish button on phones.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
@@ -60,12 +68,15 @@
 | 2026-11-29 | Lesson slugs are unique site-wide; lessons live at `/learn/lesson/<slug>`.                                      |
 | 2026-11-29 | Sample content is seed data (not a migration), so a future production database starts empty.                    |
 | 2026-11-29 | Lesson catalogue is public (signed-out visitors can read published lessons); quizzes and progress need sign-in. |
+| 2026-11-29 | Courses section reuses the lesson/quiz/progress system: a tutorial is a course, a chapter is a module.          |
+| 2026-11-29 | Tutorial pages are authored as Markdown files in the repo; the database is the source of truth after import.    |
 
 ## Mocked or unfinished
 
 - Not built yet: code editor and coding problems (Run/Submit), XP, levels, streaks and leaderboard (next milestones).
 - Content editor gaps: renaming or reordering paths, courses and modules, moving lessons, and deleting content are not in the UI yet (only by SQL). Lessons cannot be deleted from the UI on purpose for now.
 - Completing a lesson awards no XP yet (XP ledger arrives with gamification).
+- Courses: no "Try it yourself" runner yet (Python runs in the browser with Pyodide in the code-editor milestone; C++ needs server-side compiling in the grading sandbox). Examples show expected output instead.
 - Password-reset and email-confirmation links are not covered by automated tests (they need an inbox). Test them by hand (below).
 - Google sign-in is not covered by automated tests (needs real Google credentials). Test by hand after SETUP.md Part E.
 - Not built yet: changing date of birth (column `dob_change_count` exists), changing username, changing account type, avatar upload, data export and account deletion (planned milestone 8).
