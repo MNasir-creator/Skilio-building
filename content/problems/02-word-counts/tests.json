@@ -1,0 +1,87 @@
+{
+ "samples": [
+  {
+   "args": [
+    "The cat saw the dog."
+   ],
+   "expected": {
+    "the": 2,
+    "cat": 1,
+    "saw": 1,
+    "dog": 1
+   }
+  },
+  {
+   "args": [
+    "Hello, hello!"
+   ],
+   "expected": {
+    "hello": 2
+   }
+  },
+  {
+   "args": [
+    "123 ..."
+   ],
+   "expected": {}
+  }
+ ],
+ "hidden": [
+  {
+   "args": [
+    "It's a test; it IS."
+   ],
+   "expected": {
+    "it": 2,
+    "s": 1,
+    "a": 1,
+    "test": 1,
+    "is": 1
+   }
+  },
+  {
+   "args": [
+    "one\ntwo\tthree two"
+   ],
+   "expected": {
+    "one": 1,
+    "two": 2,
+    "three": 1
+   }
+  },
+  {
+   "args": [
+    "Data-science 101: data, DATA, data!"
+   ],
+   "expected": {
+    "data": 4,
+    "science": 1
+   }
+  },
+  {
+   "args": [
+    ""
+   ],
+   "expected": {}
+  },
+  {
+   "args": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b"
+   ],
+   "expected": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": 1,
+    "b": 1
+   }
+  },
+  {
+   "args": [
+    "Rock and ROLL and rock"
+   ],
+   "expected": {
+    "rock": 2,
+    "and": 2,
+    "roll": 1
+   }
+  }
+ ]
+}

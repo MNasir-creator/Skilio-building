@@ -1,0 +1,1 @@
+{ "title": "Moving average", "summary": "Smooth a series of numbers with NumPy.", "topic": "NumPy", "difficulty": "medium", "function": "moving_average", "time_limit_ms": 3000, "memory_mb": 512, "compare": { "float_tolerance": 1e-6 } }
