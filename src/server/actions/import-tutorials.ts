@@ -73,6 +73,25 @@ export async function importTutorialsAction(): Promise<FormState> {
         courseId = data.id as string;
       }
 
+      // The course's primary skill receives its XP. Kept if an admin already set one.
+      const { data: skill } = await db
+        .from("skills")
+        .select("id")
+        .eq("slug", c.skill)
+        .maybeSingle();
+      if (skill) {
+        const { error: skillError } = await db.from("activity_skills").upsert(
+          {
+            activity_type: "course",
+            activity_id: courseId,
+            skill_id: skill.id,
+            is_primary: true,
+          },
+          { onConflict: "activity_type,activity_id,skill_id", ignoreDuplicates: true },
+        );
+        if (skillError) throw skillError;
+      }
+
       const { error: modError } = await db.from("modules").upsert(
         c.modules.map((m) => ({
           id: m.id,

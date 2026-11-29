@@ -63,6 +63,10 @@ export function loadProblems(dir = PROBLEMS_DIR) {
       title: meta.title.trim(),
       summary: meta.summary.trim(),
       topic: String(meta.topic ?? "Python"),
+      skill:
+        { numpy: "numpy", pandas: "pandas", "c++": "cpp" }[
+          String(meta.topic ?? "").toLowerCase()
+        ] ?? "python",
       difficulty: meta.difficulty,
       functionName: meta.function,
       timeLimitMs: meta.time_limit_ms,

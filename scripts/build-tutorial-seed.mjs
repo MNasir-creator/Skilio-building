@@ -30,6 +30,10 @@ for (const c of courses) {
   out.push(
     `insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select ${lit(courseId)}, p.id, ${lit(c.course.slug)}, ${lit(c.course.title)}, ${lit(c.course.summary)}, ${c.course.position}, 'published', true from public.learning_paths p where p.slug = ${lit(pathSlug)} on conflict do nothing;`,
   );
+  // The course's primary skill receives its XP (folder name = skill slug).
+  out.push(
+    `insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = ${lit(c.folder)} where c.slug = ${lit(c.course.slug)} on conflict do nothing;`,
+  );
   c.chapters.forEach((chapter, i) => {
     out.push(
       `insert into public.modules (id, course_id, title, position) select ${lit(stableId(`module:${c.course.slug}:${chapter}`))}, c.id, ${lit(chapter)}, ${i + 1} from public.courses c where c.slug = ${lit(c.course.slug)} on conflict do nothing;`,
@@ -71,6 +75,7 @@ const bundle = courses.map((c) => ({
   courseSummary: c.course.summary,
   coursePosition: c.course.position,
   courseId: stableId(`course:${c.course.slug}`),
+  skill: c.folder,
   modules: c.chapters.map((chapter, i) => ({
     id: stableId(`module:${c.course.slug}:${chapter}`),
     title: chapter,

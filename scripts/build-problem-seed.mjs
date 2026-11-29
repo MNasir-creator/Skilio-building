@@ -19,6 +19,9 @@ export function problemSeedSql(problems = loadProblems()) {
     out.push(
       `insert into public.problems (id, slug, title, summary, topic, difficulty, statement_md, function_name, starter_code, time_limit_ms, memory_mb, position, status, is_sample) values (${lit(p.id)}, ${lit(p.slug)}, ${lit(p.title)}, ${lit(p.summary)}, ${lit(p.topic)}, ${lit(p.difficulty)}, ${lit(p.statement)}, ${lit(p.functionName)}, ${lit(p.starter)}, ${p.timeLimitMs}, ${p.memoryMb}, ${p.position}, 'published', true) on conflict (id) do update set slug = excluded.slug, title = excluded.title, summary = excluded.summary, topic = excluded.topic, difficulty = excluded.difficulty, statement_md = excluded.statement_md, function_name = excluded.function_name, starter_code = excluded.starter_code, time_limit_ms = excluded.time_limit_ms, memory_mb = excluded.memory_mb, position = excluded.position;`,
     );
+    out.push(
+      `insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', ${lit(p.id)}, id, true from public.skills where slug = ${lit(p.skill)} on conflict do nothing;`,
+    );
     out.push(`delete from public.problem_sample_tests where problem_id = ${lit(p.id)};`);
     out.push(`delete from public.problem_hidden_tests where problem_id = ${lit(p.id)};`);
     p.samples.forEach((t, i) =>

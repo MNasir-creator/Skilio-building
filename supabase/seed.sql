@@ -220,3 +220,10 @@ insert into public.quiz_answer_keys (question_id, correct_option_ids, explanatio
   ('60000000-0000-4000-8000-000000000302', '{b}', '== compares; a single = stores a value in a variable.'),
   ('60000000-0000-4000-8000-000000000303', '{a}', 'Python uses indentation (four spaces) to group lines into blocks.')
 on conflict (question_id) do nothing;
+
+-- XP engine: the sample Python course's primary skill is Python.
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary)
+select 'course', c.id, s.id, true
+  from public.courses c join public.skills s on s.slug = 'python'
+ where c.slug = 'python-basics'
+on conflict do nothing;

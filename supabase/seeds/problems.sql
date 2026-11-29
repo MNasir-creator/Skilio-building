@@ -17,6 +17,7 @@ sum_evens([5, 7])         # 0
     # Your code here
     return 0
 ', 2000, 256, 1, 'published', true) on conflict (id) do update set slug = excluded.slug, title = excluded.title, summary = excluded.summary, topic = excluded.topic, difficulty = excluded.difficulty, statement_md = excluded.statement_md, function_name = excluded.function_name, starter_code = excluded.starter_code, time_limit_ms = excluded.time_limit_ms, memory_mb = excluded.memory_mb, position = excluded.position;
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', '3943aa0f-71db-5d30-8857-40fd19587c6d', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = '3943aa0f-71db-5d30-8857-40fd19587c6d';
 delete from public.problem_hidden_tests where problem_id = '3943aa0f-71db-5d30-8857-40fd19587c6d';
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('3943aa0f-71db-5d30-8857-40fd19587c6d', 1, '[[1,2,3,4]]'::jsonb, '6'::jsonb);
@@ -49,6 +50,7 @@ word_counts("The cat saw the dog.")
     # Your code here
     return counts
 ', 2000, 256, 2, 'published', true) on conflict (id) do update set slug = excluded.slug, title = excluded.title, summary = excluded.summary, topic = excluded.topic, difficulty = excluded.difficulty, statement_md = excluded.statement_md, function_name = excluded.function_name, starter_code = excluded.starter_code, time_limit_ms = excluded.time_limit_ms, memory_mb = excluded.memory_mb, position = excluded.position;
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', '92e4cc84-1157-54f2-a784-40dd37a17c85', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = '92e4cc84-1157-54f2-a784-40dd37a17c85';
 delete from public.problem_hidden_tests where problem_id = '92e4cc84-1157-54f2-a784-40dd37a17c85';
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('92e4cc84-1157-54f2-a784-40dd37a17c85', 1, '["The cat saw the dog."]'::jsonb, '{"the":2,"cat":1,"saw":1,"dog":1}'::jsonb);
@@ -92,6 +94,7 @@ def moving_average(values, window):
     # Your code here
     return []
 ', 3000, 512, 3, 'published', true) on conflict (id) do update set slug = excluded.slug, title = excluded.title, summary = excluded.summary, topic = excluded.topic, difficulty = excluded.difficulty, statement_md = excluded.statement_md, function_name = excluded.function_name, starter_code = excluded.starter_code, time_limit_ms = excluded.time_limit_ms, memory_mb = excluded.memory_mb, position = excluded.position;
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', '87e94460-2520-5284-bf91-108a6e209615', id, true from public.skills where slug = 'numpy' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = '87e94460-2520-5284-bf91-108a6e209615';
 delete from public.problem_hidden_tests where problem_id = '87e94460-2520-5284-bf91-108a6e209615';
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('87e94460-2520-5284-bf91-108a6e209615', 1, '[[1,2,3,4,5],2]'::jsonb, '[1.5,2.5,3.5,4.5]'::jsonb);
@@ -143,6 +146,7 @@ def revenue_by_city(sales):
     # Your code here
     return pd.Series(dtype=float)
 ', 4000, 512, 4, 'published', true) on conflict (id) do update set slug = excluded.slug, title = excluded.title, summary = excluded.summary, topic = excluded.topic, difficulty = excluded.difficulty, statement_md = excluded.statement_md, function_name = excluded.function_name, starter_code = excluded.starter_code, time_limit_ms = excluded.time_limit_ms, memory_mb = excluded.memory_mb, position = excluded.position;
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', '30f0f9ac-1aa6-5289-9055-1d32edb21c2f', id, true from public.skills where slug = 'pandas' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = '30f0f9ac-1aa6-5289-9055-1d32edb21c2f';
 delete from public.problem_hidden_tests where problem_id = '30f0f9ac-1aa6-5289-9055-1d32edb21c2f';
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('30f0f9ac-1aa6-5289-9055-1d32edb21c2f', 1, '[{"__dataframe__":{"columns":["city","price","quantity"],"data":[["Pune",10,3],["Delhi",5,2],["Pune",2,5]]}}]'::jsonb, '{"__series__":{"index":["Pune","Delhi"],"data":[40,10]}}'::jsonb);
@@ -192,6 +196,7 @@ def monthly_growth(orders):
     # Your code here
     return pd.DataFrame(columns=["month", "revenue", "growth_pct"])
 ', 4000, 512, 5, 'published', true) on conflict (id) do update set slug = excluded.slug, title = excluded.title, summary = excluded.summary, topic = excluded.topic, difficulty = excluded.difficulty, statement_md = excluded.statement_md, function_name = excluded.function_name, starter_code = excluded.starter_code, time_limit_ms = excluded.time_limit_ms, memory_mb = excluded.memory_mb, position = excluded.position;
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', 'abb24bd5-7ad1-52a8-aae2-11c757f87084', id, true from public.skills where slug = 'pandas' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = 'abb24bd5-7ad1-52a8-aae2-11c757f87084';
 delete from public.problem_hidden_tests where problem_id = 'abb24bd5-7ad1-52a8-aae2-11c757f87084';
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('abb24bd5-7ad1-52a8-aae2-11c757f87084', 1, '[{"__dataframe__":{"columns":["date","amount"],"data":[["2024-01-05",100],["2024-01-20",100],["2024-02-02",300]]}}]'::jsonb, '{"__dataframe__":{"columns":["month","revenue","growth_pct"],"index":[0,1],"data":[["2024-01",200,{"__float__":"nan"}],["2024-02",300,50]]}}'::jsonb);
