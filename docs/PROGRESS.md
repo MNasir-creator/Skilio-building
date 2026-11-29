@@ -48,6 +48,9 @@
   - Admin: "Import courses from content files" adds missing pages to the database without overwriting edits.
   - Dev project: NumPy loaded; Python, Pandas and C++ are loaded with the Import button (needs an admin account).
   - Fixed: lesson editor header covered the Publish button on phones.
+  - Fixed: quiz answers were cleared after every attempt (React form reset); answers now stay ticked.
+  - Fixed: on phones the signed-in pages and course pages were ~650px wide (horizontal menu stretched the layout); every page is now checked to fit the screen.
+  - CI run #27: all jobs green (lint, types, unit, build, e2e, database, real-Supabase auth/RLS/publish-to-progress flows, secret scan).
 
 ## Decisions log
 
