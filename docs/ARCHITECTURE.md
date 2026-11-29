@@ -75,7 +75,7 @@ Conventions: `uuid` primary keys (`gen_random_uuid()`), `created_at timestamptz 
 
 ### 4.1 Identity and access (Phase 1) — built
 
-Migration `20261129160000_identity.sql`. Tested by `supabase/tests/database/01_identity.test.sql` and `tests/integration/rls-api.test.ts`.
+Migration `20261129152039_identity.sql`. Tested by `supabase/tests/database/01_identity.test.sql` and `tests/integration/rls-api.test.ts`.
 
 | Table              | Columns                                                                                                                                                             | Browser can read | Browser can change                         |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------ |

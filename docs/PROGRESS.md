@@ -3,7 +3,7 @@
 ## Current status
 
 **Phase 0:** done in CI (all jobs green). Vercel preview still needs the product owner (SETUP.md Parts A–C).
-**Phase 1, milestone 1 (accounts and access):** code complete, verified in CI against a local Supabase. Not yet applied to a hosted Supabase project (none visible to this workspace yet).
+**Phase 1, milestone 1 (accounts and access):** code complete, verified in CI against a local Supabase. Migrations applied to the hosted development project `skilio` on 2026-11-29 (all 6 tables have RLS; Supabase security advisor shows only expected notices). Vercel connection pending.
 
 ## Done
 
@@ -49,7 +49,6 @@
 ## Mocked or unfinished
 
 - No content or game features yet (next Phase 1 milestones).
-- Migrations are not applied to a hosted Supabase project yet: no project is visible to this workspace's Supabase connection.
 - Password-reset and email-confirmation links are not covered by automated tests (they need an inbox). Test them by hand (below).
 - Google sign-in is not covered by automated tests (needs real Google credentials). Test by hand after SETUP.md Part E.
 - Not built yet: changing date of birth (column `dob_change_count` exists), changing username, changing account type, avatar upload, data export and account deletion (planned milestone 8).
