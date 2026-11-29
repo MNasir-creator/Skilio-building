@@ -37,7 +37,7 @@ Menu names in Supabase and Vercel change from time to time. If a button is not e
    2. **Site URL:** `http://localhost:3000` for now (we change it to the real domain at launch).
    3. Under **Redirect URLs** click **Add URL** and add: `http://localhost:3000/**` and `https://*-<your-vercel-team-slug>.vercel.app/**` (you will know the team slug after Part B — come back and add it then).
    4. Click **Save**.
-8. Apply the database migration. Easiest option: **tell me "Supabase project is ready"** and give me only the **Project ref** (the `abcdefgh` part of the URL — not a key). In Phase 1 I will set up a GitHub Action that applies migrations automatically, which needs two GitHub secrets you add yourself (I will send exact steps). Until then the app works without the tables, because Phase 0 pages do not read the database.
+8. Apply the database migrations: **tell me "Supabase project is ready"** and the **project name**. I apply the migrations from `supabase/migrations/` through the Supabase connection in this workspace (make sure the account connected here is the one that owns the project). Sign-up does not work until the migrations are applied.
 
 ## Part B: Create the Vercel project (Hobby plan, free)
 
@@ -78,7 +78,45 @@ Menu names in Supabase and Vercel change from time to time. If a button is not e
 4. Add `/styleguide` to the URL to see buttons and loading/empty/error states in both themes.
 5. Vercel previews are public by URL but protected by **Vercel Authentication** by default (only you, logged in, can open them). Leave that on.
 
-## Part D: GitHub Actions (nothing to set up)
+## Part D: Sign-in settings in Supabase (5 minutes)
+
+1. Supabase → your project → **Authentication** → **Sign In / Providers** (or **Providers**).
+   - **Email**: make sure it is **enabled** and **Confirm email** is **on**.
+2. Supabase → **Authentication** → **Policies** or **Passwords** (wording varies): set **Minimum password length** to **8** and **Password requirements** to **letters and digits**. (The app checks this too.)
+3. Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** → **Add URL**, add each of these (replace the team slug with yours from Vercel):
+   - `http://localhost:3000/auth/callback`
+   - `https://*-<your-vercel-team-slug>.vercel.app/auth/callback`
+   - later, at launch: `https://<your-domain>/auth/callback`
+4. Supabase's built-in email sender only sends a few emails per hour and is for testing. Before real users arrive we need a proper email service (a paid service — I will ask you first).
+
+## Part E: Google sign-in (15 minutes, optional until launch)
+
+1. Go to **https://console.cloud.google.com** and sign in. Top bar → project picker → **New project** → name `skilio` → **Create**, then select it.
+2. Left menu → **APIs & Services** → **OAuth consent screen** (may be called **Google Auth Platform → Branding**):
+   - **User type / Audience: External** → **Create**.
+   - App name `Skilio`, your support email, developer contact email → **Save**.
+   - Scopes: add only `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.
+   - While testing, add your own Google account under **Test users**.
+3. Left menu → **Credentials** (or **Clients**) → **Create credentials** → **OAuth client ID**:
+   - **Application type: Web application**, name `skilio-supabase`.
+   - **Authorized redirect URIs** → **Add URI**: paste the **Callback URL** shown in Supabase at **Authentication → Sign In / Providers → Google** (it looks like `https://<project-ref>.supabase.co/auth/v1/callback`).
+   - **Create**. Copy the **Client ID** and **Client secret**.
+4. Back in Supabase → **Authentication → Sign In / Providers → Google**: turn it **on**, paste the Client ID and Client secret, **Save**.
+5. Test: on your preview site, click **Continue with Google**.
+
+The client secret goes only into Supabase. It never goes into the code, Vercel or a chat.
+
+## Part F: Make yourself the first admin (2 minutes)
+
+1. Sign up on your preview site with your own email and finish onboarding.
+2. Supabase → **SQL Editor** → **New query**, paste (with your email):
+   ```sql
+   select public.bootstrap_first_admin('you@example.com');
+   ```
+   Click **Run**. It works only once: when an admin exists it refuses, so nobody can repeat it.
+3. Reload the site: **Admin** now appears in the left menu. From there you grant mentor, judge and admin roles to others. Every change is in the audit log.
+
+## Part G: GitHub Actions (nothing to set up)
 
 CI runs automatically on every push. To see it: GitHub repository → **Actions** tab → **CI** workflow → the latest run. All three jobs (**Lint, types, unit tests, build, e2e**, **Migrations and database tests**, **Secret scan**) should have a green tick. CI uses its own temporary local database and needs no secrets.
 

@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { HeaderAccount } from "@/components/layout/header-account";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { siteConfig } from "@/config/site";
@@ -35,7 +37,12 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle className="hidden sm:inline-flex" />
+          <Suspense fallback={<div className="h-8 w-20" aria-hidden="true" />}>
+            <HeaderAccount />
+          </Suspense>
+        </div>
       </div>
     </header>
   );

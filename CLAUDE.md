@@ -12,6 +12,7 @@ Setup steps for Supabase and Vercel: [docs/SETUP.md](docs/SETUP.md).
 - `npm run format` / `npm run lint` / `npm run typecheck` / `npm run test` / `npm run build`
 - `npm run test:e2e -- --trace off`: Playwright (desktop + mobile, includes axe accessibility checks; run `npm run build` first)
 - `npm run db:start` / `npm run db:reset` / `npm run db:test` / `npm run db:lint`: local Supabase (needs Docker), migrations, pgTAP tests
+- `npm run test:integration`: RLS tests through the real Supabase API (needs `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`; refuses non-local URLs). `E2E_AUTH=1 npm run test:e2e` adds the auth flows.
 
 ## Conventions
 
@@ -19,6 +20,7 @@ Setup steps for Supabase and Vercel: [docs/SETUP.md](docs/SETUP.md).
 - Supabase CLI config is `supabase/config.jsonc`. Supabase keys use the new names: publishable key (browser) and secret key (server only).
 - Supabase clients: browser `src/lib/supabase/client.ts`; user-scoped server `src/server/supabase/server.ts`; RLS-bypassing `src/server/supabase/admin.ts` (trusted writes only).
 - Every new table: enable RLS in the same migration and add pgTAP tests in `supabase/tests/database/`. Append-only tables use the `private.reject_modification()` trigger.
+- Auth: check the session in every page and server action with `src/server/auth.ts` (`requireUser`, `requireOnboardedUser`, `requireAdmin`); `src/proxy.ts` only does optimistic redirects. Sensitive writes go through `service_role`-only SQL functions.
 - UI: shadcn/ui-style components in `src/components/ui`; shared loading/empty/error states in `src/components/states`. Colours only through tokens in `src/app/globals.css`.
 
 - TypeScript strict. Validate every input with Zod. Server-only code lives in `src/server/**` and imports `server-only`.

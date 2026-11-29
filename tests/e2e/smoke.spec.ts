@@ -82,6 +82,28 @@ test.describe("landing page", () => {
   });
 });
 
+test.describe("protected routes", () => {
+  for (const path of [
+    "/dashboard",
+    "/settings/profile",
+    "/settings/privacy",
+    "/admin",
+    "/onboarding",
+  ]) {
+    test(`${path} sends signed-out visitors to sign in`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/sign-in/);
+      await expect(page.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
+    });
+  }
+
+  test("sign-in ignores off-site next links", async ({ page }) => {
+    await page.goto("/sign-in?next=https://evil.example");
+    const next = await page.locator('input[name="next"]').first().inputValue();
+    expect(next).toBe("/dashboard");
+  });
+});
+
 test.describe("keyboard", () => {
   test("skip link is the first focusable element and moves focus to main", async ({ page }) => {
     await page.goto("/");
@@ -94,7 +116,14 @@ test.describe("keyboard", () => {
 });
 
 for (const scheme of ["light", "dark"] as const) {
-  for (const path of ["/", "/styleguide", "/does-not-exist"]) {
+  for (const path of [
+    "/",
+    "/styleguide",
+    "/does-not-exist",
+    "/sign-in",
+    "/sign-up",
+    "/forgot-password",
+  ]) {
     test(`no accessibility violations on ${path} (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(path);

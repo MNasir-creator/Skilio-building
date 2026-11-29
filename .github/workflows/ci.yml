@@ -64,6 +64,41 @@ jobs:
       - name: Lint SQL functions
         run: npx supabase db lint --level warning --fail-on error
 
+  integration:
+    name: Auth and RLS against a real local Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase (database, auth, API)
+        run: npx supabase start
+      - name: Export local Supabase URL and keys
+        run: ./scripts/ci-supabase-env.sh
+      - name: RLS tests through the public API
+        run: npm run test:integration
+      - name: Build the app against local Supabase
+        run: npm run build
+        env:
+          SUPABASE_SECRET_KEY: ${{ env.SUPABASE_SECRET_KEY }}
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end auth flows
+        run: npm run test:e2e -- --trace off
+        env:
+          E2E_AUTH: "1"
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-auth
+          path: playwright-report
+          retention-days: 7
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

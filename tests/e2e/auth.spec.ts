@@ -1,0 +1,175 @@
+/**
+ * End-to-end auth flows against a real (local) Supabase.
+ * Runs only when E2E_AUTH=1 (the CI "integration" job sets it up).
+ */
+import AxeBuilder from "@axe-core/playwright";
+import { createClient } from "@supabase/supabase-js";
+import { expect, test, type Page } from "@playwright/test";
+
+const enabled = process.env.E2E_AUTH === "1";
+test.skip(!enabled, "needs a local Supabase (E2E_AUTH=1)");
+
+const password = "Playwright-test-1";
+let counter = 0;
+function uniqueName(prefix: string) {
+  counter += 1;
+  return `${prefix}_${Date.now().toString(36)}_${counter}`.slice(0, 30);
+}
+
+function adminClient() {
+  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+function yearsAgo(n: number) {
+  const d = new Date();
+  d.setUTCFullYear(d.getUTCFullYear() - n);
+  d.setUTCDate(d.getUTCDate() - 2);
+  return d.toISOString().slice(0, 10);
+}
+
+async function signUp(page: Page, email: string) {
+  await page.goto("/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+}
+
+async function onboard(
+  page: Page,
+  opts: { username: string; age?: number; accountType?: "learner" | "client"; timezone?: string },
+) {
+  await page.getByLabel("Username").fill(opts.username);
+  await page.getByLabel("Date of birth").fill(yearsAgo(opts.age ?? 30));
+  await page.getByLabel("Time zone").selectOption(opts.timezone ?? "Europe/London");
+  if (opts.accountType === "client") await page.getByLabel(/To hire people/).check();
+  await page.getByRole("button", { name: "Finish setting up" }).click();
+}
+
+async function newUser(page: Page, prefix = "user") {
+  const username = uniqueName(prefix);
+  const email = `${username}@example.test`;
+  await signUp(page, email);
+  await onboard(page, { username });
+  await expect(page).toHaveURL(/\/dashboard/);
+  return { username, email };
+}
+
+async function expectNoA11yViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+}
+
+test("signed-out visitors are sent to sign in, and come back after", async ({ page }) => {
+  await page.goto("/settings/profile");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fsettings%2Fprofile/);
+  await expectNoA11yViolations(page);
+});
+
+test("sign up, onboard, edit profile, privacy and time zone, sign out", async ({ page }) => {
+  const { username, email } = await newUser(page);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome");
+  await expectNoA11yViolations(page);
+
+  // Profile
+  await page.goto("/settings/profile");
+  await expect(page.getByText(`@${username}`).first()).toBeVisible();
+  await page.getByLabel("Display name").fill("Test Person");
+  await page.getByLabel("About you").fill("Learning Pandas.");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByRole("status")).toContainText("Profile saved");
+  await expectNoA11yViolations(page);
+
+  // Privacy: off by default, can be turned on
+  await page.goto("/settings/privacy");
+  const toggle = page.getByLabel(/Show me on the leaderboard/);
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await page.getByRole("button", { name: "Save privacy settings" }).click();
+  await expect(page.getByRole("status").first()).toContainText("Privacy settings saved");
+
+  // Time zone: first change allowed, second refused for 30 days
+  await page.getByLabel("Time zone").selectOption("Asia/Tokyo");
+  await page.getByRole("button", { name: "Save time zone" }).click();
+  await expect(page.getByText("Time zone saved")).toBeVisible();
+  await page.reload();
+  await page.getByLabel("Time zone").selectOption("America/New_York");
+  await page.getByRole("button", { name: "Save time zone" }).click();
+  await expect(page.getByText(/once every 30 days/).first()).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  // Sign out, then sign back in
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+});
+
+test("wrong password shows one generic error", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill("nobody@example.test");
+  await page.getByLabel("Password").fill("Wrong-password-1");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toContainText("email or password is not correct");
+});
+
+test("under-13s are refused and their account is removed", async ({ page }) => {
+  const username = uniqueName("kid");
+  await signUp(page, `${username}@example.test`);
+  await onboard(page, { username, age: 12 });
+  await expect(page).toHaveURL(/\/sign-up\?blocked=age/);
+  await expect(page.getByRole("alert")).toContainText("13 or older");
+  const { data } = await adminClient().from("profiles").select("id").eq("username", username);
+  expect(data).toEqual([]);
+});
+
+test("under-18s cannot choose a client account", async ({ page }) => {
+  const username = uniqueName("teen");
+  await signUp(page, `${username}@example.test`);
+  await onboard(page, { username, age: 16, accountType: "client" });
+  await expect(page.getByText("Client accounts are for people aged 18 or over.")).toBeVisible();
+  await expect(page).toHaveURL(/\/onboarding$/);
+});
+
+test("non-admins get 404 from the admin area and see no admin link", async ({ page }) => {
+  await newUser(page);
+  await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
+  const response = await page.goto("/admin");
+  expect(response?.status()).toBe(404);
+});
+
+test("an admin can grant a role, and it is audited", async ({ page, browser }) => {
+  // Another user to receive the role.
+  const otherContext = await browser.newContext();
+  const target = await newUser(await otherContext.newPage(), "target");
+  await otherContext.close();
+
+  const me = await newUser(page, "admin");
+  // Test setup: make this user an admin directly with the secret key.
+  const admin = adminClient();
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("username", me.username)
+    .single();
+  await admin.from("user_roles").insert({ user_id: profile!.id, role: "admin" });
+
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "Admin", level: 1 })).toBeVisible();
+  await page.getByLabel("Search by username").fill(target.username);
+  await page.getByRole("button", { name: "Search users" }).click();
+  await page.getByRole("button", { name: `Grant mentor role to @${target.username}` }).click();
+  await expect(
+    page.getByRole("button", { name: `Remove mentor role from @${target.username}` }),
+  ).toBeVisible();
+  await expect(page.getByText("role.granted").first()).toBeVisible();
+  await expectNoA11yViolations(page);
+});

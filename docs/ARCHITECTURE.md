@@ -73,16 +73,23 @@ tests/
 
 Conventions: `uuid` primary keys (`gen_random_uuid()`), `created_at timestamptz default now()`, snake_case, enums as Postgres enums, RLS enabled on **every** table. "Private" tables have no policies for `anon`/`authenticated`, so only the server (secret key) or SECURITY DEFINER functions can touch them.
 
-### 4.1 Identity and access (Phase 1)
+### 4.1 Identity and access (Phase 1) — built
 
-| Table              | Key columns                                                                                                                                                                                                  | Notes                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `profiles`         | `id` (= auth.users.id), `username` unique, `display_name`, `avatar_path`, `bio`, `account_type` (learner/client), `timezone`, `leaderboard_opt_in` bool default false, `portfolio_public` bool default false | Readable by owner. Public fields exposed only through the `public_profiles` view filtered by opt-in flags. |
-| `profile_private`  | `user_id`, `date_of_birth`, `is_adult` (generated/maintained), `dob_change_count`                                                                                                                            | Owner can read. Server writes.                                                                             |
-| `user_roles`       | `user_id`, `role` (mentor/judge/admin), `granted_by`, `granted_at`                                                                                                                                           | Server writes only. Helper `has_role(role)` SECURITY DEFINER.                                              |
-| `timezone_changes` | `user_id`, `old_tz`, `new_tz`, `changed_at`                                                                                                                                                                  | Enforces the 30-day limit.                                                                                 |
-| `audit_log`        | `actor_id`, `action`, `target_type`, `target_id`, `details jsonb`                                                                                                                                            | Append-only. Admin read.                                                                                   |
-| `rate_limits`      | `key`, `window_start`, `count`                                                                                                                                                                               | Postgres-based rate limiting (no extra paid service).                                                      |
+Migration `20261129160000_identity.sql`. Tested by `supabase/tests/database/01_identity.test.sql` and `tests/integration/rls-api.test.ts`.
+
+| Table              | Columns                                                                                                                                                             | Browser can read | Browser can change                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------ |
+| `profiles`         | `id` (= auth.users.id), `username` unique, `display_name`, `bio`, `avatar_path`, `account_type` (learner/client), `timezone`, `timezone_changed_at`, `onboarded_at` | own row          | own `display_name`, `bio`, `avatar_path`   |
+| `profile_private`  | `user_id`, `date_of_birth`, `dob_change_count`                                                                                                                      | own row          | nothing                                    |
+| `privacy_settings` | `user_id`, `leaderboard_visible` (default false)                                                                                                                    | own row          | own `leaderboard_visible`                  |
+| `user_roles`       | `user_id`, `role` (mentor/judge/admin), `granted_by`, `granted_at`                                                                                                  | own rows         | nothing                                    |
+| `audit_log`        | `actor_id`, `action`, `target_type`, `target_id`, `details jsonb`                                                                                                   | nothing          | nothing (append-only, even for the server) |
+| `rate_limits`      | `key`, `window_start`, `count`                                                                                                                                      | nothing          | nothing                                    |
+
+Server-only functions (EXECUTE granted to `service_role` only; each re-checks its rules in one transaction):
+`complete_onboarding` (13+, client needs 18+, valid time zone, username format), `change_timezone` (cooldown, default 30 days), `admin_set_role` (actor must be admin; cannot remove own admin; audited), `bootstrap_first_admin` (only while no admin exists), `consume_rate_limit`.
+`has_role(role)` is callable by signed-in users and answers only for themselves.
+A trigger on `auth.users` creates the empty profile and private-by-default privacy row at sign-up. Deleting a user cascades.
 
 ### 4.2 Content (Phase 1)
 

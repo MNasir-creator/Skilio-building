@@ -1,0 +1,41 @@
+import { AppNav } from "@/components/app/app-nav";
+import { SubmitButton } from "@/components/forms/submit-button";
+import { isAdmin, requireOnboardedUser } from "@/server/auth";
+import { signOutAction } from "@/server/actions/auth";
+
+// Signed-in pages depend on the session, so they render per request.
+export const instant = false;
+
+export default async function AppLayout({ children }: LayoutProps<"/">) {
+  const { profile } = await requireOnboardedUser();
+  const admin = await isAdmin();
+  const items = [
+    { href: "/dashboard", label: "Dashboard" },
+    { href: "/settings/profile", label: "Profile" },
+    { href: "/settings/privacy", label: "Privacy and time zone" },
+    ...(admin ? [{ href: "/admin", label: "Admin" }] : []),
+  ];
+
+  return (
+    <div className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-4 py-8 sm:px-6 md:grid-cols-[13rem_1fr] md:py-12">
+      <aside className="flex flex-col gap-4 md:sticky md:top-20 md:self-start">
+        <div className="hidden px-3 md:block">
+          <p className="truncate font-medium">{profile.display_name ?? profile.username}</p>
+          <p className="truncate text-sm text-muted-foreground">@{profile.username}</p>
+        </div>
+        <AppNav items={items} />
+        <form action={signOutAction} className="hidden md:block">
+          <SubmitButton
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start text-muted-foreground"
+            pendingLabel="Signing out…"
+          >
+            Sign out
+          </SubmitButton>
+        </form>
+      </aside>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}

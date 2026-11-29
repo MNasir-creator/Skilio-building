@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/layout/logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { siteConfig } from "@/config/site";
 
 export function SiteFooter() {
@@ -10,6 +11,7 @@ export function SiteFooter() {
           <LogoMark className="size-5" />
           <span>{siteConfig.name} · early development preview. No real users or data yet.</span>
         </p>
+        <ThemeToggle className="w-fit sm:hidden" />
         <Link
           href="/styleguide"
           className="m-link w-fit py-2 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
