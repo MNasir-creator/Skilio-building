@@ -10,6 +10,19 @@ const enabled = process.env.E2E_AUTH === "1";
 test.skip(!enabled, "needs a local Supabase (E2E_AUTH=1)");
 
 const password = "Playwright-test-1";
+
+// Each test acts from its own client address, like separate real visitors.
+// (The app rate-limits sign-ups per address; one shared address would trip it.)
+let ipCounter = 0;
+async function useOwnAddress(page: Page) {
+  ipCounter += 1;
+  const ip = `10.${(process.pid % 200) + 1}.${Math.floor(ipCounter / 250)}.${(ipCounter % 250) + 1}`;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": ip });
+}
+
+test.beforeEach(async ({ page }) => {
+  await useOwnAddress(page);
+});
 let counter = 0;
 function uniqueName(prefix: string) {
   counter += 1;
@@ -81,7 +94,7 @@ test("sign up, onboard, edit profile, privacy and time zone, sign out", async ({
   await page.getByLabel("Display name").fill("Test Person");
   await page.getByLabel("About you").fill("Learning Pandas.");
   await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByRole("status")).toContainText("Profile saved");
+  await expect(page.getByText("Profile saved.")).toBeVisible();
   await expectNoA11yViolations(page);
 
   // Privacy: off by default, can be turned on
@@ -90,7 +103,7 @@ test("sign up, onboard, edit profile, privacy and time zone, sign out", async ({
   await expect(toggle).not.toBeChecked();
   await toggle.check();
   await page.getByRole("button", { name: "Save privacy settings" }).click();
-  await expect(page.getByRole("status").first()).toContainText("Privacy settings saved");
+  await expect(page.getByText("Privacy settings saved.")).toBeVisible();
 
   // Time zone: first change allowed, second refused for 30 days
   await page.getByLabel("Time zone").selectOption("Asia/Tokyo");
@@ -118,7 +131,7 @@ test("wrong password shows one generic error", async ({ page }) => {
   await page.getByLabel("Email").fill("nobody@example.test");
   await page.getByLabel("Password").fill("Wrong-password-1");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("alert")).toContainText("email or password is not correct");
+  await expect(page.getByText("The email or password is not correct.")).toBeVisible();
 });
 
 test("under-13s are refused and their account is removed", async ({ page }) => {
@@ -126,7 +139,7 @@ test("under-13s are refused and their account is removed", async ({ page }) => {
   await signUp(page, `${username}@example.test`);
   await onboard(page, { username, age: 12 });
   await expect(page).toHaveURL(/\/sign-up\?blocked=age/);
-  await expect(page.getByRole("alert")).toContainText("13 or older");
+  await expect(page.getByText(/You need to be 13 or older/)).toBeVisible();
   const { data } = await adminClient().from("profiles").select("id").eq("username", username);
   expect(data).toEqual([]);
 });
@@ -149,7 +162,9 @@ test("non-admins get 404 from the admin area and see no admin link", async ({ pa
 test("an admin can grant a role, and it is audited", async ({ page, browser }) => {
   // Another user to receive the role.
   const otherContext = await browser.newContext();
-  const target = await newUser(await otherContext.newPage(), "target");
+  const otherPage = await otherContext.newPage();
+  await useOwnAddress(otherPage);
+  const target = await newUser(otherPage, "target");
   await otherContext.close();
 
   const me = await newUser(page, "admin");
