@@ -126,9 +126,10 @@ for (const scheme of ["light", "dark"] as const) {
     "/learn",
   ]) {
     test(`no accessibility violations on ${path} (${scheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      // Contrast is checked at rest: reduced motion skips the one-time entrance fade.
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await page.goto(path);
-      // Let the one-time entrance animation finish so contrast is measured at rest.
+      // Also wait for any remaining finite animation.
       await page.waitForFunction(() =>
         document
           .getAnimations()

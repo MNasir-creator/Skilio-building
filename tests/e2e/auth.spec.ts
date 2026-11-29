@@ -71,6 +71,7 @@ async function newUser(page: Page, prefix = "user") {
 }
 
 async function expectNoA11yViolations(page: Page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
@@ -158,8 +159,8 @@ test("under-18s cannot choose a client account", async ({ page }) => {
 
 test("non-admins get 404 from the admin area and see no admin link", async ({ page }) => {
   await newUser(page);
-  await expect(page.getByRole("link", { name: "Users and roles" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Content" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Users and roles", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Content", exact: true })).toHaveCount(0);
   const contentResponse = await page.goto("/admin/content");
   expect(contentResponse?.status()).toBe(404);
   const response = await page.goto("/admin");
@@ -200,23 +201,81 @@ test("an admin publishes a lesson; a learner finishes it and sees progress", asy
   page,
   browser,
 }) => {
-  // Admin publishes the first sample lesson (seeded as a draft).
-  const me = await newUser(page, "editor");
   const admin = adminClient();
+  // Each run gets its own draft lesson (with a quiz) so parallel runs never collide.
+  const tag = uniqueName("lesson").replaceAll("_", "-");
+  const title = `Test lesson ${tag}`;
+  const { data: mod } = await admin
+    .from("modules")
+    .select("id")
+    .eq("id", "30000000-0000-4000-8000-000000000001")
+    .single();
+  const { data: lesson } = await admin
+    .from("lessons")
+    .insert({
+      module_id: mod!.id,
+      slug: tag,
+      title,
+      summary: "A lesson created by the end-to-end test.",
+      body_md: "## Hello\n\nThis lesson checks the **publish to progress** flow.",
+      position: 100 + counter,
+      is_sample: true,
+    })
+    .select("id")
+    .single();
+  const { data: quiz } = await admin
+    .from("quizzes")
+    .insert({ lesson_id: lesson!.id, pass_percent: 100 })
+    .select("id")
+    .single();
+  const { data: questions } = await admin
+    .from("quiz_questions")
+    .insert([
+      {
+        quiz_id: quiz!.id,
+        position: 1,
+        prompt: "What does `print(2 + 3)` show?",
+        kind: "single",
+        options: [
+          { id: "a", text: "2 + 3" },
+          { id: "b", text: "5" },
+        ],
+      },
+      {
+        quiz_id: quiz!.id,
+        position: 2,
+        prompt: "Pick the even numbers.",
+        kind: "multiple",
+        options: [
+          { id: "a", text: "2" },
+          { id: "b", text: "3" },
+          { id: "c", text: "4" },
+        ],
+      },
+    ])
+    .select("id, position");
+  const byPos = Object.fromEntries((questions ?? []).map((q) => [q.position, q.id]));
+  await admin.from("quiz_answer_keys").insert([
+    { question_id: byPos[1], correct_option_ids: ["b"], explanation: "SECRET-EXPLANATION-ONE" },
+    {
+      question_id: byPos[2],
+      correct_option_ids: ["a", "c"],
+      explanation: "SECRET-EXPLANATION-TWO",
+    },
+  ]);
+
+  // The admin publishes it from the editor.
+  const me = await newUser(page, "editor");
   const { data: profile } = await admin
     .from("profiles")
     .select("id")
     .eq("username", me.username)
     .single();
   await admin.from("user_roles").insert({ user_id: profile!.id, role: "admin" });
-
-  await page.goto("/admin/content");
-  await expect(page.getByRole("heading", { name: "Content", level: 1 })).toBeVisible();
-  const publish = page.getByRole("button", { name: "Publish lesson Your first Python program" });
-  if (await publish.isVisible()) await publish.click();
-  await expect(
-    page.getByRole("button", { name: "Unpublish lesson Your first Python program" }),
-  ).toBeVisible();
+  await page.goto(`/admin/content/lessons/${lesson!.id}`);
+  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: `Publish lesson ${title}` }).click();
+  await expect(page.getByRole("button", { name: `Unpublish lesson ${title}` })).toBeVisible();
   await expectNoA11yViolations(page);
 
   // A learner in another browser.
@@ -225,20 +284,20 @@ test("an admin publishes a lesson; a learner finishes it and sees progress", asy
   await useOwnAddress(learner);
   await newUser(learner, "learner");
 
-  const lessonUrl = "/learn/lesson/your-first-python-program";
+  const lessonUrl = `/learn/lesson/${tag}`;
   // Before submitting, the page must not contain any answer or explanation.
   const html = await (await learner.request.get(lessonUrl)).text();
-  expect(html).not.toContain("Without quotes, 2 + 3 is maths");
+  expect(html).toContain(title);
+  expect(html).not.toContain("SECRET-EXPLANATION");
   expect(html).not.toContain("correct_option_ids");
   expect(html).not.toMatch(/correctOptionIds/);
 
   await learner.goto("/learn/python");
-  await expect(learner.getByRole("link", { name: /Your first Python program/ })).toBeVisible();
-  await learner.goto(lessonUrl);
-  await expect(
-    learner.getByRole("heading", { name: "Your first Python program", level: 1 }),
-  ).toBeVisible();
-  await expect(learner.getByText("Sample").first()).toBeVisible();
+  await learner
+    .getByRole("link", { name: new RegExp(`^${title}`) })
+    .first()
+    .click();
+  await expect(learner.getByRole("heading", { name: title, level: 1 })).toBeVisible();
   await expectNoA11yViolations(learner);
 
   // Completing before passing is refused.
@@ -250,21 +309,18 @@ test("an admin publishes a lesson; a learner finishes it and sees progress", asy
   const q = (n: number) => learner.locator("fieldset").nth(n);
   // A wrong attempt: shows which are wrong, but not the answers.
   await q(0).getByLabel("2 + 3", { exact: true }).check();
-  await q(1).getByLabel("# say hello").check();
-  await q(2).getByLabel("Bottom to top").check();
+  await q(1).getByLabel("2", { exact: true }).check();
   await learner.getByRole("button", { name: "Check my answers" }).click();
-  await expect(learner.getByText(/Not passed yet: 1 of 3 correct/)).toBeVisible();
-  await expect(learner.getByText("Without quotes, 2 + 3 is maths")).toHaveCount(0);
+  await expect(learner.getByText(/Not passed yet: 0 of 2 correct/)).toBeVisible();
+  await expect(learner.getByText(/SECRET-EXPLANATION/)).toHaveCount(0);
   await expect(learner.getByText("Correct answer")).toHaveCount(0);
 
   // A passing attempt reveals answers and explanations.
   await q(0).getByLabel("5", { exact: true }).check();
-  await q(2).getByLabel("Top to bottom").check();
+  await q(1).getByLabel("4", { exact: true }).check();
   await learner.getByRole("button", { name: "Submit again" }).click();
-  await expect(learner.getByText(/Passed: 3 of 3 correct/)).toBeVisible();
-  await expect(
-    learner.getByText("Without quotes, 2 + 3 is maths, so Python prints the result: 5."),
-  ).toBeVisible();
+  await expect(learner.getByText(/Passed: 2 of 2 correct/)).toBeVisible();
+  await expect(learner.getByText("SECRET-EXPLANATION-ONE")).toBeVisible();
 
   await learner.getByRole("button", { name: "Mark lesson as complete" }).click();
   await expect(learner.getByText("Lesson complete", { exact: true })).toBeVisible();
@@ -272,7 +328,7 @@ test("an admin publishes a lesson; a learner finishes it and sees progress", asy
   // Progress shows on the path page and the dashboard.
   await learner.goto("/learn/python");
   await expect(learner.getByText(/^1\/\d+ lessons$/).first()).toBeVisible();
-  await expect(learner.getByRole("img", { name: "Completed" }).first()).toBeVisible();
+  await expect(learner.getByRole("img", { name: "Completed" })).toHaveCount(1);
   await learner.goto("/dashboard");
   await expect(learner.getByText(/^1\/\d+ lessons$/).first()).toBeVisible();
   await learnerContext.close();
@@ -280,6 +336,10 @@ test("an admin publishes a lesson; a learner finishes it and sees progress", asy
 
 test("draft lessons are invisible to learners", async ({ page }) => {
   await newUser(page);
-  const response = await page.goto("/learn/lesson/making-decisions-with-if");
-  expect(response?.status()).toBe(404);
+  // Seeded as a draft and never published by any test.
+  await page.goto("/learn/lesson/making-decisions-with-if");
+  await expect(page.getByText("Page not found")).toBeVisible();
+  await expect(page.getByText("Making decisions with if")).toHaveCount(0);
+  await page.goto("/learn/python");
+  await expect(page.getByText("Making decisions with if")).toHaveCount(0);
 });

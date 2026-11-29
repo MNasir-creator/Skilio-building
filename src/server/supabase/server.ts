@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { requirePublicEnv } from "@/lib/env";
 
@@ -10,6 +11,8 @@ import { requirePublicEnv } from "@/lib/env";
 export async function createSupabaseServerClient() {
   const env = requirePublicEnv();
   const cookieStore = await cookies();
+  // Supabase reads the clock while restoring the session: request-time only.
+  await connection();
 
   return createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
