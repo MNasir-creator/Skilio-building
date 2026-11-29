@@ -296,7 +296,7 @@ test("an admin publishes a lesson; a learner finishes it and sees progress", asy
 
   await learner.goto("/learn/python");
   await learner
-    .getByRole("link", { name: new RegExp(`^${title}`) })
+    .getByRole("link", { name: new RegExp(title) })
     .first()
     .click();
   await expect(learner.getByRole("heading", { name: title, level: 1 })).toBeVisible();
