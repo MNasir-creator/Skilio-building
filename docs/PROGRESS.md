@@ -80,6 +80,7 @@
   - `/admin/game`: edit every game value within safe limits; every change audit-logged. The time zone cooldown now comes from game settings too.
   - Tests: 66 new pgTAP tests (192 total) for levels 5/12/25 boundaries, duplicates, missed days with 0/1/2 freezes, freeze cap, 7th-day bonus, UTC+14/UTC−12, time zone change, rebuild = incremental, triggers, account deletion, and every browser write path refused. 29 new unit tests (levels up to 1000, local midnight, daylight saving, leap years, streak state today). 20 parallel requests checked locally against Postgres and in CI through the real API (`tests/integration/xp-api.test.ts`). End-to-end: solve → +30 XP once → dashboard → opt in → on the leaderboard.
   - Found and fixed while building: deleting an account would have been blocked by the append-only ledger; screen readers could not read the freeze count.
+  - CI runs #45/#46: all jobs green, including 20 simultaneous API requests awarding XP once and the full solve → dashboard → leaderboard flow.
 
 ## Decisions log
 
