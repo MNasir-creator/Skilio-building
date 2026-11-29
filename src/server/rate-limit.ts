@@ -36,4 +36,6 @@ export const RATE_LIMITS = {
   passwordResetPerEmail: { limit: 3, windowSeconds: 3600 },
   settingsPerUser: { limit: 30, windowSeconds: 600 },
   adminPerUser: { limit: 60, windowSeconds: 600 },
+  submitPerUserMinute: { limit: 10, windowSeconds: 60 },
+  submitPerUserDay: { limit: 200, windowSeconds: 86400 },
 } as const;

@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 const nav = [
   { href: "/courses", label: "Courses" },
   { href: "/learn", label: "Learning paths" },
-  { href: "/#grading", label: "Grading" },
+  { href: "/problems", label: "Problems" },
   { href: "/#faq", label: "Questions" },
 ] as const;
 

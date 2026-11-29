@@ -32,6 +32,24 @@ test.describe("smoke", () => {
   });
 });
 
+test.describe("problems", () => {
+  test("the problems page loads, is accessible and fits the screen", async ({ page }) => {
+    const response = await page.goto("/problems");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: "Practice problems" })).toBeVisible();
+    const [scrollWidth, innerWidth] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      window.innerWidth,
+    ]);
+    expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+});
+
 test.describe("theme", () => {
   test("dark mode applies and survives a reload without flashing", async ({ page }) => {
     await page.goto("/");
