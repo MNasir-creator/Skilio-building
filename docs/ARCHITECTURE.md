@@ -174,10 +174,15 @@ Migration `community`. Tables: `community_profiles` (is_listed, headline, open_t
 
 Access: `private.community_visible_to(owner, viewer)` = owner, or a signed-in adult viewer of a listed adult learner (not hidden, not suspended) with no block. `community_search()` and `community_profile()` require a signed-in adult and apply it. `avatar_access(username)` returns the storage path only when `private.avatar_visible_to` allows (community or portfolio visibility, accepted connection, current teammate, hire request), and `/api/avatars/<username>` signs a 5-minute link. Connections and messages are readable only by the two people (RLS); every write is a service_role function (`send_connection_request`, `respond_connection`, `remove_connection`, `send_direct_message` with block and status checks, `moderate_community`).
 
-### 4.9 Later phases (outline, detailed in each phase plan)
+### 4.9 Premium (Phase 5) — built, test mode
+
+Migration `premium`. Tables: `checkout_sessions` (server-priced), `subscriptions` (status, `current_period_end`, `cancel_at_period_end`, `last_event_at`), `payment_events` (unique `(provider, event_id)`, append-only, no browser access), `ai_usage` (append-only), `certificates` (unique code, `revoked_at`). Premium = `private.is_premium(user)`: an active subscription whose period has not ended.
+
+Flow: `startCheckoutAction` → provider checkout → provider event → `POST /api/webhooks/payments` (`handlePaymentWebhook`: HMAC `t=…,v1=…` over `"<t>.<body>"`, 5-minute window, Zod shape) → `apply_payment_event()` (advisory lock per event id; duplicate → no-op; stale (older than `last_event_at`) → no-op; expired is final). The built-in test provider signs its events with `PAYMENT_WEBHOOK_SECRET` and calls the same handler. Premium APIs: `/api/tutor` → `reserve_ai_message()` (Premium, daily/monthly caps, site budget, hints-first, no hackathons) before `AiProvider.reply()`; certificates via `issue_certificate()` (Premium, completion check). Public: `verify_certificate(code)` only.
+
+### 4.10 Later phases (outline, detailed in each phase plan)
 
 - **Phase 2:** `projects`, `project_steps`, `rubrics`, `rubric_criteria`, `project_submissions`, `reviews`, `review_scores`, `teams`, `team_members` (role), `team_invites`, `team_tasks`, `team_messages`, `team_repos`, `contributions` (status: pending/accepted/rejected, accepted_by), `team_xp_ledger` (append-only, same idempotency pattern), `team_stats`.
-- **Phase 5:** `subscriptions` (server writes), `payment_events` (`provider`, `event_id` UNIQUE), `ai_usage` (per call tokens and cost), `ai_budget_months`, `certificates` (`code` unique, `revoked_at`, `revoked_reason`).
 - **Phase 6:** `lead_listings` (`source`, `permission_basis`, `checked_at`, `expires_at`, `review_status`), `lead_view_quotas`, `lead_access_log` (append-only), `removal_requests`.
 - **Cross-cutting:** `data_export_requests`, `account_deletion_requests`.
 

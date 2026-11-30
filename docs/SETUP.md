@@ -159,3 +159,13 @@ Mentors review projects. In the app: **Admin → Users and roles** → search th
 
 - Profile pictures use the private Supabase Storage bucket `avatars`, created by the migration (up to 2 MB per picture, one per member).
 - Community, connections and messages work with the existing Supabase Realtime; no extra service is needed.
+
+## Part M: Premium in test mode (2 minutes)
+
+No payment provider is connected yet, so Premium runs in **test mode** (no real money).
+
+1. Vercel → your project → **Settings → Environment Variables** → add `PAYMENT_WEBHOOK_SECRET` with any random text of at least 16 characters (for example from a password generator). Leave `PAYMENT_PROVIDER` empty (the built-in test provider).
+2. Redeploy. The **Premium** page now shows "Choose monthly" and "Choose yearly"; the test checkout has "Pay with test card" and "Decline payment (test)".
+3. Prices and AI Tutor Plus limits: **Admin → Game settings** (prices in US cents; new checkouts only).
+
+When a payment provider approves the business, tell me which one: it needs its own `PaymentProvider` implementation and keys, and its webhook pointed at `/api/webhooks/payments`. A real AI model for the tutor is a paid service too: choose a provider, then add `AI_PROVIDER`, `AI_MODEL` and `AI_API_KEY`.

@@ -17,6 +17,8 @@
 
 **Community (profiles, pictures, connections, messages):** code complete. Migration `community` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), including the private `avatars` bucket.
 
+**Phase 5 (Premium):** code complete in test mode. Migration `premium` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository). No payment provider has approved the business yet, so checkout uses the built-in test provider (no real money); AI Tutor Plus uses a mock model. To turn on checkout on Vercel, add `PAYMENT_WEBHOOK_SECRET` (SETUP.md Part M).
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -130,6 +132,16 @@
   - The side menu dropped the duplicate Notifications and Learning paths items and scrolls within the screen (admin links had moved out of reach).
   - Tests: 61 pgTAP tests (506 total), 6 unit tests (148 total), 4 integration tests (35 total), a browser test on desktop and mobile.
 
+- 2026-11-30 — Phase 5: Premium (test mode)
+  - Migration `premium`: checkout sessions, subscriptions (active, past due, cancelled, expired; cancel at period end), payment events (stored once per provider event id), AI usage (append-only), certificates (unique 12-character codes). RLS on every table: members read only their own rows; payment events are not readable at all; only server functions write.
+  - Payments: `PaymentProvider` interface; a built-in test provider until one approves the business. Prices come from settings ($9 monthly, $90 yearly). `/api/webhooks/payments` checks an HMAC signature with a 5-minute window, a strict event shape, then the database applies each event once and never lets an older event overwrite a newer state. The test checkout sends signed events through the same path.
+  - Premium is on only while a subscription is active and its paid period has not ended. Cancelling keeps Premium until the period ends; a failed payment (past due) or expiry ends it; a late renewal cannot revive an expired subscription.
+  - AI Tutor Plus (`AiProvider` interface, mock model; `AI_PROVIDER`/`AI_MODEL`): `/api/tutor` answers 401 signed out and 403 for free members; the database checks Premium, 30 messages a day and 300 a month per member, the $50 monthly site budget, two hints before a full walkthrough, and refuses hackathon work. The tutor reads only a lesson's text or a problem's statement and sample tests, plus the member's own code.
+  - Certificates: Premium members claim one per finished course or mentor-verified project; anyone can check a code at `/verify/<code>` (holder name, title, date, valid or revoked); admins revoke at Admin → Certificates.
+  - Pages: `/premium`, `/checkout/test/<id>`, Settings → Billing, `/certificates`, `/verify`, `/verify/<code>`, `/admin/certificates`; tutor panels on lessons and problems; Premium prices and AI limits in Admin → Game settings.
+  - Settings pages now share tabs (Profile, Privacy, Portfolio or Company, Billing), so the side menu has one Settings item. Primary button hover keeps 4.5:1 text contrast.
+  - Tests: 60 pgTAP tests (566 total) for successful, failed, repeated, cancelled, expired and out-of-order events, free members refused by every premium function, caps, hints-first, hackathons and certificates; 7 unit tests (155 total) for signatures and event shape; a browser test on desktop and mobile covering free refusals over HTTP, declined and paid checkout, the tutor, a certificate and its public page, forged and repeated webhooks, cancellation and expiry.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
@@ -164,6 +176,9 @@
 | 2026-11-30 | Community profiles are visible to signed-in members only, and only after the member switches them on.           |
 | 2026-11-30 | Messaging needs an accepted connection request first.                                                           |
 | 2026-11-30 | Community and Find talent both stay; profiles link between them.                                                |
+| 2026-11-30 | No payment provider has approved the business yet: build in test mode with a built-in provider.                 |
+| 2026-11-30 | Premium: monthly $9 and yearly $90 (test mode, editable in settings).                                           |
+| 2026-11-30 | AI Tutor Plus: mock model for now; 30/day and 300/month per member, $50 a month for the whole site.             |
 | 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
 | 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
 | 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
@@ -194,6 +209,10 @@
 - Client accounts cannot be switched to learner accounts (or back) yet.
 - Messages cannot be edited, deleted one by one or reported individually yet (report the profile; ending a connection deletes the conversation). No typing indicators or read receipts.
 - Profile pictures are not resized or cropped; they are shown as uploaded (up to 2 MB) inside a round frame.
+- Payments are test mode only: no payment provider is connected. When one approves the business, it needs one `PaymentProvider` implementation (hosted checkout, cancel, and mapping its webhooks to the event names already handled) and its keys in Vercel.
+- AI Tutor Plus answers come from a mock (fixed hint templates). A real model needs an AI provider (paid service) and `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`. Usage is counted before the model runs, so a failed model call still counts as one message.
+- No invoices, receipts, refunds, plan changes or "resume subscription" button yet (the database already handles a resume event).
+- Certificates are web pages (no PDF download yet).
 - Lessons without a quiz award lesson XP but do not count as a streak day (SPEC: only quizzes and problems count).
 - New courses made in the admin editor get no skill, so their XP counts toward the total but no skill level. Setting a course's skill in the UI is not built yet (the Import button and seeds set it for the built-in courses).
 - Streak freezes are charged when the learner next passes something, not at midnight. The dashboard shows what will happen ("a freeze will cover it").
@@ -216,6 +235,18 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: Premium (test mode)
+
+First add `PAYMENT_WEBHOOK_SECRET` (any random text of 16+ characters) in Vercel → Settings → Environment Variables, then redeploy (SETUP.md Part M).
+
+1. As a free member open a lesson: the tutor box says "See Premium". **Certificates** lists finished work with "Get Premium to claim".
+2. **Premium** → **Choose monthly** → **Decline payment (test)**. Billing says the payment was declined; you are still Free.
+3. **Premium** → **Choose yearly** → **Pay with test card**. Billing says "Premium is on" with a renewal date.
+4. Open a lesson → **Get a hint** twice → **Show full walkthrough** opens. Billing shows the usage count.
+5. **Certificates** → **Claim certificate** for a finished course or verified project. Open its **Public verification page** in a private window: "Valid certificate".
+6. Billing → **Cancel subscription**: "Cancelled. Premium ends on …" and Premium still works until then.
+7. As admin: **Certificates (admin)** → enter the code and a reason → the public page now says "Revoked". **Game settings** has the Premium prices and AI limits.
 
 ## Manual test steps: community, pictures and messages
 
