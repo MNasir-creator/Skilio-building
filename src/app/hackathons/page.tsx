@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/states/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { hackathonPhase } from "@/lib/validation/hackathons";
-import { getOwnProfile } from "@/server/auth";
+import { getOwnProfile, getSessionUser } from "@/server/auth";
 import { canCreateHackathons, listHackathons } from "@/server/hackathons";
 
 export const metadata: Metadata = {
@@ -15,10 +15,13 @@ export const metadata: Metadata = {
 };
 
 export default async function HackathonsPage() {
+  // Read the session first: it makes the page per-request and skips profile
+  // lookups for signed-out visitors (and when Supabase is not configured).
+  const user = await getSessionUser();
   const [events, profile, organizer] = await Promise.all([
     listHackathons(),
-    getOwnProfile(),
-    canCreateHackathons(),
+    user ? getOwnProfile() : null,
+    user ? canCreateHackathons() : false,
   ]);
   const tz = profile?.timezone ?? "UTC";
   const now = new Date();

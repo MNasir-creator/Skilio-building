@@ -35,9 +35,13 @@ export async function generateMetadata({
 
 export default async function HackathonPage({ params }: PageProps<"/hackathons/[slug]">) {
   const { slug } = await params;
+  const user = await getSessionUser();
   const h = await getHackathon(slug);
   if (!h) notFound();
-  const [user, profile, admin] = await Promise.all([getSessionUser(), getOwnProfile(), isAdmin()]);
+  const [profile, admin] = await Promise.all([
+    user ? getOwnProfile() : null,
+    user ? isAdmin() : false,
+  ]);
   const tz = profile?.timezone ?? "UTC";
   const phase = hackathonPhase(h);
   const organizer = Boolean(user && (h.created_by === user.id || admin));
