@@ -18,6 +18,7 @@ const PROTECTED_PREFIXES = [
   "/messages",
   "/certificates",
   "/checkout",
+  "/leads",
   "/settings",
   "/onboarding",
   "/admin",
