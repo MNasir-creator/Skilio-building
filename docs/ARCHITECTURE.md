@@ -180,10 +180,13 @@ Migration `premium`. Tables: `checkout_sessions` (server-priced), `subscriptions
 
 Flow: `startCheckoutAction` → provider checkout → provider event → `POST /api/webhooks/payments` (`handlePaymentWebhook`: HMAC `t=…,v1=…` over `"<t>.<body>"`, 5-minute window, Zod shape) → `apply_payment_event()` (advisory lock per event id; duplicate → no-op; stale (older than `last_event_at`) → no-op; expired is final). The built-in test provider signs its events with `PAYMENT_WEBHOOK_SECRET` and calls the same handler. Premium APIs: `/api/tutor` → `reserve_ai_message()` (Premium, daily/monthly caps, site budget, hints-first, no hackathons) before `AiProvider.reply()`; certificates via `issue_certificate()` (Premium, completion check). Public: `verify_certificate(code)` only.
 
-### 4.10 Later phases (outline, detailed in each phase plan)
+### 4.10 Business leads (Phase 6) — built, no import
+
+Migration `leads`. Tables: `lead_listings` (contact fields plus required `source`, `lawful_basis`, `basis_details`, `checked_on`, `expires_on`; `review`, `on_hold`, `removed_at`), `lead_access_log` (append-only), `lead_removal_requests` (`matched_lead_ids`, `due_at`, status). No browser grants on any of them. Listed = approved, not expired, not on hold, not removed (`private.lead_listed`). Premium members use `lead_search()` (no contact columns), `lead_filters()`, `lead_quota()` and `view_lead()` (limit by distinct leads per month, advisory lock per member, logs every view). The public form calls `request_lead_removal()` through the server (rate-limited per IP), which puts exact email or website-host matches on hold. Admin functions: `save_lead` (edits return to review), `review_lead`, `process_removal`, `attach_removal`, all audit-logged.
+
+### 4.11 Later phases (outline, detailed in each phase plan)
 
 - **Phase 2:** `projects`, `project_steps`, `rubrics`, `rubric_criteria`, `project_submissions`, `reviews`, `review_scores`, `teams`, `team_members` (role), `team_invites`, `team_tasks`, `team_messages`, `team_repos`, `contributions` (status: pending/accepted/rejected, accepted_by), `team_xp_ledger` (append-only, same idempotency pattern), `team_stats`.
-- **Phase 6:** `lead_listings` (`source`, `permission_basis`, `checked_at`, `expires_at`, `review_status`), `lead_view_quotas`, `lead_access_log` (append-only), `removal_requests`.
 - **Cross-cutting:** `data_export_requests`, `account_deletion_requests`.
 
 ## 5. Access rules
