@@ -104,6 +104,9 @@ test.describe("protected routes", () => {
   for (const path of [
     "/dashboard",
     "/leaderboard",
+    "/projects",
+    "/teams",
+    "/review",
     "/admin/game",
     "/settings/profile",
     "/settings/privacy",

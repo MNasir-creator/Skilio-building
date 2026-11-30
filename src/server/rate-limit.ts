@@ -38,4 +38,10 @@ export const RATE_LIMITS = {
   adminPerUser: { limit: 60, windowSeconds: 600 },
   submitPerUserMinute: { limit: 10, windowSeconds: 60 },
   submitPerUserDay: { limit: 200, windowSeconds: 86400 },
+  teamCreatePerUser: { limit: 5, windowSeconds: 86400 },
+  teamInvitePerUser: { limit: 30, windowSeconds: 3600 },
+  teamWritePerUser: { limit: 120, windowSeconds: 600 },
+  chatPerUser: { limit: 30, windowSeconds: 60 },
+  projectSubmitPerUser: { limit: 10, windowSeconds: 3600 },
+  reviewPerUser: { limit: 60, windowSeconds: 3600 },
 } as const;

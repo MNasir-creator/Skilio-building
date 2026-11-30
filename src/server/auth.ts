@@ -69,6 +69,23 @@ export async function isAdmin(): Promise<boolean> {
   return !error && data === true;
 }
 
+/** Mentors (and admins) review projects. */
+export async function isReviewer(): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const [mentor, admin] = await Promise.all([
+    supabase.rpc("has_role", { p_role: "mentor" }),
+    supabase.rpc("has_role", { p_role: "admin" }),
+  ]);
+  return (!mentor.error && mentor.data === true) || (!admin.error && admin.data === true);
+}
+
+/** Review pages answer 404 to non-reviewers. (The database checks again on every review.) */
+export async function requireReviewer(next = "/review") {
+  const ctx = await requireOnboardedUser(next);
+  if (!(await isReviewer())) notFound();
+  return ctx;
+}
+
 /** Admin pages answer 404 to everyone else, so the area is not advertised. */
 export async function requireAdmin() {
   const ctx = await requireOnboardedUser("/admin");
