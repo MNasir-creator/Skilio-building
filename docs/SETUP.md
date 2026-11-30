@@ -154,3 +154,8 @@ Mentors review projects. In the app: **Admin → Users and roles** → search th
 
 - File uploads use the private Supabase Storage bucket `portfolio`, created by the migration. The free plan includes 1 GB of storage; each learner can upload up to 20 files of 10 MB. Check usage in Supabase → Storage.
 - Moderators are admins: reports appear under **Admin → Moderation**, and each new report sends admins a notification.
+
+## Part L: Community and profile pictures (nothing to set up)
+
+- Profile pictures use the private Supabase Storage bucket `avatars`, created by the migration (up to 2 MB per picture, one per member).
+- Community, connections and messages work with the existing Supabase Realtime; no extra service is needed.

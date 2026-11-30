@@ -15,6 +15,8 @@
 
 **Phase 4 (portfolios and hiring):** code complete. Migration `portfolios_hiring` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), including the private `portfolio` storage bucket.
 
+**Community (profiles, pictures, connections, messages):** code complete. Migration `community` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), including the private `avatars` bucket.
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -118,6 +120,16 @@
   - Tests: 87 pgTAP tests (445 total) for every privacy rule, minors, contact details, blocks, reviews, notifications and moderation; 9 unit tests (file type sniffing, file names, forms); 7 integration tests through the real API for the "done when" rules, the closed file bucket and forged writes; a browser test on desktop and mobile of the whole flow with accessibility checks.
   - Also: team chat now also catches up every 5 seconds, so a message that Realtime drops after a quiet spell still appears.
 
+- 2026-11-30 — Community: directory, full profiles, pictures, connections and messages
+  - Migration `community`: community profiles (off by default, adult learners only), connections (pending, accepted, declined; one live connection per pair; 30-day wait after a decline), direct messages (Realtime). Profile pictures in a private `avatars` bucket; the browser can no longer set the picture path, only the server after checking the image.
+  - `/community`: signed-in adults search by name or headline, skill and minimum skill level, overall level, verified work, client rating and "open to collaborate". Cards show the picture, level, top skills, rating, verified count and connection state. Clients can browse it too; "Find talent" stays the hiring search.
+  - `/people/[username]`: level, XP, streaks, lessons, courses and problems completed, hackathons entered, skill levels, medals, verified projects, hackathon medals, best team tier and client reviews. Connect with a note, accept or decline, message, invite to one of your teams, report, block, and a link to the hiring portfolio when it is visible.
+  - Pictures: PNG, JPG or WebP up to 2 MB, checked by their bytes, shown on the dashboard, the side menu, profiles, cards and conversations, and only to people who may see that person (their community or portfolio viewers, connections, current teammates, the other side of a hire request).
+  - `/messages`: requests, conversations with unread markers, one-to-one chat (live, plus a catch-up every 5 seconds), end a connection. One unread notification per conversation, not per message.
+  - Moderation: admins can hide or show a community profile from a report; reports can be filed from community profiles.
+  - The side menu dropped the duplicate Notifications and Learning paths items and scrolls within the screen (admin links had moved out of reach).
+  - Tests: 61 pgTAP tests (506 total), 6 unit tests (148 total), 4 integration tests (35 total), a browser test on desktop and mobile.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
@@ -148,6 +160,10 @@
 | 2026-11-30 | Reviews only from the client of an accepted request, after the job is marked finished; learner replies once.    |
 | 2026-11-30 | Notifications in the app only (email needs a paid provider).                                                    |
 | 2026-11-30 | Learners choose per field (job status, location, qualifications): everyone, or signed-in clients only.          |
+| 2026-11-30 | Community is for adults only (listing, browsing, connecting, messaging). Minors keep teams and hackathons.      |
+| 2026-11-30 | Community profiles are visible to signed-in members only, and only after the member switches them on.           |
+| 2026-11-30 | Messaging needs an accepted connection request first.                                                           |
+| 2026-11-30 | Community and Find talent both stay; profiles link between them.                                                |
 | 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
 | 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
 | 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
@@ -176,6 +192,8 @@
 - An upload whose browser never confirms it can leave an unused file in storage (no cleanup job yet).
 - No messaging between client and learner on the site: after acceptance they use the shared contact details. Projects and qualifications can be added and deleted but not edited or reordered yet.
 - Client accounts cannot be switched to learner accounts (or back) yet.
+- Messages cannot be edited, deleted one by one or reported individually yet (report the profile; ending a connection deletes the conversation). No typing indicators or read receipts.
+- Profile pictures are not resized or cropped; they are shown as uploaded (up to 2 MB) inside a round frame.
 - Lessons without a quiz award lesson XP but do not count as a streak day (SPEC: only quizzes and problems count).
 - New courses made in the admin editor get no skill, so their XP counts toward the total but no skill level. Setting a course's skill in the UI is not built yet (the Import button and seeds set it for the built-in courses).
 - Streak freezes are charged when the learner next passes something, not at midnight. The dashboard shows what will happen ("a freeze will cover it").
@@ -198,6 +216,18 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: community, pictures and messages
+
+You need two adult learners (A and B) and one learner aged 13–17 (K).
+
+1. A: **Profile** → upload a picture (PNG, JPG or WebP). It shows on the dashboard and in the side menu. In **Community** on the same page tick **Show me in Community**, add a headline, tick **open to collaborate** → save.
+2. B: **Community** → filter by a skill A has, or tick **Open to collaborate**. A's card shows the picture, level and skills. Open it: the full profile with stats, skills and verified work.
+3. B: write a note → **Send connection request**. A: the bell shows it → **Messages** → **Accept**. The conversation opens.
+4. B: open the conversation and send a message. It appears on A's screen without reloading.
+5. Someone else opening the conversation's address gets "Page not found". If A switches Community off, strangers can no longer find or open A's profile, but B (connected) still sees A's picture.
+6. K: **Community** says it is for members aged 18 and over; adult profiles show "Page not found".
+7. Block B from A's side: messaging stops and B cannot open A's profile. Unblock in **Privacy and time zone**.
 
 ## Manual test steps: portfolios and hiring (Phase 4)
 
