@@ -107,7 +107,7 @@ test("two learners complete a team project; personal and team awards appear once
   await expect(ben.page.getByText("Live: new messages appear as they are sent.")).toBeVisible({
     timeout: 20_000,
   });
-  await ben.page.getByLabel("Message").fill("Hello from Ben");
+  await ben.page.getByRole("textbox", { name: "Message" }).fill("Hello from Ben");
   await ben.page.getByRole("button", { name: "Send" }).click();
   await expect(ana.page.getByText("Hello from Ben")).toBeVisible({ timeout: 15_000 });
   await expectAccessible(ana.page);
