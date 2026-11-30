@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, Play, RotateCcw, Send, Square } from "lucide-react";
 import { CodeEditor } from "@/components/problems/code-editor";
+import { TutorPanel } from "@/components/premium/tutor-panel";
 import { VerdictBadge } from "@/components/problems/status-badge";
 import { SampleResult, VerdictResults, type SampleView } from "@/components/problems/test-results";
 import { usePythonRunner, type RunOutcome } from "@/components/problems/use-python-runner";
@@ -87,6 +88,7 @@ export function ProblemWorkspace({
   description,
   history,
   historyCount,
+  tutor,
 }: {
   problem: WorkspaceProblem;
   canSubmit: boolean;
@@ -94,6 +96,8 @@ export function ProblemWorkspace({
   description: ReactNode;
   history: ReactNode;
   historyCount: number;
+  /** AI Tutor Plus for signed-in members (the server checks Premium again). */
+  tutor?: { problemId: string; premium: boolean };
 }) {
   const router = useRouter();
   const [code, setCode] = useState(problem.starterCode);
@@ -267,6 +271,14 @@ export function ProblemWorkspace({
         >
           <ResultsPanel panel={panel} problem={problem} />
         </div>
+        {tutor ? (
+          <TutorPanel
+            contextKind="problem"
+            contextId={tutor.problemId}
+            premium={tutor.premium}
+            getCode={() => code}
+          />
+        ) : null}
       </section>
     </div>
   );

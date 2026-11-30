@@ -21,6 +21,13 @@ export const GAME_SETTING_LIMITS: Record<string, { min: number; max: number }> =
   "medal.silver_projects": { min: 0, max: 100 },
   "medal.gold_level": { min: 1, max: 1000 },
   "medal.gold_projects": { min: 0, max: 100 },
+  // Premium prices apply to new checkouts only (in US cents).
+  "premium.price_monthly_cents": { min: 100, max: 100000 },
+  "premium.price_yearly_cents": { min: 100, max: 1000000 },
+  "ai.daily_messages": { min: 0, max: 1000 },
+  "ai.monthly_messages": { min: 0, max: 10000 },
+  "ai.monthly_budget_cents": { min: 0, max: 10000000 },
+  "ai.hints_before_answer": { min: 0, max: 10 },
 };
 
 /** Changing these changes existing totals or medals, so every learner is recalculated. */

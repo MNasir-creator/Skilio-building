@@ -14,6 +14,8 @@ const groups = [
   { prefix: "points.", title: "Points and levels" },
   { prefix: "level.", title: "" },
   { prefix: "medal.", title: "Medals" },
+  { prefix: "premium.", title: "Premium prices (US cents, new checkouts only)" },
+  { prefix: "ai.", title: "AI Tutor Plus limits (budget in US cents)" },
 ];
 
 export default async function GameSettingsPage() {

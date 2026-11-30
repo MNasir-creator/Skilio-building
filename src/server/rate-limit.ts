@@ -57,4 +57,7 @@ export const RATE_LIMITS = {
   connectionRequestPerUserDay: { limit: 20, windowSeconds: 86400 },
   connectionActionPerUser: { limit: 60, windowSeconds: 3600 },
   directMessagePerUserMinute: { limit: 20, windowSeconds: 60 },
+  checkoutPerUser: { limit: 10, windowSeconds: 3600 },
+  tutorPerUserMinute: { limit: 6, windowSeconds: 60 },
+  certificatePerUser: { limit: 20, windowSeconds: 3600 },
 } as const;
