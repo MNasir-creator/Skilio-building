@@ -19,6 +19,8 @@
 
 **Phase 5 (Premium):** code complete in test mode. Migration `premium` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository). No payment provider has approved the business yet, so checkout uses the built-in test provider (no real money); AI Tutor Plus uses a mock model. To turn on checkout on Vercel, add `PAYMENT_WEBHOOK_SECRET` (SETUP.md Part M).
 
+**Phase 6 (business leads):** code complete without an import. Migration `leads` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), with three fictional leads labelled Sample. The product owner has no lead source with proof of permission yet, so leads are added by hand by admins.
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -142,58 +144,69 @@
   - Settings pages now share tabs (Profile, Privacy, Portfolio or Company, Billing), so the side menu has one Settings item. Primary button hover keeps 4.5:1 text contrast.
   - Tests: 60 pgTAP tests (566 total) for successful, failed, repeated, cancelled, expired and out-of-order events, free members refused by every premium function, caps, hints-first, hackathons and certificates; 7 unit tests (155 total) for signatures and event shape; a browser test on desktop and mobile covering free refusals over HTTP, declined and paid checkout, the tutor, a certificate and its public page, forged and repeated webhooks, cancellation and expiry.
 
+- 2026-11-30 — Phase 6: business leads (Premium), no import
+  - Migration `leads`: listings (business, industry, city, country, summary, website, contact person, email, phone) that must record a source, lawful basis (consent, contract or licence, legitimate interest, public register), proof, date checked and expiry; admin review before listing; expired listings hidden automatically. No lead table is readable or writable from the browser.
+  - `/leads` (Premium only): search by text, industry, country and city without contact details; "Open contact details" shows them and counts towards the monthly limit (50 different leads; opening one again is free). Every opening is written to an append-only access log that only admins see.
+  - `/remove-my-data` (public, no login, 5 requests per hour per connection): a request matching a listing's email or website hides it at once; the requester is never told whether anything matched. Admins confirm or restore at Admin → Leads, with a 7-day due date (overdue requests are marked).
+  - `/admin/leads`: add a lead (with permission fields), approve or reject, the removal queue, all listings with their status, the latest 50 views. Limits and the deadline are in Game settings. Footer link "Remove a business listing".
+  - Admin tools now sit near the top of the side menu so they stay on screen.
+  - Tests: 51 pgTAP tests (617 total), 4 unit tests (159 total), a browser test on desktop and mobile (free refused, admin adds and approves, Premium opens a lead counted and logged, a signed-out removal request hides it at once, the admin removes it).
+- 2026-11-30 — Pull request #2 (Phase 4, Community, Phase 5) merged into main after every check passed.
+
 ## Decisions log
 
-| Date       | Decision                                                                                                        |
-| ---------- | --------------------------------------------------------------------------------------------------------------- |
-| 2026-11-29 | Payments: decide later. Mock provider behind `PaymentProvider`.                                                 |
-| 2026-11-29 | Grading: self-hosted Piston (the public Piston API is closed to commercial use since 15 Feb 2026).              |
-| 2026-11-29 | Grading changed to **E2B** (paid, per second) at the product owner's request; Docker backend for CI.            |
-| 2026-11-29 | Expected outputs never enter the sandbox; the server compares return values. Forging a pass = solving it.       |
-| 2026-11-29 | Hidden tests show only number + status; their inputs, outputs and error messages are never returned.            |
-| 2026-11-29 | Problem content lives in `content/problems/`; the seed keeps tests in sync, admin publish choice is kept.       |
-| 2026-11-29 | Freezes: one per missed day; frozen days keep but don't lengthen a streak or count toward the 7th-day bonus.    |
-| 2026-11-29 | Streak days count only for first-ever passes of a quiz or problem (no farming by repeating old work).           |
-| 2026-11-29 | Past work earns XP once at launch of the XP engine; no past streak days.                                        |
-| 2026-11-29 | Leaderboard: signed-in users only, opt-in, weekly board resets Monday 00:00 UTC.                                |
-| 2026-11-29 | XP is awarded by database triggers (not app code), so no code path can skip or double an award.                 |
-| 2026-11-29 | A broken streak keeps unused freezes. Medals are permanent once earned.                                         |
-| 2026-11-30 | Team project personal XP: every member with an accepted contribution on it, once each.                          |
-| 2026-11-30 | Verified projects keep counting 0 toward Silver/Gold until Phase 5 (one setting switches it on).                |
-| 2026-11-30 | Rubric: 0–4 per criterion, pass at 70% of weighted points with no zero; pass mark per project.                  |
-| 2026-11-30 | Work stays on the feature branch; the product owner merges pull request #1.                                     |
-| 2026-11-30 | Reviewer conflicts include former team membership and any contribution, checked in the database.                |
-| 2026-11-30 | Nobody accepts their own contribution (a 2-person team makes the second person a maintainer).                   |
-| 2026-11-30 | Hackathons: company accounts and admins organise; a company's event needs admin approval first.                 |
-| 2026-11-30 | Hackathon ties: higher score on the first (most important) criterion, then the earlier submission.              |
-| 2026-11-30 | Public results show final rank and total; entrants see feedback without judge names.                            |
-| 2026-11-30 | Merge pull request #1 into main once every CI check is green.                                                   |
-| 2026-11-30 | Portfolio files: Supabase Storage, private bucket, PDF/PNG/JPG/WebP, 10 MB each, 20 per learner, no virus scan. |
-| 2026-11-30 | Reviews only from the client of an accepted request, after the job is marked finished; learner replies once.    |
-| 2026-11-30 | Notifications in the app only (email needs a paid provider).                                                    |
-| 2026-11-30 | Learners choose per field (job status, location, qualifications): everyone, or signed-in clients only.          |
-| 2026-11-30 | Community is for adults only (listing, browsing, connecting, messaging). Minors keep teams and hackathons.      |
-| 2026-11-30 | Community profiles are visible to signed-in members only, and only after the member switches them on.           |
-| 2026-11-30 | Messaging needs an accepted connection request first.                                                           |
-| 2026-11-30 | Community and Find talent both stay; profiles link between them.                                                |
-| 2026-11-30 | No payment provider has approved the business yet: build in test mode with a built-in provider.                 |
-| 2026-11-30 | Premium: monthly $9 and yearly $90 (test mode, editable in settings).                                           |
-| 2026-11-30 | AI Tutor Plus: mock model for now; 30/day and 300/month per member, $50 a month for the whole site.             |
-| 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
-| 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
-| 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
-| 2026-11-29 | Rate limiting stored in Postgres (no extra paid service such as Redis).                                         |
-| 2026-11-29 | Site is marked `noindex` until launch.                                                                          |
-| 2026-11-29 | Date of birth in its own private table `profile_private` (option A).                                            |
-| 2026-11-29 | Usernames cannot be changed after onboarding (prevents impersonation; revisit later).                           |
-| 2026-11-29 | Under-13 sign-ups: the auth account is deleted at once and no details are stored.                               |
-| 2026-11-29 | Admin pages return 404 (not 403) to non-admins so the area is not advertised.                                   |
-| 2026-11-29 | Quiz answers: hidden until submission; after a fail only right/wrong per question; full answers after a pass.   |
-| 2026-11-29 | Lesson slugs are unique site-wide; lessons live at `/learn/lesson/<slug>`.                                      |
-| 2026-11-29 | Sample content is seed data (not a migration), so a future production database starts empty.                    |
-| 2026-11-29 | Lesson catalogue is public (signed-out visitors can read published lessons); quizzes and progress need sign-in. |
-| 2026-11-29 | Courses section reuses the lesson/quiz/progress system: a tutorial is a course, a chapter is a module.          |
-| 2026-11-29 | Tutorial pages are authored as Markdown files in the repo; the database is the source of truth after import.    |
+| Date       | Decision                                                                                                         |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| 2026-11-29 | Payments: decide later. Mock provider behind `PaymentProvider`.                                                  |
+| 2026-11-29 | Grading: self-hosted Piston (the public Piston API is closed to commercial use since 15 Feb 2026).               |
+| 2026-11-29 | Grading changed to **E2B** (paid, per second) at the product owner's request; Docker backend for CI.             |
+| 2026-11-29 | Expected outputs never enter the sandbox; the server compares return values. Forging a pass = solving it.        |
+| 2026-11-29 | Hidden tests show only number + status; their inputs, outputs and error messages are never returned.             |
+| 2026-11-29 | Problem content lives in `content/problems/`; the seed keeps tests in sync, admin publish choice is kept.        |
+| 2026-11-29 | Freezes: one per missed day; frozen days keep but don't lengthen a streak or count toward the 7th-day bonus.     |
+| 2026-11-29 | Streak days count only for first-ever passes of a quiz or problem (no farming by repeating old work).            |
+| 2026-11-29 | Past work earns XP once at launch of the XP engine; no past streak days.                                         |
+| 2026-11-29 | Leaderboard: signed-in users only, opt-in, weekly board resets Monday 00:00 UTC.                                 |
+| 2026-11-29 | XP is awarded by database triggers (not app code), so no code path can skip or double an award.                  |
+| 2026-11-29 | A broken streak keeps unused freezes. Medals are permanent once earned.                                          |
+| 2026-11-30 | Team project personal XP: every member with an accepted contribution on it, once each.                           |
+| 2026-11-30 | Verified projects keep counting 0 toward Silver/Gold until Phase 5 (one setting switches it on).                 |
+| 2026-11-30 | Rubric: 0–4 per criterion, pass at 70% of weighted points with no zero; pass mark per project.                   |
+| 2026-11-30 | Work stays on the feature branch; the product owner merges pull request #1.                                      |
+| 2026-11-30 | Reviewer conflicts include former team membership and any contribution, checked in the database.                 |
+| 2026-11-30 | Nobody accepts their own contribution (a 2-person team makes the second person a maintainer).                    |
+| 2026-11-30 | Hackathons: company accounts and admins organise; a company's event needs admin approval first.                  |
+| 2026-11-30 | Hackathon ties: higher score on the first (most important) criterion, then the earlier submission.               |
+| 2026-11-30 | Public results show final rank and total; entrants see feedback without judge names.                             |
+| 2026-11-30 | Merge pull request #1 into main once every CI check is green.                                                    |
+| 2026-11-30 | Portfolio files: Supabase Storage, private bucket, PDF/PNG/JPG/WebP, 10 MB each, 20 per learner, no virus scan.  |
+| 2026-11-30 | Reviews only from the client of an accepted request, after the job is marked finished; learner replies once.     |
+| 2026-11-30 | Notifications in the app only (email needs a paid provider).                                                     |
+| 2026-11-30 | Learners choose per field (job status, location, qualifications): everyone, or signed-in clients only.           |
+| 2026-11-30 | Community is for adults only (listing, browsing, connecting, messaging). Minors keep teams and hackathons.       |
+| 2026-11-30 | Community profiles are visible to signed-in members only, and only after the member switches them on.            |
+| 2026-11-30 | Messaging needs an accepted connection request first.                                                            |
+| 2026-11-30 | Community and Find talent both stay; profiles link between them.                                                 |
+| 2026-11-30 | No payment provider has approved the business yet: build in test mode with a built-in provider.                  |
+| 2026-11-30 | Premium: monthly $9 and yearly $90 (test mode, editable in settings).                                            |
+| 2026-11-30 | AI Tutor Plus: mock model for now; 30/day and 300/month per member, $50 a month for the whole site.              |
+| 2026-11-30 | Leads: no lead source with proof of permission, so no import; admins add listings by hand.                       |
+| 2026-11-30 | Leads: 50 different leads a month per Premium member; removal requests hide a match at once, admins have 7 days. |
+| 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                       |
+| 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                      |
+| 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash).  |
+| 2026-11-29 | Rate limiting stored in Postgres (no extra paid service such as Redis).                                          |
+| 2026-11-29 | Site is marked `noindex` until launch.                                                                           |
+| 2026-11-29 | Date of birth in its own private table `profile_private` (option A).                                             |
+| 2026-11-29 | Usernames cannot be changed after onboarding (prevents impersonation; revisit later).                            |
+| 2026-11-29 | Under-13 sign-ups: the auth account is deleted at once and no details are stored.                                |
+| 2026-11-29 | Admin pages return 404 (not 403) to non-admins so the area is not advertised.                                    |
+| 2026-11-29 | Quiz answers: hidden until submission; after a fail only right/wrong per question; full answers after a pass.    |
+| 2026-11-29 | Lesson slugs are unique site-wide; lessons live at `/learn/lesson/<slug>`.                                       |
+| 2026-11-29 | Sample content is seed data (not a migration), so a future production database starts empty.                     |
+| 2026-11-29 | Lesson catalogue is public (signed-out visitors can read published lessons); quizzes and progress need sign-in.  |
+| 2026-11-29 | Courses section reuses the lesson/quiz/progress system: a tutorial is a course, a chapter is a module.           |
+| 2026-11-29 | Tutorial pages are authored as Markdown files in the repo; the database is the source of truth after import.     |
 
 ## Mocked or unfinished
 
@@ -213,6 +226,7 @@
 - AI Tutor Plus answers come from a mock (fixed hint templates). A real model needs an AI provider (paid service) and `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`. Usage is counted before the model runs, so a failed model call still counts as one message.
 - No invoices, receipts, refunds, plan changes or "resume subscription" button yet (the database already handles a resume event).
 - Certificates are web pages (no PDF download yet).
+- Leads: no import (needs a source and written proof of permission first). Removal requests are matched by exact email or website; anything else an admin attaches by hand (the database supports it; the admin page does not have that picker yet). No email to the requester when a removal is done (needs an email provider).
 - Lessons without a quiz award lesson XP but do not count as a streak day (SPEC: only quizzes and problems count).
 - New courses made in the admin editor get no skill, so their XP counts toward the total but no skill level. Setting a course's skill in the UI is not built yet (the Import button and seeds set it for the built-in courses).
 - Streak freezes are charged when the learner next passes something, not at midnight. The dashboard shows what will happen ("a freeze will cover it").
@@ -235,6 +249,16 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: business leads (Phase 6)
+
+You need an admin account, a Premium member (buy Premium in test mode first) and a free member.
+
+1. Free member: **Business leads** says it is part of Premium.
+2. Premium member: **Business leads** shows the three Sample leads, "0 of 50 leads opened this month". **Open contact details** on one shows its email and the source; the counter becomes 1. Opening it again keeps 1.
+3. Admin: **Leads (admin)** → **Add a lead** (all permission fields are required) → **Save lead for review** → **Approve**. The Premium member can now find it. The access log at the bottom shows who opened what.
+4. In a private window (signed out): footer → **Remove a business listing** → enter the lead's email → **Ask for removal**. The Premium member's list no longer shows that lead.
+5. Admin: the request appears under **Removal requests** with its due date → **Remove listing** (or **Reject and restore**).
 
 ## Manual test steps: Premium (test mode)
 

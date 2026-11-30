@@ -59,7 +59,9 @@ Built with a built-in test payment provider (no provider has approved the busine
 Needs a decision first: payment provider and AI provider (both paid services).
 **Acceptance:** subscriptions via `PaymentProvider`; webhook signature checked; replaying a webhook changes nothing (tested); premium checks happen on the server; AI tutor gives hints before full answers, is blocked on hackathon/ranked tasks, respects per-user limits and the monthly cap (tested with the mock provider), and its prompts never contain hidden tests or other users' data (tested); certificates have a public verify page and can be revoked.
 
-## Phase 6 — Business leads (premium)
+## Phase 6 — Business leads (premium) (built 2026-11-30, without import)
+
+Built without an import: no lead source with proof of permission yet. Admins add listings by hand with their source and lawful basis.
 
 Needs a legal review of the data rules before building.
 **Acceptance:** only admin-approved listings with source, permission basis, checked date and expiry are visible; expired ones are hidden; view limits enforced on the server; every view is logged; the public removal form works without login and is rate-limited; no scraping or bulk import code exists.

@@ -13,6 +13,12 @@ export function SiteFooter() {
         </p>
         <ThemeToggle className="w-fit sm:hidden" />
         <Link
+          href="/remove-my-data"
+          className="m-link w-fit py-2 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
+        >
+          Remove a business listing
+        </Link>
+        <Link
           href="/styleguide"
           className="m-link w-fit py-2 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
         >

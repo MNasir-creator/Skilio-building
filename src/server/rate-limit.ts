@@ -60,4 +60,5 @@ export const RATE_LIMITS = {
   checkoutPerUser: { limit: 10, windowSeconds: 3600 },
   tutorPerUserMinute: { limit: 6, windowSeconds: 60 },
   certificatePerUser: { limit: 20, windowSeconds: 3600 },
+  removalRequestPerIp: { limit: 5, windowSeconds: 3600 },
 } as const;

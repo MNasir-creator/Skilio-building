@@ -28,6 +28,8 @@ export const GAME_SETTING_LIMITS: Record<string, { min: number; max: number }> =
   "ai.monthly_messages": { min: 0, max: 10000 },
   "ai.monthly_budget_cents": { min: 0, max: 10000000 },
   "ai.hints_before_answer": { min: 0, max: 10 },
+  "leads.monthly_views": { min: 0, max: 10000 },
+  "leads.removal_days": { min: 1, max: 30 },
 };
 
 /** Changing these changes existing totals or medals, so every learner is recalculated. */
