@@ -20,7 +20,7 @@
     "db:lint": "supabase db lint --level warning",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
     "test:integration": "vitest run --config vitest.integration.config.mts",
-    "content:build": "node scripts/build-tutorial-seed.mjs && node scripts/build-problem-seed.mjs && node scripts/build-grader-files.mjs",
+    "content:build": "node scripts/build-tutorial-seed.mjs && node scripts/build-problem-seed.mjs && node scripts/build-project-seed.mjs && node scripts/build-grader-files.mjs",
     "test:grader": "vitest run --config vitest.grader.config.mts",
     "grader:image": "docker build -t skilio-grader grader"
   },

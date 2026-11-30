@@ -1,0 +1,16 @@
+{
+  "title": "Team: city weather report",
+  "summary": "As a team, turn a year of daily weather readings into a short report with charts.",
+  "kind": "real_world",
+  "team_allowed": true,
+  "pass_percent": 70,
+  "skill": "pandas",
+  "steps": [],
+  "rubric": [
+    { "title": "Data pipeline works", "description": "One command loads the raw readings, cleans them and writes the results. It runs from a clean checkout.", "weight": 3 },
+    { "title": "Analysis answers the brief", "description": "Monthly averages, the hottest and coldest weeks, and rainy-day counts are correct.", "weight": 3 },
+    { "title": "Charts are readable", "description": "At least two charts with titles, labelled axes and units.", "weight": 2 },
+    { "title": "Teamwork is visible", "description": "Work is split into pull requests or commits by different members, and the README says who did what.", "weight": 1 },
+    { "title": "Report is clear", "description": "A short README report states the findings in plain words.", "weight": 1 }
+  ]
+}
