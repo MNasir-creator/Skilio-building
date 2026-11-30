@@ -401,6 +401,7 @@ begin
       end if;
     end;
   end loop;
+  return null;  -- not reached: the loop returns a code
 end;
 $$;
 
