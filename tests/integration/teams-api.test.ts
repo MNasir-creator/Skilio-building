@@ -141,13 +141,17 @@ describe.skipIf(!configured)("teams and reviews through the public API", () => {
   });
 
   it("live chat reaches members through Realtime, and never outsiders", async () => {
-    const received: Record<string, string[]> = { ben: [], out: [] };
+    const received: Record<string, string[]> = { ben: [], out: [], server: [] };
     const channels: { client: SupabaseClient; channel: ReturnType<SupabaseClient["channel"]> }[] =
       [];
-    for (const name of ["ben", "out"] as const) {
-      const client = users[name]!.client;
-      const { data } = await client.auth.getSession();
-      await client.realtime.setAuth(data.session!.access_token);
+    // Diagnostics: the server key bypasses RLS, so it shows whether changes flow at all.
+    const server = createClient(url, secretKey, noSession);
+    for (const name of ["ben", "out", "server"] as const) {
+      const client = name === "server" ? server : users[name]!.client;
+      if (name !== "server") {
+        const { data } = await client.auth.getSession();
+        await client.realtime.setAuth(data.session!.access_token);
+      }
       const status = await new Promise<string>((resolve) => {
         const channel = client
           .channel(`test-chat-${name}-${run}`)
@@ -160,6 +164,9 @@ describe.skipIf(!configured)("teams and reviews through the public API", () => {
               filter: `team_id=eq.${teamId}`,
             },
             (payload) => received[name]!.push((payload.new as { body: string }).body),
+          )
+          .on("system", {}, (payload) =>
+            console.log(`realtime system message (${name}):`, JSON.stringify(payload)),
           )
           .subscribe((s) => {
             if (s !== "CHANNEL_ERROR" && s !== "SUBSCRIBED" && s !== "TIMED_OUT") return;
@@ -178,6 +185,9 @@ describe.skipIf(!configured)("teams and reviews through the public API", () => {
     });
     for (let i = 0; i < 40 && received.ben!.length === 0; i += 1)
       await new Promise((r) => setTimeout(r, 250));
+    for (let i = 0; i < 8 && received.server!.length === 0; i += 1)
+      await new Promise((r) => setTimeout(r, 250));
+    console.log("realtime delivery:", JSON.stringify(received));
     expect(received.ben).toEqual([`hello ${run}`]);
     await new Promise((r) => setTimeout(r, 1500));
     expect(received.out).toEqual([]);
