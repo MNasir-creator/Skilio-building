@@ -149,3 +149,23 @@ Mentors review projects. In the app: **Admin → Users and roles** → search th
 
 - **Judges:** **Admin → Users and roles** → search the person → **Judge** → grant. An organiser then adds them to an event by username. They see **Judging** in their menu.
 - **Companies:** a company signs up and chooses the company account type during onboarding (adults only). They see **Organise** in their menu. Their events wait in **Organise → Waiting for your approval** until an admin publishes them.
+
+## Part K: Portfolios and hiring (nothing to set up)
+
+- File uploads use the private Supabase Storage bucket `portfolio`, created by the migration. The free plan includes 1 GB of storage; each learner can upload up to 20 files of 10 MB. Check usage in Supabase → Storage.
+- Moderators are admins: reports appear under **Admin → Moderation**, and each new report sends admins a notification.
+
+## Part L: Community and profile pictures (nothing to set up)
+
+- Profile pictures use the private Supabase Storage bucket `avatars`, created by the migration (up to 2 MB per picture, one per member).
+- Community, connections and messages work with the existing Supabase Realtime; no extra service is needed.
+
+## Part M: Premium in test mode (2 minutes)
+
+No payment provider is connected yet, so Premium runs in **test mode** (no real money).
+
+1. Vercel → your project → **Settings → Environment Variables** → add `PAYMENT_WEBHOOK_SECRET` with any random text of at least 16 characters (for example from a password generator). Leave `PAYMENT_PROVIDER` empty (the built-in test provider).
+2. Redeploy. The **Premium** page now shows "Choose monthly" and "Choose yearly"; the test checkout has "Pay with test card" and "Decline payment (test)".
+3. Prices and AI Tutor Plus limits: **Admin → Game settings** (prices in US cents; new checkouts only).
+
+When a payment provider approves the business, tell me which one: it needs its own `PaymentProvider` implementation and keys, and its webhook pointed at `/api/webhooks/payments`. A real AI model for the tutor is a paid service too: choose a provider, then add `AI_PROVIDER`, `AI_MODEL` and `AI_API_KEY`.

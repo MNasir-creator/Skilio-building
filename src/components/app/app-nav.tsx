@@ -4,14 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-export function AppNav({ items }: { items: { href: string; label: string; exact?: boolean }[] }) {
+export function AppNav({
+  items,
+}: {
+  /** `section`: the item is current anywhere under this path (e.g. all of /settings). */
+  items: { href: string; label: string; exact?: boolean; section?: string }[];
+}) {
   const pathname = usePathname();
   return (
     <nav aria-label="Account">
       <ul className="flex flex-wrap gap-1 md:flex-col md:flex-nowrap">
         {items.map((item) => {
           const active =
-            pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`));
+            pathname === item.href ||
+            (!item.exact && pathname.startsWith(`${item.href}/`)) ||
+            (item.section !== undefined &&
+              (pathname === item.section || pathname.startsWith(`${item.section}/`)));
           return (
             <li key={item.href}>
               <Link

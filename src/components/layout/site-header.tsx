@@ -10,6 +10,7 @@ const nav = [
   { href: "/learn", label: "Learning paths" },
   { href: "/problems", label: "Problems" },
   { href: "/hackathons", label: "Hackathons" },
+  { href: "/premium", label: "Premium" },
   { href: "/#faq", label: "Questions" },
 ] as const;
 

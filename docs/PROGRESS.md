@@ -13,6 +13,12 @@
 
 **Phase 3 (hackathons):** code complete. Migration `hackathons` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository) with the "City Data Sprint" sample event. Companies organise (account type "company/client"), admins approve, judges need the judge role (Admin → Users and roles).
 
+**Phase 4 (portfolios and hiring):** code complete. Migration `portfolios_hiring` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), including the private `portfolio` storage bucket.
+
+**Community (profiles, pictures, connections, messages):** code complete. Migration `community` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), including the private `avatars` bucket.
+
+**Phase 5 (Premium):** code complete in test mode. Migration `premium` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository). No payment provider has approved the business yet, so checkout uses the built-in test provider (no real money); AI Tutor Plus uses a mock model. To turn on checkout on Vercel, add `PAYMENT_WEBHOOK_SECRET` (SETUP.md Part M).
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -106,6 +112,36 @@
   - Tests: 73 pgTAP tests (358 total) for a full event, every time window, judge conflicts, score privacy, tie-breaks and once-only awards; 11 unit tests (dates, time zones, form rules); 5 integration tests through the real API (company → approval → registration → entries → scoring → results → medals and team XP, and outsiders, entrants and signed-out visitors cannot read, insert, change or publish scores); a browser test on desktop and mobile of the whole event with accessibility checks, including non-judges getting "Page not found" on judging and organiser pages.
   - Fixed on the way: live chat test flaked on a freshly started Realtime (warm-up added; delivery itself works); the team page's "What did you do?" field had no label (duplicate id); linking a repository showed no message. The Phase 2 browser test now runs to the end for the first time.
 
+- 2026-11-30 — Phase 4: portfolios and hiring
+  - Migration `portfolios_hiring`: portfolios (off by default), contact details in their own owner-only table, projects, qualifications, files (private bucket), company details, blocks, hire requests, reviews, notifications, reports, hiring suspensions. RLS on every table.
+  - Portfolios: only adult learners can switch one on (checked by a database trigger, and again whenever the page or search is read). A portfolio is listed only while it is on, its owner is an adult learner, it is not hidden by a moderator and its owner is not suspended. Blocked people never see each other. Job status (looking for work, employed and open, employed and not looking, student, freelancer), city/country and qualifications are each shown to everyone or to signed-in clients only, as the learner chooses. Skills and verified work (mentor-passed projects, hackathon medals) come from the platform, not self-assessment.
+  - Files: PDF, PNG, JPG or WebP, up to 10 MB each, 20 per learner. The browser uploads straight to the private bucket with a one-time link for a path the server chose; the server then reads the first bytes and deletes anything that is not really one of those types. Files open through `/api/portfolio-files/<id>`, which asks the database whether this visitor may see it and then hands out a 60-second download link.
+  - Hiring: clients (adults) search with skill and level, job status, country, verified-only and minimum rating filters; send a request; the learner accepts or declines. Contact details reach only the client of an accepted request (and disappear again if either side blocks). Either side marks the job finished; then the client leaves one 1–5 star review; the learner can reply once.
+  - Safety: report a profile, review or request; block from the portfolio or a request; admins get a notification and a queue at `/admin/moderation` to dismiss, hide or show a portfolio or review, and suspend or restore hiring. Every action is audit-logged and the person is notified. Notifications live in the app (bell in the header, `/notifications`).
+  - Pages: `/settings/portfolio`, `/settings/company`, `/u/[username]`, `/talent`, `/requests`, `/notifications`, `/admin/moderation`; blocked people listed in Privacy settings.
+  - Tests: 87 pgTAP tests (445 total) for every privacy rule, minors, contact details, blocks, reviews, notifications and moderation; 9 unit tests (file type sniffing, file names, forms); 7 integration tests through the real API for the "done when" rules, the closed file bucket and forged writes; a browser test on desktop and mobile of the whole flow with accessibility checks.
+  - Also: team chat now also catches up every 5 seconds, so a message that Realtime drops after a quiet spell still appears.
+
+- 2026-11-30 — Community: directory, full profiles, pictures, connections and messages
+  - Migration `community`: community profiles (off by default, adult learners only), connections (pending, accepted, declined; one live connection per pair; 30-day wait after a decline), direct messages (Realtime). Profile pictures in a private `avatars` bucket; the browser can no longer set the picture path, only the server after checking the image.
+  - `/community`: signed-in adults search by name or headline, skill and minimum skill level, overall level, verified work, client rating and "open to collaborate". Cards show the picture, level, top skills, rating, verified count and connection state. Clients can browse it too; "Find talent" stays the hiring search.
+  - `/people/[username]`: level, XP, streaks, lessons, courses and problems completed, hackathons entered, skill levels, medals, verified projects, hackathon medals, best team tier and client reviews. Connect with a note, accept or decline, message, invite to one of your teams, report, block, and a link to the hiring portfolio when it is visible.
+  - Pictures: PNG, JPG or WebP up to 2 MB, checked by their bytes, shown on the dashboard, the side menu, profiles, cards and conversations, and only to people who may see that person (their community or portfolio viewers, connections, current teammates, the other side of a hire request).
+  - `/messages`: requests, conversations with unread markers, one-to-one chat (live, plus a catch-up every 5 seconds), end a connection. One unread notification per conversation, not per message.
+  - Moderation: admins can hide or show a community profile from a report; reports can be filed from community profiles.
+  - The side menu dropped the duplicate Notifications and Learning paths items and scrolls within the screen (admin links had moved out of reach).
+  - Tests: 61 pgTAP tests (506 total), 6 unit tests (148 total), 4 integration tests (35 total), a browser test on desktop and mobile.
+
+- 2026-11-30 — Phase 5: Premium (test mode)
+  - Migration `premium`: checkout sessions, subscriptions (active, past due, cancelled, expired; cancel at period end), payment events (stored once per provider event id), AI usage (append-only), certificates (unique 12-character codes). RLS on every table: members read only their own rows; payment events are not readable at all; only server functions write.
+  - Payments: `PaymentProvider` interface; a built-in test provider until one approves the business. Prices come from settings ($9 monthly, $90 yearly). `/api/webhooks/payments` checks an HMAC signature with a 5-minute window, a strict event shape, then the database applies each event once and never lets an older event overwrite a newer state. The test checkout sends signed events through the same path.
+  - Premium is on only while a subscription is active and its paid period has not ended. Cancelling keeps Premium until the period ends; a failed payment (past due) or expiry ends it; a late renewal cannot revive an expired subscription.
+  - AI Tutor Plus (`AiProvider` interface, mock model; `AI_PROVIDER`/`AI_MODEL`): `/api/tutor` answers 401 signed out and 403 for free members; the database checks Premium, 30 messages a day and 300 a month per member, the $50 monthly site budget, two hints before a full walkthrough, and refuses hackathon work. The tutor reads only a lesson's text or a problem's statement and sample tests, plus the member's own code.
+  - Certificates: Premium members claim one per finished course or mentor-verified project; anyone can check a code at `/verify/<code>` (holder name, title, date, valid or revoked); admins revoke at Admin → Certificates.
+  - Pages: `/premium`, `/checkout/test/<id>`, Settings → Billing, `/certificates`, `/verify`, `/verify/<code>`, `/admin/certificates`; tutor panels on lessons and problems; Premium prices and AI limits in Admin → Game settings.
+  - Settings pages now share tabs (Profile, Privacy, Portfolio or Company, Billing), so the side menu has one Settings item. Primary button hover keeps 4.5:1 text contrast.
+  - Tests: 60 pgTAP tests (566 total) for successful, failed, repeated, cancelled, expired and out-of-order events, free members refused by every premium function, caps, hints-first, hackathons and certificates; 7 unit tests (155 total) for signatures and event shape; a browser test on desktop and mobile covering free refusals over HTTP, declined and paid checkout, the tutor, a certificate and its public page, forged and repeated webhooks, cancellation and expiry.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
@@ -132,6 +168,17 @@
 | 2026-11-30 | Hackathon ties: higher score on the first (most important) criterion, then the earlier submission.              |
 | 2026-11-30 | Public results show final rank and total; entrants see feedback without judge names.                            |
 | 2026-11-30 | Merge pull request #1 into main once every CI check is green.                                                   |
+| 2026-11-30 | Portfolio files: Supabase Storage, private bucket, PDF/PNG/JPG/WebP, 10 MB each, 20 per learner, no virus scan. |
+| 2026-11-30 | Reviews only from the client of an accepted request, after the job is marked finished; learner replies once.    |
+| 2026-11-30 | Notifications in the app only (email needs a paid provider).                                                    |
+| 2026-11-30 | Learners choose per field (job status, location, qualifications): everyone, or signed-in clients only.          |
+| 2026-11-30 | Community is for adults only (listing, browsing, connecting, messaging). Minors keep teams and hackathons.      |
+| 2026-11-30 | Community profiles are visible to signed-in members only, and only after the member switches them on.           |
+| 2026-11-30 | Messaging needs an accepted connection request first.                                                           |
+| 2026-11-30 | Community and Find talent both stay; profiles link between them.                                                |
+| 2026-11-30 | No payment provider has approved the business yet: build in test mode with a built-in provider.                 |
+| 2026-11-30 | Premium: monthly $9 and yearly $90 (test mode, editable in settings).                                           |
+| 2026-11-30 | AI Tutor Plus: mock model for now; 30/day and 300/month per member, $50 a month for the whole site.             |
 | 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
 | 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
 | 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
@@ -156,6 +203,16 @@
 - GitHub links are links only (no GitHub App, no check that the repository exists or is public).
 - Hackathons: no email or in-app notifications for announcements, approval or results yet. No file uploads (entries are links). Organisers cannot delete an event (cancel instead). Results cannot be withdrawn once published (by design: medals are permanent).
 - Hackathon dates show in the viewer's time zone; signed-out visitors see UTC.
+- Portfolio files are not virus-scanned (that needs a paid service). Only PDFs and images are accepted, checked by their bytes, and they download as attachments.
+- An upload whose browser never confirms it can leave an unused file in storage (no cleanup job yet).
+- No messaging between client and learner on the site: after acceptance they use the shared contact details. Projects and qualifications can be added and deleted but not edited or reordered yet.
+- Client accounts cannot be switched to learner accounts (or back) yet.
+- Messages cannot be edited, deleted one by one or reported individually yet (report the profile; ending a connection deletes the conversation). No typing indicators or read receipts.
+- Profile pictures are not resized or cropped; they are shown as uploaded (up to 2 MB) inside a round frame.
+- Payments are test mode only: no payment provider is connected. When one approves the business, it needs one `PaymentProvider` implementation (hosted checkout, cancel, and mapping its webhooks to the event names already handled) and its keys in Vercel.
+- AI Tutor Plus answers come from a mock (fixed hint templates). A real model needs an AI provider (paid service) and `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`. Usage is counted before the model runs, so a failed model call still counts as one message.
+- No invoices, receipts, refunds, plan changes or "resume subscription" button yet (the database already handles a resume event).
+- Certificates are web pages (no PDF download yet).
 - Lessons without a quiz award lesson XP but do not count as a streak day (SPEC: only quizzes and problems count).
 - New courses made in the admin editor get no skill, so their XP counts toward the total but no skill level. Setting a course's skill in the UI is not built yet (the Import button and seeds set it for the built-in courses).
 - Streak freezes are charged when the learner next passes something, not at midnight. The dashboard shows what will happen ("a freeze will cover it").
@@ -178,6 +235,43 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: Premium (test mode)
+
+First add `PAYMENT_WEBHOOK_SECRET` (any random text of 16+ characters) in Vercel → Settings → Environment Variables, then redeploy (SETUP.md Part M).
+
+1. As a free member open a lesson: the tutor box says "See Premium". **Certificates** lists finished work with "Get Premium to claim".
+2. **Premium** → **Choose monthly** → **Decline payment (test)**. Billing says the payment was declined; you are still Free.
+3. **Premium** → **Choose yearly** → **Pay with test card**. Billing says "Premium is on" with a renewal date.
+4. Open a lesson → **Get a hint** twice → **Show full walkthrough** opens. Billing shows the usage count.
+5. **Certificates** → **Claim certificate** for a finished course or verified project. Open its **Public verification page** in a private window: "Valid certificate".
+6. Billing → **Cancel subscription**: "Cancelled. Premium ends on …" and Premium still works until then.
+7. As admin: **Certificates (admin)** → enter the code and a reason → the public page now says "Revoked". **Game settings** has the Premium prices and AI limits.
+
+## Manual test steps: community, pictures and messages
+
+You need two adult learners (A and B) and one learner aged 13–17 (K).
+
+1. A: **Profile** → upload a picture (PNG, JPG or WebP). It shows on the dashboard and in the side menu. In **Community** on the same page tick **Show me in Community**, add a headline, tick **open to collaborate** → save.
+2. B: **Community** → filter by a skill A has, or tick **Open to collaborate**. A's card shows the picture, level and skills. Open it: the full profile with stats, skills and verified work.
+3. B: write a note → **Send connection request**. A: the bell shows it → **Messages** → **Accept**. The conversation opens.
+4. B: open the conversation and send a message. It appears on A's screen without reloading.
+5. Someone else opening the conversation's address gets "Page not found". If A switches Community off, strangers can no longer find or open A's profile, but B (connected) still sees A's picture.
+6. K: **Community** says it is for members aged 18 and over; adult profiles show "Page not found".
+7. Block B from A's side: messaging stops and B cannot open A's profile. Unblock in **Privacy and time zone**.
+
+## Manual test steps: portfolios and hiring (Phase 4)
+
+You need three accounts: a learner L (adult), a second learner P, and a client C (choose "To hire people" when setting up; adults only). Make yourself admin (SETUP.md Part F).
+
+1. L: **Portfolio** → tick **Show my portfolio to clients**, add a headline, set **Current status** to "Looking for work" → **Save portfolio**. Save a contact email. Add a project and attach a PDF; add a qualification. Try renaming a text file to `.pdf` and attaching it: it is refused.
+2. P: **Portfolio** → fill a headline but leave it switched off → **Save portfolio**.
+3. C: **Find talent** → L appears; P does not, whatever you search. Open `/u/<P's username>`: "Page not found". Signed out, L's page shows, but not the job status or qualifications if L chose "Signed-in clients only".
+4. C: on L's page → **Send hire request**. **Hire requests** shows it waiting, with no contact details.
+5. L: the bell shows 1 → **Hire requests** → **Accept and share contact details**.
+6. C: **Hire requests** now shows L's email. Another client never sees it. If L blocks C, it disappears again.
+7. C or L: **Mark job finished**. C: choose 5 stars, write a comment → **Post review**. L's page shows "5.0 out of 5 (1 review)". L can reply once.
+8. P: on L's page → **Report profile**. You (admin): the bell shows a new report → **Moderation** → **Hide portfolio**. L's page is now "Page not found" for others, and L sees why in Portfolio settings. **Show portfolio again** undoes it.
 
 ## Manual test steps: hackathons (Phase 3)
 

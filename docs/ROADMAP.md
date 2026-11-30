@@ -46,11 +46,15 @@ Built with company organisers and admin approval, announcements, tie-break by th
 
 **Acceptance:** admin can schedule events; registration and submission are refused by the server outside their windows (tested with fixed clocks); judges can score only assigned entries without a conflict (tested); results can be published only after judging ends; top 3 receive event medals once; valid submissions earn team XP once.
 
-## Phase 4 — Portfolios and hiring
+## Phase 4 — Portfolios and hiring (built 2026-11-30)
+
+Built with job status, qualifications, portfolio files (private storage), client reviews with 1–5 stars, in-app notifications and an admin moderation queue.
 
 **Acceptance:** portfolios are off by default and only adults can enable them; verified work is shown separately from practice; client search shows only opted-in adults; email/phone are never returned by any API until the learner accepts that request (tested); block stops requests both ways; reports reach the admin queue; no payment features between users.
 
-## Phase 5 — Premium
+## Phase 5 — Premium (built 2026-11-30, test mode)
+
+Built with a built-in test payment provider (no provider has approved the business yet) and a mock AI model behind the `PaymentProvider` and `AiProvider` interfaces.
 
 Needs a decision first: payment provider and AI provider (both paid services).
 **Acceptance:** subscriptions via `PaymentProvider`; webhook signature checked; replaying a webhook changes nothing (tested); premium checks happen on the server; AI tutor gives hints before full answers, is blocked on hackathon/ranked tasks, respects per-user limits and the monthly cap (tested with the mock provider), and its prompts never contain hidden tests or other users' data (tested); certificates have a public verify page and can be revoked.

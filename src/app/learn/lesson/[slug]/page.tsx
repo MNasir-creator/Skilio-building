@@ -5,9 +5,11 @@ import { Clock } from "lucide-react";
 import { Markdown } from "@/components/content/markdown";
 import { CompleteLesson } from "@/components/learn/complete-lesson";
 import { QuizForm } from "@/components/learn/quiz-form";
+import { TutorPanel } from "@/components/premium/tutor-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getOwnProfile, getSessionUser } from "@/server/auth";
+import { getMyPremium } from "@/server/premium";
 import { getCompletedLessonIds, getLesson, getPathTree, hasPassedQuiz } from "@/server/content";
 
 export async function generateMetadata({
@@ -30,6 +32,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/lesson/[s
     user ? getOwnProfile() : Promise.resolve(null),
     user && quiz ? hasPassedQuiz(quiz.id) : Promise.resolve(false),
   ]);
+  const premium = user ? await getMyPremium() : null;
   const ordered = tree?.courses.flatMap((c) => c.modules.flatMap((m) => m.lessons)) ?? [];
   const index = ordered.findIndex((l) => l.id === lesson.id);
   const prev = index > 0 ? ordered[index - 1] : null;
@@ -64,6 +67,14 @@ export default async function LessonPage({ params }: PageProps<"/learn/lesson/[s
       </header>
 
       <Markdown source={lesson.body_md} />
+
+      {canLearn ? (
+        <TutorPanel
+          contextKind="lesson"
+          contextId={lesson.id}
+          premium={Boolean(premium?.isPremium)}
+        />
+      ) : null}
 
       {quiz && quiz.questions.length > 0 ? (
         <section
