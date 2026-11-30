@@ -40,7 +40,9 @@ Built in small milestones, each merged separately:
 
 **Acceptance:** guided and real-world projects can be submitted and reviewed by a mentor with a rubric; a passed review marks the project verified and awards XP once; teams with invites and roles work; task board and Realtime chat work for members only (RLS tested); GitHub links are validated URLs; contributions can be accepted by owner/maintainer; team XP is awarded only when ≥2 members have accepted contributions; team tiers computed from team XP; chat earns nothing.
 
-## Phase 3 — Hackathons
+## Phase 3 — Hackathons (built 2026-11-30)
+
+Built with company organisers and admin approval, announcements, tie-break by the first criterion then submission time, and team contributions that can target a hackathon.
 
 **Acceptance:** admin can schedule events; registration and submission are refused by the server outside their windows (tested with fixed clocks); judges can score only assigned entries without a conflict (tested); results can be published only after judging ends; top 3 receive event medals once; valid submissions earn team XP once.
 

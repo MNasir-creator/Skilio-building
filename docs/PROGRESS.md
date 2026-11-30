@@ -11,6 +11,8 @@
 
 **Phase 2 (projects, reviews, teams):** code complete. Migration `projects_teams` and the 2 sample projects are in the dev project `skilio`. To review, someone needs the mentor role (Admin → Users and roles).
 
+**Phase 3 (hackathons):** code complete. Migration `hackathons` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository) with the "City Data Sprint" sample event. Companies organise (account type "company/client"), admins approve, judges need the judge role (Admin → Users and roles).
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -93,6 +95,17 @@
   - Sample content: "Clean and summarise a sales file" (guided, solo) and "Team: city weather report" (real-world, team), both marked Sample, in `content/projects/`.
   - Tests: 93 new pgTAP tests (285 total) covering every table's RLS, invites, roles, links, chat, contributions, all reviewer conflicts, scoring rules and once-only awards; 19 unit tests (GitHub link rules match the database on 12 cases); 6 simultaneous reviews checked locally (1 succeeds, 5 refused, awards once) and through the real API in CI; end-to-end: two learners complete a team project, live chat, a mentor-teammate cannot review it, an independent mentor passes it, and the exact awards appear once.
 
+- 2026-11-30 — Phase 3: hackathons
+  - Migration `hackathons`: events (draft → waiting for approval → published → results published, or cancelled), rubric criteria with weights, announcements, judges, registrations (solo or team), entries (GitHub repository, optional https demo), judge scores and written feedback, results and event medals (both append-only). Team contributions can now point at a hackathon instead of a project. RLS on every table.
+  - Organisers: company accounts and admins. A company's event is sent to an admin for approval and stays invisible until published; publishing needs a rubric. Dates are typed in the organiser's own time zone and stored in UTC.
+  - Deadlines are checked by the database clock: registration only between opens and closes; entries can be submitted and updated until the deadline; scoring only after the deadline and until results are published; results only after the deadline, once.
+  - Judges: need the judge role, are assigned per event, can't register for it, and never see or score an entry they are or were part of. Scores and feedback are readable only by the judge who wrote them and by the organiser; every write goes through `save_judge_scores()`.
+  - Ranking: each judge's weighted percentage, averaged over judges (complete score sheets only). Ties: higher average on criterion 1 (the most important), then the earlier submission. Top 3 get Gold/Silver/Bronze event medals (every team member who was in the team at the deadline). Each scored team entry with accepted hackathon contributions from 2+ members gets 300 team XP once.
+  - The public sees final rank and total score; entrants see the written feedback on their own entry without judge names.
+  - Pages: `/hackathons`, `/hackathons/[slug]` (timeline, announcements, brief, prizes, rubric, register, submit, results, feedback), `/organize`, `/organize/new`, `/organize/[id]` (status and approval, entries with private standings, judges, rubric, announcements, details), `/judge`, `/judge/[id]`, `/judge/[id]/[entry]`. Header link "Hackathons"; menu items Organise and Judging appear for the right people; hackathon medals on the dashboard.
+  - Tests: 73 pgTAP tests (358 total) for a full event, every time window, judge conflicts, score privacy, tie-breaks and once-only awards; 11 unit tests (dates, time zones, form rules); 5 integration tests through the real API (company → approval → registration → entries → scoring → results → medals and team XP, and outsiders, entrants and signed-out visitors cannot read, insert, change or publish scores); a browser test on desktop and mobile of the whole event with accessibility checks, including non-judges getting "Page not found" on judging and organiser pages.
+  - Fixed on the way: live chat test flaked on a freshly started Realtime (warm-up added; delivery itself works); the team page's "What did you do?" field had no label (duplicate id); linking a repository showed no message. The Phase 2 browser test now runs to the end for the first time.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
@@ -115,6 +128,10 @@
 | 2026-11-30 | Work stays on the feature branch; the product owner merges pull request #1.                                     |
 | 2026-11-30 | Reviewer conflicts include former team membership and any contribution, checked in the database.                |
 | 2026-11-30 | Nobody accepts their own contribution (a 2-person team makes the second person a maintainer).                   |
+| 2026-11-30 | Hackathons: company accounts and admins organise; a company's event needs admin approval first.                 |
+| 2026-11-30 | Hackathon ties: higher score on the first (most important) criterion, then the earlier submission.              |
+| 2026-11-30 | Public results show final rank and total; entrants see feedback without judge names.                            |
+| 2026-11-30 | Merge pull request #1 into main once every CI check is green.                                                   |
 | 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
 | 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
 | 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
@@ -137,7 +154,8 @@
 - Projects are authored as files in `content/projects/` (no admin editor for projects yet; admins can still publish/unpublish with SQL).
 - Chat messages cannot be edited or deleted yet (they are removed with the team or the account). No unread counts or notifications.
 - GitHub links are links only (no GitHub App, no check that the repository exists or is public).
-- Hackathon team XP (300) exists as a setting; hackathons are Phase 3.
+- Hackathons: no email or in-app notifications for announcements, approval or results yet. No file uploads (entries are links). Organisers cannot delete an event (cancel instead). Results cannot be withdrawn once published (by design: medals are permanent).
+- Hackathon dates show in the viewer's time zone; signed-out visitors see UTC.
 - Lessons without a quiz award lesson XP but do not count as a streak day (SPEC: only quizzes and problems count).
 - New courses made in the admin editor get no skill, so their XP counts toward the total but no skill level. Setting a course's skill in the UI is not built yet (the Import button and seeds set it for the built-in courses).
 - Streak freezes are charged when the learner next passes something, not at midnight. The dashboard shows what will happen ("a freeze will cover it").
@@ -160,6 +178,19 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: hackathons (Phase 3)
+
+You need four accounts: a company (C), an admin (you), a judge (J) and a learner (L). In **Admin → Users and roles** give J the **Judge** role. C must be a company account (choose it at sign-up; adults only).
+
+1. C: **Organise** → **New hackathon** → fill the title, brief and dates → **Create draft**. It says it was sent to an admin. Add a rubric (e.g. Insight ×3, Code ×1) → **Save rubric**. Add J by username → **Add judge**. Post an announcement.
+2. L: open `/hackathons`. C's event is not listed yet (and its address shows "Page not found").
+3. You (admin): **Organise** → "Waiting for your approval" → open it → **Approve and publish**.
+4. L: **Hackathons** → open the event → **Register** (Just me) → paste a GitHub repository → **Submit entry**. Change the description and update it: still allowed.
+5. To skip waiting, set the deadline to a past time in C's **Details and dates** form (registration closes must stay before the deadline). L can no longer update the entry; registering is refused.
+6. J: **Judging** → the event → the entry → pick a score for each criterion, write feedback → **Save scores**. L, C's other staff and any learner who is not J get "Page not found" at the judging address, and can't see scores.
+7. C: the event shows "1 / 1" judges done and the private standing → **Publish results and award medals**.
+8. L: the event page shows the results table with **Gold** and the judge's feedback (no judge name). The dashboard shows **Hackathon medals**. Try the same with a team: both members log a contribution "For" the hackathon on the team page and accept each other's → after results the team gets **300 team XP** once.
 
 ## Manual test steps: projects, teams and reviews (Phase 2)
 

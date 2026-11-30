@@ -144,3 +144,8 @@ Optional: `E2B_TEMPLATE` picks another sandbox template (default `code-interpret
 ## Part I: Make someone a mentor (1 minute)
 
 Mentors review projects. In the app: **Admin → Users and roles** → search the person → **Mentor** → grant. They then see **Review** in their menu. A mentor never sees their own or their team's work in the queue.
+
+## Part J: Hackathons: judges and company accounts (2 minutes)
+
+- **Judges:** **Admin → Users and roles** → search the person → **Judge** → grant. An organiser then adds them to an event by username. They see **Judging** in their menu.
+- **Companies:** a company signs up and chooses the company account type during onboarding (adults only). They see **Organise** in their menu. Their events wait in **Organise → Waiting for your approval** until an admin publishes them.
