@@ -140,3 +140,7 @@ Optional: `E2B_TEMPLATE` picks another sandbox template (default `code-interpret
 2. `npm ci`
 3. `cp .env.example .env.local` and fill in the three Supabase values (or run `npm run db:start` and use the local URL and keys it prints).
 4. `npm run dev` and open http://localhost:3000
+
+## Part I: Make someone a mentor (1 minute)
+
+Mentors review projects. In the app: **Admin → Users and roles** → search the person → **Mentor** → grant. They then see **Review** in their menu. A mentor never sees their own or their team's work in the queue.

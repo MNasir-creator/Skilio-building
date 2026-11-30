@@ -150,7 +150,13 @@ Key SQL functions (SECURITY DEFINER, `EXECUTE` granted to `service_role` only):
 
 Idempotency key formats: `lesson:{lessonId}:{userId}`, `quiz:{quizId}:{userId}`, `problem:{problemId}:{userId}`, `project:{projectId}:{userId}`, `streak7:{userId}:{streakStartDate}:{n}`.
 
-### 4.5 Later phases (outline, detailed in each phase plan)
+### 4.5 Projects and teams (Phase 2) — built
+
+Migration `projects_teams`. Tables: `projects`, `project_steps`, `rubric_criteria` (weight 1–10, scored 0–4), `project_submissions`, `reviews` + `review_scores` (append-only), `project_completions` (verified per learner), `team_project_completions`, `teams`, `team_members` (`left_at` keeps former members), `team_invites` (username or `token_hash`), `team_tasks`, `team_messages` (Realtime publication), `team_repos` (GitHub URL check), `contributions` (pending/accepted/rejected), `team_xp_ledger` (append-only; deletes only via team deletion), `team_stats` (total, tier).
+
+Access: published projects public; team data readable by current members (RLS via `private.is_team_member`); members write tasks, repo links and their own contributions through RLS; everything else (`create_team`, invites, roles, removal, chat, `review_contribution`, `submit_project`, `review_submission`, `review_queue`) is a service_role function that re-checks the actor's team role or mentor role. `review_submission` locks the submission, refuses conflicts (`private.review_conflict`), validates every score, writes the review once and awards personal and team XP with idempotency keys `project:{project}:{user}` and `teamproject:{team}:{project}`.
+
+### 4.6 Later phases (outline, detailed in each phase plan)
 
 - **Phase 2:** `projects`, `project_steps`, `rubrics`, `rubric_criteria`, `project_submissions`, `reviews`, `review_scores`, `teams`, `team_members` (role), `team_invites`, `team_tasks`, `team_messages`, `team_repos`, `contributions` (status: pending/accepted/rejected, accepted_by), `team_xp_ledger` (append-only, same idempotency pattern), `team_stats`.
 - **Phase 3:** `hackathons`, `hackathon_rubrics`, `hackathon_registrations`, `hackathon_entries`, `hackathon_judges`, `judge_conflicts`, `judge_scores`, `hackathon_results`, `event_medals`.

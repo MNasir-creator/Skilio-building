@@ -9,6 +9,8 @@
 
 **Phase 1, milestones 6–7 (XP engine, dashboard, leaderboard):** code complete. Migration `gamification` applied to the dev project `skilio` (19 game settings, skills tagged on all 10 courses/problems; no past work existed to backfill).
 
+**Phase 2 (projects, reviews, teams):** code complete. Migration `projects_teams` and the 2 sample projects are in the dev project `skilio`. To review, someone needs the mentor role (Admin → Users and roles).
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -82,6 +84,15 @@
   - Found and fixed while building: deleting an account would have been blocked by the append-only ledger; screen readers could not read the freeze count.
   - CI runs #45/#46: all jobs green, including 20 simultaneous API requests awarding XP once and the full solve → dashboard → leaderboard flow.
 
+- 2026-11-30 — Phase 2: projects, rubric reviews, teams
+  - Migration `projects_teams`: projects (guided / real-world, solo or team), steps, rubric criteria (weights), submissions, reviews and review scores (never edited), verified projects (per learner and per team), teams, members (former members kept), invites (by username, or by a link whose token is stored only as a hash), task board, chat, GitHub repository links, contributions, append-only team XP ledger and team stats with tiers. RLS on every table.
+  - Reviews: mentors or admins score each criterion 0–4. Pass = at least the project's pass mark (70%) of the weighted points and no criterion at 0. Enforced in `review_submission()`, which also refuses every conflict: own work, a team the reviewer is or ever was in, work they contributed to, or a current teammate's solo work. The review queue never lists conflicted work, and opening one gives 404.
+  - Awards on a pass, each once (unique keys, row locks): personal XP to the solo submitter or to each team member with an accepted contribution (guided 200 / real-world 400); team XP 500 only if at least 2 members have accepted contributions; team tiers Bronze 1,000 / Silver 5,000 / Gold 15,000. Verified projects still count 0 toward medals (switch `medal.count_verified_projects` for Phase 5).
+  - Teams: create, invite by username or link (7 days, one active link), accept/decline, roles owner/maintainer/member, hand over ownership, remove, leave (the owner must hand over first), up to 6 members. Nobody accepts their own contribution. Chat is live (Supabase Realtime, RLS decides who receives), plain text, rate-limited, earns nothing.
+  - Pages: `/projects`, `/projects/[slug]` (brief, steps, rubric, submit, reviews), `/teams`, `/teams/[id]` (board, chat, projects and contributions, members), `/teams/join/[token]` (joining needs a button press), `/review`, `/review/[id]` (rubric scoring with a live pass/fail preview).
+  - Sample content: "Clean and summarise a sales file" (guided, solo) and "Team: city weather report" (real-world, team), both marked Sample, in `content/projects/`.
+  - Tests: 93 new pgTAP tests (285 total) covering every table's RLS, invites, roles, links, chat, contributions, all reviewer conflicts, scoring rules and once-only awards; 19 unit tests (GitHub link rules match the database on 12 cases); 6 simultaneous reviews checked locally (1 succeeds, 5 refused, awards once) and through the real API in CI; end-to-end: two learners complete a team project, live chat, a mentor-teammate cannot review it, an independent mentor passes it, and the exact awards appear once.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
@@ -98,6 +109,12 @@
 | 2026-11-29 | Leaderboard: signed-in users only, opt-in, weekly board resets Monday 00:00 UTC.                                |
 | 2026-11-29 | XP is awarded by database triggers (not app code), so no code path can skip or double an award.                 |
 | 2026-11-29 | A broken streak keeps unused freezes. Medals are permanent once earned.                                         |
+| 2026-11-30 | Team project personal XP: every member with an accepted contribution on it, once each.                          |
+| 2026-11-30 | Verified projects keep counting 0 toward Silver/Gold until Phase 5 (one setting switches it on).                |
+| 2026-11-30 | Rubric: 0–4 per criterion, pass at 70% of weighted points with no zero; pass mark per project.                  |
+| 2026-11-30 | Work stays on the feature branch; the product owner merges pull request #1.                                     |
+| 2026-11-30 | Reviewer conflicts include former team membership and any contribution, checked in the database.                |
+| 2026-11-30 | Nobody accepts their own contribution (a 2-person team makes the second person a maintainer).                   |
 | 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
 | 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
 | 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
@@ -116,7 +133,11 @@
 
 ## Mocked or unfinished
 
-- Projects (guided 200 XP, real-world 400 XP) and verified projects come in Phases 2 and 5; their XP values exist but nothing awards them yet. Silver and Gold cannot be earned until then.
+- Silver and Gold cannot be earned until Phase 5 switches verified projects on (by your decision).
+- Projects are authored as files in `content/projects/` (no admin editor for projects yet; admins can still publish/unpublish with SQL).
+- Chat messages cannot be edited or deleted yet (they are removed with the team or the account). No unread counts or notifications.
+- GitHub links are links only (no GitHub App, no check that the repository exists or is public).
+- Hackathon team XP (300) exists as a setting; hackathons are Phase 3.
 - Lessons without a quiz award lesson XP but do not count as a streak day (SPEC: only quizzes and problems count).
 - New courses made in the admin editor get no skill, so their XP counts toward the total but no skill level. Setting a course's skill in the UI is not built yet (the Import button and seeds set it for the built-in courses).
 - Streak freezes are charged when the learner next passes something, not at midnight. The dashboard shows what will happen ("a freeze will cover it").
@@ -139,6 +160,20 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: projects, teams and reviews (Phase 2)
+
+You need three accounts: two learners (A and B) and a mentor (M). Make M a mentor in **Admin → Users and roles**.
+
+1. A: **Teams** → create a team. Open **Members**, invite B by username.
+2. B: **Teams** → **Accept**. The team page opens.
+3. A: **Members** → **Make maintainer** for B (so each can accept the other's work).
+4. Both: open **Chat**. B sends a message; it appears on A's screen without reloading.
+5. Both: **Projects and contributions** → log a contribution on "Team: city weather report". A accepts B's and B accepts A's. (Neither can accept their own.) Link a GitHub repository.
+6. A: **Projects** → "Team: city weather report" → paste the repository link → **Submit for review**.
+7. M: **Review** → open the submission → score each part → **Save review**. (If A is also made a mentor, A's queue stays empty: nobody reviews their own team.)
+8. A and B: Dashboard → Recent XP shows **Real-world project +400** once each. The team page shows **Team XP 500**. The project shows **Verified for you** and cannot be submitted again.
+9. Try the solo project "Clean and summarise a sales file": submit, have M score a part 0 → it fails even if the total is high; resubmit and pass → +200 XP.
 
 ## Manual test steps: XP, streaks, dashboard and leaderboard (milestones 6–7)
 

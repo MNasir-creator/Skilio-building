@@ -36,7 +36,7 @@ Built in small milestones, each merged separately:
 - Admin can create, publish and unpublish content and edit game settings. Non-admins get 403.
 - Pages work by keyboard, in light and dark mode, on mobile width, with loading/empty/error states.
 
-## Phase 2 — Projects and teams
+## Phase 2 — Projects and teams (built 2026-11-30)
 
 **Acceptance:** guided and real-world projects can be submitted and reviewed by a mentor with a rubric; a passed review marks the project verified and awards XP once; teams with invites and roles work; task board and Realtime chat work for members only (RLS tested); GitHub links are validated URLs; contributions can be accepted by owner/maintainer; team XP is awarded only when ≥2 members have accepted contributions; team tiers computed from team XP; chat earns nothing.
 
