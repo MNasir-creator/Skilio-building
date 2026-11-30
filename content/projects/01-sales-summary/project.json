@@ -1,0 +1,21 @@
+{
+  "title": "Clean and summarise a sales file",
+  "summary": "Load a messy CSV with Pandas, clean it, and report revenue by month and product.",
+  "kind": "guided",
+  "team_allowed": false,
+  "pass_percent": 70,
+  "skill": "pandas",
+  "steps": [
+    { "title": "Set up the repository", "body": "Create a public GitHub repository with a `README.md`, a `data/` folder and a `report.py` (or a notebook)." },
+    { "title": "Load and inspect", "body": "Read `sales.csv` with `pd.read_csv`. Print `df.info()` and the first rows. Note which columns have missing or badly formatted values." },
+    { "title": "Clean", "body": "Parse dates, turn prices into numbers, drop exact duplicate rows and decide what to do with missing quantities. Explain each choice in the README." },
+    { "title": "Summarise", "body": "Produce two tables: revenue per month, and the top 5 products by revenue. Save them as CSV files in `output/`." },
+    { "title": "Explain", "body": "Finish the README: how to run the code, what you cleaned and why, and two things the numbers show." }
+  ],
+  "rubric": [
+    { "title": "Runs from a clean checkout", "description": "Following the README produces the output files without errors.", "weight": 2 },
+    { "title": "Cleaning is correct and explained", "description": "Dates, prices, duplicates and missing values are handled, and each decision is explained.", "weight": 2 },
+    { "title": "Summaries are correct", "description": "Monthly revenue and top products match the cleaned data.", "weight": 2 },
+    { "title": "README is clear", "description": "Someone new can understand what was done and what the results mean.", "weight": 1 }
+  ]
+}

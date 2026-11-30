@@ -1,0 +1,14 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+package-lock.json
+supabase/.temp
+next-env.d.ts
+.claude/skills
+.agents
+skills-lock.json
+src/generated
+content
+supabase/seeds

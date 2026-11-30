@@ -1,0 +1,1 @@
+{ "title": "Revenue by city", "summary": "Group sales by city with Pandas and rank them.", "topic": "Pandas", "difficulty": "medium", "function": "revenue_by_city", "time_limit_ms": 4000, "memory_mb": 512, "compare": { "float_tolerance": 1e-6 } }

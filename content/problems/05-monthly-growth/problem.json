@@ -1,0 +1,1 @@
+{ "title": "Monthly revenue growth", "summary": "Turn daily orders into a month-by-month growth table.", "topic": "Pandas", "difficulty": "hard", "function": "monthly_growth", "time_limit_ms": 4000, "memory_mb": 512, "compare": { "float_tolerance": 1e-6, "ignore_index": true } }

@@ -1,0 +1,264 @@
+# Skilio — Progress
+
+## Current status
+
+**Phase 0:** done in CI (all jobs green). Vercel preview still needs the product owner (SETUP.md Parts A–C).
+**Phase 1, milestone 1 (accounts and access):** code complete, verified in CI against a local Supabase. Migrations applied to the hosted development project `skilio` on 2026-11-29 (all 6 tables have RLS; Supabase security advisor shows only expected notices). Vercel connection pending.
+
+**Phase 1, milestones 4–5 (problems, Run, Submit):** code complete. Migration `problems` and the 5 sample problems are loaded in the dev project `skilio`. Submit needs an E2B key in Vercel (SETUP.md Part H); until then it answers "Grading is not set up on this server yet" and Run still works.
+
+**Phase 1, milestones 6–7 (XP engine, dashboard, leaderboard):** code complete. Migration `gamification` applied to the dev project `skilio` (19 game settings, skills tagged on all 10 courses/problems; no past work existed to backfill).
+
+**Phase 2 (projects, reviews, teams):** code complete. Migration `projects_teams` and the 2 sample projects are in the dev project `skilio`. To review, someone needs the mentor role (Admin → Users and roles).
+
+**Phase 3 (hackathons):** code complete. Migration `hackathons` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository) with the "City Data Sprint" sample event. Companies organise (account type "company/client"), admins approve, judges need the judge role (Admin → Users and roles).
+
+## Done
+
+- 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
+- 2026-11-29 — Phase 0 foundation:
+  - Next.js 16.4 (App Router, Cache Components), React 19, TypeScript strict, Tailwind CSS 4.
+  - shadcn/ui setup by hand (Button, Card, Badge, Skeleton) because the shadcn registry website is blocked from the build container. Same file format, so `npx shadcn add` works later from a normal machine.
+  - Base layout: sticky header with logo and theme switcher, skip link, footer. Home page (honest "in development" content, no invented numbers) and `/styleguide` (loading, empty and error states).
+  - Light / dark / system theme with no flash on load (inline script), remembered per browser.
+  - Supabase clients: browser, user-scoped server, and secret-key admin client (server only). `/api/health` reports whether Supabase is reachable without exposing keys.
+  - First migration: `private` schema, append-only `audit_log`, `rate_limits` + `consume_rate_limit()` (server only), `private.tables_without_rls()` guard.
+  - Tests: 19 unit tests (Vitest), 26 end-to-end tests on desktop + mobile including axe accessibility checks in light and dark mode (Playwright), 17 database tests (pgTAP).
+  - Baseline security headers. `.env.example` with empty values. Guards that the product name and the secret key don't leak outside their files.
+  - GitHub Actions CI: app job (format, lint, types, unit, build, e2e), database job (migrations, pgTAP, SQL lint), secret scan (gitleaks).
+
+- 2026-11-29 — Landing page redesigned using the design-taste-frontend skill rules (skill pinned in `skills-lock.json`; its scripts and hook were not run).
+- 2026-11-29 — Phase 1, milestone 1: accounts and access
+  - Migration `identity`: `profiles`, `profile_private` (date of birth), `privacy_settings`, `user_roles`, sign-up trigger, RLS with column-level grants, server-only functions for onboarding, time zone changes, role changes and first-admin bootstrap.
+  - Sign-up and sign-in with email + password and Google; password reset; sign-out; `/auth/callback` with safe redirects.
+  - Onboarding: username, display name, date of birth (13+; under-13 accounts are deleted immediately and nothing is kept), time zone (browser default), learner or client (client 18+).
+  - Signed-in area: dashboard, profile settings, privacy (leaderboard visibility, off by default), time zone (one change per 30 days).
+  - Protected routes: optimistic redirect in `src/proxy.ts`, real checks in every page and action. Admin area answers 404 to non-admins.
+  - Admin: search users, grant/remove mentor, judge and admin roles, audit log view.
+  - Rate limits on sign-in, sign-up, password reset, settings and admin actions (fail closed).
+  - Tests: 46 unit, 50 pgTAP identity tests (+17 foundation), 9 API-level RLS tests, 7 end-to-end auth flows, 58 smoke/accessibility tests.
+
+- 2026-11-29 — Phase 1, milestones 2–3: content, quizzes and progress
+  - Migration `content`: learning_paths > courses > modules > lessons (Markdown), quizzes, quiz_questions, private `quiz_answer_keys`, quiz_attempts (history, never edited), lesson_completions. RLS on every table.
+  - Visibility: a lesson is shown only when it, its course and its path are all published.
+  - Quizzes graded inside the database (`submit_quiz_attempt`, server-only). Before submitting, the browser never receives answers. After a failed attempt: only which questions were wrong. After a pass: correct answers and explanations.
+  - `complete_lesson` (server-only) requires a passed quiz when the lesson has one. Progress shows on the path page, the learning paths page and the dashboard.
+  - Learner pages: `/learn`, `/learn/[path]`, `/learn/lesson/[slug]` (Markdown rendered safely: no raw HTML, unsafe links removed).
+  - Admin editor `/admin/content`: tree with Draft/Published badges and Publish/Unpublish buttons for paths, courses and lessons; add path/course/module/lesson; lesson editor with Write/Preview; quiz editor (questions, options, correct answers, explanation, pass mark). Every change is audit-logged. Publishing is refused if a quiz question has no correct answer.
+  - Sample content (`supabase/seed.sql`): Python path → Python basics → Getting started → 3 lessons as DRAFTS with 3-question quizzes, all marked Sample. Loaded into the dev project `skilio`.
+  - Home page: original "skill map" illustration in the hero (no stock photo: the skill's library had nothing relevant and photo sites are unreachable from the build container).
+  - Tests: 30 new pgTAP tests (97 total), 2 new API-level tests, 2 new end-to-end flows (admin publishes → learner fails, passes, completes, sees progress; drafts return 404), answer-leak check on the lesson HTML.
+
+- 2026-11-29 — Courses section (tutorial reference layout)
+  - `/courses`: cards for Python, NumPy, Pandas and C++. `/courses/<course>/<page>`: course tabs, sidebar table of contents with completion ticks, Previous/Next at top and bottom, labelled example boxes with Copy buttons, "Test yourself" quiz (server-graded, answers hidden until submission), Mark as complete, per-course progress.
+  - 41 original pages written as Markdown in `content/tutorials/` (Python 13, NumPy 8, Pandas 9, C++ 11), each with a 2–3 question quiz. Validated by `scripts/tutorials.mjs`; `npm run content:build` generates `supabase/seeds/tutorials.sql` and the app bundle `src/generated/tutorial-content.json`.
+  - Pages are published and marked **Sample** (AI-written, please review). Admin can hide a whole course with "Unpublish all lessons".
+  - Admin: "Import courses from content files" adds missing pages to the database without overwriting edits.
+  - Dev project: NumPy loaded; Python, Pandas and C++ are loaded with the Import button (needs an admin account).
+  - Fixed: lesson editor header covered the Publish button on phones.
+  - Fixed: quiz answers were cleared after every attempt (React form reset); answers now stay ticked.
+  - Fixed: on phones the signed-in pages and course pages were ~650px wide (horizontal menu stretched the layout); every page is now checked to fit the screen.
+  - CI run #27: all jobs green (lint, types, unit, build, e2e, database, real-Supabase auth/RLS/publish-to-progress flows, secret scan).
+
+- 2026-11-29 — Phase 1, milestones 4–5: coding problems with Run and Submit
+  - Migration `problems`: `problems`, `problem_sample_tests` (public), `problem_hidden_tests` and `problem_grading` (no grants: server only), `submissions` (owner read; written only by `start_submission` / `finish_submission`; finished rows can never be edited; one running submission per learner).
+  - Pages: `/problems` (list with difficulty, topic, Solved tick) and `/problems/<slug>` (statement, examples, Monaco editor, Run, Stop, Submit, results, submission history). Unsent code is kept as a draft in the browser.
+  - Run: Pyodide 314.0.8 in a Web Worker, sample tests only, 10 s timeout, Stop button (the worker is killed and restarted), output cap. Awards nothing.
+  - Submit: graded on the server. The sandbox gets the code and test inputs only; expected outputs stay on the server, which decides pass/fail. Hidden tests show only "Hidden test N: passed/failed". Rate limits 10 per minute and 200 per day.
+  - Sandbox: `E2BGrader` (production, internet off, fresh micro-VM per submission) and `DockerGrader` (CI: no network, read-only, no capabilities, unprivileged user, memory and process limits). Same runner: one child process per test with time, memory, CPU, file and process limits.
+  - 5 sample problems (marked Sample): Sum of even numbers, Word counts (Python), Moving average (NumPy), Revenue by city, Monthly revenue growth (Pandas), each with 2–3 examples and 4–7 hidden tests.
+  - Tests: 29 new pgTAP tests (126 total), 21 new unit tests (grading, comparison, forged sandbox output, Run timeout/Stop, repo guards that answers never reach browser code), 30 grader tests with real Python (every reference solution passes, every starter fails, 15 attacks blocked), 4 new end-to-end flows (submit wrong → Wrong answer, correct → Accepted, history, infinite loop → Time limit; hidden tests absent from the page HTML).
+  - Fixed during testing: whole numbers were compared with float tolerance, so for large inputs `7x` counted as equal to `7x + 3`. Whole numbers now must match exactly.
+  - Fixed during testing: the results panel's Expected/Your result list had invalid markup for screen readers (caught by axe in CI).
+  - CI runs #37/#38: all six jobs green, including Submit graded end to end in the Docker sandbox (wrong → Wrong answer, correct → Accepted, infinite loop → Time limit) and the 30 grader attack tests.
+
+- 2026-11-29 — Phase 1, milestones 6–7: XP engine, levels, streaks, medals, dashboard, leaderboard
+  - Migration `gamification`: `game_settings` (all 19 game values, admin-editable, audited), `skills` + `activity_skills` (one primary skill per course/problem), append-only `xp_ledger` (unique idempotency key; updates and deletes refused even for the owner, except the cascade when a learner deletes their account), caches `user_stats` / `user_skill_stats`, `streak_days` (active/frozen), `user_medals`.
+  - XP is awarded only by database triggers in the same transaction as the event: passed quiz attempt (20), lesson completion (10), accepted submission (30/60/120 by difficulty). Each award first locks the learner's stats row, so simultaneous requests queue; the unique key makes repeats award nothing.
+  - Streaks: a day counts on the first _new_ pass of a quiz or problem that local day (saved time zone). Each missed day uses one freeze when the learner returns; frozen days keep the streak but don't lengthen it. Every 7th day: +20 XP and +1 freeze (max 2). A local date at or before the last counted one never counts (time zone changes can't farm days).
+  - Medals: Bronze at level 5. Silver/Gold also need verified projects, which are fixed at 0 until Phase 5.
+  - `rebuild_user_stats()` recalculates everything from the ledger and streak days; tests prove it equals the running totals. Changing point/level/medal settings recalculates every learner.
+  - Past work earned XP once in the migration (same keys, so nothing can double); no streak days were invented.
+  - Dashboard: level with progress to the next level, XP and points, streak with today's state and freezes, medals (Silver/Gold locked with what they need), skill levels, recent XP, next lesson. "+N XP" shows right after passing a quiz or solving a problem.
+  - `/leaderboard`: this week (from Monday 00:00 UTC) and all time; signed-in users only; lists only learners who opted in; a hidden learner sees how to opt in.
+  - `/admin/game`: edit every game value within safe limits; every change audit-logged. The time zone cooldown now comes from game settings too.
+  - Tests: 66 new pgTAP tests (192 total) for levels 5/12/25 boundaries, duplicates, missed days with 0/1/2 freezes, freeze cap, 7th-day bonus, UTC+14/UTC−12, time zone change, rebuild = incremental, triggers, account deletion, and every browser write path refused. 29 new unit tests (levels up to 1000, local midnight, daylight saving, leap years, streak state today). 20 parallel requests checked locally against Postgres and in CI through the real API (`tests/integration/xp-api.test.ts`). End-to-end: solve → +30 XP once → dashboard → opt in → on the leaderboard.
+  - Found and fixed while building: deleting an account would have been blocked by the append-only ledger; screen readers could not read the freeze count.
+  - CI runs #45/#46: all jobs green, including 20 simultaneous API requests awarding XP once and the full solve → dashboard → leaderboard flow.
+
+- 2026-11-30 — Phase 2: projects, rubric reviews, teams
+  - Migration `projects_teams`: projects (guided / real-world, solo or team), steps, rubric criteria (weights), submissions, reviews and review scores (never edited), verified projects (per learner and per team), teams, members (former members kept), invites (by username, or by a link whose token is stored only as a hash), task board, chat, GitHub repository links, contributions, append-only team XP ledger and team stats with tiers. RLS on every table.
+  - Reviews: mentors or admins score each criterion 0–4. Pass = at least the project's pass mark (70%) of the weighted points and no criterion at 0. Enforced in `review_submission()`, which also refuses every conflict: own work, a team the reviewer is or ever was in, work they contributed to, or a current teammate's solo work. The review queue never lists conflicted work, and opening one gives 404.
+  - Awards on a pass, each once (unique keys, row locks): personal XP to the solo submitter or to each team member with an accepted contribution (guided 200 / real-world 400); team XP 500 only if at least 2 members have accepted contributions; team tiers Bronze 1,000 / Silver 5,000 / Gold 15,000. Verified projects still count 0 toward medals (switch `medal.count_verified_projects` for Phase 5).
+  - Teams: create, invite by username or link (7 days, one active link), accept/decline, roles owner/maintainer/member, hand over ownership, remove, leave (the owner must hand over first), up to 6 members. Nobody accepts their own contribution. Chat is live (Supabase Realtime, RLS decides who receives), plain text, rate-limited, earns nothing.
+  - Pages: `/projects`, `/projects/[slug]` (brief, steps, rubric, submit, reviews), `/teams`, `/teams/[id]` (board, chat, projects and contributions, members), `/teams/join/[token]` (joining needs a button press), `/review`, `/review/[id]` (rubric scoring with a live pass/fail preview).
+  - Sample content: "Clean and summarise a sales file" (guided, solo) and "Team: city weather report" (real-world, team), both marked Sample, in `content/projects/`.
+  - Tests: 93 new pgTAP tests (285 total) covering every table's RLS, invites, roles, links, chat, contributions, all reviewer conflicts, scoring rules and once-only awards; 19 unit tests (GitHub link rules match the database on 12 cases); 6 simultaneous reviews checked locally (1 succeeds, 5 refused, awards once) and through the real API in CI; end-to-end: two learners complete a team project, live chat, a mentor-teammate cannot review it, an independent mentor passes it, and the exact awards appear once.
+
+- 2026-11-30 — Phase 3: hackathons
+  - Migration `hackathons`: events (draft → waiting for approval → published → results published, or cancelled), rubric criteria with weights, announcements, judges, registrations (solo or team), entries (GitHub repository, optional https demo), judge scores and written feedback, results and event medals (both append-only). Team contributions can now point at a hackathon instead of a project. RLS on every table.
+  - Organisers: company accounts and admins. A company's event is sent to an admin for approval and stays invisible until published; publishing needs a rubric. Dates are typed in the organiser's own time zone and stored in UTC.
+  - Deadlines are checked by the database clock: registration only between opens and closes; entries can be submitted and updated until the deadline; scoring only after the deadline and until results are published; results only after the deadline, once.
+  - Judges: need the judge role, are assigned per event, can't register for it, and never see or score an entry they are or were part of. Scores and feedback are readable only by the judge who wrote them and by the organiser; every write goes through `save_judge_scores()`.
+  - Ranking: each judge's weighted percentage, averaged over judges (complete score sheets only). Ties: higher average on criterion 1 (the most important), then the earlier submission. Top 3 get Gold/Silver/Bronze event medals (every team member who was in the team at the deadline). Each scored team entry with accepted hackathon contributions from 2+ members gets 300 team XP once.
+  - The public sees final rank and total score; entrants see the written feedback on their own entry without judge names.
+  - Pages: `/hackathons`, `/hackathons/[slug]` (timeline, announcements, brief, prizes, rubric, register, submit, results, feedback), `/organize`, `/organize/new`, `/organize/[id]` (status and approval, entries with private standings, judges, rubric, announcements, details), `/judge`, `/judge/[id]`, `/judge/[id]/[entry]`. Header link "Hackathons"; menu items Organise and Judging appear for the right people; hackathon medals on the dashboard.
+  - Tests: 73 pgTAP tests (358 total) for a full event, every time window, judge conflicts, score privacy, tie-breaks and once-only awards; 11 unit tests (dates, time zones, form rules); 5 integration tests through the real API (company → approval → registration → entries → scoring → results → medals and team XP, and outsiders, entrants and signed-out visitors cannot read, insert, change or publish scores); a browser test on desktop and mobile of the whole event with accessibility checks, including non-judges getting "Page not found" on judging and organiser pages.
+  - Fixed on the way: live chat test flaked on a freshly started Realtime (warm-up added; delivery itself works); the team page's "What did you do?" field had no label (duplicate id); linking a repository showed no message. The Phase 2 browser test now runs to the end for the first time.
+
+## Decisions log
+
+| Date       | Decision                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
+| 2026-11-29 | Payments: decide later. Mock provider behind `PaymentProvider`.                                                 |
+| 2026-11-29 | Grading: self-hosted Piston (the public Piston API is closed to commercial use since 15 Feb 2026).              |
+| 2026-11-29 | Grading changed to **E2B** (paid, per second) at the product owner's request; Docker backend for CI.            |
+| 2026-11-29 | Expected outputs never enter the sandbox; the server compares return values. Forging a pass = solving it.       |
+| 2026-11-29 | Hidden tests show only number + status; their inputs, outputs and error messages are never returned.            |
+| 2026-11-29 | Problem content lives in `content/problems/`; the seed keeps tests in sync, admin publish choice is kept.       |
+| 2026-11-29 | Freezes: one per missed day; frozen days keep but don't lengthen a streak or count toward the 7th-day bonus.    |
+| 2026-11-29 | Streak days count only for first-ever passes of a quiz or problem (no farming by repeating old work).           |
+| 2026-11-29 | Past work earns XP once at launch of the XP engine; no past streak days.                                        |
+| 2026-11-29 | Leaderboard: signed-in users only, opt-in, weekly board resets Monday 00:00 UTC.                                |
+| 2026-11-29 | XP is awarded by database triggers (not app code), so no code path can skip or double an award.                 |
+| 2026-11-29 | A broken streak keeps unused freezes. Medals are permanent once earned.                                         |
+| 2026-11-30 | Team project personal XP: every member with an accepted contribution on it, once each.                          |
+| 2026-11-30 | Verified projects keep counting 0 toward Silver/Gold until Phase 5 (one setting switches it on).                |
+| 2026-11-30 | Rubric: 0–4 per criterion, pass at 70% of weighted points with no zero; pass mark per project.                  |
+| 2026-11-30 | Work stays on the feature branch; the product owner merges pull request #1.                                     |
+| 2026-11-30 | Reviewer conflicts include former team membership and any contribution, checked in the database.                |
+| 2026-11-30 | Nobody accepts their own contribution (a 2-person team makes the second person a maintainer).                   |
+| 2026-11-30 | Hackathons: company accounts and admins organise; a company's event needs admin approval first.                 |
+| 2026-11-30 | Hackathon ties: higher score on the first (most important) criterion, then the earlier submission.              |
+| 2026-11-30 | Public results show final rank and total; entrants see feedback without judge names.                            |
+| 2026-11-30 | Merge pull request #1 into main once every CI check is green.                                                   |
+| 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
+| 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
+| 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
+| 2026-11-29 | Rate limiting stored in Postgres (no extra paid service such as Redis).                                         |
+| 2026-11-29 | Site is marked `noindex` until launch.                                                                          |
+| 2026-11-29 | Date of birth in its own private table `profile_private` (option A).                                            |
+| 2026-11-29 | Usernames cannot be changed after onboarding (prevents impersonation; revisit later).                           |
+| 2026-11-29 | Under-13 sign-ups: the auth account is deleted at once and no details are stored.                               |
+| 2026-11-29 | Admin pages return 404 (not 403) to non-admins so the area is not advertised.                                   |
+| 2026-11-29 | Quiz answers: hidden until submission; after a fail only right/wrong per question; full answers after a pass.   |
+| 2026-11-29 | Lesson slugs are unique site-wide; lessons live at `/learn/lesson/<slug>`.                                      |
+| 2026-11-29 | Sample content is seed data (not a migration), so a future production database starts empty.                    |
+| 2026-11-29 | Lesson catalogue is public (signed-out visitors can read published lessons); quizzes and progress need sign-in. |
+| 2026-11-29 | Courses section reuses the lesson/quiz/progress system: a tutorial is a course, a chapter is a module.          |
+| 2026-11-29 | Tutorial pages are authored as Markdown files in the repo; the database is the source of truth after import.    |
+
+## Mocked or unfinished
+
+- Silver and Gold cannot be earned until Phase 5 switches verified projects on (by your decision).
+- Projects are authored as files in `content/projects/` (no admin editor for projects yet; admins can still publish/unpublish with SQL).
+- Chat messages cannot be edited or deleted yet (they are removed with the team or the account). No unread counts or notifications.
+- GitHub links are links only (no GitHub App, no check that the repository exists or is public).
+- Hackathons: no email or in-app notifications for announcements, approval or results yet. No file uploads (entries are links). Organisers cannot delete an event (cancel instead). Results cannot be withdrawn once published (by design: medals are permanent).
+- Hackathon dates show in the viewer's time zone; signed-out visitors see UTC.
+- Lessons without a quiz award lesson XP but do not count as a streak day (SPEC: only quizzes and problems count).
+- New courses made in the admin editor get no skill, so their XP counts toward the total but no skill level. Setting a course's skill in the UI is not built yet (the Import button and seeds set it for the built-in courses).
+- Streak freezes are charged when the learner next passes something, not at midnight. The dashboard shows what will happen ("a freeze will cover it").
+- Submit on Vercel needs `E2B_API_KEY` (SETUP.md Part H). Until it is set, Submit politely refuses; Run works.
+- Not tested against the real E2B service from here (its site is blocked from the build container). The E2B code follows the installed SDK's types; the same runner is tested for real in Docker. First real check: submit once after adding the key.
+- The E2B default template (`code-interpreter-v1`) is believed to include NumPy and Pandas, but its exact versions are E2B's. If a Pandas problem behaves differently from Run, we build a custom template with pinned versions.
+- No admin editor for problems yet: problems are edited as files in `content/problems/` and loaded with the seed.
+- Monaco and Pyodide load from the jsDelivr CDN. If that is blocked, the editor falls back to a plain text box, but Run cannot work.
+- No Content-Security-Policy header yet (now that Monaco/Pyodide sources are known, it can be added next).
+- Content editor gaps: renaming or reordering paths, courses and modules, moving lessons, and deleting content are not in the UI yet (only by SQL). Lessons cannot be deleted from the UI on purpose for now.
+- Completing a lesson awards no XP yet (XP ledger arrives with gamification).
+- Courses: no "Try it yourself" runner yet (Python runs in the browser with Pyodide in the code-editor milestone; C++ needs server-side compiling in the grading sandbox). Examples show expected output instead.
+- Password-reset and email-confirmation links are not covered by automated tests (they need an inbox). Test them by hand (below).
+- Google sign-in is not covered by automated tests (needs real Google credentials). Test by hand after SETUP.md Part E.
+- Not built yet: changing date of birth (column `dob_change_count` exists), changing username, changing account type, avatar upload, data export and account deletion (planned milestone 8).
+- Supabase's built-in email sender is for testing only (few emails per hour). A real email provider is a paid service: decision needed before launch.
+- Old `rate_limits` rows are cleaned only by calling `private.prune_rate_limits()`. Scheduled cleanup (pg_cron) is planned for Phase 1.
+- Database tests ran locally against plain Postgres 16 with a stand-in for Supabase roles (the Supabase Docker images are blocked in the build container). The real check is the GitHub Actions database job on Supabase's Postgres 17.
+
+## Open questions
+
+The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: hackathons (Phase 3)
+
+You need four accounts: a company (C), an admin (you), a judge (J) and a learner (L). In **Admin → Users and roles** give J the **Judge** role. C must be a company account (choose it at sign-up; adults only).
+
+1. C: **Organise** → **New hackathon** → fill the title, brief and dates → **Create draft**. It says it was sent to an admin. Add a rubric (e.g. Insight ×3, Code ×1) → **Save rubric**. Add J by username → **Add judge**. Post an announcement.
+2. L: open `/hackathons`. C's event is not listed yet (and its address shows "Page not found").
+3. You (admin): **Organise** → "Waiting for your approval" → open it → **Approve and publish**.
+4. L: **Hackathons** → open the event → **Register** (Just me) → paste a GitHub repository → **Submit entry**. Change the description and update it: still allowed.
+5. To skip waiting, set the deadline to a past time in C's **Details and dates** form (registration closes must stay before the deadline). L can no longer update the entry; registering is refused.
+6. J: **Judging** → the event → the entry → pick a score for each criterion, write feedback → **Save scores**. L, C's other staff and any learner who is not J get "Page not found" at the judging address, and can't see scores.
+7. C: the event shows "1 / 1" judges done and the private standing → **Publish results and award medals**.
+8. L: the event page shows the results table with **Gold** and the judge's feedback (no judge name). The dashboard shows **Hackathon medals**. Try the same with a team: both members log a contribution "For" the hackathon on the team page and accept each other's → after results the team gets **300 team XP** once.
+
+## Manual test steps: projects, teams and reviews (Phase 2)
+
+You need three accounts: two learners (A and B) and a mentor (M). Make M a mentor in **Admin → Users and roles**.
+
+1. A: **Teams** → create a team. Open **Members**, invite B by username.
+2. B: **Teams** → **Accept**. The team page opens.
+3. A: **Members** → **Make maintainer** for B (so each can accept the other's work).
+4. Both: open **Chat**. B sends a message; it appears on A's screen without reloading.
+5. Both: **Projects and contributions** → log a contribution on "Team: city weather report". A accepts B's and B accepts A's. (Neither can accept their own.) Link a GitHub repository.
+6. A: **Projects** → "Team: city weather report" → paste the repository link → **Submit for review**.
+7. M: **Review** → open the submission → score each part → **Save review**. (If A is also made a mentor, A's queue stays empty: nobody reviews their own team.)
+8. A and B: Dashboard → Recent XP shows **Real-world project +400** once each. The team page shows **Team XP 500**. The project shows **Verified for you** and cannot be submitted again.
+9. Try the solo project "Clean and summarise a sales file": submit, have M score a part 0 → it fails even if the total is high; resubmit and pass → +200 XP.
+
+## Manual test steps: XP, streaks, dashboard and leaderboard (milestones 6–7)
+
+1. Sign in and open **Dashboard**: Level 1, 0 XP, "No XP yet", streak "Pass a quiz or solve a new problem to start a streak", Bronze/Silver/Gold locked.
+2. Open a course page (for example NumPy), pass its quiz: the result says **+20 XP**. Click **Mark as complete**.
+3. Back on the Dashboard: 30 XP, streak **1 day** ("Today counts"), NumPy skill shows 30 XP, Recent XP lists "Quiz passed" and "Lesson completed".
+4. Pass the same quiz again: no "+20 XP" and the total stays the same.
+5. Open **Leaderboard**: a box says you are hidden. Go to **Privacy and time zone**, tick "Show me on the leaderboard", save, and open Leaderboard again: you are listed with "You" (This week and All time).
+6. As admin, open **Game settings**: change "XP for passing a quiz" to 25 and save; the audit log (Users and roles page) shows the change. Change it back to 20.
+7. Come back tomorrow and pass a new quiz: streak 2. (Freezes appear after 7 days in a row.)
+
+## Manual test steps: problems, Run and Submit (milestones 4–5)
+
+1. Open `/problems` on the preview site: five problems, each marked **Sample**, with Easy/Medium/Hard.
+2. Open **Sum of even numbers** while signed out. The editor shows starter code and the button says **Sign in to submit**.
+3. Click **Run**. The first time, "Loading Python in your browser…" appears for a few seconds. The examples show **Wrong answer** (the starter returns 0).
+4. Change the code to `return sum(n for n in numbers if n % 2 == 0)` and click **Run**: all examples **Passed**. Press Ctrl+Enter (Cmd+Enter on Mac): it runs again.
+5. Replace the body with `while True: pass` and click **Run**. Click **Stop**: it stops at once. Run again and wait: after 10 seconds it says the code ran too long.
+6. Sign in, open the problem again (your draft is still there) and click **Submit**.
+   - Without the E2B key: a message says grading is not set up. This is expected until Part H is done.
+   - With the key: **Accepted**, "Every test passed, including the hidden ones". Hidden tests show only numbers and Passed.
+7. Submit `return sum(numbers)`: **Wrong answer**. Hidden tests show which failed, but not their inputs.
+8. Open the **Submissions** tab: both attempts with code and results. Open `/problems`: **Solved** tick.
+9. Submit 11 times within a minute: the 11th is refused with "You are submitting very quickly".
+10. Try a Pandas problem (Revenue by city): Run loads Pandas the first time (slower), then works.
+
+## Manual test steps: learning content (milestones 2–3)
+
+1. Make yourself admin (SETUP.md Part F) and sign in on the preview site.
+2. Left menu → **Content**. You see Python → Python basics → Getting started with 3 lessons marked **Draft** and **Sample**.
+3. Click **Edit** on "Your first Python program". Check the text (Write/Preview) and the 3 quiz questions with their correct answers. Change anything and click **Save lesson**.
+4. Click **Publish** (top right). The badge becomes **Published**.
+5. In a private/incognito window, sign up as a second user (the learner) and finish onboarding.
+6. Open **Learn** → **Python**. Only the published lesson is listed. The other two drafts are not visible, and opening `/learn/lesson/making-decisions-with-if` shows "Page not found".
+7. Open the lesson. Right-click → **View page source** and search for "Without quotes" (an explanation): it is not there.
+8. Click **Mark lesson as complete** → "Pass the quiz first".
+9. Answer one question wrong → "Not passed yet", wrong question marked, no correct answers shown.
+10. Answer all correctly → "Passed", correct answers and explanations appear. Click **Mark lesson as complete** → "Lesson complete".
+11. Go to **Learn → Python** and **Dashboard**: progress shows **1/1 lessons** with a check mark.
+12. Back as admin: **Unpublish** the lesson → the learner no longer sees it.
+
+## Manual test steps
+
+Phase 0: [SETUP.md](./SETUP.md) Part C.
+
+Milestone 1 (after SETUP.md Parts A–D and migrations applied):
+
+1. Open the preview site → **Create account** → enter an email and a password like `testpass1` → you see "Check your inbox".
+2. Open the email and click the link (same browser) → you land on **Set up your account**.
+3. Try a date of birth less than 13 years ago → you are sent back with "You need to be 13 or older"; in Supabase → Authentication → Users the account is gone.
+4. Sign up again with another email. Choose **To hire people** with an age of 16 → error "Client accounts are for people aged 18 or over". Change to an adult date → you reach the dashboard.
+5. **Profile**: change display name and about text → "Profile saved". Reload → kept.
+6. **Privacy and time zone**: tick "Show me on the leaderboard" → saved. Change the time zone → saved. Change it again → refused with the next allowed date.
+7. Sign out → open `/dashboard` → you are sent to Sign in. Sign in → back on the dashboard.
+8. **Forgot your password?** → enter your email → open the link → choose a new password → dashboard says "Your password was changed".
+9. Open `/admin` while not an admin → "Page not found". Do SETUP.md Part F → reload → **Admin** appears; grant **mentor** to another user → button shows ✓ mentor and the audit log shows `role.granted`.
+10. In Supabase → **Table Editor** → `user_roles`: only the rows created through the admin page exist.

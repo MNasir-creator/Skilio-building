@@ -1,0 +1,6 @@
+{
+  "path": { "slug": "cpp", "title": "C++", "summary": "A fast, compiled language for systems, games and performance-critical code." },
+  "course": { "slug": "cpp-tutorial", "title": "C++ tutorial", "summary": "Output, variables, types, input, operators, strings, conditions, loops, arrays and functions.", "position": 1 },
+  "short": "C++",
+  "accent": "rose"
+}

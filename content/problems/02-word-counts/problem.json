@@ -1,0 +1,1 @@
+{ "title": "Word counts", "summary": "Count how often each word appears in a text.", "topic": "Python", "difficulty": "easy", "function": "word_counts", "time_limit_ms": 2000, "memory_mb": 256, "compare": {} }

@@ -1,0 +1,1 @@
+{ "title": "Sum of even numbers", "summary": "Add up the even numbers in a list.", "topic": "Python", "difficulty": "easy", "function": "sum_evens", "time_limit_ms": 2000, "memory_mb": 256, "compare": {} }
