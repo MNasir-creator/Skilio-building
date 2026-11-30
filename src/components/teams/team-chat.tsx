@@ -49,29 +49,41 @@ export function TeamChat({
   useEffect(() => {
     if (!readPublicEnv().ok) return;
     const supabase = createSupabaseBrowserClient();
-    const channel = supabase
-      .channel(`team-chat:${teamId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "team_messages",
-          filter: `team_id=eq.${teamId}`,
-        },
-        (payload) => add(payload.new as Message),
-      )
-      .subscribe((status) =>
-        setLive(
-          status === "SUBSCRIBED"
-            ? "live"
-            : status === "CLOSED" || status === "CHANNEL_ERROR"
-              ? "offline"
-              : "connecting",
-        ),
-      );
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false;
+    void (async () => {
+      // Realtime checks RLS as the signed-in learner, so it needs their token
+      // before subscribing (otherwise it listens as an anonymous visitor and
+      // receives nothing).
+      const { data } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      if (cancelled) return;
+      channel = supabase
+        .channel(`team-chat:${teamId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "team_messages",
+            filter: `team_id=eq.${teamId}`,
+          },
+          (payload) => add(payload.new as Message),
+        )
+        .subscribe((status) =>
+          setLive(
+            status === "SUBSCRIBED"
+              ? "live"
+              : status === "CLOSED" || status === "CHANNEL_ERROR"
+                ? "offline"
+                : "connecting",
+          ),
+        );
+    })();
     return () => {
-      void supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [teamId]);
 

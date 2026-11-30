@@ -79,6 +79,8 @@ async function expectFitsScreen(page: Page) {
 }
 
 async function expectNoA11yViolations(page: Page) {
+  // Next.js streams the <title> in; wait for it before scanning.
+  await expect(page).toHaveTitle(/\S/);
   await expectFitsScreen(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page })

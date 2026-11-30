@@ -93,6 +93,8 @@ test.describe("landing page", () => {
 
   test("FAQ answers open with the keyboard", async ({ page }) => {
     await page.goto("/");
+    // Let the page finish loading so React does not take over the HTML mid-toggle.
+    await page.waitForLoadState("networkidle");
     const question = page.getByText("Can I sign up today?");
     await question.focus();
     await page.keyboard.press("Enter");
