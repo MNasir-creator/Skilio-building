@@ -353,8 +353,11 @@ export async function logContributionAction(
 ): Promise<FormState> {
   const teamId = text(formData, "teamId");
   const { user } = await requireOnboardedUser(`/teams/${teamId}`);
+  // "p:<id>" logs work on a team project, "h:<id>" on a hackathon entry.
+  const target = text(formData, "target");
+  const kind = target.slice(0, 2);
   const values = {
-    projectId: text(formData, "projectId"),
+    projectId: kind === "p:" || kind === "h:" ? target.slice(2) : "",
     title: text(formData, "title"),
     description: text(formData, "description"),
     link: text(formData, "link"),
@@ -363,13 +366,18 @@ export async function logContributionAction(
   if (!uuid(teamId)) return { status: "error", message: "Unknown team." };
   if (!parsed.success) {
     const issue = parsed.error.issues[0]!;
-    return { status: "error", fields: { [String(issue.path[0])]: issue.message }, values };
+    return {
+      status: "error",
+      fields: { [String(issue.path[0])]: issue.message },
+      values: { ...values, target },
+    };
   }
   if (!(await limited(user.id, "teamWritePerUser"))) return { ...TOO_MANY, values };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("contributions").insert({
     team_id: teamId,
-    project_id: parsed.data.projectId,
+    project_id: kind === "p:" ? parsed.data.projectId : null,
+    hackathon_id: kind === "h:" ? parsed.data.projectId : null,
     user_id: user.id,
     title: parsed.data.title,
     description: parsed.data.description,

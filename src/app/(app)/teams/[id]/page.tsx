@@ -57,6 +57,10 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
   );
   const teamProjects = (await listProjects()).filter((p) => p.team_allowed);
   const projectTitle = new Map(teamProjects.map((p) => [p.id, p.title]));
+  const hackathonTitle = new Map(team.hackathons.map((h) => [h.id, h.title]));
+  const openHackathons = team.hackathons
+    .filter((h) => h.open)
+    .map((h) => ({ id: h.id, title: h.title }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -297,18 +301,19 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
             />
           </section>
 
-          <section aria-labelledby="contrib-title" className="flex flex-col gap-3">
-            <h2 id="contrib-title" className="text-lg font-semibold">
+          <section aria-labelledby="contrib-heading" className="flex flex-col gap-3">
+            <h2 id="contrib-heading" className="text-lg font-semibold">
               Contributions
             </h2>
             <p className="text-sm text-muted-foreground">
               Log what you did. An owner or maintainer accepts it; nobody accepts their own.
             </p>
-            {teamProjects.length > 0 ? (
+            {teamProjects.length > 0 || openHackathons.length > 0 ? (
               <div className="rounded-xl border border-border bg-card p-4">
                 <ContributionForm
                   teamId={team.id}
                   projects={teamProjects.map((p) => ({ id: p.id, title: p.title }))}
+                  hackathons={openHackathons}
                 />
               </div>
             ) : null}
@@ -328,7 +333,9 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
                       <p className="font-medium break-words">{c.title}</p>
                       <p className="text-xs text-muted-foreground">
                         {names[c.user_id] ?? "Former member"} ·{" "}
-                        {projectTitle.get(c.project_id) ?? "Project"}
+                        {c.project_id
+                          ? (projectTitle.get(c.project_id) ?? "Project")
+                          : (hackathonTitle.get(c.hackathon_id ?? "") ?? "Hackathon")}
                         {c.link ? (
                           <>
                             {" · "}

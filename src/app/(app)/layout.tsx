@@ -1,6 +1,7 @@
 import { AppNav } from "@/components/app/app-nav";
 import { SubmitButton } from "@/components/forms/submit-button";
-import { isAdmin, isReviewer, requireOnboardedUser } from "@/server/auth";
+import { isAdmin, isJudge, isReviewer, requireOnboardedUser } from "@/server/auth";
+import { canCreateHackathons } from "@/server/hackathons";
 import { signOutAction } from "@/server/actions/auth";
 
 // Signed-in pages depend on the session, so they render per request.
@@ -8,13 +9,20 @@ export const instant = false;
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { profile } = await requireOnboardedUser();
-  const [admin, reviewer] = await Promise.all([isAdmin(), isReviewer()]);
+  const [admin, reviewer, organizer, judge] = await Promise.all([
+    isAdmin(),
+    isReviewer(),
+    canCreateHackathons(),
+    isJudge(),
+  ]);
   const items = [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/leaderboard", label: "Leaderboard" },
     { href: "/projects", label: "Projects" },
     { href: "/teams", label: "Teams" },
     ...(reviewer ? [{ href: "/review", label: "Review" }] : []),
+    ...(organizer ? [{ href: "/organize", label: "Organise" }] : []),
+    ...(judge ? [{ href: "/judge", label: "Judging" }] : []),
     { href: "/settings/profile", label: "Profile" },
     { href: "/settings/privacy", label: "Privacy and time zone" },
     { href: "/learn", label: "Learning paths" },

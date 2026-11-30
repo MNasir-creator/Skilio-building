@@ -132,7 +132,9 @@ test("two learners complete a team project; personal and team awards appear once
   await ben.page
     .getByRole("button", { name: new RegExp(`^Accept "${ana.username} work"`) })
     .click();
-  await expect(ben.page.getByText("Accepted")).toHaveCount(2);
+  await expect(
+    ben.page.getByText("Accepted", { exact: true }).filter({ visible: true }),
+  ).toHaveCount(2);
   await ben.page.getByLabel("GitHub repository").fill("https://github.com/weather-crew/report");
   await ben.page.getByRole("button", { name: "Link repository" }).click();
   await expect(ben.page.getByText("Repository linked.")).toBeVisible();
@@ -142,7 +144,7 @@ test("two learners complete a team project; personal and team awards appear once
   await ana.page.goto("/projects/city-weather-report");
   await ana.page.getByLabel("GitHub repository").fill("https://github.com/weather-crew/report");
   await ana.page.getByRole("button", { name: "Submit for review" }).click();
-  await expect(ana.page.getByText("Submitted. A mentor will review it.")).toBeVisible();
+  await expect(ana.page.getByText("Your submission is waiting for a mentor.")).toBeVisible();
   const { data: submission } = await admin
     .from("project_submissions")
     .select("id, team_id")
@@ -153,9 +155,14 @@ test("two learners complete a team project; personal and team awards appear once
   // Even as a mentor, Ana can never review her own team's work.
   await admin.from("user_roles").insert({ user_id: ana.id, role: "mentor" });
   await ana.page.goto("/review");
-  await expect(ana.page.getByText("Nothing to review")).toBeVisible();
+  await expect(ana.page.getByRole("heading", { name: "Review", level: 1 })).toBeVisible();
+  // Other teams' work may be waiting (tests run in parallel), but never her own team's.
+  await expect(ana.page.getByRole("link").filter({ hasText: teamName })).toHaveCount(0);
+  // Streamed pages can answer 200 with the not-found screen, so check what she sees.
   const own = await ana.page.goto(`/review/${submission!.id}`);
-  expect(own?.status()).toBe(404);
+  expect([200, 404]).toContain(own?.status());
+  await expect(ana.page.getByText("Page not found", { exact: true })).toBeVisible();
+  await expect(ana.page.getByRole("button", { name: "Save review" })).toHaveCount(0);
 
   // An independent mentor reviews with the rubric.
   await mentor.page.goto("/review");
@@ -164,6 +171,7 @@ test("two learners complete a team project; personal and team awards appear once
     .filter({ hasText: teamName })
     .click();
   const excellent = mentor.page.locator("label", { hasText: "4 Excellent" });
+  await expect(excellent.first()).toBeVisible();
   const count = await excellent.count();
   expect(count).toBeGreaterThan(0);
   for (let i = 0; i < count; i += 1) await excellent.nth(i).click();
@@ -198,7 +206,9 @@ test("two learners complete a team project; personal and team awards appear once
   await ana.page.goto(teamUrl);
   await expect(ana.page.getByText("Team XP").locator("..").getByText("500")).toBeVisible();
   await ana.page.goto("/projects/city-weather-report");
-  await expect(ana.page.getByText("Verified for you")).toBeVisible();
+  await expect(
+    ana.page.getByText("Verified for you").filter({ visible: true }).first(),
+  ).toBeVisible();
   await expect(ana.page.getByRole("button", { name: "Submit for review" })).toHaveCount(0);
 
   for (const who of [ana, ben, mentor]) await who.context.close();

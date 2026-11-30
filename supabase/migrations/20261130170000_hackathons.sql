@@ -745,6 +745,77 @@ as $$
    order by f.updated_at;
 $$;
 
+-- Who an entry belongs to, for display: the team's name or the solo entrant's name.
+create or replace function private.entrant_name(p_registration uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(t.name, coalesce(p.display_name, p.username))
+    from public.hackathon_registrations r
+    left join public.teams t on t.id = r.team_id
+    left join public.profiles p on p.id = r.user_id
+   where r.id = p_registration;
+$$;
+
+-- Published results with entrant names (team names are otherwise private to members).
+create or replace function public.hackathon_public_results(p_hackathon uuid)
+returns table (rank integer, final_score numeric, medal public.medal, entrant text, is_team boolean,
+               repo_url text, demo_url text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select r.rank, r.final_score, r.medal, private.entrant_name(e.registration_id), g.team_id is not null,
+         e.repo_url, e.demo_url
+    from public.hackathon_results r
+    join public.hackathons h on h.id = r.hackathon_id and h.status = 'results_published'
+    join public.hackathon_entries e on e.id = r.entry_id
+    join public.hackathon_registrations g on g.id = e.registration_id
+   where r.hackathon_id = p_hackathon
+   order by r.rank;
+$$;
+
+-- A judge's entries for an event (conflicts never listed) and whether they scored each one.
+create or replace function public.judge_queue(p_judge uuid, p_hackathon uuid)
+returns table (entry_id uuid, entrant text, repo_url text, demo_url text, description text,
+               submitted_at timestamptz, scored boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.id, private.entrant_name(e.registration_id), e.repo_url, e.demo_url, e.description, e.submitted_at,
+         exists (select 1 from public.judge_feedback f where f.entry_id = e.id and f.judge_id = p_judge)
+    from public.hackathon_entries e
+    join public.hackathons h on h.id = e.hackathon_id
+   where e.hackathon_id = p_hackathon
+     and private.is_hackathon_judge(p_hackathon, p_judge)
+     and now() >= h.submission_deadline
+     and not private.judge_conflict(p_judge, e.id)
+   order by e.submitted_at;
+$$;
+
+-- Everything an organizer needs about entries: names, links and scoring progress.
+create or replace function public.organizer_entries(p_user uuid, p_hackathon uuid)
+returns table (entry_id uuid, entrant text, is_team boolean, repo_url text, demo_url text,
+               submitted_at timestamptz, judges_done bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.id, private.entrant_name(e.registration_id), r.team_id is not null, e.repo_url, e.demo_url,
+         e.submitted_at, (select count(*) from public.judge_feedback f where f.entry_id = e.id)
+    from public.hackathon_entries e
+    join public.hackathon_registrations r on r.id = e.registration_id
+   where e.hackathon_id = p_hackathon and private.can_organize(p_hackathon, p_user)
+   order by e.submitted_at;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- RLS and grants
 -- ---------------------------------------------------------------------------
@@ -836,7 +907,8 @@ revoke execute on function
   public.remove_judge(uuid, uuid, uuid), public.register_for_hackathon(uuid, uuid, uuid),
   public.withdraw_registration(uuid, uuid),
   public.submit_hackathon_entry(uuid, uuid, text, text, text), public.save_judge_scores(uuid, uuid, jsonb, text),
-  public.hackathon_standings(uuid), public.publish_hackathon_results(uuid, uuid), public.my_entry_feedback(uuid)
+  public.hackathon_standings(uuid), public.publish_hackathon_results(uuid, uuid), public.my_entry_feedback(uuid),
+  public.hackathon_public_results(uuid), public.judge_queue(uuid, uuid), public.organizer_entries(uuid, uuid)
   from public, anon, authenticated;
 grant execute on function
   public.create_hackathon(uuid, jsonb), public.update_hackathon(uuid, uuid, jsonb),
@@ -845,6 +917,8 @@ grant execute on function
   public.remove_judge(uuid, uuid, uuid), public.register_for_hackathon(uuid, uuid, uuid),
   public.withdraw_registration(uuid, uuid),
   public.submit_hackathon_entry(uuid, uuid, text, text, text), public.save_judge_scores(uuid, uuid, jsonb, text),
-  public.hackathon_standings(uuid), public.publish_hackathon_results(uuid, uuid), public.my_entry_feedback(uuid)
+  public.hackathon_standings(uuid), public.publish_hackathon_results(uuid, uuid), public.my_entry_feedback(uuid),
+  public.hackathon_public_results(uuid), public.judge_queue(uuid, uuid), public.organizer_entries(uuid, uuid)
   to service_role;
+grant execute on function public.hackathon_public_results(uuid) to anon, authenticated;
 grant execute on function public.my_entry_feedback(uuid) to authenticated;

@@ -44,4 +44,7 @@ export const RATE_LIMITS = {
   chatPerUser: { limit: 30, windowSeconds: 60 },
   projectSubmitPerUser: { limit: 10, windowSeconds: 3600 },
   reviewPerUser: { limit: 60, windowSeconds: 3600 },
+  hackathonOrganizePerUser: { limit: 120, windowSeconds: 3600 },
+  hackathonJoinPerUser: { limit: 30, windowSeconds: 3600 },
+  judgeScorePerUser: { limit: 300, windowSeconds: 3600 },
 } as const;

@@ -48,7 +48,7 @@ export const repoSchema = z.object({
 });
 
 export const contributionSchema = z.object({
-  projectId: z.uuid("Choose a project."),
+  projectId: z.uuid("Choose a project or hackathon."),
   title: trimmed(140, "Use 140 characters or fewer.").min(1, "Say what you did."),
   description: trimmed(2000, "Use 2,000 characters or fewer."),
   link: z

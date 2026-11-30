@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(67);
+select plan(73);
 
 -- People ------------------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -70,8 +70,16 @@ reset role;
 
 set local role anon;
 select ok(exists(select 1 from public.hackathons where slug = 'data-sprint'), 'the public sees the approved event');
-select is((select count(*)::int from public.hackathon_announcements), 1, 'and its announcements');
-select is((select count(*)::int from public.hackathon_criteria), 2, 'and its rubric');
+select is((select count(*)::int from public.hackathon_announcements
+            where hackathon_id = (select id from public.hackathons where slug = 'data-sprint')), 1, 'and its announcements');
+select is((select count(*)::int from public.hackathon_criteria
+            where hackathon_id = (select id from public.hackathons where slug = 'data-sprint')), 2, 'and its rubric');
+select is((select count(*)::int from public.hackathon_announcements a
+            where not exists (select 1 from public.hackathons h where h.id = a.hackathon_id)), 0,
+          'no announcements of unpublished events leak');
+select is((select count(*)::int from public.hackathon_criteria c
+            where not exists (select 1 from public.hackathons h where h.id = c.hackathon_id)), 0,
+          'no rubric rows of unpublished events leak');
 reset role;
 
 -- Judges -------------------------------------------------------------------------------
@@ -171,6 +179,14 @@ select lives_ok(format($$ select public.save_judge_scores('00000000-0000-0000-00
 reset role;
 select ok(private.judge_conflict('00000000-0000-0000-0000-0000000000e8', (select v from ids where k = 'e_team')),
   'a team member would be in conflict with the team''s entry');
+set local role service_role;
+select is((select count(*)::int from public.judge_queue('00000000-0000-0000-0000-0000000000e3', (select v from ids where k = 'h'))), 3,
+  'a judge''s queue lists the entries they may score');
+select is((select count(*)::int from public.judge_queue('00000000-0000-0000-0000-0000000000e9', (select v from ids where k = 'h'))), 0,
+  'a non-judge gets an empty queue');
+select is((select count(*)::int from public.organizer_entries('00000000-0000-0000-0000-0000000000e9', (select v from ids where k = 'h'))), 0,
+  'only organizers get the entry list');
+reset role;
 
 -- Who can see scores ------------------------------------------------------------------------
 set local role authenticated;
@@ -246,6 +262,8 @@ set local role anon;
 select is((select count(*)::int from public.hackathon_results), 3, 'the public sees the ranking after publishing');
 select is((select count(*)::int from public.hackathon_entries), 3, 'and the entries');
 select throws_ok($$ select * from public.judge_scores $$, '42501', null, 'but never individual scores');
+select is((select array_agg(entrant || ':' || coalesce(medal::text, '-') order by rank) from public.hackathon_public_results((select v from ids where k = 'h'))),
+  array['hk_e5:gold', 'hk_e6:silver', 'Crew:bronze'], 'public results show names, places and medals');
 reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e5","role":"authenticated"}';

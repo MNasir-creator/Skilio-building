@@ -173,37 +173,40 @@ export function RepoForm({
 }) {
   const [state, action] = useActionState(addRepoAction, initialFormState);
   return (
-    <form action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end" noValidate>
+    <form action={action} className="flex flex-col gap-3" noValidate>
       <input type="hidden" name="teamId" value={teamId} />
-      <div className="min-w-0 flex-1">
-        <Field id="repo-url" label="GitHub repository" error={state.fields?.url}>
+      <FormMessage state={state} />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="min-w-0 flex-1">
+          <Field id="repo-url" label="GitHub repository" error={state.fields?.url}>
+            {(p) => (
+              <Input
+                {...p}
+                name="url"
+                type="url"
+                inputMode="url"
+                placeholder="https://github.com/team/project"
+                defaultValue={state.values?.url ?? ""}
+              />
+            )}
+          </Field>
+        </div>
+        <Field id="repo-project" label="For project">
           {(p) => (
-            <Input
-              {...p}
-              name="url"
-              type="url"
-              inputMode="url"
-              placeholder="https://github.com/team/project"
-              defaultValue={state.values?.url ?? ""}
-            />
+            <Select {...p} name="projectId" defaultValue={state.values?.projectId ?? ""}>
+              <option value="">Any</option>
+              {projects.map((pr) => (
+                <option key={pr.id} value={pr.id}>
+                  {pr.title}
+                </option>
+              ))}
+            </Select>
           )}
         </Field>
+        <SubmitButton variant="outline" pendingLabel="Linking…">
+          Link repository
+        </SubmitButton>
       </div>
-      <Field id="repo-project" label="For project">
-        {(p) => (
-          <Select {...p} name="projectId" defaultValue={state.values?.projectId ?? ""}>
-            <option value="">Any</option>
-            {projects.map((pr) => (
-              <option key={pr.id} value={pr.id}>
-                {pr.title}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-      <SubmitButton variant="outline" pendingLabel="Linking…">
-        Link repository
-      </SubmitButton>
     </form>
   );
 }
@@ -211,28 +214,40 @@ export function RepoForm({
 export function ContributionForm({
   teamId,
   projects,
+  hackathons = [],
 }: {
   teamId: string;
   projects: { id: string; title: string }[];
+  hackathons?: { id: string; title: string }[];
 }) {
   const [state, action] = useActionState(logContributionAction, initialFormState);
+  const first = projects[0] ? `p:${projects[0].id}` : hackathons[0] ? `h:${hackathons[0].id}` : "";
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
       <input type="hidden" name="teamId" value={teamId} />
       <FormMessage state={state} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field id="contrib-project" label="Project" error={state.fields?.projectId}>
+        <Field id="contrib-project" label="For" error={state.fields?.projectId}>
           {(p) => (
-            <Select
-              {...p}
-              name="projectId"
-              defaultValue={state.values?.projectId ?? projects[0]?.id ?? ""}
-            >
-              {projects.map((pr) => (
-                <option key={pr.id} value={pr.id}>
-                  {pr.title}
-                </option>
-              ))}
+            <Select {...p} name="target" defaultValue={state.values?.target ?? first}>
+              {projects.length ? (
+                <optgroup label="Team projects">
+                  {projects.map((pr) => (
+                    <option key={pr.id} value={`p:${pr.id}`}>
+                      {pr.title}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+              {hackathons.length ? (
+                <optgroup label="Hackathons">
+                  {hackathons.map((h) => (
+                    <option key={h.id} value={`h:${h.id}`}>
+                      {h.title}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
             </Select>
           )}
         </Field>

@@ -7,6 +7,8 @@ import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { LevelCard } from "@/components/game/level-card";
 import { Medals, type MedalView } from "@/components/game/medals";
+import { MedalBadge } from "@/components/hackathons/hackathon-bits";
+import { getOwnEventMedals } from "@/server/hackathons";
 import { RecentXp } from "@/components/game/recent-xp";
 import { SkillLevels } from "@/components/game/skill-levels";
 import { StreakCard } from "@/components/game/streak-card";
@@ -37,16 +39,18 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const { profile } = await requireOnboardedUser("/dashboard");
   const params = await searchParams;
   const name = profile.display_name ?? profile.username;
-  const [paths, completed, admin, settings, stats, skills, medals, recent] = await Promise.all([
-    listPublishedPaths(),
-    getCompletedLessonIds(),
-    isAdmin(),
-    getGameSettings(),
-    getOwnStats(),
-    getOwnSkills(),
-    getOwnMedals(),
-    getRecentXp(),
-  ]);
+  const [paths, completed, admin, settings, stats, skills, medals, recent, eventMedals] =
+    await Promise.all([
+      listPublishedPaths(),
+      getCompletedLessonIds(),
+      isAdmin(),
+      getGameSettings(),
+      getOwnStats(),
+      getOwnSkills(),
+      getOwnMedals(),
+      getRecentXp(),
+      getOwnEventMedals(),
+    ]);
   const levels = levelSettings(settings);
   const progress = levelProgress(stats.totalXp, levels);
   const today = localDate(new Date(), profile.timezone);
@@ -119,6 +123,27 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <Medals medals={medalViews} />
         </div>
       </div>
+
+      {eventMedals.length > 0 ? (
+        <section aria-labelledby="event-medals" className="mt-6 flex flex-col gap-3">
+          <h2 id="event-medals" className="text-lg font-semibold">
+            Hackathon medals
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {eventMedals.map((m) => (
+              <li key={m.slug}>
+                <Link
+                  href={`/hackathons/${m.slug}#results`}
+                  className="m-lift inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <MedalBadge medal={m.medal} />
+                  <span>{m.hackathon}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {next ? (
         <Link

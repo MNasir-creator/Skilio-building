@@ -51,7 +51,8 @@ export interface TeamRepo {
 
 export interface Contribution {
   id: string;
-  project_id: string;
+  project_id: string | null;
+  hackathon_id: string | null;
   user_id: string;
   title: string;
   description: string;
@@ -59,6 +60,13 @@ export interface Contribution {
   status: "pending" | "accepted" | "rejected";
   reviewed_by: string | null;
   created_at: string;
+}
+
+interface HackathonRef {
+  id: string;
+  title: string;
+  status: string;
+  submission_deadline: string;
 }
 
 export interface TeamDetail {
@@ -74,6 +82,8 @@ export interface TeamDetail {
   repos: TeamRepo[];
   contributions: Contribution[];
   verifiedProjectIds: string[];
+  /** Hackathons the team is registered for (contributions can count toward them). */
+  hackathons: { id: string; title: string; open: boolean }[];
   pendingInvites: { id: string; username: string | null; link: boolean; expires_at: string }[];
 }
 
@@ -185,32 +195,39 @@ export async function getTeam(teamId: string): Promise<TeamDetail | null> {
     .maybeSingle();
   if (!team) return null;
 
-  const [roster, stats, tasks, messages, repos, contributions, verified] = await Promise.all([
-    supabase.rpc("team_roster", { p_team: teamId }),
-    supabase.from("team_stats").select("total_xp, tier").eq("team_id", teamId).maybeSingle(),
-    supabase
-      .from("team_tasks")
-      .select("id, title, status, assignee_id, created_by, created_at")
-      .eq("team_id", teamId)
-      .order("created_at"),
-    supabase
-      .from("team_messages")
-      .select("id, user_id, body, created_at")
-      .eq("team_id", teamId)
-      .order("created_at", { ascending: false })
-      .limit(100),
-    supabase
-      .from("team_repos")
-      .select("id, url, project_id, added_by")
-      .eq("team_id", teamId)
-      .order("created_at"),
-    supabase
-      .from("contributions")
-      .select("id, project_id, user_id, title, description, link, status, reviewed_by, created_at")
-      .eq("team_id", teamId)
-      .order("created_at", { ascending: false }),
-    supabase.from("team_project_completions").select("project_id").eq("team_id", teamId),
-  ]);
+  const [roster, stats, tasks, messages, repos, contributions, verified, registrations] =
+    await Promise.all([
+      supabase.rpc("team_roster", { p_team: teamId }),
+      supabase.from("team_stats").select("total_xp, tier").eq("team_id", teamId).maybeSingle(),
+      supabase
+        .from("team_tasks")
+        .select("id, title, status, assignee_id, created_by, created_at")
+        .eq("team_id", teamId)
+        .order("created_at"),
+      supabase
+        .from("team_messages")
+        .select("id, user_id, body, created_at")
+        .eq("team_id", teamId)
+        .order("created_at", { ascending: false })
+        .limit(100),
+      supabase
+        .from("team_repos")
+        .select("id, url, project_id, added_by")
+        .eq("team_id", teamId)
+        .order("created_at"),
+      supabase
+        .from("contributions")
+        .select(
+          "id, project_id, hackathon_id, user_id, title, description, link, status, reviewed_by, created_at",
+        )
+        .eq("team_id", teamId)
+        .order("created_at", { ascending: false }),
+      supabase.from("team_project_completions").select("project_id").eq("team_id", teamId),
+      supabase
+        .from("hackathon_registrations")
+        .select("hackathons (id, title, status, submission_deadline)")
+        .eq("team_id", teamId),
+    ]);
   const members = (roster.data ?? []) as RosterMember[];
   const me = members.find((m) => m.user_id === user.id);
   if (!me) return null;
@@ -253,6 +270,14 @@ export async function getTeam(teamId: string): Promise<TeamDetail | null> {
     repos: (repos.data ?? []) as TeamRepo[],
     contributions: (contributions.data ?? []) as Contribution[],
     verifiedProjectIds: (verified.data ?? []).map((v) => v.project_id as string),
+    hackathons: ((registrations.data ?? []) as unknown as { hackathons: HackathonRef | null }[])
+      .map((r) => r.hackathons)
+      .filter((h): h is HackathonRef => h !== null)
+      .map((h) => ({
+        id: h.id,
+        title: h.title,
+        open: h.status === "published" && new Date() < new Date(h.submission_deadline),
+      })),
     pendingInvites,
   };
 }
