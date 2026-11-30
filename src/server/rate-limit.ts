@@ -47,4 +47,10 @@ export const RATE_LIMITS = {
   hackathonOrganizePerUser: { limit: 120, windowSeconds: 3600 },
   hackathonJoinPerUser: { limit: 30, windowSeconds: 3600 },
   judgeScorePerUser: { limit: 300, windowSeconds: 3600 },
+  portfolioPerUser: { limit: 120, windowSeconds: 3600 },
+  uploadPerUser: { limit: 30, windowSeconds: 3600 },
+  hireRequestPerUserDay: { limit: 20, windowSeconds: 86400 },
+  hireActionPerUser: { limit: 60, windowSeconds: 3600 },
+  reportPerUserDay: { limit: 10, windowSeconds: 86400 },
+  blockPerUser: { limit: 30, windowSeconds: 3600 },
 } as const;

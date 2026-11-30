@@ -19,8 +19,9 @@ const time = new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" 
 const day = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
 /**
- * Team chat. New messages arrive live through Supabase Realtime; the database's
- * RLS decides who receives them (current members only). Messages are plain text
+ * Team chat. New messages arrive live through Supabase Realtime, with a light
+ * catch-up every few seconds in case Realtime drops one; the database's RLS
+ * decides who receives them (current members only). Messages are plain text
  * (React escapes them) and earn nothing.
  */
 export function TeamChat({
@@ -43,14 +44,38 @@ export function TeamChat({
   const [pending, startTransition] = useTransition();
   const listRef = useRef<HTMLOListElement>(null);
 
-  const add = (m: Message) =>
-    setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m].slice(-200)));
+  // Kept in id order without duplicates (a message can arrive live and by catch-up).
+  const add = (...incoming: Message[]) =>
+    setMessages((prev) => {
+      const fresh = incoming.filter((m) => !prev.some((x) => x.id === m.id));
+      if (!fresh.length) return prev;
+      return [...prev, ...fresh].sort((a, b) => a.id - b.id).slice(-200);
+    });
+  const lastId = useRef(initial.reduce((max, m) => Math.max(max, m.id), 0));
+  useEffect(() => {
+    lastId.current = messages.reduce((max, m) => Math.max(max, m.id), lastId.current);
+  }, [messages]);
 
   useEffect(() => {
     if (!readPublicEnv().ok) return;
     const supabase = createSupabaseBrowserClient();
     let channel: ReturnType<typeof supabase.channel> | null = null;
     let cancelled = false;
+    // Realtime can drop a change right after it wakes up from a quiet spell, so
+    // the chat also catches up on anything newer than what it already shows
+    // (RLS still decides what this member may read).
+    const catchUp = async () => {
+      if (cancelled || document.visibilityState === "hidden") return;
+      const { data } = await supabase
+        .from("team_messages")
+        .select("id, user_id, body, created_at")
+        .eq("team_id", teamId)
+        .gt("id", lastId.current)
+        .order("id")
+        .limit(50);
+      if (!cancelled && data?.length) add(...(data as Message[]));
+    };
+    const timer = window.setInterval(() => void catchUp(), 5000);
     void (async () => {
       // Realtime checks RLS as the signed-in learner, so it needs their token
       // before subscribing (otherwise it listens as an anonymous visitor and
@@ -71,18 +96,20 @@ export function TeamChat({
           },
           (payload) => add(payload.new as Message),
         )
-        .subscribe((status) =>
+        .subscribe((status) => {
           setLive(
             status === "SUBSCRIBED"
               ? "live"
               : status === "CLOSED" || status === "CHANNEL_ERROR"
                 ? "offline"
                 : "connecting",
-          ),
-        );
+          );
+          if (status === "SUBSCRIBED") void catchUp();
+        });
     })();
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
       if (channel) void supabase.removeChannel(channel);
     };
   }, [teamId]);

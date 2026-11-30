@@ -2,6 +2,7 @@ import { AppNav } from "@/components/app/app-nav";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { isAdmin, isJudge, isReviewer, requireOnboardedUser } from "@/server/auth";
 import { canCreateHackathons } from "@/server/hackathons";
+import { unreadNotificationCount } from "@/server/portfolio";
 import { signOutAction } from "@/server/actions/auth";
 
 // Signed-in pages depend on the session, so they render per request.
@@ -9,11 +10,12 @@ export const instant = false;
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { profile } = await requireOnboardedUser();
-  const [admin, reviewer, organizer, judge] = await Promise.all([
+  const [admin, reviewer, organizer, judge, unread] = await Promise.all([
     isAdmin(),
     isReviewer(),
     canCreateHackathons(),
     isJudge(),
+    unreadNotificationCount(),
   ]);
   const items = [
     { href: "/dashboard", label: "Dashboard" },
@@ -21,6 +23,17 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { href: "/projects", label: "Projects" },
     { href: "/teams", label: "Teams" },
     ...(reviewer ? [{ href: "/review", label: "Review" }] : []),
+    ...(profile.account_type === "client"
+      ? [
+          { href: "/talent", label: "Find talent" },
+          { href: "/requests", label: "Hire requests" },
+          { href: "/settings/company", label: "Company" },
+        ]
+      : [
+          { href: "/settings/portfolio", label: "Portfolio" },
+          { href: "/requests", label: "Hire requests" },
+        ]),
+    { href: "/notifications", label: unread ? `Notifications (${unread})` : "Notifications" },
     ...(organizer ? [{ href: "/organize", label: "Organise" }] : []),
     ...(judge ? [{ href: "/judge", label: "Judging" }] : []),
     { href: "/settings/profile", label: "Profile" },
@@ -31,6 +44,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           { href: "/admin", label: "Users and roles", exact: true },
           { href: "/admin/content", label: "Content" },
           { href: "/admin/game", label: "Game settings" },
+          { href: "/admin/moderation", label: "Moderation" },
         ]
       : []),
   ];
