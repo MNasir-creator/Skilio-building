@@ -13,6 +13,8 @@
 
 **Phase 3 (hackathons):** code complete. Migration `hackathons` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository) with the "City Data Sprint" sample event. Companies organise (account type "company/client"), admins approve, judges need the judge role (Admin → Users and roles).
 
+**Phase 4 (portfolios and hiring):** code complete. Migration `portfolios_hiring` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), including the private `portfolio` storage bucket.
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -106,6 +108,16 @@
   - Tests: 73 pgTAP tests (358 total) for a full event, every time window, judge conflicts, score privacy, tie-breaks and once-only awards; 11 unit tests (dates, time zones, form rules); 5 integration tests through the real API (company → approval → registration → entries → scoring → results → medals and team XP, and outsiders, entrants and signed-out visitors cannot read, insert, change or publish scores); a browser test on desktop and mobile of the whole event with accessibility checks, including non-judges getting "Page not found" on judging and organiser pages.
   - Fixed on the way: live chat test flaked on a freshly started Realtime (warm-up added; delivery itself works); the team page's "What did you do?" field had no label (duplicate id); linking a repository showed no message. The Phase 2 browser test now runs to the end for the first time.
 
+- 2026-11-30 — Phase 4: portfolios and hiring
+  - Migration `portfolios_hiring`: portfolios (off by default), contact details in their own owner-only table, projects, qualifications, files (private bucket), company details, blocks, hire requests, reviews, notifications, reports, hiring suspensions. RLS on every table.
+  - Portfolios: only adult learners can switch one on (checked by a database trigger, and again whenever the page or search is read). A portfolio is listed only while it is on, its owner is an adult learner, it is not hidden by a moderator and its owner is not suspended. Blocked people never see each other. Job status (looking for work, employed and open, employed and not looking, student, freelancer), city/country and qualifications are each shown to everyone or to signed-in clients only, as the learner chooses. Skills and verified work (mentor-passed projects, hackathon medals) come from the platform, not self-assessment.
+  - Files: PDF, PNG, JPG or WebP, up to 10 MB each, 20 per learner. The browser uploads straight to the private bucket with a one-time link for a path the server chose; the server then reads the first bytes and deletes anything that is not really one of those types. Files open through `/api/portfolio-files/<id>`, which asks the database whether this visitor may see it and then hands out a 60-second download link.
+  - Hiring: clients (adults) search with skill and level, job status, country, verified-only and minimum rating filters; send a request; the learner accepts or declines. Contact details reach only the client of an accepted request (and disappear again if either side blocks). Either side marks the job finished; then the client leaves one 1–5 star review; the learner can reply once.
+  - Safety: report a profile, review or request; block from the portfolio or a request; admins get a notification and a queue at `/admin/moderation` to dismiss, hide or show a portfolio or review, and suspend or restore hiring. Every action is audit-logged and the person is notified. Notifications live in the app (bell in the header, `/notifications`).
+  - Pages: `/settings/portfolio`, `/settings/company`, `/u/[username]`, `/talent`, `/requests`, `/notifications`, `/admin/moderation`; blocked people listed in Privacy settings.
+  - Tests: 87 pgTAP tests (445 total) for every privacy rule, minors, contact details, blocks, reviews, notifications and moderation; 9 unit tests (file type sniffing, file names, forms); 7 integration tests through the real API for the "done when" rules, the closed file bucket and forged writes; a browser test on desktop and mobile of the whole flow with accessibility checks.
+  - Also: team chat now also catches up every 5 seconds, so a message that Realtime drops after a quiet spell still appears.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                        |
@@ -132,6 +144,10 @@
 | 2026-11-30 | Hackathon ties: higher score on the first (most important) criterion, then the earlier submission.              |
 | 2026-11-30 | Public results show final rank and total; entrants see feedback without judge names.                            |
 | 2026-11-30 | Merge pull request #1 into main once every CI check is green.                                                   |
+| 2026-11-30 | Portfolio files: Supabase Storage, private bucket, PDF/PNG/JPG/WebP, 10 MB each, 20 per learner, no virus scan. |
+| 2026-11-30 | Reviews only from the client of an accepted request, after the job is marked finished; learner replies once.    |
+| 2026-11-30 | Notifications in the app only (email needs a paid provider).                                                    |
+| 2026-11-30 | Learners choose per field (job status, location, qualifications): everyone, or signed-in clients only.          |
 | 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                      |
 | 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                     |
 | 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash). |
@@ -156,6 +172,10 @@
 - GitHub links are links only (no GitHub App, no check that the repository exists or is public).
 - Hackathons: no email or in-app notifications for announcements, approval or results yet. No file uploads (entries are links). Organisers cannot delete an event (cancel instead). Results cannot be withdrawn once published (by design: medals are permanent).
 - Hackathon dates show in the viewer's time zone; signed-out visitors see UTC.
+- Portfolio files are not virus-scanned (that needs a paid service). Only PDFs and images are accepted, checked by their bytes, and they download as attachments.
+- An upload whose browser never confirms it can leave an unused file in storage (no cleanup job yet).
+- No messaging between client and learner on the site: after acceptance they use the shared contact details. Projects and qualifications can be added and deleted but not edited or reordered yet.
+- Client accounts cannot be switched to learner accounts (or back) yet.
 - Lessons without a quiz award lesson XP but do not count as a streak day (SPEC: only quizzes and problems count).
 - New courses made in the admin editor get no skill, so their XP counts toward the total but no skill level. Setting a course's skill in the UI is not built yet (the Import button and seeds set it for the built-in courses).
 - Streak freezes are charged when the learner next passes something, not at midnight. The dashboard shows what will happen ("a freeze will cover it").
@@ -178,6 +198,19 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: portfolios and hiring (Phase 4)
+
+You need three accounts: a learner L (adult), a second learner P, and a client C (choose "To hire people" when setting up; adults only). Make yourself admin (SETUP.md Part F).
+
+1. L: **Portfolio** → tick **Show my portfolio to clients**, add a headline, set **Current status** to "Looking for work" → **Save portfolio**. Save a contact email. Add a project and attach a PDF; add a qualification. Try renaming a text file to `.pdf` and attaching it: it is refused.
+2. P: **Portfolio** → fill a headline but leave it switched off → **Save portfolio**.
+3. C: **Find talent** → L appears; P does not, whatever you search. Open `/u/<P's username>`: "Page not found". Signed out, L's page shows, but not the job status or qualifications if L chose "Signed-in clients only".
+4. C: on L's page → **Send hire request**. **Hire requests** shows it waiting, with no contact details.
+5. L: the bell shows 1 → **Hire requests** → **Accept and share contact details**.
+6. C: **Hire requests** now shows L's email. Another client never sees it. If L blocks C, it disappears again.
+7. C or L: **Mark job finished**. C: choose 5 stars, write a comment → **Post review**. L's page shows "5.0 out of 5 (1 review)". L can reply once.
+8. P: on L's page → **Report profile**. You (admin): the bell shows a new report → **Moderation** → **Hide portfolio**. L's page is now "Page not found" for others, and L sees why in Portfolio settings. **Show portfolio again** undoes it.
 
 ## Manual test steps: hackathons (Phase 3)
 

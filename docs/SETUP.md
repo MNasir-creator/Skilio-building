@@ -149,3 +149,8 @@ Mentors review projects. In the app: **Admin → Users and roles** → search th
 
 - **Judges:** **Admin → Users and roles** → search the person → **Judge** → grant. An organiser then adds them to an event by username. They see **Judging** in their menu.
 - **Companies:** a company signs up and chooses the company account type during onboarding (adults only). They see **Organise** in their menu. Their events wait in **Organise → Waiting for your approval** until an admin publishes them.
+
+## Part K: Portfolios and hiring (nothing to set up)
+
+- File uploads use the private Supabase Storage bucket `portfolio`, created by the migration. The free plan includes 1 GB of storage; each learner can upload up to 20 files of 10 MB. Check usage in Supabase → Storage.
+- Moderators are admins: reports appear under **Admin → Moderation**, and each new report sends admins a notification.

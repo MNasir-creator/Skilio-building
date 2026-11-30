@@ -46,7 +46,9 @@ Built with company organisers and admin approval, announcements, tie-break by th
 
 **Acceptance:** admin can schedule events; registration and submission are refused by the server outside their windows (tested with fixed clocks); judges can score only assigned entries without a conflict (tested); results can be published only after judging ends; top 3 receive event medals once; valid submissions earn team XP once.
 
-## Phase 4 — Portfolios and hiring
+## Phase 4 — Portfolios and hiring (built 2026-11-30)
+
+Built with job status, qualifications, portfolio files (private storage), client reviews with 1–5 stars, in-app notifications and an admin moderation queue.
 
 **Acceptance:** portfolios are off by default and only adults can enable them; verified work is shown separately from practice; client search shows only opted-in adults; email/phone are never returned by any API until the learner accepts that request (tested); block stops requests both ways; reports reach the admin queue; no payment features between users.
 
