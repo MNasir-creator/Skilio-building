@@ -201,7 +201,7 @@ test("private profiles stay hidden; contact details appear only after acceptance
     .click();
   await expect(
     boss.page
-      .getByRole("region", { name: "Hidden portfolios and suspensions" })
+      .getByRole("region", { name: "Hidden profiles and suspensions" })
       .getByText(`@${ada.username}`),
   ).toBeVisible();
   await expectNotFound(corp.page, `/u/${ada.username}`, `Data analyst ${run}`);

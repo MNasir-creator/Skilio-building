@@ -53,4 +53,8 @@ export const RATE_LIMITS = {
   hireActionPerUser: { limit: 60, windowSeconds: 3600 },
   reportPerUserDay: { limit: 10, windowSeconds: 86400 },
   blockPerUser: { limit: 30, windowSeconds: 3600 },
+  avatarPerUser: { limit: 10, windowSeconds: 3600 },
+  connectionRequestPerUserDay: { limit: 20, windowSeconds: 86400 },
+  connectionActionPerUser: { limit: 60, windowSeconds: 3600 },
+  directMessagePerUserMinute: { limit: 20, windowSeconds: 60 },
 } as const;

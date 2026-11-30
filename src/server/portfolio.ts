@@ -449,18 +449,20 @@ export async function listModeratedPeople(): Promise<
   {
     user_id: string;
     username: string | null;
-    kind: "hidden_portfolio" | "suspended";
+    kind: "hidden_portfolio" | "suspended" | "hidden_community";
     reason: string;
   }[]
 > {
   const admin = createSupabaseAdminClient();
-  const [{ data: hidden }, { data: suspended }] = await Promise.all([
+  const [{ data: hidden }, { data: suspended }, { data: community }] = await Promise.all([
     admin.from("portfolios").select("user_id, hidden_reason").eq("hidden_by_admin", true),
     admin.from("hiring_restrictions").select("user_id, reason").eq("suspended", true),
+    admin.from("community_profiles").select("user_id").eq("hidden_by_admin", true),
   ]);
   const ids = [
     ...(hidden ?? []).map((h) => h.user_id as string),
     ...(suspended ?? []).map((s) => s.user_id as string),
+    ...(community ?? []).map((c) => c.user_id as string),
   ];
   const { data: profiles } = ids.length
     ? await admin.from("profiles").select("id, username").in("id", ids)
@@ -478,6 +480,12 @@ export async function listModeratedPeople(): Promise<
       username: names.get(s.user_id) ?? null,
       kind: "suspended" as const,
       reason: (s.reason as string) ?? "",
+    })),
+    ...(community ?? []).map((c) => ({
+      user_id: c.user_id as string,
+      username: names.get(c.user_id) ?? null,
+      kind: "hidden_community" as const,
+      reason: "",
     })),
   ];
 }

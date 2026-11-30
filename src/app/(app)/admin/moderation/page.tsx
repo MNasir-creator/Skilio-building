@@ -68,6 +68,15 @@ function ReportRow({ r }: { r: ReportView }) {
               askReason
             />
           ) : null}
+          {r.target_kind === "profile" && r.target_user_id ? (
+            <ModerationButton
+              action="hide_community"
+              targetId={r.target_user_id}
+              reportId={r.id}
+              label="Hide community profile"
+              askReason
+            />
+          ) : null}
           {r.target_kind === "review" ? (
             <ModerationButton
               action="hide_review"
@@ -147,7 +156,7 @@ export default async function ModerationPage({ searchParams }: PageProps<"/admin
       </section>
       <section aria-labelledby="restricted-title" className="flex flex-col gap-4">
         <h2 id="restricted-title" className="text-lg font-semibold">
-          Hidden portfolios and suspensions
+          Hidden profiles and suspensions
         </h2>
         {people.length ? (
           <ul className="divide-y divide-border rounded-xl border border-border bg-card">
@@ -159,14 +168,30 @@ export default async function ModerationPage({ searchParams }: PageProps<"/admin
                 <span>
                   <span className="font-medium">@{p.username ?? "unknown"}</span>{" "}
                   <span className="text-sm text-muted-foreground">
-                    {p.kind === "hidden_portfolio" ? "portfolio hidden" : "suspended from hiring"}
+                    {p.kind === "hidden_portfolio"
+                      ? "portfolio hidden"
+                      : p.kind === "hidden_community"
+                        ? "community profile hidden"
+                        : "suspended from hiring"}
                     {p.reason ? `: ${p.reason}` : ""}
                   </span>
                 </span>
                 <ModerationButton
-                  action={p.kind === "hidden_portfolio" ? "show_portfolio" : "restore_hiring"}
+                  action={
+                    p.kind === "hidden_portfolio"
+                      ? "show_portfolio"
+                      : p.kind === "hidden_community"
+                        ? "show_community"
+                        : "restore_hiring"
+                  }
                   targetId={p.user_id}
-                  label={p.kind === "hidden_portfolio" ? "Show portfolio again" : "Restore hiring"}
+                  label={
+                    p.kind === "hidden_portfolio"
+                      ? "Show portfolio again"
+                      : p.kind === "hidden_community"
+                        ? "Show community profile again"
+                        : "Restore hiring"
+                  }
                 />
               </li>
             ))}

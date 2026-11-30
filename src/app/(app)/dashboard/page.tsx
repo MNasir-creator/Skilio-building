@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
+import { Avatar } from "@/components/community/avatar";
 import { FormMessage } from "@/components/forms/form-message";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -76,10 +77,29 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
   return (
     <>
-      <PageHeader
-        title={params.welcome ? `Welcome, ${name}` : `Hello, ${name}`}
-        description={`Time zone: ${profile.timezone.replaceAll("_", " ")}`}
-      />
+      <div className="flex items-start gap-4">
+        <Link
+          href="/settings/profile"
+          className="m-lift mt-1 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <span className="sr-only">
+            {profile.avatar_path ? "Change your picture" : "Add a picture"}
+          </span>
+          <Avatar
+            username={profile.username ?? ""}
+            name={name ?? ""}
+            hasAvatar={Boolean(profile.avatar_path)}
+            version={profile.avatar_path?.split("/").pop()}
+            size="lg"
+          />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <PageHeader
+            title={params.welcome ? `Welcome, ${name}` : `Hello, ${name}`}
+            description={`Time zone: ${profile.timezone.replaceAll("_", " ")}`}
+          />
+        </div>
+      </div>
       {params.password === "updated" ? (
         <div className="mb-6">
           <FormMessage state={{ status: "success", message: "Your password was changed." }} />

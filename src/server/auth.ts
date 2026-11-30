@@ -19,6 +19,7 @@ export interface Profile {
   timezone: string;
   timezone_changed_at: string | null;
   onboarded_at: string | null;
+  avatar_path: string | null;
 }
 
 /**
@@ -50,7 +51,7 @@ export async function getOwnProfile(): Promise<Profile | null> {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "id, username, display_name, bio, account_type, timezone, timezone_changed_at, onboarded_at",
+      "id, username, display_name, bio, account_type, timezone, timezone_changed_at, onboarded_at, avatar_path",
     )
     .maybeSingle<Profile>();
   return data ?? null;
