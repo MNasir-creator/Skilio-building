@@ -144,7 +144,7 @@ describe.skipIf(!configured)("teams and reviews through the public API", () => {
     const received: Record<string, string[]> = { ben: [], out: [], server: [] };
     const channels: { client: SupabaseClient; channel: ReturnType<SupabaseClient["channel"]> }[] =
       [];
-    // Diagnostics: the server key bypasses RLS, so it shows whether changes flow at all.
+    // The server key bypasses RLS, so it shows whether changes flow at all.
     const server = createClient(url, secretKey, noSession);
     for (const name of ["ben", "out", "server"] as const) {
       const client = name === "server" ? server : users[name]!.client;
@@ -165,9 +165,6 @@ describe.skipIf(!configured)("teams and reviews through the public API", () => {
             },
             (payload) => received[name]!.push((payload.new as { body: string }).body),
           )
-          .on("system", {}, (payload) =>
-            console.log(`realtime system message (${name}):`, JSON.stringify(payload)),
-          )
           .subscribe((s) => {
             if (s !== "CHANNEL_ERROR" && s !== "SUBSCRIBED" && s !== "TIMED_OUT") return;
             resolve(s);
@@ -176,20 +173,26 @@ describe.skipIf(!configured)("teams and reviews through the public API", () => {
       });
       expect(status, `${name} subscription`).toBe("SUBSCRIBED");
     }
-    // Realtime needs a moment after subscribing before it streams changes.
-    await new Promise((r) => setTimeout(r, 1500));
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    // On a freshly started stack, Realtime drops changes until it has loaded
+    // the table. Warm up until the server-key listener hears a message
+    // (it bypasses RLS), then test the real delivery rules.
+    for (let i = 0; i < 15 && received.server!.length === 0; i += 1) {
+      await rpc("send_team_message", { p_user: users.ana!.id, p_team: teamId, p_body: "warm-up" });
+      for (let j = 0; j < 8 && received.server!.length === 0; j += 1) await wait(250);
+    }
+    expect(received.server!.length, "Realtime never delivered a change").toBeGreaterThan(0);
+    await wait(1000);
+    for (const list of Object.values(received)) list.length = 0;
+
     await rpc("send_team_message", {
       p_user: users.ana!.id,
       p_team: teamId,
       p_body: `hello ${run}`,
     });
-    for (let i = 0; i < 40 && received.ben!.length === 0; i += 1)
-      await new Promise((r) => setTimeout(r, 250));
-    for (let i = 0; i < 8 && received.server!.length === 0; i += 1)
-      await new Promise((r) => setTimeout(r, 250));
-    console.log("realtime delivery:", JSON.stringify(received));
+    for (let i = 0; i < 40 && received.ben!.length === 0; i += 1) await wait(250);
     expect(received.ben).toEqual([`hello ${run}`]);
-    await new Promise((r) => setTimeout(r, 1500));
+    await wait(1500);
     expect(received.out).toEqual([]);
     for (const { client, channel } of channels) await client.removeChannel(channel);
   });
