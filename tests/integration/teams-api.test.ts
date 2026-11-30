@@ -140,6 +140,50 @@ describe.skipIf(!configured)("teams and reviews through the public API", () => {
     }
   });
 
+  it("live chat reaches members through Realtime, and never outsiders", async () => {
+    const received: Record<string, string[]> = { ben: [], out: [] };
+    const channels: { client: SupabaseClient; channel: ReturnType<SupabaseClient["channel"]> }[] =
+      [];
+    for (const name of ["ben", "out"] as const) {
+      const client = users[name]!.client;
+      const { data } = await client.auth.getSession();
+      await client.realtime.setAuth(data.session!.access_token);
+      const status = await new Promise<string>((resolve) => {
+        const channel = client
+          .channel(`test-chat-${name}-${run}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "team_messages",
+              filter: `team_id=eq.${teamId}`,
+            },
+            (payload) => received[name]!.push((payload.new as { body: string }).body),
+          )
+          .subscribe((s) => {
+            if (s !== "CHANNEL_ERROR" && s !== "SUBSCRIBED" && s !== "TIMED_OUT") return;
+            resolve(s);
+          });
+        channels.push({ client, channel });
+      });
+      expect(status, `${name} subscription`).toBe("SUBSCRIBED");
+    }
+    // Realtime needs a moment after subscribing before it streams changes.
+    await new Promise((r) => setTimeout(r, 1500));
+    await rpc("send_team_message", {
+      p_user: users.ana!.id,
+      p_team: teamId,
+      p_body: `hello ${run}`,
+    });
+    for (let i = 0; i < 40 && received.ben!.length === 0; i += 1)
+      await new Promise((r) => setTimeout(r, 250));
+    expect(received.ben).toEqual([`hello ${run}`]);
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(received.out).toEqual([]);
+    for (const { client, channel } of channels) await client.removeChannel(channel);
+  });
+
   it("two mentors reviewing at the same moment: one review, awards once", async () => {
     const { data: contribs } = await admin
       .from("contributions")
