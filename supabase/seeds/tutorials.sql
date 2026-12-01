@@ -13119,8 +13119,9 @@ insert into public.courses (id, path_id, slug, title, summary, position, status,
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'pandas' where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', c.id, 'Getting started', 1 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '1c66baac-5d1a-511c-8844-1a80fe62e832', c.id, 'Getting data', 2 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select '33d96119-eb9c-5f66-9afd-187b338ba9b6', c.id, 'Working with data', 3 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select '22b98527-c50e-5f40-9a5f-4ac8a46b9380', c.id, 'Analysis', 4 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', c.id, 'Exploring data', 3 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '33d96119-eb9c-5f66-9afd-187b338ba9b6', c.id, 'Working with data', 4 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '22b98527-c50e-5f40-9a5f-4ac8a46b9380', c.id, 'Analysis', 5 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cbfab682-bdca-557e-87c9-ff08494640c5', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-intro', 'Pandas introduction', 'What Pandas is, why analysts use it, and a first taste of loading, exploring and summarising a table in a few lines.', $sk$**Pandas** is the most popular Python library for working with **tables of data**: the kind of data you would otherwise keep in a spreadsheet. With a few lines of code you can load a file with millions of rows, clean up messy values, combine tables, and answer questions such as "which city had the highest sales last month?". Data analysts, scientists, engineers and finance teams use Pandas every day, and it is often the first tool a company expects a data candidate to know.
 
 This course assumes you know basic Python (variables, lists, dictionaries, functions and loops). If not, complete the Python course first. Knowing NumPy helps but is not required.
@@ -14835,68 +14836,311 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('62cc9e9e-c49d-52e2-b57a-3d66834e17c0', '{b}', 'Parquet stores types and compresses data; CSV loses types and is larger.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('360bc000-b637-5ae1-801a-b36685db9975', 'b7153893-305b-5caa-b569-181b06a1c9c7', 5, 'What does `orient="records"` produce in to_json?', 'single', '[{"id":"a","text":"A list of row objects"},{"id":"b","text":"One object per column"},{"id":"c","text":"A CSV string"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('360bc000-b637-5ae1-801a-b36685db9975', '{a}', 'records gives [{column: value, ...}, ...], the most common JSON shape for APIs.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('760b02f8-bcec-5ba2-b464-54d8a66d5a9e', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-inspecting', 'Pandas inspecting data', 'head, info, describe and value_counts.', $sk$Before analysing data, look at it. These methods answer: *What is in here? Is anything wrong?*
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('760b02f8-bcec-5ba2-b464-54d8a66d5a9e', '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', 'pandas-inspecting', 'Inspecting a DataFrame', 'Get to know a new dataset fast - head, tail, sample, info, describe, value_counts, unique values and missing data.', $sk$Before you analyse a dataset, you need to **understand** it: how big it is, what each column contains, which types Pandas chose, whether values are missing, and whether anything looks strange. Experienced analysts spend the first few minutes with any new data running the same handful of commands. This page teaches that routine. It catches most data problems early, before they turn into wrong answers.
+
+All examples on this page use the same small sales table:
 
 ```python
 import pandas as pd
 
-df = pd.DataFrame({
-    "name": ["Ali", "Sara", "Omar", "Hina", "Zara", "Bilal"],
-    "age": [23, 31, None, 27, 22, 35],
-    "city": ["Lahore", "Karachi", "Lahore", "Quetta", "Lahore", "Karachi"],
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
 })
-```
-
-## First and last rows
-
-```python
-print(df.head())     # first 5 rows
-print(df.tail(2))    # last 2 rows
-```
-
-## Structure: info()
-
-```python
-df.info()
+print(sales.shape)
 ```
 
 ```text
-<class 'pandas.core.frame.DataFrame'>
-RangeIndex: 6 entries, 0 to 5
-Data columns (total 3 columns):
- #   Column  Non-Null Count  Dtype
----  ------  --------------  -----
- 0   name    6 non-null      object
- 1   age     5 non-null      float64
- 2   city    6 non-null      object
+(8, 5)
 ```
 
-`age` has 5 non-null values out of 6: one is **missing**.
+## First and last rows: head, tail, sample
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+print(sales.head(3))
+print(sales.tail(2))
+print(sales.sample(2, random_state=1))
+```
+
+```text
+   order_id     city product  units  price
+0       101   Lahore     pen     10    1.5
+1       102  Karachi    book      3   12.0
+2       103   Lahore    book      5   12.0
+   order_id    city product  units  price
+6       107     NaN    book      2   12.0
+7       108  Quetta     pen      4    NaN
+   order_id    city product  units  price
+7       108  Quetta     pen      4    NaN
+2       103  Lahore    book      5   12.0
+```
+
+`head` and `tail` show the start and end of the table. `sample` picks random rows, which is a better way to "feel" a large dataset than only looking at the top, where the data is often sorted. `random_state` makes the sample repeatable.
+
+## Structure: info()
+
+`info()` is the single most useful overview. It lists every column with its non-missing count and type, and the memory used:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+sales.info()
+```
+
+```text
+<class 'pandas.DataFrame'>
+RangeIndex: 8 entries, 0 to 7
+Data columns (total 5 columns):
+ #   Column    Non-Null Count  Dtype  
+---  ------    --------------  -----  
+ 0   order_id  8 non-null      int64  
+ 1   city      7 non-null      str    
+ 2   product   8 non-null      str    
+ 3   units     8 non-null      int64  
+ 4   price     7 non-null      float64
+dtypes: float64(1), int64(2), str(2)
+memory usage: 524.0 bytes
+```
+
+Read it like this: 8 rows; `city` and `price` have only 7 non-null values, so one of each is missing; `units` is an integer, `price` a float. If a column you expect to be numeric shows a text type, something in it is not a number, and you will need to clean it.
 
 ## Statistics: describe()
 
+`describe()` summarises the numeric columns: count, mean, standard deviation, minimum, quartiles and maximum:
+
 ```python
-print(df.describe())   # count, mean, std, min, quartiles, max of number columns
+import pandas as pd
+
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+print(sales[["units", "price"]].describe().round(2))
 ```
 
-## Counting categories
+```text
+       units  price
+count   8.00   7.00
+mean    5.00   9.36
+std     3.12   8.67
+min     1.00   1.50
+25%     2.75   1.50
+50%     4.50  12.00
+75%     7.25  12.00
+max    10.00  25.00
+```
+
+Look for values that do not make sense: a negative price, an age of 230, a maximum far larger than the 75% quartile. Those are often data entry errors worth investigating.
+
+Text columns have their own summary with `include`:
 
 ```python
-print(df["city"].value_counts())
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+})
+print(sales.describe(include="all"))
+```
+
+```text
+          city product
+count        7       8
+unique       4       3
+top     Lahore     pen
+freq         3       4
+```
+
+For text, `unique` is the number of distinct values, `top` the most common value and `freq` how often it appears.
+
+## Counting values
+
+`value_counts()` counts how often each value appears, most common first. It is one of the most used methods in all of Pandas:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+})
+print(sales["city"].value_counts())
+print(sales["product"].value_counts(normalize=True).round(3))
+print(sales["city"].value_counts(dropna=False))
 ```
 
 ```text
 city
 Lahore     3
 Karachi    2
+Multan     1
 Quetta     1
 Name: count, dtype: int64
-```$sk$, 6, 8, 'published', true) on conflict do nothing;
+product
+pen     0.500
+book    0.375
+bag     0.125
+Name: proportion, dtype: float64
+city
+Lahore     3
+Karachi    2
+Multan     1
+NaN        1
+Quetta     1
+Name: count, dtype: int64
+```
+
+- `normalize=True` gives proportions instead of counts.
+- `dropna=False` also counts the missing values, which are hidden by default.
+
+## Distinct values
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+})
+print(sales["product"].unique().tolist())
+print(sales["product"].nunique())
+```
+
+```text
+['pen', 'book', 'bag']
+3
+```
+
+`unique()` lists the distinct values in the order they first appear (`.tolist()` turns them into a plain Python list); `nunique()` counts them. They are great for spotting typos such as `"Lahore"` and `"lahore "` appearing as separate cities.
+
+## Missing values
+
+`isna()` marks every missing cell as `True`. Summing per column counts them; `any(axis=1)` finds rows with at least one gap:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+print(sales.isna().sum())
+print(sales[sales.isna().any(axis=1)])
+```
+
+```text
+order_id    0
+city        1
+price       1
+dtype: int64
+   order_id    city  price
+6       107     NaN   12.0
+7       108  Quetta    NaN
+```
+
+The cleaning page shows what to do about missing values.
+
+## A quick numeric check
+
+Simple aggregations on columns answer "does this look right?" questions instantly:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+print("total units:", sales["units"].sum())
+print("price range:", sales["price"].min(), "to", sales["price"].max())
+print("correlation:", round(sales["units"].corr(sales["price"]), 2))
+```
+
+```text
+total units: 40
+price range: 1.5 to 25.0
+correlation: -0.89
+```
+
+Here, orders with more units tend to have cheaper items (a negative correlation), which makes sense: people buy many pens but one bag.
+
+## Display options
+
+For wide tables, Pandas hides some columns with `...`. You can change display settings:
+
+```python
+import pandas as pd
+
+pd.set_option("display.max_columns", 50)
+pd.set_option("display.precision", 2)
+df = pd.DataFrame({"x": [1 / 3, 2 / 3]})
+print(df)
+```
+
+```text
+      x
+0  0.33
+1  0.67
+```
+
+These change only how values are **shown**, never the data itself.
+
+## The inspection routine
+
+For every new dataset, run:
+
+1. `df.shape` and `df.head()`: size and first impression.
+2. `df.info()`: types and missing counts.
+3. `df.describe()`: ranges and suspicious values.
+4. `value_counts()` on key text columns: categories and typos.
+5. `df.isna().sum()`: where the gaps are.
+
+## Common mistakes
+
+- **Analysing without inspecting first**, and only later finding out that a numeric column was text.
+- **Only looking at `head()`**, which shows the top of sorted data. Use `sample()` too.
+- **Forgetting that `value_counts` hides missing values.** Use `dropna=False`.
+- **Treating `print(df.info())` output as data.** `info()` prints directly and returns `None`.
+
+## Summary
+
+- `head`, `tail` and `sample` show rows; `shape` gives the size.
+- `info()` shows types and non-missing counts; `describe()` summarises numbers (and text with `include="all"`).
+- `value_counts`, `unique` and `nunique` explore categories.
+- `isna().sum()` counts missing values per column.
+- Display options change how data is shown, not the data.$sk$, 11, 8, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('688906fb-75c9-52a8-b262-967dbba42a91', '760b02f8-bcec-5ba2-b464-54d8a66d5a9e', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '688906fb-75c9-52a8-b262-967dbba42a91', 1, 'Which method shows column types and how many values are missing?', 'single', '[{"id":"a","text":"df.head()"},{"id":"b","text":"df.info()"},{"id":"c","text":"df.describe()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '{b}', 'info() lists each column''s type and non-null count.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('96f384a6-3655-5a5f-a704-78eca954786c', '688906fb-75c9-52a8-b262-967dbba42a91', 2, 'What does `df.head()` show by default?', 'single', '[{"id":"a","text":"The first 5 rows"},{"id":"b","text":"The column names only"},{"id":"c","text":"The last row"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('96f384a6-3655-5a5f-a704-78eca954786c', '{a}', 'head() shows the first 5 rows; head(10) shows 10.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '688906fb-75c9-52a8-b262-967dbba42a91', 1, 'What does `df.head()` show by default?', 'single', '[{"id":"a","text":"The column names"},{"id":"b","text":"The first 5 rows"},{"id":"c","text":"The last 5 rows"},{"id":"d","text":"A summary"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '{b}', 'head(n) shows the first n rows; the default is 5.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('96f384a6-3655-5a5f-a704-78eca954786c', '688906fb-75c9-52a8-b262-967dbba42a91', 2, 'Which method shows column types, non-null counts and memory use?', 'single', '[{"id":"a","text":"df.describe()"},{"id":"b","text":"df.info()"},{"id":"c","text":"df.dtypes"},{"id":"d","text":"df.shape"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('96f384a6-3655-5a5f-a704-78eca954786c', '{b}', 'info() is the quickest structural overview of a DataFrame.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('98bd5f1b-2624-5f22-8666-ff918f2ee28c', '688906fb-75c9-52a8-b262-967dbba42a91', 3, 'What does `df["city"].value_counts()` return?', 'single', '[{"id":"a","text":"The number of columns"},{"id":"b","text":"How many times each city appears"},{"id":"c","text":"The unique cities only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('98bd5f1b-2624-5f22-8666-ff918f2ee28c', '{b}', 'value_counts counts each distinct value, most common first.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a14154f-827f-5ecb-8c7b-d570a0b06ebd', '688906fb-75c9-52a8-b262-967dbba42a91', 4, 'How do you count missing values in each column?', 'single', '[{"id":"a","text":"df.missing()"},{"id":"b","text":"df.isna().sum()"},{"id":"c","text":"df.count_na()"},{"id":"d","text":"df.null()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a14154f-827f-5ecb-8c7b-d570a0b06ebd', '{b}', 'isna() marks missing cells as True; sum() counts the Trues per column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d25f17ef-781d-57ea-a792-db8a011cae2e', '688906fb-75c9-52a8-b262-967dbba42a91', 5, 'By default, which columns does describe() summarise?', 'single', '[{"id":"a","text":"All columns"},{"id":"b","text":"Numeric columns"},{"id":"c","text":"Text columns only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d25f17ef-781d-57ea-a792-db8a011cae2e', '{b}', 'Use describe(include="all") to include text columns too.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('16e5c964-f71e-5795-a245-cd110717d88f', '33d96119-eb9c-5f66-9afd-187b338ba9b6', 'pandas-selecting', 'Pandas selecting and filtering', 'loc, iloc and conditions to pick rows and columns.', $sk$```python
 import pandas as pd
 

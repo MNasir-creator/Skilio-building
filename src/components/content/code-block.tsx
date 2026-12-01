@@ -82,7 +82,14 @@ export function CodeBlock({
         )}
       </div>
       {/* While trying, the editor takes the example's place. */}
-      <pre ref={ref} hidden={tryCode !== null}>
+      {/* Focusable so keyboard users can scroll long lines sideways. */}
+      <pre
+        ref={ref}
+        hidden={tryCode !== null}
+        tabIndex={0}
+        aria-label={isOutput ? "Output" : `${label} example code`}
+        className="focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+      >
         {children}
       </pre>
       {tryCode !== null ? <TryIt initialCode={tryCode} /> : null}
