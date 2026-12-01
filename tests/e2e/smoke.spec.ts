@@ -156,6 +156,9 @@ for (const scheme of ["light", "dark"] as const) {
     "/sign-up",
     "/forgot-password",
     "/learn",
+    "/courses",
+    "/hackathons",
+    "/credits",
   ]) {
     test(`no accessibility violations on ${path} (${scheme})`, async ({ page }) => {
       // Contrast is checked at rest: reduced motion skips the one-time entrance fade.
@@ -205,4 +208,20 @@ test.describe("no sideways scrolling on any width", () => {
       expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
     });
   }
+});
+
+test("every photograph on the site is credited with its author and licence", async ({ page }) => {
+  await page.goto("/credits");
+  for (const [author, license] of [
+    ["WOCinTech Chat", "CC BY 2.0"],
+    ["Lbronn", "CC BY-SA 4.0"],
+    ["Vmuru", "CC BY-SA 4.0"],
+  ]) {
+    await expect(page.getByText(new RegExp(`By ${author}\\. Licence: ${license}`))).toBeVisible();
+  }
+  // The footer links to the credits from every page.
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Picture credits" })).toBeVisible();
+  // Home photographs describe what they show.
+  await expect(page.getByRole("img", { name: /reading code together/ })).toBeVisible();
 });

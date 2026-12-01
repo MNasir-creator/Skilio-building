@@ -19,6 +19,12 @@ export function SiteFooter() {
           Remove a business listing
         </Link>
         <Link
+          href="/credits"
+          className="m-link w-fit py-2 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
+        >
+          Picture credits
+        </Link>
+        <Link
           href="/styleguide"
           className="m-link w-fit py-2 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
         >
