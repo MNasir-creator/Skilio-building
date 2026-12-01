@@ -5,25 +5,27 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens (shadcn/ui naming). Colours are OKLCH.
- * Text/background pairs are chosen to meet WCAG 2.2 AA (4.5:1) contrast.
+ * Design tokens (shadcn/ui naming), taken from the brand logo:
+ * paper white and mint washes, Forest for actions, Ink (dark green) for text,
+ * Leaf (the logo's bright green) for decoration only, never for text.
+ * Text/background pairs meet WCAG 2.2 AA (4.5:1) contrast.
  */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.99 0.002 247);
-  --foreground: oklch(0.21 0.02 260);
-  --card: oklch(1 0 0);
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #0f2e24;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.5 0.1 180);
-  --primary-foreground: oklch(0.99 0.005 180);
-  --secondary: oklch(0.96 0.006 247);
-  --secondary-foreground: oklch(0.27 0.02 260);
-  --muted: oklch(0.965 0.005 247);
-  --muted-foreground: oklch(0.47 0.02 257);
-  --accent: oklch(0.955 0.012 180);
-  --accent-foreground: oklch(0.3 0.05 185);
+  --primary: #08744c;
+  --primary-foreground: #ffffff;
+  --secondary: #e4f6ea;
+  --secondary-foreground: #0b5e3e;
+  --muted: #f3fbf5;
+  --muted-foreground: #4a6358;
+  --accent: #e4f6ea;
+  --accent-foreground: #0b5e3e;
   --destructive: oklch(0.55 0.21 27);
   --destructive-foreground: oklch(0.99 0 0);
   --warning: oklch(0.77 0.15 75);
@@ -33,26 +35,29 @@
   --bronze: oklch(0.5 0.11 55);
   --silver: oklch(0.48 0.015 250);
   --gold: oklch(0.52 0.11 85);
-  --border: oklch(0.91 0.007 247);
-  --input: oklch(0.88 0.008 247);
-  --ring: oklch(0.5 0.1 180);
+  --border: #d6ebdd;
+  --input: #c2dfcc;
+  --ring: #08744c;
+  /* Decoration only (particles, flames, progress fills). */
+  --leaf: #1fdb78;
+  --lime: #8ef07e;
 }
 
 .dark {
-  --background: oklch(0.16 0.012 260);
-  --foreground: oklch(0.95 0.005 247);
-  --card: oklch(0.2 0.014 260);
+  --background: #0b1f18;
+  --foreground: #e6f5ec;
+  --card: #10291f;
   --card-foreground: var(--foreground);
-  --popover: oklch(0.2 0.014 260);
+  --popover: #10291f;
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.78 0.12 178);
-  --primary-foreground: oklch(0.2 0.04 190);
-  --secondary: oklch(0.26 0.015 260);
-  --secondary-foreground: oklch(0.93 0.005 247);
-  --muted: oklch(0.24 0.014 260);
-  --muted-foreground: oklch(0.72 0.015 255);
-  --accent: oklch(0.27 0.03 190);
-  --accent-foreground: oklch(0.92 0.03 180);
+  --primary: #3ddc8e;
+  --primary-foreground: #04241a;
+  --secondary: #163327;
+  --secondary-foreground: #dcf3e5;
+  --muted: #10291f;
+  --muted-foreground: #9dbbae;
+  --accent: #163327;
+  --accent-foreground: #dcf3e5;
   --destructive: oklch(0.68 0.19 25);
   --destructive-foreground: oklch(0.2 0.05 25);
   --warning: oklch(0.8 0.14 80);
@@ -62,14 +67,17 @@
   --bronze: oklch(0.78 0.11 60);
   --silver: oklch(0.82 0.015 250);
   --gold: oklch(0.85 0.13 88);
-  --border: oklch(0.29 0.015 260);
-  --input: oklch(0.33 0.016 260);
-  --ring: oklch(0.78 0.12 178);
+  --border: #1f4134;
+  --input: #2a5141;
+  --ring: #3ddc8e;
+  --leaf: #2fe58a;
+  --lime: #9af58c;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -100,6 +108,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-leaf: var(--leaf);
+  --color-lime: var(--lime);
 }
 
 @layer base {
@@ -111,7 +121,14 @@
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
+  }
+  /* Headings carry the personality: Bricolage Grotesque, slightly narrow and tight. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-stretch: 96%;
+    letter-spacing: -0.02em;
   }
   ::selection {
     @apply bg-primary/20;
@@ -169,17 +186,10 @@
     animation: m-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--d, 0) * 90ms);
   }
-
-  /* Test rows in the product preview tick to "passed" once, in order. */
-  .m-tick {
-    animation: m-tick 400ms ease-out both;
-    animation-delay: calc(600ms + var(--d, 0) * 350ms);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .m-enter,
-  .m-tick {
+  .m-enter {
     animation: none;
   }
 }
@@ -188,17 +198,6 @@
   from {
     opacity: 0;
     transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes m-tick {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
   }
   to {
     opacity: 1;
@@ -292,41 +291,6 @@
   .md th {
     font-weight: 600;
     color: var(--muted-foreground);
-  }
-}
-
-/* Skill map illustration: one walk along the finished trail, then rest. */
-@layer components {
-  .sm-walked {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: sm-draw 1600ms cubic-bezier(0.22, 1, 0.36, 1) 300ms forwards;
-  }
-  .sm-traveler {
-    offset-distance: 100%;
-    animation: sm-walk 1600ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
-  }
-}
-@keyframes sm-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes sm-walk {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sm-walked {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
-  .sm-traveler {
-    animation: none;
   }
 }
 
