@@ -141,8 +141,35 @@ export function AppNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const current = items.find((item) => isActive(item, pathname));
+  // Admin tools never hide behind the phone menu.
+  const pinned = items.filter((item) => item.group === "Admin");
   return (
     <>
+      {pinned.length > 0 ? (
+        <nav aria-label="Admin" className="md:hidden">
+          <ul className="flex flex-wrap gap-2">
+            {pinned.map((item) => {
+              const active = isActive(item, pathname);
+              const Icon = icons[item.icon];
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      active && "border-primary bg-secondary text-secondary-foreground",
+                    )}
+                  >
+                    <Icon aria-hidden="true" className="size-4 text-primary" />
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      ) : null}
       {/* Small screens: one tidy button that opens the whole menu. */}
       <details ref={menu} className="group rounded-xl border border-border bg-card md:hidden">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
@@ -157,7 +184,7 @@ export function AppNav({ items }: { items: NavItem[] }) {
         </summary>
         <nav aria-label="Account" className="border-t border-border p-2 pb-3">
           <NavList
-            items={items}
+            items={items.filter((item) => item.group !== "Admin")}
             pathname={pathname}
             onNavigate={() => {
               if (menu.current) menu.current.open = false;
