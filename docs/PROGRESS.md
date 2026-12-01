@@ -21,7 +21,7 @@
 
 **Phase 6 (business leads):** code complete without an import. Migration `leads` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), with three fictional leads labelled Sample. The product owner has no lead source with proof of permission yet, so leads are added by hand by admins.
 
-**Design phase, steps 1–2 (brand look and home page):** code complete, no database change. The approved plan uses the product owner's logo, white and very light green, Bricolage Grotesque headings, Atkinson Hyperlegible Next body text and JetBrains Mono for code. The new home page has the "path of growth" particle field (philosophy in `docs/design/path-of-growth.md`) and real counts of courses, lessons and problems. Merged to main. **Step 3 (dashboard, side menu, top bar):** code complete: a "Continue where you left off" card first, a streak card with the last seven days and a five-week activity map, a grouped side menu with icons (one Menu button on phones; admin links stay visible), and a streak/level chip in the top bar. Merged to main. **Step 4 (lessons and problems):** code complete: a green course bar, the current page in solid green, big Previous/Next buttons, a course progress bar and "Try it yourself" on Python examples in lessons (runs in the browser with Pyodide, practice only, no XP); a problem list with search, level, topic and status filters and a solved counter by difficulty; LeetCode-style "Example 1: Input / Output" blocks on each problem. Steps 5–6 (community and course cards, Premium/leads/admin) come next.
+**Design phase, steps 1–2 (brand look and home page):** code complete, no database change. The approved plan uses the product owner's logo, white and very light green, Bricolage Grotesque headings, Atkinson Hyperlegible Next body text and JetBrains Mono for code. The new home page has the "path of growth" particle field (philosophy in `docs/design/path-of-growth.md`) and real counts of courses, lessons and problems. Merged to main. **Step 3 (dashboard, side menu, top bar):** code complete: a "Continue where you left off" card first, a streak card with the last seven days and a five-week activity map, a grouped side menu with icons (one Menu button on phones; admin links stay visible), and a streak/level chip in the top bar. Merged to main. **Step 4 (lessons and problems):** code complete: a green course bar, the current page in solid green, big Previous/Next buttons, a course progress bar and "Try it yourself" on Python examples in lessons (runs in the browser with Pyodide, practice only, no XP); a problem list with search, level, topic and status filters and a solved counter by difficulty; LeetCode-style "Example 1: Input / Output" blocks on each problem. Merged to main. **Step 5 (community, profiles, hiring, course cards):** code complete: every course and path has a generated green cover (a seeded SVG of S-shaped ribbons, the same name always gives the same picture, no stock photos), community and hiring profiles open with a banner and the picture overlapping it, people and talent cards have a banner strip, page titles are bolder, cards rounder, labels no longer in capitals, and big numbers use the heading font. Step 6 (Premium, leads and admin) comes next.
 
 ## Done
 
@@ -281,6 +281,14 @@ The "unclear rules" from the planning message are still open (freezes, time zone
 5. On a Python example, press "Try it yourself": the example turns into an editor. Change it and press "Run code"; the result appears below (the first run loads Python, which takes a few seconds). "Reset" brings the example back. No XP is given for this.
 6. Open Problems. Search for "revenue", then filter by level, topic and (signed in) status; "Clear filters" resets. The "Solved" card shows your count per level.
 7. Open a problem: examples show as "Example 1 / Input / Output". Run and Submit work as before.
+
+## Manual test steps: design step 5 (community, profiles, course cards)
+
+1. Open Courses: each course card has its own green cover picture, its page count and "Free". Reload: the pictures stay the same.
+2. Open Learning paths: each path has a wide cover at the top.
+3. Signed in, open Community: each person card has a thin green banner with the picture overlapping it, a "Level n" pill and rounded skill chips.
+4. Open your own profile (Community → your name, or /people/your-username): a large banner, your picture overlapping it, and big stat numbers.
+5. As a client, open Find talent: result cards have a banner strip. Open a hiring portfolio (/u/username): the same banner header.
 
 ## Manual test steps: business leads (Phase 6)
 
