@@ -73,7 +73,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
       <form
         method="get"
         role="search"
-        className="mb-8 grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-8 grid gap-4 rounded-2xl border border-border bg-muted p-5 sm:grid-cols-2 lg:grid-cols-4"
       >
         <Field id="ld-q" label="Business or need">
           {(p) => <Input {...p} name="q" defaultValue={f.q ?? ""} maxLength={80} />}
