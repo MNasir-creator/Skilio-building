@@ -11,256 +11,1823 @@ insert into public.modules (id, course_id, title, position) select '15b70a15-eb5
 insert into public.modules (id, course_id, title, position) select 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', c.id, 'Collections', 3 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', c.id, 'Control flow', 4 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 5 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what it is used for and how a Python program runs.', $sk$**Python** is a popular programming language. It is easy to read, which makes it a good first language, and powerful enough for professional work.
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what people build with it, and how a Python program runs, line by line.', $sk$**Python** is a programming language: a way to give a computer exact instructions in words that people can read. It was created by Guido van Rossum and first released in 1991, and today it is one of the most used languages in the world. Schools teach it as a first language, scientists use it to analyse experiments, and companies use it to run websites, process data and train machine-learning models.
 
-## What can Python do?
+Python is popular for a simple reason: it is **easy to read**. A Python program often looks close to plain English, so you can spend your energy on the problem you are solving instead of on punctuation. At the same time it is **powerful enough for professional work**: the same language you learn in this course runs systems at large companies.
 
-- Analyse and visualise data (with libraries such as NumPy and Pandas)
-- Build web servers and APIs
-- Automate boring tasks, like renaming files or filling spreadsheets
-- Train machine-learning models
+In this course you will go from your very first line of code to writing classes, handling errors and building a small project. Every page has examples you can run with **Try it yourself**, and a short quiz at the end to check what you learned.
 
-## Your first line of Python
+## Your first program
+
+The classic first program shows a greeting on the screen:
 
 ```python
 print("Hello, World!")
 ```
 
-Output:
-
 ```text
 Hello, World!
 ```
 
-`print()` is a **function** that shows a value on the screen. You will use it on almost every page of this tutorial.
+`print()` is a **function**: a named action that Python already knows how to do. The text inside the brackets, in quotes, is what you want to show. Text in quotes is called a **string**.
 
-## How Python runs
-
-Python is an **interpreted** language. The interpreter reads your file and runs it **one line at a time, from top to bottom**:
+You can print as many lines as you like. Python runs them in order:
 
 ```python
-print("First")
-print("Second")
-print("Third")
+print("Welcome to Python.")
+print("This is line two.")
+print("And this is line three.")
 ```
 
 ```text
-First
-Second
-Third
+Welcome to Python.
+This is line two.
+And this is line three.
 ```
+
+## How Python runs your code
+
+A Python program is a list of **statements** (instructions). Python starts at the **top** and runs one statement at a time, going **down** the page. When it reaches the last line, the program ends.
+
+This matters because order changes the result. Here a value is stored first and used afterwards:
+
+```python
+name = "Amina"
+print("Hello,", name)
+print("Nice to meet you.")
+```
+
+```text
+Hello, Amina
+Nice to meet you.
+```
+
+If you swapped the first two lines, Python would try to print `name` before it exists, and stop with an error. Thinking "top to bottom, one line at a time" will help you read every program in this course.
+
+## Python can do maths
+
+Python works as a very fast calculator. You can print the result of a calculation directly:
+
+```python
+print(7 + 5)
+print(20 - 8)
+print(6 * 7)
+print(10 / 4)
+```
+
+```text
+12
+12
+42
+2.5
+```
+
+Notice that the numbers here have **no quotes**. `7 + 5` is a calculation, so Python works out `12`. If you write `"7 + 5"` in quotes, it is just text and Python prints it exactly as written:
+
+```python
+print("7 + 5")
+print(7 + 5)
+```
+
+```text
+7 + 5
+12
+```
+
+## Comments: notes for humans
+
+A **comment** starts with `#`. Python ignores everything after the `#` on that line, so comments are a place to explain your code to other people, or to yourself a month from now.
+
+```python
+# Work out the total price of three books
+price = 12
+count = 3
+print(price * count)  # 36
+```
+
+```text
+36
+```
+
+Good comments explain **why** you did something, not what every line does. You will see comments throughout this course; read them, they are part of the lesson.
+
+## What can you build with Python?
+
+Here are a few things people use Python for every day:
+
+- **Data analysis**: reading spreadsheets, cleaning messy data and finding patterns. The NumPy and Pandas courses on this site build on this Python course.
+- **Automation**: renaming hundreds of files, filling in reports, sending reminders or checking websites, so a computer does the boring parts of a job.
+- **Web development**: frameworks such as Django and Flask run the server side of websites.
+- **Machine learning and AI**: libraries such as scikit-learn and PyTorch are written for Python.
+- **Science and engineering**: physics simulations, biology research and financial models.
+
+One small program can already save time. This one works out how much a learner spends on coffee in a year:
+
+```python
+cups_per_day = 2
+price_per_cup = 1.5
+days_per_year = 365
+
+yearly_cost = cups_per_day * price_per_cup * days_per_year
+print("Coffee per year:", yearly_cost)
+```
+
+```text
+Coffee per year: 1095.0
+```
+
+## Python is a language with rules
+
+Like any language, Python has **grammar**, called **syntax**. If you break a rule, Python does not guess what you meant; it stops and shows an error message. That can feel strict at first, but error messages are helpful: they tell you which line has a problem and usually what kind of problem it is.
+
+For example, forgetting the closing quote of a string is a syntax error:
+
+```python-error
+print("Hello)
+# SyntaxError: unterminated string literal
+```
+
+Reading error messages calmly is one of the most important skills a programmer can learn. You will practise it on the **Python errors and exceptions** page later in this course.
+
+## How to use this course
+
+Each page follows the same pattern:
+
+1. A short explanation of one idea.
+2. Examples you can run. Press **Try it yourself** on any Python example to edit it and run it in your browser. Change numbers, change text, break it on purpose and see what happens: that is how programmers learn.
+3. A list of **common mistakes**, so you can avoid them.
+4. A **quiz**. Pass it to complete the page and earn XP.
+
+Running code in the browser is for practice and never changes your score. Your progress comes from quizzes and from coding problems that are checked on our servers.
+
+## Common mistakes
+
+- **Forgetting the quotes around text.** `print(Hello)` makes Python look for something called `Hello`, which does not exist. Write `print("Hello")`.
+- **Using curly "smart" quotes** copied from a word processor (“like this”). Python needs plain straight quotes: `"` or `'`.
+- **Mixing up capital letters.** Python is case-sensitive: `Print("Hi")` is an error, because the function is called `print` in lower case.
+- **Expecting quotes to calculate.** `"2 + 2"` is text. Remove the quotes to get the number `4`.
+
+## Summary
+
+- Python is an easy-to-read, general-purpose programming language used for data, automation, the web and AI.
+- `print()` shows values on the screen. Text goes in quotes; numbers and calculations do not.
+- Python runs a program from top to bottom, one statement at a time.
+- Comments start with `#` and are ignored by Python.
+- When you break a syntax rule, Python stops with an error message that tells you where to look.$sk$, 10, 1, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('ae97b951-fcc4-55c0-840e-241bbdfd702a', '32d1b46a-4caf-55a7-92ec-5850215d7fbe', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2d090429-5a76-5992-93ae-9b05ba632747', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 1, 'What does `print("Hello")` do?', 'single', '[{"id":"a","text":"Saves Hello to a file"},{"id":"b","text":"Shows Hello on the screen"},{"id":"c","text":"Sends Hello to a printer"},{"id":"d","text":"Creates a variable called Hello"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2d090429-5a76-5992-93ae-9b05ba632747', '{b}', 'print() writes text to the screen (the program''s output).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('34550468-6af0-594a-8735-8f39ddadeb54', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 2, 'In what order does Python run the lines of a simple program?', 'single', '[{"id":"a","text":"Bottom to top"},{"id":"b","text":"In a random order"},{"id":"c","text":"Top to bottom, one line at a time"},{"id":"d","text":"All lines at the same time"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('34550468-6af0-594a-8735-8f39ddadeb54', '{c}', 'Python reads a program from the first line to the last and runs each line in turn.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('44eaee48-fecd-5ffa-8466-5698e40525ac', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 3, 'Which of these are common uses of Python? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"Data analysis"},{"id":"b","text":"Automating boring tasks"},{"id":"c","text":"Web servers"},{"id":"d","text":"Machine learning"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('44eaee48-fecd-5ffa-8466-5698e40525ac', '{a,b,c,d}', 'Python is used for all of these, which is one reason it is so popular.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ce7631f7-154f-5266-96af-51f25f1e6bb2', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 4, 'Why is Python called an interpreted language?', 'single', '[{"id":"a","text":"It translates between human languages"},{"id":"b","text":"A program called the interpreter reads and runs your code directly"},{"id":"c","text":"It only runs inside a web browser"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ce7631f7-154f-5266-96af-51f25f1e6bb2', '{b}', 'You do not compile Python into a separate program first: the Python interpreter reads your file and runs it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('551cf49e-a4f2-5d7e-a224-1d6cfec821cc', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 5, 'What is `# This is a note` in a Python program?', 'single', '[{"id":"a","text":"An error"},{"id":"b","text":"A comment that Python ignores"},{"id":"c","text":"A heading"},{"id":"d","text":"A command that prints a note"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('551cf49e-a4f2-5d7e-a224-1d6cfec821cc', '{b}', 'Everything after # on a line is a comment: it is for people reading the code, and Python skips it.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d6dbb270-a681-50cb-b2bb-7672846b0713', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-get-started', 'Getting started with Python', 'Install Python, run code in the interactive shell and in a script file, and choose a code editor.', $sk$Before you write bigger programs, it helps to know **where** Python code runs and **how** to run it. This page shows the three places you will use most: the **Try it yourself** box on this site, the **interactive shell** on your own computer, and **script files** that you save and run again and again. None of this is hard, and you only need to set it up once.
+
+If you just want to learn, you can skip installing anything for now: every Python example on this site runs in your browser with **Try it yourself**. Come back to this page when you want Python on your own computer.
 
 ## Python versions
 
-This tutorial uses **Python 3**. Python 2 is no longer supported, so always install a 3.x version.$sk$, 5, 1, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('ae97b951-fcc4-55c0-840e-241bbdfd702a', '32d1b46a-4caf-55a7-92ec-5850215d7fbe', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2d090429-5a76-5992-93ae-9b05ba632747', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 1, 'How does Python run a program?', 'single', '[{"id":"a","text":"All lines at the same time"},{"id":"b","text":"One line at a time, from top to bottom"},{"id":"c","text":"From the last line to the first"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2d090429-5a76-5992-93ae-9b05ba632747', '{b}', 'Python is an interpreted language: it reads and runs your code line by line, from the top.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('34550468-6af0-594a-8735-8f39ddadeb54', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 2, 'Which of these is Python commonly used for? Choose all that apply.', 'multiple', '[{"id":"a","text":"Data analysis"},{"id":"b","text":"Web servers"},{"id":"c","text":"Automating tasks"},{"id":"d","text":"Only drawing pictures"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('34550468-6af0-594a-8735-8f39ddadeb54', '{a,b,c}', 'Python is a general-purpose language used for data, the web, automation and much more.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2dc87ac7-364d-552d-bde5-2fe0f7a32dd2', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-syntax', 'Python syntax and comments', 'Indentation, statements and comments.', $sk$## Indentation
+There have been two big families of Python: Python 2 and Python 3. Python 2 is retired and no longer updated. **Always use Python 3.** This course uses features from Python 3.10 and newer.
 
-Indentation means the spaces at the start of a line. In many languages it is only for readability. In Python it is **part of the syntax**: it shows which lines belong together.
+From Python itself you can ask for the version that is running your code:
 
 ```python
+import sys
+
+print(sys.version_info.major)
+```
+
+```text
+3
+```
+
+`import sys` loads a built-in **module** (a toolbox of extra features). You will learn about modules later; for now, notice that the major version is 3.
+
+## Installing Python
+
+- **Windows**: download the installer from python.org. On the first screen, tick **"Add python.exe to PATH"**, then click Install. Ticking that box lets you type `python` in a terminal.
+- **macOS**: download the installer from python.org, or install it with Homebrew (`brew install python`). On macOS the command is usually `python3`.
+- **Linux**: Python 3 is usually already installed. Try `python3 --version` in a terminal.
+
+To check that it worked, open a terminal (Command Prompt or PowerShell on Windows, Terminal on macOS and Linux) and type:
+
+```text
+python --version
+```
+
+You should see something like `Python 3.12.4`. If the command is not found, try `python3 --version`.
+
+## The interactive shell
+
+Type `python` (or `python3`) in a terminal and press Enter. You will see a prompt with three arrows, `>>>`. This is the **interactive shell**, also called the REPL (read, evaluate, print, loop). Type a line, press Enter, and Python runs it immediately:
+
+```text
+>>> 2 + 3
+5
+>>> "data" * 3
+'datadatadata'
+>>> print("Hi there")
+Hi there
+```
+
+The shell is ideal for quick experiments: checking how a function behaves, doing a calculation or testing a small idea. To leave it, type `exit()` and press Enter.
+
+One special thing about the shell: it **shows the value** of each expression automatically, even without `print()`. A script does not do that, as you will see below.
+
+## Script files
+
+For anything longer than a few lines, write your code in a **script file**: a plain text file whose name ends in `.py`, such as `hello.py`. Save it, then run it from a terminal in the same folder:
+
+```text
+python hello.py
+```
+
+A script runs from top to bottom, exactly like the examples on this site. It is how real programs are written, because you can save the file, change it, share it and run it again.
+
+Here is a small script that prints a short report:
+
+```python
+student = "Hassan"
+lessons_done = 12
+lessons_total = 50
+
+percent = lessons_done / lessons_total * 100
+print("Student:", student)
+print("Progress:", percent, "%")
+```
+
+```text
+Student: Hassan
+Progress: 24.0 %
+```
+
+## Why print() matters in scripts
+
+In the shell, typing `3 * 4` shows `12`. In a script, a line such as `3 * 4` is calculated and then thrown away, because nobody asked to show it. You must use `print()` to see results:
+
+```python
+3 * 4          # calculated, but nothing is shown
+print(3 * 4)   # this line shows the result
+```
+
+```text
+12
+```
+
+This is one of the most common surprises for beginners who move from the shell to a script. If your program runs without errors but shows nothing, check that you used `print()`.
+
+## Choosing a code editor
+
+You can write Python in any plain text editor, but a **code editor** makes life easier. It colours your code, points out mistakes and can run your program with one key. Popular free choices:
+
+- **Visual Studio Code** with the Python extension: works on every system and is the most common choice.
+- **PyCharm Community**: an editor made specially for Python.
+- **Thonny**: very simple, designed for beginners, with Python built in.
+- **Jupyter notebooks**: popular in data science; you run code in small cells and see tables and charts right below. You will meet notebook-style work in the Pandas course.
+
+Avoid word processors such as Microsoft Word: they change straight quotes into curly ones and add hidden formatting that Python cannot read.
+
+## Organising your work
+
+A few habits that save trouble later:
+
+- Make one folder for this course, for example `python-course`, and keep your scripts there.
+- Give files short, clear names with no spaces: `budget.py`, `word_count.py`.
+- Never call your own file `random.py`, `math.py` or another name that Python already uses for a module. Python may load your file instead of the real module and give strange errors.
+- Save before you run. Many "my change did nothing" moments are just an unsaved file.
+
+## Running code on this site
+
+Every Python example in this course has a **Try it yourself** button. It opens an editor right on the page where you can change the code and press **Run code**. It runs a real Python interpreter inside your browser, so the first run takes a few seconds while Python loads.
+
+Try it now with the program below. Change the name and the number of lessons, then run it again:
+
+```python
+name = "Layla"
+lessons_per_week = 4
+weeks = 6
+
+print(name, "will finish", lessons_per_week * weeks, "lessons in", weeks, "weeks.")
+```
+
+```text
+Layla will finish 24 lessons in 6 weeks.
+```
+
+## Common mistakes
+
+- **Typing Python code into the terminal prompt instead of the shell.** If you see an error like `'print' is not recognized`, you are talking to the terminal, not Python. Start the shell with `python` first, or put the code in a `.py` file.
+- **Typing `python hello.py` inside the shell.** The `>>>` prompt only understands Python code. Exit the shell first, then run the script from the terminal.
+- **Forgetting `print()` in scripts.** Values are only shown automatically in the shell.
+- **Running the script from the wrong folder.** If Python says it cannot find `hello.py`, move to the folder that contains the file (with `cd`) or give the full path.
+
+## Summary
+
+- Use Python 3. Check your version with `python --version` (or `python3 --version`).
+- The interactive shell (`>>>`) runs one line at a time and shows values automatically.
+- Scripts are `.py` files you run with `python file.py`; in a script you need `print()` to see results.
+- A code editor such as VS Code, PyCharm or Thonny makes writing Python easier.
+- On this site, **Try it yourself** runs Python in your browser for practice.$sk$, 10, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('56cf3722-db98-5e9f-84ff-92b8a8d8a747', 'd6dbb270-a681-50cb-b2bb-7672846b0713', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('374bb2af-939a-596e-9ebb-7663d25db394', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 1, 'What is the interactive shell (the >>> prompt) good for?', 'single', '[{"id":"a","text":"Writing long programs you want to keep"},{"id":"b","text":"Trying small pieces of code and seeing the result at once"},{"id":"c","text":"Installing Python"},{"id":"d","text":"Drawing pictures"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('374bb2af-939a-596e-9ebb-7663d25db394', '{b}', 'The shell runs each line as soon as you press Enter, which is perfect for quick experiments.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ed996878-a629-5cea-854a-37685a22b2ef', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 2, 'Which file extension do Python script files use?', 'single', '[{"id":"a","text":".python"},{"id":"b","text":".pt"},{"id":"c","text":".py"},{"id":"d","text":".exe"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ed996878-a629-5cea-854a-37685a22b2ef', '{c}', 'Python files end in .py, for example hello.py.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f9624412-c4cb-5b79-abcd-98e2398c0dc9', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 3, 'How do you run a script called report.py from a terminal?', 'single', '[{"id":"a","text":"run report"},{"id":"b","text":"python report.py"},{"id":"c","text":"open report.py"},{"id":"d","text":"report.py --python"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f9624412-c4cb-5b79-abcd-98e2398c0dc9', '{b}', 'Type python (or python3 on some systems) followed by the file name.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('10f85928-d4ef-5105-8174-66f5bc62412f', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 4, 'In the shell, typing `3 * 4` and pressing Enter shows 12. What happens if the same line is in a script without print()?', 'single', '[{"id":"a","text":"It also shows 12"},{"id":"b","text":"Nothing is shown"},{"id":"c","text":"It is an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('10f85928-d4ef-5105-8174-66f5bc62412f', '{b}', 'Only the interactive shell echoes values automatically. In a script you must call print() to see a result.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2e55fdd1-6c18-52d7-82e1-6cfd4da8d3f2', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 5, 'How can you check which version of Python is installed?', 'single', '[{"id":"a","text":"python --version"},{"id":"b","text":"python --help-me"},{"id":"c","text":"version python"},{"id":"d","text":"print(version)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2e55fdd1-6c18-52d7-82e1-6cfd4da8d3f2', '{a}', 'python --version (or python3 --version) prints the installed version, such as Python 3.12.4.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2dc87ac7-364d-552d-bde5-2fe0f7a32dd2', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-syntax', 'Python syntax and comments', 'The grammar of Python - statements, indentation, blocks, case sensitivity and comments.', $sk$Every language has rules about how sentences are put together. In English we start sentences with a capital letter and end them with a full stop. Python has its own rules, called **syntax**. They are short and consistent, and once you know them you can read almost any Python program. This page covers the rules you will use on every single page of this course.
+
+## Statements: one instruction per line
+
+A **statement** is one complete instruction, such as "store this value" or "print this". In Python, each statement usually goes on its own line:
+
+```python
+city = "Lahore"
+population = 13_000_000
+print(city)
+print(population)
+```
+
+```text
+Lahore
+13000000
+```
+
+You may have noticed `13_000_000`. Python lets you put underscores inside long numbers to make them easier to read. They do not change the value.
+
+Other languages often end each statement with a semicolon (`;`). Python does not need them. You *can* put two statements on one line with a semicolon, but it makes code harder to read, so professional Python code almost never does it.
+
+## Indentation: Python's way of grouping
+
+Some statements control other statements. An `if` statement, for example, decides whether a group of lines should run. Python needs to know **which** lines belong to that group. Many languages use curly braces `{ }` for this. Python uses **indentation**: the spaces at the start of a line.
+
+```python
+temperature = 31
+
+if temperature > 30:
+    print("It is hot today.")
+    print("Drink plenty of water.")
+
+print("Have a good day.")
+```
+
+```text
+It is hot today.
+Drink plenty of water.
+Have a good day.
+```
+
+The two indented lines form a **block**: they run only when the temperature is above 30. The last line is not indented, so it is outside the block and always runs. Change `temperature` to `20` with Try it yourself and you will see only the last line printed.
+
+The rules for indentation are simple:
+
+1. A line that starts a block ends with a **colon** `:`.
+2. Every line inside the block is indented by the **same** amount.
+3. The block ends when the indentation goes back.
+
+The Python style guide (called **PEP 8**) recommends **4 spaces** per level. Code editors insert 4 spaces automatically when you press Tab in a Python file.
+
+## Blocks inside blocks
+
+Blocks can contain other blocks. Each level is indented a further 4 spaces:
+
+```python
+score = 85
+submitted = True
+
+if submitted:
+    print("Your work was received.")
+    if score >= 80:
+        print("Excellent result!")
+    print("Thanks for submitting.")
+```
+
+```text
+Your work was received.
+Excellent result!
+Thanks for submitting.
+```
+
+Read the indentation like the outline of a document: the further right a line is, the deeper it is nested.
+
+## When indentation goes wrong
+
+Because indentation has meaning, getting it wrong is an error, not just untidy code. Here the second line should be indented:
+
+```python-error
 if 5 > 2:
-    print("Five is greater than two!")
+print("Five is greater than two")
+# IndentationError: expected an indented block after 'if' statement on line 1
 ```
 
-If you forget the indentation, Python stops with an error:
+And here two lines in the same block use different amounts of space:
 
-```python
+```python-error
 if 5 > 2:
-print("Five is greater than two!")  # IndentationError
+    print("Five is greater")
+      print("than two")
+# IndentationError: unexpected indent
 ```
 
-Use **four spaces** per level and be consistent inside a block.
+When you see `IndentationError`, look at the start of the line Python points to and make it line up with the lines around it.
 
-## One statement per line
+## Python is case-sensitive
 
-Each line usually holds one instruction, called a **statement**. You do not need a semicolon at the end.
+Upper-case and lower-case letters are **different** in Python. `total`, `Total` and `TOTAL` are three separate names:
 
 ```python
-x = 5
-y = 10
-print(x + y)
+total = 10
+Total = 20
+print(total)
+print(Total)
 ```
+
+```text
+10
+20
+```
+
+The same applies to Python's own words. The function is `print`, never `Print` or `PRINT`. Keywords such as `if`, `for` and `True` must be written exactly as shown.
 
 ## Comments
 
-A comment starts with `#`. Python ignores everything after it on that line.
+A **comment** begins with `#`. Python ignores the `#` and everything after it on that line.
 
 ```python
-# Work out the total price
-price = 250  # in rupees
-print(price * 3)
-```
+# Monthly budget for a student
+rent = 400      # paid on the 1st
+food = 150
+transport = 60
 
-Write comments that explain **why** the code does something, not what every line does.
-
-## Multi-line comments
-
-Python has no special syntax for multi-line comments. Put a `#` at the start of each line:
-
-```python
-# This program reads a list of sales
-# and prints the best month.
-```$sk$, 6, 2, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('3e5b3280-0430-5dfe-a3ad-61951b25d76e', '2dc87ac7-364d-552d-bde5-2fe0f7a32dd2', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4cdf7392-6ae6-5de2-9d4a-427c0a7021bc', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 1, 'What does Python use to group lines into a block?', 'single', '[{"id":"a","text":"Curly braces { }"},{"id":"b","text":"Indentation"},{"id":"c","text":"Semicolons"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4cdf7392-6ae6-5de2-9d4a-427c0a7021bc', '{b}', 'Python uses indentation (usually four spaces) to show which lines belong to a block.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5fa21e3f-b484-5ceb-855a-54358ebdb1fe', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 2, 'Which line is a comment?', 'single', '[{"id":"a","text":"print(''# not a comment'')"},{"id":"b","text":"# This is a comment"},{"id":"c","text":"// This is a comment"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5fa21e3f-b484-5ceb-855a-54358ebdb1fe', '{b}', 'Comments start with #. Inside quotes, # is just part of a string.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e0c6e24d-323c-5b04-95b5-6ebe4f49e503', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-variables', 'Python variables', 'Store values in names and follow the naming rules.', $sk$A **variable** is a name that points to a value. You create it the first time you assign to it with `=`.
-
-```python
-name = "Ayesha"
-age = 21
-print(name)
-print(age)
+print(rent + food + transport)
 ```
 
 ```text
-Ayesha
-21
+610
 ```
 
-## No type declarations
+Comments are for people. Use them to explain **why** a line exists or to give context that the code cannot show, for example where a number comes from. Do not repeat what the code already says: `x = 5  # set x to 5` adds nothing.
 
-You do not tell Python the type of a variable. It works it out, and a variable can later point to a value of another type:
+### Commenting out code
+
+Programmers often put `#` in front of a line to switch it off temporarily while testing:
 
 ```python
-x = 5       # x is an int
-x = "five"  # now x is a str
-print(x)
+print("This line runs.")
+# print("This line is switched off.")
+print("So does this one.")
 ```
+
+```text
+This line runs.
+So does this one.
+```
+
+### Multi-line notes
+
+Python has no special syntax for multi-line comments. Use a `#` at the start of each line:
+
+```python
+# This program calculates the average mark
+# for one student across three tests.
+marks = [72, 85, 90]
+print(sum(marks) / len(marks))
+```
+
+```text
+82.33333333333333
+```
+
+You will sometimes see text in triple quotes (`"""like this"""`) used as a comment. Strictly that is a string that Python creates and then ignores. Its proper use is the **docstring**, which describes a function; you will meet docstrings on the functions page.
+
+## Long lines
+
+PEP 8 suggests keeping lines shorter than about 79 characters, so code is easy to read side by side. Inside brackets, Python lets you continue a statement on the next line:
+
+```python
+monthly_costs = (
+    400   # rent
+    + 150 # food
+    + 60  # transport
+)
+print(monthly_costs)
+```
+
+```text
+610
+```
+
+Lists, function calls and anything else inside `()`, `[]` or `{}` can be split across lines in the same way.
+
+## Blank lines and spaces
+
+Blank lines do not change what a program does; they make it easier to read, like paragraphs in a text. Spaces around operators are also optional but recommended: `total = a + b` is easier to read than `total=a+b`. Following these small conventions makes your code look like everyone else's, which helps when you work in a team.
+
+## Common mistakes
+
+- **Mixing tabs and spaces.** They can look identical but Python treats them differently. Set your editor to insert 4 spaces when you press Tab.
+- **Forgetting the colon** at the end of `if`, `for`, `while`, `def` or `class` lines.
+- **Indenting a line by accident.** A random extra space at the start of a normal line gives `IndentationError: unexpected indent`.
+- **Writing keywords with capitals**, such as `If` or `true`. They must be `if` and `True`.
+
+## Summary
+
+- Each statement normally goes on its own line; no semicolons are needed.
+- A line that opens a block ends with `:`, and the block below is indented, usually by 4 spaces.
+- Indentation is part of the syntax: wrong indentation is an error.
+- Python is case-sensitive: `name` and `Name` are different.
+- Comments start with `#` and explain your code to people.
+- Inside brackets, a long statement can continue on the next line.$sk$, 12, 3, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('3e5b3280-0430-5dfe-a3ad-61951b25d76e', '2dc87ac7-364d-552d-bde5-2fe0f7a32dd2', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4cdf7392-6ae6-5de2-9d4a-427c0a7021bc', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 1, 'What does Python use to show which lines belong to a block (for example, inside an if)?', 'single', '[{"id":"a","text":"Curly braces { }"},{"id":"b","text":"Indentation (spaces at the start of the line)"},{"id":"c","text":"The word END"},{"id":"d","text":"Semicolons"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4cdf7392-6ae6-5de2-9d4a-427c0a7021bc', '{b}', 'Python uses indentation. Every line in a block must be indented by the same amount.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5fa21e3f-b484-5ceb-855a-54358ebdb1fe', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 2, 'How many spaces does the official Python style guide recommend for one level of indentation?', 'single', '[{"id":"a","text":"2"},{"id":"b","text":"3"},{"id":"c","text":"4"},{"id":"d","text":"8"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5fa21e3f-b484-5ceb-855a-54358ebdb1fe', '{c}', 'PEP 8, the Python style guide, recommends 4 spaces per level.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7cdc058c-9637-5279-aed0-a72df328fe80', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 3, 'Are `score` and `Score` the same name in Python?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No, Python is case-sensitive"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7cdc058c-9637-5279-aed0-a72df328fe80', '{b}', 'Upper and lower case letters are different, so these are two separate names.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a76d07b1-3c18-58ad-a62f-f24bfad1db15', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 4, 'Which line is a comment?', 'single', '[{"id":"a","text":"// total"},{"id":"b","text":"<!-- total -->"},{"id":"c","text":"# total"},{"id":"d","text":"-- total"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a76d07b1-3c18-58ad-a62f-f24bfad1db15', '{c}', 'Python comments start with #.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e65efe38-f345-585f-98dc-c85cb98630bc', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 5, 'What must come at the end of a line that starts a block, such as `if x > 3`?', 'single', '[{"id":"a","text":"A semicolon ;"},{"id":"b","text":"A colon :"},{"id":"c","text":"A full stop ."},{"id":"d","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e65efe38-f345-585f-98dc-c85cb98630bc', '{b}', 'Lines that open a block (if, for, while, def, class...) end with a colon, and the block below is indented.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b95d2e66-c064-5d17-827c-2f13e7bd5e6e', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-output', 'Python output with print()', 'Show values clearly with print() - several values at once, separators, line endings and neat number formatting.', $sk$Almost every program needs to **show** something: a result, a message, a table or a warning. In Python the everyday tool for this is `print()`. You have already used it, but it can do much more than print one piece of text. This page shows how to print several values, control what goes between them and at the end of the line, and make numbers look neat. These skills make your programs' output clear and professional.
+
+## Printing several values
+
+Give `print()` several values separated by commas. It prints them on one line with a **space** between each:
+
+```python
+name = "Bilal"
+age = 27
+print("Name:", name, "Age:", age)
+```
+
+```text
+Name: Bilal Age: 27
+```
+
+You can mix text and numbers freely; `print()` converts each value to text for you. This is the easiest way to label a result.
+
+## Printing an empty line
+
+`print()` with nothing inside prints a blank line, which is useful to separate parts of your output:
+
+```python
+print("Report")
+print()
+print("Total: 42")
+```
+
+```text
+Report
+
+Total: 42
+```
+
+## Changing the separator with sep
+
+By default the separator is a space. The `sep` argument changes it:
+
+```python
+print("2026", "12", "01", sep="-")
+print("red", "green", "blue", sep=", ")
+print("a", "b", "c", sep="")
+```
+
+```text
+2026-12-01
+red, green, blue
+abc
+```
+
+`sep=""` (an empty string) puts nothing at all between the values.
+
+## Changing the line ending with end
+
+After the last value, `print()` normally adds a **new line**, so the next `print()` starts on a fresh line. The `end` argument changes what is added:
+
+```python
+print("Loading", end="")
+print("...", end="")
+print(" done")
+```
+
+```text
+Loading... done
+```
+
+This is handy when you want to build up one line step by step, for example in a loop:
+
+```python
+for number in [1, 2, 3, 4, 5]:
+    print(number, end=" ")
+print()
+```
+
+```text
+1 2 3 4 5
+```
+
+The final `print()` ends the line, so any later output starts on a new line.
+
+## Special characters: escape sequences
+
+Inside a string, a backslash `\` starts an **escape sequence**: a way to write characters you cannot easily type.
+
+| Sequence | Meaning |
+|---|---|
+| `\n` | new line |
+| `\t` | tab (a wide gap, useful for columns) |
+| `\\` | a real backslash |
+| `\"` | a double quote inside double quotes |
+
+```python
+print("Line one\nLine two")
+print("Item\tPrice")
+print("Pen\t1.20")
+print("She said \"hello\".")
+```
+
+```text
+Line one
+Line two
+Item	Price
+Pen	1.20
+She said "hello".
+```
+
+## Printing with f-strings
+
+An **f-string** is a string with the letter `f` before the opening quote. Inside it, anything in curly braces `{ }` is replaced by its value. It is the clearest way to mix text and values:
+
+```python
+product = "Notebook"
+price = 3.5
+quantity = 4
+print(f"{quantity} x {product} costs {price * quantity}")
+```
+
+```text
+4 x Notebook costs 14.0
+```
+
+You can put any expression inside the braces, including calculations. F-strings get their own page later in this course; here are the formatting tricks you will use most often in output.
+
+## Formatting numbers neatly
+
+Add a colon and a **format specification** after the value inside the braces.
+
+**Fixed decimal places** with `.2f` (two digits after the point), very useful for money:
+
+```python
+price = 4.5
+tax = price * 0.175
+print(f"Tax: {tax:.2f}")
+print(f"Total: {price + tax:.2f}")
+```
+
+```text
+Tax: 0.79
+Total: 5.29
+```
+
+**Thousands separators** with `,`:
+
+```python
+population = 13000000
+print(f"Population: {population:,}")
+```
+
+```text
+Population: 13,000,000
+```
+
+**Percentages** with `%`, which multiplies by 100 and adds the sign:
+
+```python
+completed = 0.4567
+print(f"Completed: {completed:.1%}")
+```
+
+```text
+Completed: 45.7%
+```
+
+## Lining up columns
+
+A number after the colon sets a **width**. Text lines up on the left by default and numbers on the right. Use `<`, `>` or `^` to choose left, right or centre:
+
+```python
+print(f"{'Item':<10}{'Qty':>5}{'Price':>8}")
+print(f"{'Apples':<10}{3:>5}{1.2:>8.2f}")
+print(f"{'Bread':<10}{1:>5}{2.5:>8.2f}")
+print(f"{'Milk':<10}{2:>5}{0.99:>8.2f}")
+```
+
+```text
+Item        Qty   Price
+Apples        3    1.20
+Bread         1    2.50
+Milk          2    0.99
+```
+
+With widths, a few lines of code produce a tidy table that is easy to read.
+
+## Printing to make debugging easier
+
+When a program does something unexpected, printing values is the quickest way to see what is going on. An f-string with `=` after the name prints both the name and the value:
+
+```python
+width = 12
+height = 7
+area = width * height
+print(f"{width=} {height=} {area=}")
+```
+
+```text
+width=12 height=7 area=84
+```
+
+This trick is perfect for checking your work; remember to remove such lines once the problem is solved.
+
+## Common mistakes
+
+- **Joining text and numbers with +.** `"Age: " + 27` is an error, because Python will not add text and a number. Use a comma (`print("Age:", 27)`) or an f-string (`f"Age: {27}"`).
+- **Forgetting the f** before an f-string. `"{name}"` prints the braces literally; `f"{name}"` prints the value.
+- **Using a single backslash in Windows paths**, such as `"C:\new"`: `\n` becomes a new line. Write `"C:\\new"` or use forward slashes.
+- **Expecting `round()` style output from `.2f`.** `.2f` changes how the number is **shown**, not the number itself.
+
+## Summary
+
+- `print(a, b, c)` prints values separated by spaces and ends with a new line.
+- `sep` sets the separator; `end` sets what comes after the last value.
+- Escape sequences such as `\n` and `\t` insert new lines and tabs.
+- F-strings (`f"...{value}..."`) mix text and values cleanly.
+- Format specifications like `:.2f`, `:,`, `:.1%` and `:>8` make numbers and tables neat.
+- `f"{name=}"` is a quick way to print a variable while debugging.$sk$, 10, 4, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 'b95d2e66-c064-5d17-827c-2f13e7bd5e6e', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('57f46505-162d-571c-a40b-591bcf7a8a95', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 1, 'What does `print("a", "b", "c")` show?', 'single', '[{"id":"a","text":"abc"},{"id":"b","text":"a b c"},{"id":"c","text":"a,b,c"},{"id":"d","text":"a\\nb\\nc"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('57f46505-162d-571c-a40b-591bcf7a8a95', '{b}', 'print() puts a space between values by default.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('20ebc51f-cbaa-55ec-91a4-0297cf012ca2', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 2, 'What does `print("a", "b", sep="-")` show?', 'single', '[{"id":"a","text":"a b"},{"id":"b","text":"a-b"},{"id":"c","text":"ab-"},{"id":"d","text":"-a-b"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('20ebc51f-cbaa-55ec-91a4-0297cf012ca2', '{b}', 'sep changes what goes between the values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fd28e5fb-6015-531c-87d4-a463910d7942', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 3, 'Which argument stops print() from starting a new line at the end?', 'single', '[{"id":"a","text":"sep=\"\""},{"id":"b","text":"end=\"\""},{"id":"c","text":"newline=False"},{"id":"d","text":"line=0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fd28e5fb-6015-531c-87d4-a463910d7942', '{b}', 'end is what print() adds after the last value. It is a new line by default.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2df5ae19-cc7b-5f6e-b7c4-d47b2304f5d7', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 4, 'What does `\n` inside a string mean?', 'single', '[{"id":"a","text":"The letter n"},{"id":"b","text":"A new line"},{"id":"c","text":"A tab"},{"id":"d","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2df5ae19-cc7b-5f6e-b7c4-d47b2304f5d7', '{b}', '\n is an escape sequence for a line break.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49509042-ce7c-523d-85f7-0413cffcde84', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 5, 'What is shown by `print(f"{3.14159:.2f}")`?', 'single', '[{"id":"a","text":"3.14159"},{"id":"b","text":"3.1"},{"id":"c","text":"3.14"},{"id":"d","text":"3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49509042-ce7c-523d-85f7-0413cffcde84', '{c}', ':.2f formats the number with exactly 2 digits after the decimal point.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e0c6e24d-323c-5b04-95b5-6ebe4f49e503', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-variables', 'Python variables', 'Store values under names, change them, follow the naming rules and avoid the classic beginner traps.', $sk$A **variable** is a name that refers to a value. Think of it as a labelled box: you put something in, and later you use the label to get it back. Variables let a program remember things (a user's name, a running total, today's temperature) and use them again without typing the value each time. Nearly every line of real code uses variables, so it is worth understanding them well.
+
+## Creating a variable
+
+You create a variable by **assigning** a value to a name with a single equals sign:
+
+```python
+name = "Sara"
+age = 24
+height_m = 1.65
+
+print(name)
+print(age)
+print(height_m)
+```
+
+```text
+Sara
+24
+1.65
+```
+
+Read `age = 24` as "age **is set to** 24", not "age equals 24". The `=` sign does not compare anything; it stores the value on the right under the name on the left. There is no separate step to declare a variable: it exists as soon as you assign to it.
+
+## Using variables in calculations
+
+Once a value has a name, you can use the name anywhere you would use the value:
+
+```python
+price = 250
+quantity = 3
+discount = 50
+
+total = price * quantity - discount
+print("Total to pay:", total)
+```
+
+```text
+Total to pay: 700
+```
+
+This makes programs easier to read and to change. If the price changes, you edit one line and every calculation that uses `price` updates automatically.
+
+## Changing a variable
+
+A variable can be given a new value at any time. The old value is replaced:
+
+```python
+status = "draft"
+print(status)
+status = "published"
+print(status)
+```
+
+```text
+draft
+published
+```
+
+A very common pattern is to update a variable **based on its own value**:
+
+```python
+points = 10
+points = points + 5
+print(points)
+```
+
+```text
+15
+```
+
+Python first works out the right side (`10 + 5`), then stores the result back in `points`. Python has short forms for this, called **augmented assignment**:
+
+```python
+points = 10
+points += 5   # same as points = points + 5
+points -= 2   # subtract
+points *= 3   # multiply
+print(points)
+```
+
+```text
+39
+```
+
+## Variables do not have a fixed type
+
+In some languages you must say whether a variable holds a number or text, and it can never change. In Python a variable is just a name, and it can refer to any kind of value. The `type()` function tells you what kind of value a name refers to right now:
+
+```python
+value = 42
+print(type(value))
+value = "forty-two"
+print(type(value))
+```
+
+```text
+<class 'int'>
+<class 'str'>
+```
+
+This flexibility is convenient, but changing what kind of value a variable holds makes code confusing. Good practice is to keep each variable for one kind of thing.
 
 ## Naming rules
 
-- A name must start with a letter or an underscore `_`
-- It can contain letters, numbers and underscores only (`A-z`, `0-9`, `_`)
-- Names are case-sensitive: `age`, `Age` and `AGE` are three different variables
-- It cannot be a reserved word such as `if`, `for` or `class`
+Python enforces a few rules for names:
 
-```python
-my_score = 10      # good: snake_case
-_internal = True   # allowed
-# 2nd_score = 5    # error: starts with a digit
+- A name can contain **letters, digits and underscores** (`_`).
+- It **cannot start with a digit**: `player1` is fine, `1player` is not.
+- No spaces or hyphens: `total cost` and `total-cost` are errors.
+- Names are **case-sensitive**: `score` and `Score` are different variables.
+- You cannot use Python's **keywords** as names, such as `if`, `for`, `class`, `True` or `def`.
+
+```python-error
+2nd_place = "Ali"
+# SyntaxError: invalid decimal literal
 ```
 
-Python programmers write variable names in **snake_case**: lowercase words joined by underscores.
+## Naming style: snake_case
 
-## Many values at once
-
-```python
-x, y, z = 1, 2, 3
-a = b = c = 0
-print(x, y, z, a)
-```
-
-```text
-1 2 3 0
-```$sk$, 6, 3, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('993ed183-8132-57e3-8081-ff7771fb5f0b', 'e0c6e24d-323c-5b04-95b5-6ebe4f49e503', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('86afb8c5-069b-5d47-9ffa-c8ec11be3f03', '993ed183-8132-57e3-8081-ff7771fb5f0b', 1, 'Which variable name is valid in Python?', 'single', '[{"id":"a","text":"2nd_place"},{"id":"b","text":"my-score"},{"id":"c","text":"total_score"},{"id":"d","text":"class"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('86afb8c5-069b-5d47-9ffa-c8ec11be3f03', '{c}', 'Names may contain letters, digits and underscores, cannot start with a digit, and cannot be a reserved word like class.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('394c4c52-57b4-5264-a8e7-e58266b4e3bb', '993ed183-8132-57e3-8081-ff7771fb5f0b', 2, 'After `x = 5` and then `x = "five"`, what is `x`?', 'single', '[{"id":"a","text":"5"},{"id":"b","text":"\"five\""},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('394c4c52-57b4-5264-a8e7-e58266b4e3bb', '{b}', 'A variable can point to a new value of any type at any time.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('88baca7f-eeca-5124-8aa0-b5a0418213f1', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-data-types', 'Python data types', 'The built-in types and how to check a value''s type.', $sk$Every value in Python has a **type**. The type decides what you can do with the value.
-
-| Category  | Types                    | Example                  |
-|-----------|--------------------------|--------------------------|
-| Text      | `str`                    | `"Hello"`                |
-| Numbers   | `int`, `float`, `complex`| `20`, `20.5`, `1j`       |
-| Sequences | `list`, `tuple`, `range` | `[1, 2]`, `(1, 2)`       |
-| Mapping   | `dict`                   | `{"name": "Ali"}`        |
-| Sets      | `set`                    | `{1, 2, 3}`              |
-| Boolean   | `bool`                   | `True`, `False`          |
-| None      | `NoneType`               | `None`                   |
-
-## Checking a type
+Beyond the rules, Python programmers follow a style called **snake_case**: lower-case words joined by underscores.
 
 ```python
-x = 20.5
-print(type(x))
+first_name = "Omar"
+items_in_cart = 3
+average_score = 81.5
+print(first_name, items_in_cart, average_score)
 ```
 
 ```text
-<class 'float'>
+Omar 3 81.5
 ```
 
-## Setting a specific type
+Choose names that say what the value **means**. `total_price` is far clearer than `tp` or `x`. A good name is the cheapest documentation you can write.
 
-Use the type's name as a function to convert or create a value:
+Names in capital letters, such as `MAX_ATTEMPTS = 3`, are a convention for **constants**: values that should not change while the program runs. Python does not stop you changing them; the capitals are a message to other programmers.
+
+## Assigning several variables at once
+
+Python can assign several names in one line. The values are matched by position:
 
 ```python
-x = str(20)      # "20"
-y = int("7")     # 7
-z = float(3)     # 3.0
+x, y, z = 10, 20, 30
 print(x, y, z)
 ```
 
-You will meet each of these types in detail on the next pages.$sk$, 5, 4, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('923ceb20-951f-5f6d-9743-e376883b1084', '88baca7f-eeca-5124-8aa0-b5a0418213f1', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1f636640-0761-5da2-9fd3-fc84251261d5', '923ceb20-951f-5f6d-9743-e376883b1084', 1, 'What is the type of `[1, 2, 3]`?', 'single', '[{"id":"a","text":"tuple"},{"id":"b","text":"list"},{"id":"c","text":"set"},{"id":"d","text":"dict"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1f636640-0761-5da2-9fd3-fc84251261d5', '{b}', 'Square brackets create a list.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('43d4bdbc-0c52-5972-bbe2-9ac5cb4f8c42', '923ceb20-951f-5f6d-9743-e376883b1084', 2, 'Which function tells you the type of a value?', 'single', '[{"id":"a","text":"kind()"},{"id":"b","text":"type()"},{"id":"c","text":"typeof()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('43d4bdbc-0c52-5972-bbe2-9ac5cb4f8c42', '{b}', 'type(x) returns the type of x, for example <class ''int''>.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4f5949f4-1f24-53e6-b8f7-dce751513874', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-numbers', 'Python numbers and casting', 'int, float, arithmetic operators and converting between types.', $sk$Python has three number types: `int` (whole numbers), `float` (numbers with a decimal point) and `complex`.
+```text
+10 20 30
+```
+
+You can also give several names the same value:
 
 ```python
-a = 10      # int
-b = 2.5     # float
-c = -3      # int
-print(type(a), type(b))
+a = b = c = 0
+print(a, b, c)
+```
+
+```text
+0 0 0
+```
+
+A neat use of multiple assignment is **swapping** two values without a temporary variable:
+
+```python
+left = "first"
+right = "second"
+left, right = right, left
+print(left, right)
+```
+
+```text
+second first
+```
+
+## A variable must exist before you use it
+
+If you use a name that has not been assigned yet, Python stops with a `NameError`:
+
+```python-error
+print(total)
+total = 100
+# NameError: name 'total' is not defined
+```
+
+Remember that Python runs from top to bottom: assign first, then use. Spelling mistakes cause the same error, for example writing `totl` instead of `total`.
+
+## Deleting a variable
+
+`del` removes a name. You rarely need it, but it is good to recognise:
+
+```python-error
+temp = 30
+del temp
+print(temp)
+# NameError: name 'temp' is not defined
+```
+
+## A worked example
+
+Here variables make a small calculation easy to follow and easy to change:
+
+```python
+hours_per_lesson = 0.5
+lessons_per_week = 5
+weeks = 8
+
+total_hours = hours_per_lesson * lessons_per_week * weeks
+print(f"In {weeks} weeks you will study for {total_hours} hours.")
+```
+
+```text
+In 8 weeks you will study for 20.0 hours.
+```
+
+## Common mistakes
+
+- **Confusing `=` and `==`.** One equals sign assigns a value; two equals signs compare values (you will see them on the booleans page).
+- **Using a variable before assigning it**, or misspelling its name: both give `NameError`.
+- **Putting quotes around a variable name.** `print("name")` prints the word name; `print(name)` prints the value.
+- **Using names that hide built-in functions**, such as `list = [1, 2]` or `print = 5`. Afterwards the original function is no longer available in that program.
+
+## Summary
+
+- A variable is a name that refers to a value; create it with `name = value`.
+- The right side is worked out first, so `x = x + 1` increases `x` by one. Short forms: `+=`, `-=`, `*=`, `/=`.
+- Names use letters, digits and underscores, cannot start with a digit and are case-sensitive.
+- Use snake_case and meaningful names; use CAPITALS for constants.
+- `a, b = 1, 2` assigns several names at once and `a, b = b, a` swaps them.
+- Using a name before it is assigned gives a `NameError`.$sk$, 12, 5, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('993ed183-8132-57e3-8081-ff7771fb5f0b', 'e0c6e24d-323c-5b04-95b5-6ebe4f49e503', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('86afb8c5-069b-5d47-9ffa-c8ec11be3f03', '993ed183-8132-57e3-8081-ff7771fb5f0b', 1, 'What does `x = 5` do?', 'single', '[{"id":"a","text":"Checks whether x equals 5"},{"id":"b","text":"Stores the value 5 under the name x"},{"id":"c","text":"Prints 5"},{"id":"d","text":"Creates an error because x does not exist"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('86afb8c5-069b-5d47-9ffa-c8ec11be3f03', '{b}', 'A single = is assignment: it gives the name x the value 5.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('394c4c52-57b4-5264-a8e7-e58266b4e3bb', '993ed183-8132-57e3-8081-ff7771fb5f0b', 2, 'Which of these are valid variable names? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"total_cost"},{"id":"b","text":"2nd_place"},{"id":"c","text":"_hidden"},{"id":"d","text":"my-name"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('394c4c52-57b4-5264-a8e7-e58266b4e3bb', '{a,c}', 'Names may contain letters, digits and underscores but cannot start with a digit; a hyphen is not allowed.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('90429f03-67c7-513a-a996-3326e0439854', '993ed183-8132-57e3-8081-ff7771fb5f0b', 3, 'After `a = 3` and `a = a + 2`, what is `a`?', 'single', '[{"id":"a","text":"3"},{"id":"b","text":"5"},{"id":"c","text":"a + 2"},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('90429f03-67c7-513a-a996-3326e0439854', '{b}', 'The right side is worked out first (3 + 2), then the result is stored back in a.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c13e27f5-4148-541c-be32-75896924109f', '993ed183-8132-57e3-8081-ff7771fb5f0b', 4, 'What does `x, y = 1, 2` do?', 'single', '[{"id":"a","text":"Stores 1 in x and 2 in y"},{"id":"b","text":"Stores (1, 2) in both"},{"id":"c","text":"Is an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c13e27f5-4148-541c-be32-75896924109f', '{a}', 'Multiple assignment gives each name the value in the same position.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6cf3df74-681b-5abd-bfa7-f445809cc87d', '993ed183-8132-57e3-8081-ff7771fb5f0b', 5, 'Which naming style does Python use for normal variables?', 'single', '[{"id":"a","text":"camelCase"},{"id":"b","text":"snake_case"},{"id":"c","text":"PascalCase"},{"id":"d","text":"UPPERCASE"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6cf3df74-681b-5abd-bfa7-f445809cc87d', '{b}', 'PEP 8 recommends lower case words joined by underscores, like total_price.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('88baca7f-eeca-5124-8aa0-b5a0418213f1', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-data-types', 'Python data types', 'The kinds of values Python works with - numbers, text, booleans, None and collections - and how to check them.', $sk$Every value in Python has a **type**. The type decides what the value is and what you can do with it. You can add two numbers, but you cannot sensibly divide a name by a date. Knowing the main types helps you predict what your code will do, read error messages and choose the right tool for each job. This page gives you a map of the types you will use most; later pages look at each one in detail.
+
+## The built-in types at a glance
+
+| Kind | Type name | Example |
+|---|---|---|
+| Whole number | `int` | `42`, `-7`, `0` |
+| Decimal number | `float` | `3.14`, `-0.5`, `2.0` |
+| Text | `str` | `"hello"`, `'Python'` |
+| True or false | `bool` | `True`, `False` |
+| No value | `NoneType` | `None` |
+| Ordered, changeable collection | `list` | `[1, 2, 3]` |
+| Ordered, fixed collection | `tuple` | `(1, 2, 3)` |
+| Collection of unique items | `set` | `{1, 2, 3}` |
+| Key-value pairs | `dict` | `{"name": "Ali", "age": 30}` |
+
+## Checking a type with type()
+
+The `type()` function tells you the type of any value:
+
+```python
+print(type(42))
+print(type(3.14))
+print(type("hello"))
+print(type(True))
+print(type(None))
+```
+
+```text
+<class 'int'>
+<class 'float'>
+<class 'str'>
+<class 'bool'>
+<class 'NoneType'>
+```
+
+The word `class` simply means "type" here. You will learn what classes are near the end of this course.
+
+## Numbers: int and float
+
+Python has two everyday number types. An `int` is a whole number of any size. A `float` has a decimal point:
+
+```python
+students = 32          # int
+average_mark = 71.4    # float
+big = 2 ** 100         # ints can be huge
+print(students, average_mark)
+print(big)
+```
+
+```text
+32 71.4
+1267650600228229401496703205376
+```
+
+Dividing with `/` always gives a float, even when the result is whole:
+
+```python
+print(10 / 2)
+print(type(10 / 2))
+```
+
+```text
+5.0
+<class 'float'>
+```
+
+The numbers page explains the details, including why `0.1 + 0.2` is not exactly `0.3`.
+
+## Text: str
+
+A **string** (`str`) is text: letters, digits, spaces, symbols, even emoji. Put it in single or double quotes; both mean the same thing:
+
+```python
+city = "Karachi"
+greeting = 'Hello'
+code = "A-17"
+print(greeting, city, code)
+```
+
+```text
+Hello Karachi A-17
+```
+
+A string that **looks** like a number is still text. `"42"` and `42` are different values:
+
+```python
+print("42" + "8")
+print(42 + 8)
+```
+
+```text
+428
+50
+```
+
+With strings, `+` joins text together; with numbers it adds. This difference causes many beginner bugs, especially with data typed in by users, which always arrives as text.
+
+## True and False: bool
+
+A `bool` (short for Boolean) has only two values, `True` and `False`, written with capital letters. Comparisons produce booleans, and they drive every decision a program makes:
+
+```python
+is_member = True
+age = 17
+print(age >= 18)
+print(is_member)
+```
+
+```text
+False
+True
+```
+
+## Nothing: None
+
+`None` is a special value that means "no value here". It is used for things that are missing or not decided yet:
+
+```python
+middle_name = None
+print(middle_name)
+print(middle_name is None)
+```
+
+```text
+None
+True
+```
+
+To check for `None`, use `is None` rather than `== None`; it is clearer and always correct.
+
+## Collections
+
+Collections hold several values in one variable. Each gets its own pages later; here is a first look:
+
+```python
+scores = [70, 85, 92]                  # list: ordered, can change
+point = (3, 4)                         # tuple: ordered, fixed
+tags = {"python", "data", "python"}    # set: unique items only
+person = {"name": "Zara", "age": 29}   # dict: look up by key
+
+print(scores[0])
+print(point)
+print(len(tags))
+print(person["name"])
+```
+
+```text
+70
+(3, 4)
+2
+Zara
+```
+
+Notice that the set kept only one `"python"`: sets throw away duplicates.
+
+## Mutable and immutable
+
+Some types can be **changed** after they are created (**mutable**); others cannot (**immutable**).
+
+- Mutable: `list`, `dict`, `set`
+- Immutable: `int`, `float`, `str`, `bool`, `tuple`, `None`
+
+```python
+colors = ["red", "green"]
+colors.append("blue")   # the same list now has three items
+print(colors)
+
+word = "cat"
+upper = word.upper()    # creates a NEW string; word is unchanged
+print(word, upper)
+```
+
+```text
+['red', 'green', 'blue']
+cat CAT
+```
+
+This matters when several names refer to the same list: changing it through one name changes what every name sees. You will see this in action on the lists page.
+
+## Checking a type with isinstance()
+
+`type()` is useful for exploring, but in real code you usually ask "is this value a number?" with `isinstance()`:
+
+```python
+value = 3.5
+print(isinstance(value, float))
+print(isinstance(value, (int, float)))   # either type is fine
+print(isinstance("3.5", float))
+```
+
+```text
+True
+True
+False
+```
+
+`isinstance` accepts a tuple of types, which is handy when several types are acceptable.
+
+## Converting between types
+
+You can convert values with functions named after the types: `int()`, `float()`, `str()` and `bool()`. This is called **casting**, and it has its own page next. A quick preview:
+
+```python
+print(int("25") + 5)
+print(str(25) + "5")
+print(float("2.5") * 2)
+```
+
+```text
+30
+255
+5.0
+```
+
+## Common mistakes
+
+- **Treating text digits as numbers.** `"5" + 3` is an error, and `"5" + "3"` is `"53"`. Convert with `int()` or `float()` first.
+- **Writing `true`, `false` or `none`** in lower case. Python needs `True`, `False` and `None`.
+- **Assuming `5 / 1` is an int.** Division with `/` always returns a float.
+- **Comparing with `== None`.** Prefer `is None`.
+
+## Summary
+
+- Every value has a type; check it with `type()` or `isinstance()`.
+- Numbers are `int` (whole) or `float` (decimal); text is `str`; `bool` is `True` or `False`; `None` means no value.
+- Collections: `list`, `tuple`, `set` and `dict`.
+- Lists, dicts and sets are mutable; numbers, strings and tuples are immutable.
+- The same-looking value can be different types: `42` is not `"42"`.$sk$, 12, 6, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('923ceb20-951f-5f6d-9743-e376883b1084', '88baca7f-eeca-5124-8aa0-b5a0418213f1', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1f636640-0761-5da2-9fd3-fc84251261d5', '923ceb20-951f-5f6d-9743-e376883b1084', 1, 'What is the type of `3.0`?', 'single', '[{"id":"a","text":"int"},{"id":"b","text":"float"},{"id":"c","text":"str"},{"id":"d","text":"bool"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1f636640-0761-5da2-9fd3-fc84251261d5', '{b}', 'A number with a decimal point is a float, even if the decimals are zero.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('43d4bdbc-0c52-5972-bbe2-9ac5cb4f8c42', '923ceb20-951f-5f6d-9743-e376883b1084', 2, 'What is the type of `"42"`?', 'single', '[{"id":"a","text":"int"},{"id":"b","text":"float"},{"id":"c","text":"str"},{"id":"d","text":"bool"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('43d4bdbc-0c52-5972-bbe2-9ac5cb4f8c42', '{c}', 'The quotes make it text (a string), even though it looks like a number.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6290802c-0849-5eee-a410-b6a7b914342b', '923ceb20-951f-5f6d-9743-e376883b1084', 3, 'Which value means ''no value'' in Python?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"\"\""},{"id":"c","text":"None"},{"id":"d","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6290802c-0849-5eee-a410-b6a7b914342b', '{c}', 'None is a special value that means nothing is there.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5ed24f61-52da-5fb9-a313-f2cb2a01394f', '923ceb20-951f-5f6d-9743-e376883b1084', 4, 'Which types can be changed after they are created (mutable)? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"list"},{"id":"b","text":"tuple"},{"id":"c","text":"dict"},{"id":"d","text":"str"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5ed24f61-52da-5fb9-a313-f2cb2a01394f', '{a,c}', 'Lists and dictionaries can be changed in place; tuples and strings cannot.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a27049df-8d61-5ea3-bf8a-af6b386e42d8', '923ceb20-951f-5f6d-9743-e376883b1084', 5, 'What does `isinstance(5, int)` return?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"},{"id":"c","text":"int"},{"id":"d","text":"5"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a27049df-8d61-5ea3-bf8a-af6b386e42d8', '{a}', 'isinstance checks whether a value is of a given type; 5 is an int.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4f5949f4-1f24-53e6-b8f7-dce751513874', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-numbers', 'Python numbers', 'Work with int and float - arithmetic, integer division, remainders, powers, rounding and the surprises of decimal numbers.', $sk$Numbers are at the heart of most programs: prices, scores, measurements, counts and percentages. Python makes numbers easy, but there are a few rules worth knowing so your results are always what you expect. This page covers the two main number types, all the arithmetic operators, rounding, useful built-in functions, and the famous surprise of decimal numbers.
+
+## int and float
+
+Python has two everyday number types:
+
+- `int`: whole numbers such as `0`, `42` and `-15`. They can be as large as you like.
+- `float`: numbers with a decimal point, such as `3.14`, `0.5` and `-2.0`.
+
+```python
+lessons = 50
+price = 9.99
+temperature = -4
+print(type(lessons), type(price), type(temperature))
+```
+
+```text
+<class 'int'> <class 'float'> <class 'int'>
+```
+
+Python picks the type from how you write the number: a decimal point makes it a float. When you mix an int and a float in a calculation, the result is a float:
+
+```python
+print(3 + 2.0)
+print(10 * 0.5)
+```
+
+```text
+5.0
+5.0
 ```
 
 ## Arithmetic operators
 
-| Operator | Name           | Example   | Result |
-|----------|----------------|-----------|--------|
-| `+`      | Addition       | `7 + 2`   | `9`    |
-| `-`      | Subtraction    | `7 - 2`   | `5`    |
-| `*`      | Multiplication | `7 * 2`   | `14`   |
-| `/`      | Division       | `7 / 2`   | `3.5`  |
-| `//`     | Floor division | `7 // 2`  | `3`    |
-| `%`      | Remainder      | `7 % 2`   | `1`    |
-| `**`     | Power          | `7 ** 2`  | `49`   |
-
-Note that `/` **always** returns a float, even for `8 / 2` (which is `4.0`).
-
-## Casting
-
-**Casting** means converting a value to another type:
+| Operator | Meaning | Example | Result |
+|---|---|---|---|
+| `+` | add | `7 + 3` | `10` |
+| `-` | subtract | `7 - 3` | `4` |
+| `*` | multiply | `7 * 3` | `21` |
+| `/` | divide | `7 / 2` | `3.5` |
+| `//` | floor division | `7 // 2` | `3` |
+| `%` | remainder (modulo) | `7 % 2` | `1` |
+| `**` | power | `7 ** 2` | `49` |
 
 ```python
-x = int(2.8)     # 2   (cuts off the decimal part)
-y = float("3")   # 3.0
-z = str(3.5)     # "3.5"
-print(x, y, z)
+print(7 + 3, 7 - 3, 7 * 3)
+print(7 / 2)
+print(7 // 2)
+print(7 % 2)
+print(7 ** 2)
 ```
 
-Input from users always arrives as text, so you often cast it:
+```text
+10 4 21
+3.5
+3
+1
+49
+```
+
+## Division in detail
+
+`/` is **true division**: it always returns a float, even if the answer is whole. `//` is **floor division**: it divides and rounds **down** to the nearest whole number. `%` gives the **remainder** left over.
+
+Floor division and remainder are perfect partners. Here they turn a number of minutes into hours and minutes:
 
 ```python
-age_text = "21"
-age = int(age_text)
-print(age + 1)  # 22
+total_minutes = 137
+hours = total_minutes // 60
+minutes = total_minutes % 60
+print(f"{hours} h {minutes} min")
+```
+
+```text
+2 h 17 min
+```
+
+The remainder is also the standard way to check whether a number is even (remainder 0 when divided by 2) or a multiple of something:
+
+```python
+for n in [10, 15, 22, 7]:
+    print(n, "even" if n % 2 == 0 else "odd")
+```
+
+```text
+10 even
+15 odd
+22 even
+7 odd
+```
+
+With negative numbers, `//` still rounds **down** (towards minus infinity), which can surprise you: `-7 // 2` is `-4`, not `-3`.
+
+```python
+print(-7 // 2)
+print(-7 % 2)
+```
+
+```text
+-4
+1
+```
+
+## Order of operations
+
+Python follows the usual maths rules: powers first, then multiplication and division, then addition and subtraction. Brackets come first of all and make your intention clear:
+
+```python
+print(2 + 3 * 4)
+print((2 + 3) * 4)
+print(2 ** 3 * 2)
+print(100 - 10 / 2)
+```
+
+```text
+14
+20
+16
+95.0
+```
+
+When a calculation has more than two operations, add brackets even if they are not strictly needed. Readers will thank you.
+
+## Useful built-in functions
+
+```python
+print(abs(-12))              # distance from zero
+print(max(4, 9, 2))          # largest
+print(min(4, 9, 2))          # smallest
+print(sum([10, 20, 30]))     # total of a list
+print(pow(2, 10))            # same as 2 ** 10
+print(divmod(137, 60))       # (floor division, remainder) together
+```
+
+```text
+12
+9
+2
+60
+1024
+(2, 17)
 ```
 
 ## Rounding
 
+`round(number, digits)` rounds to a number of decimal places. Without `digits` it returns a whole number:
+
 ```python
-print(round(3.14159, 2))  # 3.14
-print(abs(-7))            # 7
-```$sk$, 7, 5, 'published', true) on conflict do nothing;
+print(round(3.14159, 2))
+print(round(3.7))
+print(round(1234.5678, -2))
+```
+
+```text
+3.14
+4
+1200.0
+```
+
+A negative number of digits rounds to tens, hundreds and so on.
+
+Python rounds exact halves to the nearest **even** number ("banker's rounding"), which avoids bias when you round many values:
+
+```python
+print(round(0.5), round(1.5), round(2.5), round(3.5))
+```
+
+```text
+0 2 2 4
+```
+
+## The surprise of decimal numbers
+
+Computers store floats in binary (base 2). Just as 1/3 cannot be written exactly in decimal (0.3333...), most decimal fractions such as 0.1 cannot be stored exactly in binary. The result is tiny rounding errors:
+
+```python
+print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+```
+
+```text
+0.30000000000000004
+False
+```
+
+This is not a Python bug; every language that uses standard floats does the same. Two practical rules:
+
+1. **Format** floats when you show them: `f"{value:.2f}"`.
+2. **Compare** floats with a tolerance, using `math.isclose`:
+
+```python
+import math
+
+print(math.isclose(0.1 + 0.2, 0.3))
+```
+
+```text
+True
+```
+
+For money, where every cent must be exact, professionals often store amounts as whole cents in an `int`, or use the `decimal` module:
+
+```python
+from decimal import Decimal
+
+print(Decimal("0.10") + Decimal("0.20"))
+```
+
+```text
+0.30
+```
+
+## Big numbers and scientific notation
+
+Ints never overflow in Python, so you can calculate very large values exactly. Floats can be written in scientific notation with `e`:
+
+```python
+print(2 ** 64)
+light_speed = 3e8        # 3 x 10 to the power 8
+electron = 9.1e-31
+print(light_speed)
+print(electron)
+```
+
+```text
+18446744073709551616
+300000000.0
+9.1e-31
+```
+
+## Converting between int and float
+
+`int()` turns a float into an int by **cutting off** the decimal part (towards zero); it does not round. `float()` turns an int into a float:
+
+```python
+print(int(7.9))
+print(int(-7.9))
+print(float(7))
+```
+
+```text
+7
+-7
+7.0
+```
+
+## A worked example
+
+Splitting a restaurant bill between friends, with a tip, rounded to two decimal places:
+
+```python
+bill = 86.40
+tip_percent = 10
+people = 3
+
+total = bill * (1 + tip_percent / 100)
+each = total / people
+print(f"Total with tip: {total:.2f}")
+print(f"Each person pays: {each:.2f}")
+```
+
+```text
+Total with tip: 95.04
+Each person pays: 31.68
+```
+
+## Common mistakes
+
+- **Expecting `/` to give an int.** Use `//` when you want a whole-number result.
+- **Using `^` for powers.** In Python `^` is a bitwise operator; powers use `**`.
+- **Comparing floats with `==`.** Use `math.isclose()` or compare rounded values.
+- **Thinking `int()` rounds.** `int(2.9)` is `2`; use `round()` to round.
+
+## Summary
+
+- `int` is for whole numbers, `float` for decimals; mixing them gives a float.
+- Operators: `+ - * / // % **`. `/` always returns a float; `//` rounds down; `%` is the remainder.
+- Brackets control the order of operations.
+- `abs`, `max`, `min`, `sum`, `pow`, `divmod` and `round` are built in.
+- Floats have tiny rounding errors: format them for display and compare with `math.isclose`.$sk$, 12, 7, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', '4f5949f4-1f24-53e6-b8f7-dce751513874', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0b002268-225e-5893-ba93-66161b46f4a3', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 1, 'What is `7 // 2`?', 'single', '[{"id":"a","text":"3.5"},{"id":"b","text":"3"},{"id":"c","text":"4"},{"id":"d","text":"1"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0b002268-225e-5893-ba93-66161b46f4a3', '{b}', '// is floor division: it divides and rounds down to a whole number.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2c932406-be3d-5ea5-aca4-30c5f563dc6b', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 2, 'What is `7 % 2`?', 'single', '[{"id":"a","text":"1"},{"id":"b","text":"3"},{"id":"c","text":"3.5"},{"id":"d","text":"0"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2c932406-be3d-5ea5-aca4-30c5f563dc6b', '{a}', '% gives the remainder after division. 7 = 2 × 3 + 1.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a76c00a5-f601-5b70-a204-9c981c0f32da', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 3, 'What does `int("42") + 1` give?', 'single', '[{"id":"a","text":"\"421\""},{"id":"b","text":"43"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a76c00a5-f601-5b70-a204-9c981c0f32da', '{b}', 'int() turns the string "42" into the number 42.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0b002268-225e-5893-ba93-66161b46f4a3', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 1, 'What is `17 // 5`?', 'single', '[{"id":"a","text":"3.4"},{"id":"b","text":"3"},{"id":"c","text":"2"},{"id":"d","text":"4"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0b002268-225e-5893-ba93-66161b46f4a3', '{b}', '// is floor division: it divides and drops the fractional part, giving 3.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2c932406-be3d-5ea5-aca4-30c5f563dc6b', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 2, 'What is `17 % 5`?', 'single', '[{"id":"a","text":"3"},{"id":"b","text":"2"},{"id":"c","text":"0.4"},{"id":"d","text":"12"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2c932406-be3d-5ea5-aca4-30c5f563dc6b', '{b}', '% gives the remainder: 17 = 3 x 5 + 2.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a76c00a5-f601-5b70-a204-9c981c0f32da', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 3, 'What is `2 ** 3`?', 'single', '[{"id":"a","text":"6"},{"id":"b","text":"8"},{"id":"c","text":"9"},{"id":"d","text":"23"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a76c00a5-f601-5b70-a204-9c981c0f32da', '{b}', '** raises to a power: 2 x 2 x 2 = 8.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('309ccaab-2636-5ed0-8a6c-87650b96d1af', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 4, 'Why does `0.1 + 0.2 == 0.3` give False?', 'single', '[{"id":"a","text":"Python has a bug"},{"id":"b","text":"Floats are stored in binary and cannot hold 0.1 exactly"},{"id":"c","text":"You must use int"},{"id":"d","text":"== cannot compare floats"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('309ccaab-2636-5ed0-8a6c-87650b96d1af', '{b}', 'Most decimal fractions cannot be stored exactly in binary, so tiny rounding errors appear.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('abcc6ffb-d006-5bbb-9130-39f64965aa8c', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 5, 'What does `round(2.675, 2)` show, and why might it surprise you?', 'single', '[{"id":"a","text":"2.68, as expected"},{"id":"b","text":"2.67, because 2.675 is stored as slightly less than 2.675"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('abcc6ffb-d006-5bbb-9130-39f64965aa8c', '{b}', 'The float closest to 2.675 is a tiny bit smaller, so it rounds down to 2.67.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('1a243b27-0ce7-51f6-8962-338b9a8edc80', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-casting', 'Python type conversion (casting)', 'Convert values between int, float, str and bool safely, and handle text that is not a valid number.', $sk$Data does not always arrive in the type you need. A number typed into a form arrives as text. A value read from a file is text. A price may need to be shown inside a sentence. **Type conversion**, often called **casting**, turns a value of one type into another. Python gives you simple functions for this, named after the types: `int()`, `float()`, `str()` and `bool()`. This page shows how each one behaves and how to deal with values that cannot be converted.
+
+## Why conversion matters
+
+Python will not guess what you mean when types do not match. Adding a number to text is an error:
+
+```python-error
+age = "30"
+print(age + 1)
+# TypeError: can only concatenate str (not "int") to str
+```
+
+Convert first and everything works:
+
+```python
+age = "30"
+print(int(age) + 1)
+```
+
+```text
+31
+```
+
+## int(): to whole numbers
+
+`int()` converts text that contains a whole number, or a float, into an `int`:
+
+```python
+print(int("42"))
+print(int("  7  "))    # spaces around are fine
+print(int("-15"))
+print(int(9.99))       # cuts off the decimals
+```
+
+```text
+42
+7
+-15
+9
+```
+
+Remember that `int()` on a float **truncates** (drops the decimal part); it does not round. Use `round()` first if you want rounding:
+
+```python
+print(int(2.7), round(2.7))
+```
+
+```text
+2 3
+```
+
+`int()` refuses text with a decimal point or other characters:
+
+```python-error
+int("12.5")
+# ValueError: invalid literal for int() with base 10: '12.5'
+```
+
+To turn `"12.5"` into an int, go through `float()` first: `int(float("12.5"))` gives `12`.
+
+## float(): to decimal numbers
+
+`float()` converts ints and numeric text into floats:
+
+```python
+print(float("3.75"))
+print(float("10"))
+print(float(4))
+print(float("1e3"))
+```
+
+```text
+3.75
+10.0
+4.0
+1000.0
+```
+
+## str(): to text
+
+`str()` turns almost anything into text. You need it when joining values with `+`:
+
+```python
+score = 87
+message = "Your score is " + str(score) + " points."
+print(message)
+print(str(3.5) + "%")
+print(str(True))
+```
+
+```text
+Your score is 87 points.
+3.5%
+True
+```
+
+In practice, f-strings are usually simpler, because they convert values for you:
+
+```python
+score = 87
+print(f"Your score is {score} points.")
+```
+
+```text
+Your score is 87 points.
+```
+
+## bool(): truthy and falsy values
+
+`bool()` converts any value to `True` or `False`. The rule is easy to remember: **empty or zero is False; everything else is True**.
+
+```python
+print(bool(0), bool(0.0), bool(""), bool([]), bool(None))
+print(bool(5), bool(-1), bool("hi"), bool([0]), bool(" "))
+```
+
+```text
+False False False False False
+True True True True True
+```
+
+Values that count as `False` are called **falsy**; everything else is **truthy**. Python uses this in `if` statements, so you can write `if name:` to mean "if name is not empty":
+
+```python
+name = ""
+if name:
+    print("Hello,", name)
+else:
+    print("Please enter your name.")
+```
+
+```text
+Please enter your name.
+```
+
+A classic trap: the text `"False"` is a non-empty string, so it is truthy.
+
+```python
+print(bool("False"))
+print(bool("0"))
+```
+
+```text
+True
+True
+```
+
+To read yes/no answers from text, compare the text instead: `answer.lower() in ("yes", "y", "true")`.
+
+## Implicit conversion
+
+Sometimes Python converts for you, but only when nothing can be lost or confused. The main case is numbers: an int in a calculation with a float becomes a float, and booleans act as 1 and 0:
+
+```python
+print(5 + 2.5)
+print(True + True)
+print(sum([True, False, True, True]))
+```
+
+```text
+7.5
+2
+3
+```
+
+The last line is a neat trick: summing booleans counts how many are `True`.
+
+## Converting collections
+
+The collection types can be converted too. `list()` turns any collection, including a string, into a list. `set()` removes duplicates. `tuple()` makes a fixed version:
+
+```python
+print(list("abc"))
+print(list((1, 2, 3)))
+print(set([3, 1, 3, 2, 1]))
+print(tuple([1, 2]))
+```
+
+```text
+['a', 'b', 'c']
+[1, 2, 3]
+{1, 2, 3}
+(1, 2)
+```
+
+To convert a **list of strings** into numbers, apply `int()` to each item. A list comprehension (covered later) does this in one line:
+
+```python
+raw = ["10", "25", "7"]
+numbers = [int(x) for x in raw]
+print(numbers, sum(numbers))
+```
+
+```text
+[10, 25, 7] 42
+```
+
+## Handling text that is not a number
+
+Real data is messy. If a value might not be a valid number, catch the error with `try`/`except` (explained fully on the exceptions page):
+
+```python
+def to_number(text):
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+for value in ["3.5", "12", "abc", ""]:
+    print(repr(value), "->", to_number(value))
+```
+
+```text
+'3.5' -> 3.5
+'12' -> 12.0
+'abc' -> None
+'' -> None
+```
+
+`repr()` shows a value the way you would type it in code, with quotes around strings, which is useful when printing values that might be empty.
+
+For whole numbers only, the string method `isdigit()` is a quick check:
+
+```python
+print("2026".isdigit(), "20.5".isdigit(), "-3".isdigit())
+```
+
+```text
+True False False
+```
+
+Note that it returns `False` for decimals and negative numbers, so `try`/`except` is the more reliable approach.
+
+## A worked example
+
+Totalling prices that were read from a spreadsheet as text:
+
+```python
+prices = ["4.50", "12", "3.25", "0.99"]
+total = 0.0
+for p in prices:
+    total += float(p)
+print(f"Items: {len(prices)}, total: {total:.2f}")
+```
+
+```text
+Items: 4, total: 20.74
+```
+
+## Common mistakes
+
+- **Forgetting to convert input.** Anything typed by a user or read from a file is text until you convert it.
+- **Calling `int()` on decimal text.** Use `float()` (and then `int()` if you need a whole number).
+- **Using `bool("False")`** to read yes/no answers. It is always `True`; compare the text instead.
+- **Assuming `int()` rounds.** It truncates: `int(2.9)` is `2`.
+
+## Summary
+
+- `int()`, `float()`, `str()` and `bool()` convert between the basic types.
+- `int()` truncates floats and cannot read decimal text; `float()` reads decimal text.
+- Empty values, zero and `None` are falsy; everything else is truthy.
+- F-strings convert values to text automatically.
+- Wrap risky conversions in `try`/`except ValueError` when the data might be invalid.$sk$, 10, 8, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('77a4dcb1-519d-5c2e-8cc2-3711fea2d508', '1a243b27-0ce7-51f6-8962-338b9a8edc80', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6f3adf63-27cc-5e15-a65e-11af43ed3210', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 1, 'What is `int("12") + 3`?', 'single', '[{"id":"a","text":"\"123\""},{"id":"b","text":"15"},{"id":"c","text":"An error"},{"id":"d","text":"12.3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6f3adf63-27cc-5e15-a65e-11af43ed3210', '{b}', 'int("12") turns the text into the number 12, and 12 + 3 = 15.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1bc51547-c729-52fe-9fc7-0c1fd6b39096', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 2, 'What happens with `int("12.5")`?', 'single', '[{"id":"a","text":"12"},{"id":"b","text":"13"},{"id":"c","text":"12.5"},{"id":"d","text":"ValueError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1bc51547-c729-52fe-9fc7-0c1fd6b39096', '{d}', 'int() cannot read a decimal point in text. Use int(float("12.5")) or float("12.5").') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f063701c-ff07-57f8-b7ff-565b6d281751', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 3, 'What is `bool("False")`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f063701c-ff07-57f8-b7ff-565b6d281751', '{a}', 'Any non-empty string is truthy, even the text "False".') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f764f850-c4bd-5533-a7e2-f7dd4b338d52', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 4, 'Which values are falsy? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"0"},{"id":"b","text":"\"\""},{"id":"c","text":"[]"},{"id":"d","text":"\"0\""},{"id":"e","text":"None"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f764f850-c4bd-5533-a7e2-f7dd4b338d52', '{a,b,c,e}', 'Zero, empty collections, empty strings and None are falsy. "0" is a non-empty string, so it is truthy.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('77b31d54-a3ce-5729-8981-5efb29faeaaf', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 5, 'How do you join the text "Age: " with the number 30?', 'single', '[{"id":"a","text":"\"Age: \" + 30"},{"id":"b","text":"\"Age: \" + str(30)"},{"id":"c","text":"\"Age: \" - 30"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('77b31d54-a3ce-5729-8981-5efb29faeaaf', '{b}', '+ only joins text with text, so convert the number with str() first (or use an f-string).') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('1c965ed3-573c-5498-88ee-1e022faaf298', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-strings', 'Python strings', 'Create, slice, format and change text.', $sk$A **string** is text inside single or double quotes. Both work the same way.
 
 ```python
@@ -316,7 +1883,7 @@ Ada Lovelace
 Ada Lovelace was born in 1815.
 ```
 
-f-strings (with an `f` before the quote) are the clearest way to put values into text.$sk$, 8, 6, 'published', true) on conflict do nothing;
+f-strings (with an `f` before the quote) are the clearest way to put values into text.$sk$, 8, 9, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('351c2cee-b944-51c3-867f-315288ac1450', '1c965ed3-573c-5498-88ee-1e022faaf298', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '351c2cee-b944-51c3-867f-315288ac1450', 1, 'With `s = "Python"`, what is `s[0]`?', 'single', '[{"id":"a","text":"\"P\""},{"id":"b","text":"\"y\""},{"id":"c","text":"\"n\""},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '{a}', 'Indexes start at 0, so s[0] is the first character.') on conflict do nothing;
@@ -367,7 +1934,7 @@ print(bool([0]))   # True: the list is not empty
 ```python
 print("a" in "data")      # True
 print(3 in [1, 2, 3])     # True
-```$sk$, 6, 7, 'published', true) on conflict do nothing;
+```$sk$, 6, 10, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 'c46ab156-0cd9-5e5e-9f4a-7267139c53af', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 1, 'What is `10 > 3 and 2 > 5`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '{b}', 'and is True only when both sides are True. 2 > 5 is False.') on conflict do nothing;
@@ -428,7 +1995,7 @@ nums = [1, 2, 3, 4]
 squares = [n * n for n in nums]
 evens = [n for n in nums if n % 2 == 0]
 print(squares, evens)  # [1, 4, 9, 16] [2, 4]
-```$sk$, 8, 8, 'published', true) on conflict do nothing;
+```$sk$, 8, 11, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('6d80d3f2-6e2e-503a-ac39-50b43f7607c5', '753297cd-efa7-5ef0-b007-0f576d20ec57', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 1, 'After `nums = [3, 1, 2]` and `nums.append(5)`, what is `nums`?', 'single', '[{"id":"a","text":"[5, 3, 1, 2]"},{"id":"b","text":"[3, 1, 2, 5]"},{"id":"c","text":"[1, 2, 3, 5]"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '{b}', 'append() adds one item to the end of the list.') on conflict do nothing;
@@ -481,7 +2048,7 @@ b = {3, 4}
 print(a | b)   # union: {1, 2, 3, 4}
 print(a & b)   # intersection: {3}
 print(a - b)   # difference: {1, 2}
-```$sk$, 6, 9, 'published', true) on conflict do nothing;
+```$sk$, 6, 12, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('cb9014a3-3b34-53fe-8d6e-29bab1024aa8', '74f869f1-6e7f-5896-a40a-9cada488a897', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 1, 'What is `len({1, 2, 2, 3})`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"3"},{"id":"c","text":"2"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', '{b}', 'A set keeps only unique values, so the duplicate 2 is stored once.') on conflict do nothing;
@@ -544,7 +2111,7 @@ counts = {}
 for w in words:
     counts[w] = counts.get(w, 0) + 1
 print(counts)  # {'a': 3, 'b': 1, 'c': 1}
-```$sk$, 7, 10, 'published', true) on conflict do nothing;
+```$sk$, 7, 13, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('db3b4208-fa4a-52e4-8a10-723a37536700', 'ba9f8503-3275-58ee-bddb-f95188ab3f3e', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', 'db3b4208-fa4a-52e4-8a10-723a37536700', 1, 'With `p = {"name": "Ali", "age": 30}`, what is `p["age"]`?', 'single', '[{"id":"a","text":"\"age\""},{"id":"b","text":"30"},{"id":"c","text":"\"Ali\""}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', '{b}', 'You read a value by putting its key in square brackets.') on conflict do nothing;
@@ -612,7 +2179,7 @@ An `if` block cannot be empty. Use `pass` as a placeholder while you write the r
 ```python
 if n > 100:
     pass
-```$sk$, 6, 11, 'published', true) on conflict do nothing;
+```$sk$, 6, 14, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c8e0447f-7f3a-58a7-a303-591cacbc8a7b', '31397b06-246a-54aa-b8c5-24484e360d16', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0b96389-d978-5007-b7ce-e912844ed147', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 1, 'With `marks = 65`, what does this print? `if marks >= 80: print("A")` / `elif marks >= 60: print("B")` / `else: print("C")`', 'single', '[{"id":"a","text":"A"},{"id":"b","text":"B"},{"id":"c","text":"C"},{"id":"d","text":"B and C"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0b96389-d978-5007-b7ce-e912844ed147', '{b}', 'Python runs only the first block whose condition is True: 65 >= 60.') on conflict do nothing;
@@ -687,7 +2254,7 @@ total = 0
 for price in [120, 80, 300]:
     total += price
 print(total)  # 500
-```$sk$, 8, 12, 'published', true) on conflict do nothing;
+```$sk$, 8, 15, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c342b4ee-1022-5682-a962-1015174c0eac', 'c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', 'c342b4ee-1022-5682-a962-1015174c0eac', 1, 'What does `list(range(3))` give?', 'single', '[{"id":"a","text":"[1, 2, 3]"},{"id":"b","text":"[0, 1, 2]"},{"id":"c","text":"[0, 1, 2, 3]"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', '{b}', 'range(3) counts from 0 up to, but not including, 3.') on conflict do nothing;
@@ -771,7 +2338,7 @@ def average(numbers):
     ...
 ```
 
-You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 13, 'published', true) on conflict do nothing;
+You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 16, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 'ff741f5b-7a78-527c-b85d-213470ef38c7', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 1, 'Which keyword defines a function?', 'single', '[{"id":"a","text":"function"},{"id":"b","text":"def"},{"id":"c","text":"fn"},{"id":"d","text":"define"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', '{b}', 'Functions are defined with def name(parameters):') on conflict do nothing;

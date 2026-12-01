@@ -6,6 +6,7 @@ import { TryIt } from "@/components/content/try-it";
 
 const LABELS: Record<string, string> = {
   python: "Python",
+  "python-error": "Python",
   cpp: "C++",
   bash: "Terminal",
   text: "Output",
@@ -24,7 +25,7 @@ export function CodeBlock({
   const ref = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);
   const [tryCode, setTryCode] = useState<string | null>(null);
-  const canTry = tryIt && language === "python";
+  const canTry = tryIt && (language === "python" || language === "python-error");
   const label = (language && LABELS[language]) ?? (language ? language : "Code");
   const isOutput = language === "text";
 
