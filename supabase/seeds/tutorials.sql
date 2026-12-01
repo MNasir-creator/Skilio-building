@@ -6609,19 +6609,35 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('53a55775-1db3-5b87-832f-1b939c034ca7', '{b}', 'break only exits the loop that directly contains it.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e796ecfc-6177-5dce-8859-2fc01f3b06d8', '0bc6d5b8-462d-527c-996d-d83a163f278f', 5, 'When does the `else` block of a for loop run?', 'single', '[{"id":"a","text":"When the loop is empty only"},{"id":"b","text":"When the loop finished without break"},{"id":"c","text":"Always"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e796ecfc-6177-5dce-8859-2fc01f3b06d8', '{b}', 'for ... else runs the else block only if no break happened.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ff741f5b-7a78-527c-b85d-213470ef38c7', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-functions', 'Python functions', 'Define reusable code with parameters, defaults and return values.', $sk$A **function** is a named block of code you can run many times. Define it with `def`:
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ff741f5b-7a78-527c-b85d-213470ef38c7', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-functions', 'Python functions', 'Package code under a name - define functions, pass in values, return results, add defaults and document them.', $sk$A **function** is a named block of code that does one job. You have been **calling** functions since the first page: `print()`, `len()` and `sum()` are all functions that someone else wrote. Now you will write your own. Functions are the main tool for organising programs: they let you write a piece of logic once and use it many times, give that logic a clear name, and test it on its own. Nearly every professional Python file is a collection of functions (and classes, which are built from functions).
+
+## Defining and calling a function
+
+Use `def`, a name, brackets and a colon. The indented block is the function's **body**:
 
 ```python
-def greet():
+def say_hello():
     print("Hello!")
+    print("Welcome to the course.")
 
-greet()
-greet()
+say_hello()
+say_hello()
 ```
+
+```text
+Hello!
+Welcome to the course.
+Hello!
+Welcome to the course.
+```
+
+Defining a function does not run it. The body runs only when you **call** the function by writing its name followed by brackets. You can call it as many times as you like.
+
+Function names follow the same rules as variable names; by convention they are lower-case with underscores and usually start with a verb: `calculate_total`, `send_email`, `is_valid`.
 
 ## Parameters and arguments
 
-Values you pass into a function are called **arguments**; the names that receive them are **parameters**.
+A function becomes useful when you can give it information. Names listed in the brackets are **parameters**; the values you pass when calling are **arguments**:
 
 ```python
 def greet(name):
@@ -6631,63 +6647,230 @@ greet("Hina")
 greet("Bilal")
 ```
 
+```text
+Hello, Hina!
+Hello, Bilal!
+```
+
+A function can take several parameters. Arguments are matched to parameters by **position**:
+
+```python
+def describe(name, course, level):
+    print(f"{name} is studying {course} at level {level}.")
+
+describe("Sara", "Python", 3)
+```
+
+```text
+Sara is studying Python at level 3.
+```
+
 ## Returning a value
 
-`return` sends a result back to the caller:
+Printing shows a value to a person; **returning** gives a value back to the code that called the function, so it can be stored or used in further calculations:
 
 ```python
 def area(width, height):
     return width * height
 
 room = area(4, 5)
-print(room)  # 20
+print(room)
+print(area(2, 3) + area(1, 1))
 ```
 
-A function without `return` returns `None`.
+```text
+20
+7
+```
+
+`return` ends the function immediately; any lines after it in the same block never run.
+
+### Printing versus returning
+
+This difference confuses many beginners. Compare:
+
+```python
+def add_print(a, b):
+    print(a + b)
+
+def add_return(a, b):
+    return a + b
+
+x = add_print(2, 3)
+y = add_return(2, 3)
+print("x is", x)
+print("y is", y)
+```
+
+```text
+5
+x is None
+y is 5
+```
+
+`add_print` showed the answer but gave nothing back, so `x` is `None`. As a rule, functions that calculate something should **return** it, and let the caller decide whether to print it.
+
+### Returning several values
+
+Return several values separated by commas; Python packs them into a tuple, which the caller can unpack:
+
+```python
+def stats(numbers):
+    return min(numbers), max(numbers), sum(numbers) / len(numbers)
+
+low, high, mean = stats([12, 7, 30, 21])
+print(low, high, mean)
+```
+
+```text
+7 30 17.5
+```
+
+### Early return
+
+A `return` inside an `if` lets a function stop as soon as it knows the answer. This keeps the rest of the code un-nested:
+
+```python
+def grade(score):
+    if score < 0 or score > 100:
+        return "invalid"
+    if score >= 80:
+        return "A"
+    if score >= 60:
+        return "B"
+    return "C"
+
+print(grade(85), grade(61), grade(40), grade(120))
+```
+
+```text
+A B C invalid
+```
 
 ## Default values
 
-```python
-def greet(name="friend"):
-    return f"Hi {name}"
+Give a parameter a default value with `=`. The argument then becomes optional:
 
-print(greet())        # Hi friend
-print(greet("Sana"))  # Hi Sana
+```python
+def price_with_tax(price, rate=0.17):
+    return round(price * (1 + rate), 2)
+
+print(price_with_tax(100))
+print(price_with_tax(100, 0.05))
 ```
+
+```text
+117.0
+105.0
+```
+
+Parameters with defaults must come **after** those without.
 
 ## Keyword arguments
 
-You can name arguments when you call a function, in any order:
+When calling, you can name the arguments. Order then does not matter, and calls with several values become much easier to read:
 
 ```python
-def describe(name, role):
-    return f"{name} is a {role}"
+def make_account(username, role="learner", active=True):
+    return f"{username} ({role}, {'active' if active else 'inactive'})"
 
-print(describe(role="mentor", name="Zara"))
+print(make_account("hina"))
+print(make_account("omar", role="mentor"))
+print(make_account(active=False, username="lina"))
 ```
 
-## A useful example
+```text
+hina (learner, active)
+omar (mentor, active)
+lina (learner, inactive)
+```
+
+The next page covers arguments in depth, including functions that accept any number of values.
+
+## Docstrings
+
+A **docstring** is a string on the first line of a function that explains what it does. Editors show it when you hover over the function, and `help()` prints it:
 
 ```python
 def average(numbers):
+    """Return the mean of a list of numbers, or 0 for an empty list."""
     if not numbers:
         return 0
     return sum(numbers) / len(numbers)
 
-print(average([70, 80, 90]))  # 80.0
+print(average([70, 80, 90]))
+print(average([]))
+print(average.__doc__)
 ```
 
-## Docstrings
+```text
+80.0
+0
+Return the mean of a list of numbers, or 0 for an empty list.
+```
 
-Describe what a function does in a string on its first line:
+A good docstring says what goes in, what comes out and anything surprising (here: what happens with an empty list).
+
+## Why functions matter
+
+Compare a script that repeats the same calculation with one that uses a function:
 
 ```python
-def average(numbers):
-    """Return the mean of a list of numbers (0 for an empty list)."""
-    ...
+def monthly_payment(amount, months, yearly_rate):
+    """Fixed monthly payment for a loan."""
+    r = yearly_rate / 12
+    if r == 0:
+        return amount / months
+    return amount * r / (1 - (1 + r) ** -months)
+
+for months in (12, 24, 36):
+    print(months, "months:", round(monthly_payment(500000, months, 0.12), 2))
 ```
 
-You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 27, 'published', true) on conflict do nothing;
+```text
+12 months: 44424.39
+24 months: 23536.74
+36 months: 16607.15
+```
+
+The formula is written once, has a clear name, and is used three times. If it needs fixing, there is one place to fix it. This is the "don't repeat yourself" (DRY) principle.
+
+## Functions calling functions
+
+Functions can use other functions. Building small functions and combining them is how large programs stay understandable:
+
+```python
+def clean(name):
+    return name.strip().title()
+
+def initials(name):
+    return "".join(part[0] for part in clean(name).split())
+
+print(initials("  amina khan "))
+print(initials("bilal ahmed qureshi"))
+```
+
+```text
+AK
+BAQ
+```
+
+## Common mistakes
+
+- **Forgetting the brackets when calling.** `say_hello` without `()` refers to the function but does not run it.
+- **Printing instead of returning**, then trying to use the result (which is `None`).
+- **Calling a function before defining it** in a script. Define functions near the top.
+- **Wrong number of arguments.** Python raises `TypeError: missing 1 required positional argument`.
+- **Using a mutable default**, such as `def add(item, items=[])`. The same list is shared between calls; use `None` and create the list inside the function (explained on the next page).
+
+## Summary
+
+- Define a function with `def name(parameters):` and an indented body; call it with `name(arguments)`.
+- `return` sends a value back and ends the function; without it, the function returns `None`.
+- Return several values as a tuple and unpack them.
+- Default values make parameters optional; keyword arguments make calls clear.
+- Docstrings document what a function does.
+- Small, well-named functions make code reusable, testable and easy to read.$sk$, 13, 27, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 'ff741f5b-7a78-527c-b85d-213470ef38c7', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 1, 'Which keyword defines a function?', 'single', '[{"id":"a","text":"function"},{"id":"b","text":"def"},{"id":"c","text":"fn"},{"id":"d","text":"define"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', '{b}', 'Functions are defined with def name(parameters):') on conflict do nothing;
@@ -6695,6 +6878,908 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a4e51ffc-61ba-5146-8062-5f194f2b7d68', '{c}', 'Without return, a function returns None.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7533c348-6fe7-54c3-b86f-8e6b7b2eb94b', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 3, 'With `def greet(name="friend"): return "Hi " + name`, what is `greet()`?', 'single', '[{"id":"a","text":"\"Hi \""},{"id":"b","text":"\"Hi friend\""},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7533c348-6fe7-54c3-b86f-8e6b7b2eb94b', '{b}', 'name has a default value, so greet() uses "friend".') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a882ebb-81cd-5398-961e-b02451aed895', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 4, 'What is the difference between a parameter and an argument?', 'single', '[{"id":"a","text":"There is none"},{"id":"b","text":"A parameter is the name in the definition; an argument is the value passed in a call"},{"id":"c","text":"Arguments are only for numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a882ebb-81cd-5398-961e-b02451aed895', '{b}', 'In def area(w, h), w and h are parameters; in area(3, 4), 3 and 4 are arguments.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('857098d6-06c8-5be9-be6b-ecd2a21ef9e6', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 5, 'What happens to the code after a `return` statement in the same block?', 'single', '[{"id":"a","text":"It runs after returning"},{"id":"b","text":"It never runs: return ends the function"},{"id":"c","text":"It runs first"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('857098d6-06c8-5be9-be6b-ecd2a21ef9e6', '{b}', 'return immediately ends the function and sends the value back.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('459373ce-3066-5170-a019-d5bf35206b00', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-function-arguments', 'Python function arguments in depth', 'Positional and keyword arguments, *args and **kwargs, keyword-only parameters, unpacking calls and the mutable default trap.', $sk$The previous page showed simple parameters, defaults and keyword arguments. Python's argument system goes further. A function can accept **any number** of values, insist that some arguments are **named**, and you can **unpack** a list or dictionary straight into a call. These features power many libraries you will use, from `print()` itself to Pandas, so understanding them helps you read documentation as well as write flexible functions of your own.
+
+## Positional and keyword arguments: a recap
+
+Arguments can be passed by **position** or by **name** (keyword). Positional ones must come first:
+
+```python
+def book_lesson(student, day, time="10:00"):
+    return f"{student} on {day} at {time}"
+
+print(book_lesson("Hina", "Monday"))
+print(book_lesson("Hina", "Monday", "14:30"))
+print(book_lesson("Hina", time="09:00", day="Friday"))
+```
+
+```text
+Hina on Monday at 10:00
+Hina on Monday at 14:30
+Hina on Friday at 09:00
+```
+
+A positional argument after a keyword argument is a syntax error: `book_lesson(student="Hina", "Monday")`.
+
+## *args: any number of positional arguments
+
+Put `*` before a parameter name to collect **all remaining positional arguments** into a tuple. By convention it is called `args`, but any name works:
+
+```python
+def total(*prices):
+    print("Received:", prices)
+    return sum(prices)
+
+print(total(5, 10))
+print(total(1, 2, 3, 4))
+print(total())
+```
+
+```text
+Received: (5, 10)
+15
+Received: (1, 2, 3, 4)
+10
+Received: ()
+0
+```
+
+You can combine normal parameters with `*args`; the normal ones are filled first:
+
+```python
+def announce(title, *names):
+    print(title + ":", ", ".join(names))
+
+announce("Winners", "Amina", "Chen")
+announce("Late", "Omar")
+```
+
+```text
+Winners: Amina, Chen
+Late: Omar
+```
+
+This is how `print()` accepts any number of values.
+
+## **kwargs: any number of keyword arguments
+
+`**` collects **extra keyword arguments** into a dictionary:
+
+```python
+def create_profile(username, **details):
+    profile = {"username": username}
+    profile.update(details)
+    return profile
+
+print(create_profile("hina", city="Quetta", level=4))
+print(create_profile("omar"))
+```
+
+```text
+{'username': 'hina', 'city': 'Quetta', 'level': 4}
+{'username': 'omar'}
+```
+
+`**kwargs` is common in functions that pass options through to another function, such as plotting libraries that accept dozens of optional style settings.
+
+## The full order of parameters
+
+When you combine everything, parameters must appear in this order:
+
+1. normal parameters,
+2. `*args`,
+3. keyword-only parameters (with or without defaults),
+4. `**kwargs`.
+
+```python
+def report(title, *values, sep=", ", **options):
+    line = title + ": " + sep.join(str(v) for v in values)
+    if options.get("upper"):
+        line = line.upper()
+    return line
+
+print(report("Scores", 81, 92, 77))
+print(report("Scores", 81, 92, sep=" | ", upper=True))
+```
+
+```text
+Scores: 81, 92, 77
+SCORES: 81 | 92
+```
+
+## Keyword-only parameters
+
+Any parameter after `*args`, or after a bare `*`, **must** be passed by name. This prevents mix-ups in calls with several similar values:
+
+```python
+def transfer(amount, *, from_account, to_account):
+    return f"Move {amount} from {from_account} to {to_account}"
+
+print(transfer(500, from_account="savings", to_account="current"))
+```
+
+```text
+Move 500 from savings to current
+```
+
+Calling `transfer(500, "savings", "current")` is an error, which is exactly the point: nobody can swap the accounts by accident.
+
+There is also a `/` marker for **positional-only** parameters, which you will mainly see in the documentation of built-in functions, such as `len(obj, /)`.
+
+## Unpacking arguments in a call
+
+The `*` and `**` symbols also work the other way round, in **calls**. `*` spreads a list or tuple into separate positional arguments; `**` spreads a dictionary into keyword arguments:
+
+```python
+def area(width, height):
+    return width * height
+
+size = (4, 5)
+print(area(*size))
+
+options = {"width": 2, "height": 9}
+print(area(**options))
+
+numbers = [3, 1, 2]
+print(*numbers)
+print(*numbers, sep=" < ")
+```
+
+```text
+20
+18
+3 1 2
+3 < 1 < 2
+```
+
+This is handy when your data is already in a list or dictionary, for example settings loaded from a file.
+
+## The mutable default trap
+
+Default values are created **once**, when the function is defined, not on each call. With an immutable default (a number, a string, `None`) that never matters. With a **mutable** default such as a list, the same list is shared by every call:
+
+```python
+def add_task(task, tasks=[]):
+    tasks.append(task)
+    return tasks
+
+print(add_task("read"))
+print(add_task("practise"))
+```
+
+```text
+['read']
+['read', 'practise']
+```
+
+The second call "remembered" the first task, which is almost never what you want. The standard fix is to use `None` as the default and create a new list inside:
+
+```python
+def add_task(task, tasks=None):
+    if tasks is None:
+        tasks = []
+    tasks.append(task)
+    return tasks
+
+print(add_task("read"))
+print(add_task("practise"))
+```
+
+```text
+['read']
+['practise']
+```
+
+## Arguments are passed by reference
+
+When you pass a list or dictionary to a function, the function receives the **same object**, not a copy. Changes inside the function are visible outside:
+
+```python
+def give_bonus(scores):
+    for name in scores:
+        scores[name] += 5
+
+results = {"Ali": 70, "Sara": 85}
+give_bonus(results)
+print(results)
+```
+
+```text
+{'Ali': 75, 'Sara': 90}
+```
+
+Sometimes that is exactly what you want. If not, make a copy inside the function (`scores = dict(scores)`) or return a new object instead of changing the argument.
+
+## Common mistakes
+
+- **Putting positional arguments after keyword arguments** in a call.
+- **Using a list or dictionary as a default value.** Use `None` and create the object inside.
+- **Forgetting that `args` is a tuple and `kwargs` a dictionary**, and treating them like single values.
+- **Changing an argument by accident** inside a function. Copy it first if the caller's data must stay the same.
+
+## Summary
+
+- Pass arguments by position or by keyword; positional ones come first.
+- `*args` gathers extra positional arguments into a tuple; `**kwargs` gathers extra keyword arguments into a dictionary.
+- Parameters after `*` are keyword-only, which makes calls safer.
+- In a call, `*list` and `**dict` unpack values into arguments.
+- Never use a mutable default; use `None` instead.
+- Functions receive the same list or dictionary object, not a copy.$sk$, 12, 28, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('aae90fe9-7ff3-5765-bd3e-b4c1f5315930', '459373ce-3066-5170-a019-d5bf35206b00', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e40b2a94-ffb4-5724-826d-371343d01c0a', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 1, 'In `def total(*prices):`, what is `prices` inside the function?', 'single', '[{"id":"a","text":"A list"},{"id":"b","text":"A tuple of all positional arguments"},{"id":"c","text":"A dictionary"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e40b2a94-ffb4-5724-826d-371343d01c0a', '{b}', '*args collects extra positional arguments into a tuple.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3fabf411-1b6d-5004-b60a-3b112c0afa86', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 2, 'In `def info(**details):`, what is `details`?', 'single', '[{"id":"a","text":"A tuple"},{"id":"b","text":"A dictionary of the keyword arguments"},{"id":"c","text":"A string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3fabf411-1b6d-5004-b60a-3b112c0afa86', '{b}', '**kwargs collects keyword arguments into a dictionary.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('79726e5f-d04c-5132-9c4e-4f1697316e0e', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 3, 'With `def f(a, *, b):`, which call is valid?', 'single', '[{"id":"a","text":"f(1, 2)"},{"id":"b","text":"f(1, b=2)"},{"id":"c","text":"f(a=1, 2)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('79726e5f-d04c-5132-9c4e-4f1697316e0e', '{b}', 'Parameters after * are keyword-only, so b must be named.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('00740a64-5b6a-5199-a645-e196ef42c4e3', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 4, 'What does `print(*[1, 2, 3])` print?', 'single', '[{"id":"a","text":"[1, 2, 3]"},{"id":"b","text":"1 2 3"},{"id":"c","text":"*[1, 2, 3]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('00740a64-5b6a-5199-a645-e196ef42c4e3', '{b}', '* in a call unpacks the list into separate arguments.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5a2f27ac-19a4-5d10-bb40-84300a3cae65', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 5, 'Why is `def add(item, items=[])` a problem?', 'single', '[{"id":"a","text":"Lists cannot be defaults"},{"id":"b","text":"The same list is reused on every call, so items pile up"},{"id":"c","text":"It is a syntax error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5a2f27ac-19a4-5d10-bb40-84300a3cae65', '{b}', 'Default values are created once. Use items=None and create a new list inside.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('29630c91-0d9f-5d7e-8861-f13f70cb8495', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-lambda', 'Python lambda functions', 'Write small one-line functions with lambda and use them with sorted, max, min, map and filter.', $sk$Sometimes you need a tiny function for just one moment: "sort these students **by score**", "find the product with the **lowest price**". Writing a full `def` block, with a name you will never use again, feels heavy. Python offers **lambda functions** for exactly this: small, unnamed functions written in a single line. They are not more powerful than normal functions, just more compact, and they appear all over real code, especially with sorting and data tools like Pandas.
+
+## Writing a lambda
+
+The form is `lambda parameters: expression`. The value of the expression is returned automatically; there is no `return` keyword:
+
+```python
+double = lambda x: x * 2
+add = lambda a, b: a + b
+print(double(21))
+print(add(3, 4))
+```
+
+```text
+42
+7
+```
+
+These two lambdas behave exactly like:
+
+```python
+def double(x):
+    return x * 2
+
+def add(a, b):
+    return a + b
+
+print(double(21), add(3, 4))
+```
+
+```text
+42 7
+```
+
+Assigning a lambda to a name, as in the first example, is legal but considered poor style: if you want a name, use `def`. Lambdas shine when you pass them **directly** to another function, as the rest of this page shows.
+
+## A lambda has one expression
+
+The body must be a single **expression** (something that produces a value). You cannot put statements such as loops, `if` blocks or assignments inside. A conditional expression is allowed, because it is an expression:
+
+```python
+label = lambda score: "pass" if score >= 50 else "fail"
+print(label(72), label(31))
+```
+
+```text
+pass fail
+```
+
+## Sorting with a key
+
+The most common use of lambdas is the `key` argument of `sorted()`, `list.sort()`, `min()` and `max()`. The key function is applied to each item, and the items are compared by the results:
+
+```python
+students = [("Hina", 88), ("Omar", 72), ("Lina", 95), ("Ali", 72)]
+by_score = sorted(students, key=lambda s: s[1])
+print(by_score)
+by_score_desc = sorted(students, key=lambda s: s[1], reverse=True)
+print(by_score_desc[0])
+```
+
+```text
+[('Omar', 72), ('Ali', 72), ('Hina', 88), ('Lina', 95)]
+('Lina', 95)
+```
+
+The key can return a **tuple** to sort by several things at once. Here: highest score first, then name alphabetically for ties:
+
+```python
+students = [("Hina", 88), ("Omar", 72), ("Lina", 95), ("Ali", 72)]
+ranked = sorted(students, key=lambda s: (-s[1], s[0]))
+for name, score in ranked:
+    print(name, score)
+```
+
+```text
+Lina 95
+Hina 88
+Ali 72
+Omar 72
+```
+
+The minus sign reverses the score order while keeping names in normal order.
+
+Sorting a list of dictionaries works the same way:
+
+```python
+products = [
+    {"name": "Pen", "price": 1.5},
+    {"name": "Bag", "price": 25.0},
+    {"name": "Book", "price": 12.0},
+]
+cheapest = min(products, key=lambda p: p["price"])
+print(cheapest["name"])
+print([p["name"] for p in sorted(products, key=lambda p: p["price"])])
+```
+
+```text
+Pen
+['Pen', 'Book', 'Bag']
+```
+
+## map(): apply a function to every item
+
+`map(function, collection)` applies a function to each item and gives back the results lazily (wrap it in `list()` to see them):
+
+```python
+prices = [100, 250, 80]
+with_tax = list(map(lambda p: round(p * 1.17, 2), prices))
+print(with_tax)
+names = list(map(str.title, ["amina", "bilal"]))
+print(names)
+```
+
+```text
+[117.0, 292.5, 93.6]
+['Amina', 'Bilal']
+```
+
+The second example passes an existing method, `str.title`, instead of a lambda; any function works.
+
+## filter(): keep matching items
+
+`filter(function, collection)` keeps the items for which the function returns a truthy value:
+
+```python
+marks = [45, 82, 67, 39, 90]
+passed = list(filter(lambda m: m >= 50, marks))
+print(passed)
+```
+
+```text
+[82, 67, 90]
+```
+
+## Lambdas or comprehensions?
+
+`map` and `filter` with lambdas do the same job as list comprehensions. Most Python programmers find comprehensions easier to read:
+
+```python
+marks = [45, 82, 67, 39, 90]
+print([m + 5 for m in marks if m >= 50])
+print(list(map(lambda m: m + 5, filter(lambda m: m >= 50, marks))))
+```
+
+```text
+[87, 72, 95]
+[87, 72, 95]
+```
+
+Both lines give the same result; the first is clearly easier to read. Use comprehensions for transforming and filtering, and keep lambdas for `key=` arguments and for libraries that ask you for a function.
+
+## Functions that return functions
+
+A lambda can capture values from the function that creates it. This lets you build families of related functions:
+
+```python
+def make_discount(percent):
+    return lambda price: round(price * (1 - percent / 100), 2)
+
+student_price = make_discount(20)
+staff_price = make_discount(35)
+print(student_price(100), staff_price(100))
+```
+
+```text
+80.0 65.0
+```
+
+Each returned lambda remembers its own `percent`. This idea, called a **closure**, comes back on the decorators page.
+
+## Lambdas in data work
+
+Libraries often take small functions as arguments. You will write lines like these in the Pandas course:
+
+```python
+rows = [{"city": "Lahore", "temp": 31}, {"city": "Murree", "temp": 14}]
+hot = [r["city"] for r in rows if r["temp"] > 25]
+labels = list(map(lambda r: f"{r['city']} ({r['temp']}°C)", rows))
+print(hot)
+print(labels)
+```
+
+```text
+['Lahore']
+['Lahore (31°C)', 'Murree (14°C)']
+```
+
+## Common mistakes
+
+- **Trying to write statements in a lambda**, such as `lambda x: print(x); return x`. Use `def` for anything that needs more than one expression.
+- **Writing `return` inside a lambda.** The expression's value is returned automatically.
+- **Giving lambdas names** with `=`. If it deserves a name, write a `def` function with a docstring.
+- **Forgetting that `map` and `filter` are lazy.** Printing them shows an object; wrap them in `list()`.
+
+## Summary
+
+- `lambda params: expression` creates a small unnamed function that returns the expression.
+- Lambdas are best passed directly to other functions, especially as `key=` for `sorted`, `min` and `max`.
+- A key can return a tuple to sort by several fields.
+- `map` applies a function to every item; `filter` keeps items that pass a test; comprehensions are usually clearer.
+- Use `def` for anything longer than one simple expression.$sk$, 9, 29, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('35ffdea3-6e8a-5179-a12e-94805eb14eb5', '29630c91-0d9f-5d7e-8861-f13f70cb8495', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d8592427-3e5a-5339-87bf-0afb6843691e', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 1, 'What is `(lambda x: x * 3)(4)`?', 'single', '[{"id":"a","text":"7"},{"id":"b","text":"12"},{"id":"c","text":"43"},{"id":"d","text":"A function"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d8592427-3e5a-5339-87bf-0afb6843691e', '{b}', 'The lambda multiplies its argument by 3, and it is called with 4.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0b276e7e-82ba-5e0f-ba66-25ccb10969f3', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 2, 'What can the body of a lambda contain?', 'single', '[{"id":"a","text":"Any number of statements"},{"id":"b","text":"A single expression"},{"id":"c","text":"Only a return statement"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0b276e7e-82ba-5e0f-ba66-25ccb10969f3', '{b}', 'A lambda''s body is one expression, whose value is returned automatically.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('69623932-d71f-5ae9-aa42-59b4c1b985fa', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 3, 'What does `sorted(words, key=lambda w: len(w))` do?', 'single', '[{"id":"a","text":"Sorts words alphabetically"},{"id":"b","text":"Sorts words by length"},{"id":"c","text":"Removes short words"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('69623932-d71f-5ae9-aa42-59b4c1b985fa', '{b}', 'The key function gives each word''s length, and sorted orders by those lengths.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7ff13a24-c71c-52bf-bbd6-ef2d91a540e6', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 4, 'What is `list(filter(lambda n: n > 2, [1, 2, 3, 4]))`?', 'single', '[{"id":"a","text":"[1, 2]"},{"id":"b","text":"[3, 4]"},{"id":"c","text":"[True, True]"},{"id":"d","text":"[False, False, True, True]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7ff13a24-c71c-52bf-bbd6-ef2d91a540e6', '{b}', 'filter keeps the items for which the function returns a truthy value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e90ae6ce-9409-5bcc-9d8a-0e5ef6e92955', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 5, 'When is a normal def function better than a lambda?', 'single', '[{"id":"a","text":"Never"},{"id":"b","text":"When the logic needs several steps or a descriptive name"},{"id":"c","text":"Only for numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e90ae6ce-9409-5bcc-9d8a-0e5ef6e92955', '{b}', 'Lambdas are for tiny, throwaway functions; anything longer reads better as def.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('da77a0f4-8347-5e05-a149-31a774c3a83c', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-scope', 'Python variable scope', 'Where a variable exists - local and global scope, the LEGB rule, global and nonlocal, and why functions should not depend on globals.', $sk$Every variable lives somewhere. A variable created at the top of a script can be read almost anywhere; a variable created inside a function disappears as soon as the function finishes. The region of code where a name can be used is called its **scope**. Understanding scope explains a whole family of confusing errors, and it leads to one of the most important habits in programming: functions should get their information from their arguments and give results back with `return`.
+
+## Local variables
+
+A variable that is assigned **inside** a function is **local** to that function. It is created when the function runs and is gone when it returns. Code outside cannot see it:
+
+```python-error
+def calculate():
+    result = 6 * 7
+    return result
+
+calculate()
+print(result)
+# NameError: name 'result' is not defined
+```
+
+The fix is not to make `result` visible, but to use the **returned value**:
+
+```python
+def calculate():
+    result = 6 * 7
+    return result
+
+answer = calculate()
+print(answer)
+```
+
+```text
+42
+```
+
+Parameters are local variables too. Each call of a function gets a fresh, private set of local variables, so two calls never interfere with each other.
+
+## Same name, different variables
+
+A local variable can have the same name as a variable outside. They are completely separate:
+
+```python
+name = "outside"
+
+def show():
+    name = "inside"
+    print("In the function:", name)
+
+show()
+print("After the function:", name)
+```
+
+```text
+In the function: inside
+After the function: outside
+```
+
+Assigning `name = "inside"` in the function created a **new local** variable. The outer `name` was never touched.
+
+## Global variables
+
+A variable assigned at the top level of a file (outside all functions) is **global**. Functions can **read** global variables:
+
+```python
+TAX_RATE = 0.17
+
+def with_tax(price):
+    return round(price * (1 + TAX_RATE), 2)
+
+print(with_tax(200))
+```
+
+```text
+234.0
+```
+
+Reading a global **constant** like this is fine and common. The capital letters signal that it is not meant to change.
+
+## The LEGB rule
+
+When Python sees a name, it looks for it in four places, in this order, and uses the first one it finds:
+
+1. **L**ocal: inside the current function.
+2. **E**nclosing: inside any function that contains this one.
+3. **G**lobal: at the top level of the file.
+4. **B**uilt-in: Python's own names, such as `print`, `len` and `max`.
+
+```python
+x = "global"
+
+def outer():
+    x = "enclosing"
+    def inner():
+        print(x)        # not local, so Python finds the enclosing x
+    inner()
+
+outer()
+print(len("abc"))       # len is found in the built-in scope
+```
+
+```text
+enclosing
+3
+```
+
+This rule also explains why naming your own variable `list` or `max` is a bad idea: your global name is found **before** the built-in one, which hides it.
+
+```python-error
+max = 10
+print(max(3, 7))
+# TypeError: 'int' object is not callable
+```
+
+## Changing a global: the UnboundLocalError
+
+Reading a global works, but **assigning** to it inside a function does not do what beginners expect:
+
+```python-error
+count = 0
+
+def add_one():
+    count += 1
+
+add_one()
+# UnboundLocalError: cannot access local variable 'count' where it is not associated with a value
+```
+
+Because `count` is assigned inside the function, Python treats it as **local** for the whole function. Then `count += 1` tries to read the local `count` before it has a value.
+
+### The global keyword
+
+`global` tells Python that a name in the function refers to the global variable:
+
+```python
+count = 0
+
+def add_one():
+    global count
+    count += 1
+
+add_one()
+add_one()
+print(count)
+```
+
+```text
+2
+```
+
+It works, but use it sparingly. Functions that silently change globals are hard to test and to reason about: you cannot understand them without knowing the state of the whole program. The better design is usually to pass the value in and return the new value:
+
+```python
+def add_one(count):
+    return count + 1
+
+count = 0
+count = add_one(count)
+count = add_one(count)
+print(count)
+```
+
+```text
+2
+```
+
+Now `add_one` depends only on its argument, so it does the same thing every time it is given the same input. Such functions are called **pure functions**, and they are the easiest kind to test.
+
+## nonlocal: changing an enclosing variable
+
+When a function is defined inside another function, the inner one can read the outer one's variables. To **change** one of them, use `nonlocal`:
+
+```python
+def make_counter():
+    count = 0
+    def increase():
+        nonlocal count
+        count += 1
+        return count
+    return increase
+
+counter = make_counter()
+print(counter())
+print(counter())
+print(counter())
+```
+
+```text
+1
+2
+3
+```
+
+The inner function keeps access to `count` even after `make_counter` has returned. This combination (an inner function remembering outer variables) is called a **closure**. You will use the same idea for decorators later; for keeping state, a class is often clearer.
+
+## Loops and if blocks do not create scope
+
+Unlike some languages, Python does **not** create a new scope for `if`, `for` or `while` blocks. A variable assigned in a loop is still available after it:
+
+```python
+for i in range(3):
+    last_square = i * i
+print(i, last_square)
+```
+
+```text
+2 4
+```
+
+Only functions (and classes and modules) create new scopes. List comprehensions are the exception: their loop variable stays inside the comprehension.
+
+## Common mistakes
+
+- **Trying to use a function's local variable outside it.** Return the value instead.
+- **Assigning to a global inside a function without `global`**, which gives `UnboundLocalError`.
+- **Overusing `global`.** Pass values in and return results.
+- **Shadowing built-ins** by naming variables `list`, `dict`, `str`, `max` or `sum`.
+
+## Summary
+
+- Variables assigned in a function are local and exist only during that call.
+- Top-level variables are global; functions can read them, and should mostly read only constants.
+- Python finds names with the LEGB rule: Local, Enclosing, Global, Built-in.
+- Assigning to a name in a function makes it local; `global` and `nonlocal` change that.
+- Prefer functions that take arguments and return values over functions that change globals.$sk$, 10, 30, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d3b7e1e1-8f6a-536f-9677-a8cefada57a1', 'da77a0f4-8347-5e05-a149-31a774c3a83c', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('080d953e-0d38-5a90-af0a-9129f7214570', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 1, 'A variable created inside a function is...', 'single', '[{"id":"a","text":"Visible everywhere in the program"},{"id":"b","text":"Local: it exists only while the function runs"},{"id":"c","text":"Global by default"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('080d953e-0d38-5a90-af0a-9129f7214570', '{b}', 'Assignments inside a function create local variables.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bb7be219-f209-5483-85ad-d8265a388197', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 2, 'What does LEGB stand for?', 'single', '[{"id":"a","text":"Local, Enclosing, Global, Built-in"},{"id":"b","text":"List, Element, Group, Block"},{"id":"c","text":"Local, External, General, Base"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bb7be219-f209-5483-85ad-d8265a388197', '{a}', 'Python looks for a name in the Local, Enclosing, Global and Built-in scopes, in that order.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ba39ae74-97c1-55c1-8a3f-277bfe4c32f4', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 3, 'What happens here? `count = 0` then `def add(): count += 1` then `add()`', 'single', '[{"id":"a","text":"count becomes 1"},{"id":"b","text":"UnboundLocalError"},{"id":"c","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ba39ae74-97c1-55c1-8a3f-277bfe4c32f4', '{b}', 'Assigning to count makes it local, but it is read before it has a local value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f553559f-40d7-5a23-92df-839426b38416', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 4, 'Which keyword lets a nested function change a variable of the enclosing function?', 'single', '[{"id":"a","text":"global"},{"id":"b","text":"nonlocal"},{"id":"c","text":"outer"},{"id":"d","text":"static"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f553559f-40d7-5a23-92df-839426b38416', '{b}', 'nonlocal refers to the nearest enclosing function''s variable.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e4cdc04b-0656-5e07-a61e-168ce7d819ed', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 5, 'What is usually better than changing a global variable inside a function?', 'single', '[{"id":"a","text":"Using more globals"},{"id":"b","text":"Passing values in as arguments and returning results"},{"id":"c","text":"Using print()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e4cdc04b-0656-5e07-a61e-168ce7d819ed', '{b}', 'Functions that take inputs and return outputs are easier to test and reuse.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d74c83ba-ff39-5e5f-91c0-c1e569d24678', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-recursion', 'Python recursion', 'Functions that call themselves - base cases, recursive cases, working with nested data, and the limits of recursion.', $sk$A **recursive** function is a function that calls itself. That sounds like it would go on forever, and it would, unless the function also has a way to stop. Recursion is a natural fit for problems that contain smaller versions of themselves: folders inside folders, comments with replies to replies, a family tree, or a maths rule like "the factorial of 5 is 5 times the factorial of 4". You will not use recursion every day, but it is a classic topic in interviews and an elegant tool for nested data.
+
+## Two parts: base case and recursive case
+
+Every recursive function needs:
+
+1. A **base case**: a simple input where the answer is known, so the function returns without calling itself.
+2. A **recursive case**: the function calls itself with a **smaller** or simpler input, moving towards the base case.
+
+A countdown shows both:
+
+```python
+def countdown(n):
+    if n == 0:                 # base case
+        print("Lift off!")
+        return
+    print(n)
+    countdown(n - 1)           # recursive case: a smaller n
+
+countdown(3)
+```
+
+```text
+3
+2
+1
+Lift off!
+```
+
+## Returning values: the factorial
+
+The factorial of n (written n!) is `n × (n-1) × ... × 1`, and `0!` is 1. Notice the self-similar rule: `n! = n × (n-1)!`. That translates directly into code:
+
+```python
+def factorial(n):
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))
+print(factorial(10))
+```
+
+```text
+120
+3628800
+```
+
+Here is how Python works out `factorial(4)`. Each call waits for the one below it:
+
+```text
+factorial(4) = 4 * factorial(3)
+             = 4 * 3 * factorial(2)
+             = 4 * 3 * 2 * factorial(1)
+             = 4 * 3 * 2 * 1 * factorial(0)
+             = 4 * 3 * 2 * 1 * 1
+             = 24
+```
+
+The calls pile up on what is called the **call stack**, then the results are multiplied together on the way back.
+
+## Recursion on lists
+
+A list is "its first item plus the rest of the list". That makes many list functions recursive by nature:
+
+```python
+def total(items):
+    if not items:              # base case: an empty list sums to 0
+        return 0
+    return items[0] + total(items[1:])
+
+print(total([4, 8, 15, 16]))
+```
+
+```text
+43
+```
+
+This is a good way to understand recursion, though in practice you would just use `sum()`.
+
+## Where recursion really helps: nested data
+
+Recursion shines when data is **nested to an unknown depth**. Flattening a list of lists of lists is awkward with loops but short with recursion:
+
+```python
+def flatten(items):
+    result = []
+    for item in items:
+        if isinstance(item, list):
+            result.extend(flatten(item))   # handle the inner list the same way
+        else:
+            result.append(item)
+    return result
+
+print(flatten([1, [2, 3], [4, [5, [6]]], 7]))
+```
+
+```text
+[1, 2, 3, 4, 5, 6, 7]
+```
+
+The same idea walks through a folder structure, here stored as nested dictionaries (folders) and numbers (file sizes):
+
+```python
+folders = {
+    "docs": {"cv.pdf": 120, "letters": {"a.txt": 4, "b.txt": 6}},
+    "photos": {"trip.jpg": 2500},
+    "notes.txt": 2,
+}
+
+def folder_size(folder):
+    size = 0
+    for name, content in folder.items():
+        if isinstance(content, dict):
+            size += folder_size(content)
+        else:
+            size += content
+    return size
+
+print(folder_size(folders))
+print(folder_size(folders["docs"]))
+```
+
+```text
+2632
+130
+```
+
+Whatever the depth, the function treats every folder the same way.
+
+## The limits of recursion
+
+Every call takes memory on the call stack. Python limits the depth to about 1000 calls, to protect your computer. Forgetting the base case, or not making progress towards it, hits that limit:
+
+```python-error
+def forever(n):
+    return forever(n + 1)
+
+forever(0)
+# RecursionError: maximum recursion depth exceeded
+```
+
+For simple counting and summing, a loop is usually faster and has no depth limit. Use recursion when it makes the code clearly simpler, typically for nested or branching structures.
+
+## Slow recursion and caching
+
+The Fibonacci numbers (0, 1, 1, 2, 3, 5, 8, ...) are defined recursively: each number is the sum of the two before it. The direct translation is correct but very slow, because it calculates the same values again and again:
+
+```python
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print([fib(n) for n in range(10)])
+```
+
+```text
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+```
+
+`fib(30)` already makes over a million calls. The fix is **memoisation**: remember results that were already calculated. Python provides it as a decorator (decorators have their own page later):
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(80))
+```
+
+```text
+23416728348467685
+```
+
+With the cache, each value is computed only once, so even `fib(80)` is instant.
+
+## Thinking recursively
+
+When you try to solve a problem recursively, ask:
+
+1. What is the **simplest** version of this problem, where I know the answer straight away? That is the base case.
+2. If I could solve a **slightly smaller** version, how would I use it to solve this one? That is the recursive case.
+3. Does every call get closer to the base case?
+
+If you can answer all three, the code almost writes itself.
+
+## Common mistakes
+
+- **No base case**, or a base case that is never reached: `RecursionError`.
+- **Not returning the recursive result.** `factorial(n - 1)` on its own line throws the result away; write `return n * factorial(n - 1)`.
+- **Using recursion for very long lists**, which can exceed the depth limit; use a loop.
+- **Recomputing the same values** in branching recursion; add `lru_cache`.
+
+## Summary
+
+- A recursive function calls itself on a smaller input until it reaches a base case.
+- Every recursive function needs a base case and a recursive case that makes progress.
+- Recursion is ideal for nested structures such as folders, trees and nested lists.
+- Python limits recursion depth to about 1000; loops are better for simple repetition.
+- `functools.lru_cache` remembers results and makes repeated recursive calls fast.$sk$, 10, 31, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('8bd1d573-4933-5241-a731-e067d58fe370', 'd74c83ba-ff39-5e5f-91c0-c1e569d24678', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c19a2659-9630-5029-bb53-9a15a0ca0d8e', '8bd1d573-4933-5241-a731-e067d58fe370', 1, 'What is a base case?', 'single', '[{"id":"a","text":"The first line of a function"},{"id":"b","text":"The condition where a recursive function stops calling itself"},{"id":"c","text":"A class that others inherit from"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c19a2659-9630-5029-bb53-9a15a0ca0d8e', '{b}', 'Without a base case, the function would call itself forever.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('031eb61b-a27a-5026-9080-22413d1fe631', '8bd1d573-4933-5241-a731-e067d58fe370', 2, 'What does this return? `def f(n): return 1 if n == 0 else n * f(n - 1)` called as `f(4)`', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"10"},{"id":"c","text":"24"},{"id":"d","text":"16"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('031eb61b-a27a-5026-9080-22413d1fe631', '{c}', 'f(4) = 4 * 3 * 2 * 1 = 24 (the factorial).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('85dfc9ab-ff8f-59fd-8b3b-37cb98094c16', '8bd1d573-4933-5241-a731-e067d58fe370', 3, 'What error do you get when recursion goes too deep?', 'single', '[{"id":"a","text":"IndexError"},{"id":"b","text":"RecursionError"},{"id":"c","text":"MemoryError only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('85dfc9ab-ff8f-59fd-8b3b-37cb98094c16', '{b}', 'Python stops at about 1000 levels with RecursionError: maximum recursion depth exceeded.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b1955398-14b9-5260-8d71-ff8bb32ff080', '8bd1d573-4933-5241-a731-e067d58fe370', 4, 'Which kind of problem is recursion especially good for?', 'single', '[{"id":"a","text":"Adding two numbers"},{"id":"b","text":"Nested structures such as folders inside folders"},{"id":"c","text":"Printing a single line"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b1955398-14b9-5260-8d71-ff8bb32ff080', '{b}', 'Recursion matches data that contains smaller copies of itself.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8d0beade-963c-543f-877e-39ec970602eb', '8bd1d573-4933-5241-a731-e067d58fe370', 5, 'What does `functools.lru_cache` do for a recursive function?', 'single', '[{"id":"a","text":"Makes it run in parallel"},{"id":"b","text":"Remembers results so repeated calls are instant"},{"id":"c","text":"Removes the base case"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8d0beade-963c-543f-877e-39ec970602eb', '{b}', 'Caching (memoisation) avoids computing the same values again and again.') on conflict do nothing;
 
 -- NumPy tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('32b5f196-ef37-5976-a3e5-4daa3a3e66c5', 'numpy', 'NumPy', 'Fast maths on whole arrays of numbers: the foundation of data science in Python.', 2, 'published', true) on conflict do nothing;
