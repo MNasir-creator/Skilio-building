@@ -21,7 +21,7 @@
 
 **Phase 6 (business leads):** code complete without an import. Migration `leads` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), with three fictional leads labelled Sample. The product owner has no lead source with proof of permission yet, so leads are added by hand by admins.
 
-**Design phase, steps 1–2 (brand look and home page):** code complete, no database change. The approved plan uses the product owner's logo, white and very light green, Bricolage Grotesque headings, Atkinson Hyperlegible Next body text and JetBrains Mono for code. The new home page has the "path of growth" particle field (philosophy in `docs/design/path-of-growth.md`) and real counts of courses, lessons and problems. Steps 3–6 (dashboard and menu, lessons and problems, community and course cards, Premium/leads/admin) come next.
+**Design phase, steps 1–2 (brand look and home page):** code complete, no database change. The approved plan uses the product owner's logo, white and very light green, Bricolage Grotesque headings, Atkinson Hyperlegible Next body text and JetBrains Mono for code. The new home page has the "path of growth" particle field (philosophy in `docs/design/path-of-growth.md`) and real counts of courses, lessons and problems. Merged to main. **Step 3 (dashboard, side menu, top bar):** code complete: a "Continue where you left off" card first, a streak card with the last seven days and a five-week activity map, a grouped side menu with icons (one Menu button on phones; admin links stay visible), and a streak/level chip in the top bar. Steps 4–6 (lessons and problems, community and course cards, Premium/leads/admin) come next.
 
 ## Done
 
@@ -262,6 +262,15 @@ The "unclear rules" from the planning message are still open (freezes, time zone
 6. Turn on "reduce motion" in your device settings and reload: the particles are drawn once and do not move.
 7. On a phone: the menu button (three lines) opens the links and the theme buttons, and closes after you tap a link.
 8. Visit any other page (Courses, Problems, Dashboard): the new colours and fonts apply everywhere.
+
+## Manual test steps: design step 3 (dashboard, menu, top bar)
+
+1. Sign in. The top bar shows a small chip with a flame and your streak days, then "Lv" and your level. Clicking it opens the dashboard.
+2. The dashboard opens with a big mint card: "Start your first lesson" (or "Continue where you left off" once you have started), the lesson name, the path progress bar and one green button.
+3. The streak card shows the last seven days as circles (ticked for days in your streak, today in bold) and a small map of the last 35 days, darker green for days with more XP. Hover a square to see the date and XP.
+4. Solve a problem or pass a quiz, then come back: today gets a tick, the chip's number goes up, and today's square turns green.
+5. The side menu is grouped (Progress, Build, People, Account) with icons; the current page is highlighted in mint.
+6. On a phone the menu is one "Menu: …" button that opens the full list and closes after you tap a link. Admins also see their admin links as buttons above it.
 
 ## Manual test steps: business leads (Phase 6)
 

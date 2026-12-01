@@ -102,3 +102,58 @@ export function streakState(
     return { kind: "frozen", streak: stats.currentStreak, freezesNeeded: missed };
   return { kind: "broken", longest: stats.longestStreak };
 }
+
+/** The date `days` after a YYYY-MM-DD date (negative goes back). */
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+export interface StreakDay {
+  date: string;
+  /** Short weekday name, e.g. "Mon". */
+  label: string;
+  /** Part of the current streak (counted, or covered by a freeze). */
+  done: boolean;
+  isToday: boolean;
+}
+
+/**
+ * The last seven days ending today, marking the ones inside the current
+ * streak. A broken streak (more missed days than freezes) marks none.
+ */
+export function streakWeek(
+  stats: { currentStreak: number; lastCountedLocalDate: string | null },
+  today: string,
+  state: StreakState,
+): StreakDay[] {
+  const alive =
+    state.kind === "done-today" || state.kind === "keep-going" || state.kind === "frozen";
+  const last = stats.lastCountedLocalDate;
+  const first = alive && last ? addDays(last, -(stats.currentStreak - 1)) : null;
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(today, i - 6);
+    const label = new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" }).format(
+      new Date(`${date}T00:00:00Z`),
+    );
+    const done = first !== null && last !== null && date >= first && date <= last;
+    return { date, label, done, isToday: date === today };
+  });
+}
+
+/** XP earned on each local day for the `days` days ending today (oldest first). */
+export function dailyXp(
+  entries: { amount: number; created_at: string }[],
+  timeZone: string,
+  today: string,
+  days: number,
+): { date: string; xp: number }[] {
+  const totals = new Map<string, number>();
+  for (const e of entries) {
+    const d = localDate(new Date(e.created_at), timeZone);
+    totals.set(d, (totals.get(d) ?? 0) + e.amount);
+  }
+  return Array.from({ length: days }, (_, i) => {
+    const date = addDays(today, i - (days - 1));
+    return { date, xp: totals.get(date) ?? 0 };
+  });
+}

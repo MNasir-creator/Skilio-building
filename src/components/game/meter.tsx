@@ -23,7 +23,7 @@ export function Meter({
       aria-valuemax={100}
       aria-valuenow={percent}
       aria-valuetext={valueText}
-      className={cn("h-2 overflow-hidden rounded-full bg-muted", className)}
+      className={cn("h-2 overflow-hidden rounded-full bg-border/70", className)}
     >
       <div
         className="h-full rounded-full bg-primary transition-[width] duration-500 motion-reduce:transition-none"

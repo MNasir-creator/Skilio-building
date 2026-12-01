@@ -12,7 +12,7 @@ export function SkillLevels({
   return (
     <section
       aria-labelledby="skills-title"
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
     >
       <div className="flex flex-col gap-1">
         <h2 id="skills-title" className="font-semibold">
@@ -29,7 +29,7 @@ export function SkillLevels({
             <li key={s.slug} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium">{s.name}</span>
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                <span className="text-xs text-muted-foreground tabular-nums">
                   Level {p.level} · {s.xp} XP
                 </span>
               </div>

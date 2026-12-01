@@ -16,7 +16,7 @@ export function ProgressBar({
     <div className={cn("flex flex-col gap-1.5", className)}>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-muted-foreground">{label}</span>
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+        <span className="text-xs text-muted-foreground tabular-nums">
           {done}/{total} lessons
         </span>
       </div>
@@ -27,7 +27,7 @@ export function ProgressBar({
         aria-valuemax={100}
         aria-valuenow={percent}
         aria-valuetext={`${done} of ${total} lessons complete`}
-        className="h-2 overflow-hidden rounded-full bg-muted"
+        className="h-2 overflow-hidden rounded-full bg-border/70"
       >
         <div
           className="h-full rounded-full bg-primary transition-[width] duration-500 motion-reduce:transition-none"

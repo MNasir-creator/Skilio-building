@@ -15,7 +15,7 @@ export function RecentXp({ entries }: { entries: LedgerEntry[] }) {
   return (
     <section
       aria-labelledby="recent-title"
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
     >
       <h2 id="recent-title" className="font-semibold">
         Recent XP
@@ -35,7 +35,7 @@ export function RecentXp({ entries }: { entries: LedgerEntry[] }) {
                 <time dateTime={e.created_at} className="text-xs text-muted-foreground">
                   {when.format(new Date(e.created_at))}
                 </time>
-                <span className="font-mono font-medium text-primary tabular-nums">+{e.amount}</span>
+                <span className="font-semibold text-primary tabular-nums">+{e.amount}</span>
               </span>
             </li>
           ))}

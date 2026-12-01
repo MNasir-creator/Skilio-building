@@ -18,7 +18,7 @@ export function Medals({ medals }: { medals: MedalView[] }) {
   return (
     <section
       aria-labelledby="medals-title"
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
     >
       <h2 id="medals-title" className="text-sm font-medium text-muted-foreground">
         Medals
