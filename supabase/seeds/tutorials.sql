@@ -9,9 +9,10 @@ insert into public.activity_skills (activity_type, activity_id, skill_id, is_pri
 insert into public.modules (id, course_id, title, position) select '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', c.id, 'Getting started', 1 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '15b70a15-eb51-5883-a41f-a20cca734e15', c.id, 'Basics', 2 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '31e66a05-3bd1-5a37-884f-d8d29dd1db77', c.id, 'Strings', 3 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', c.id, 'Collections', 4 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', c.id, 'Control flow', 5 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 6 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'b0d3e1e7-e327-5ded-bd74-1f3badf30073', c.id, 'Operators', 4 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', c.id, 'Collections', 5 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', c.id, 'Control flow', 6 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 7 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what people build with it, and how a Python program runs, line by line.', $sk$**Python** is a programming language: a way to give a computer exact instructions in words that people can read. It was created by Guido van Rossum and first released in 1991, and today it is one of the most used languages in the world. Schools teach it as a first language, scientists use it to analyse experiments, and companies use it to run websites, process data and train machine-learning models.
 
 Python is popular for a simple reason: it is **easy to read**. A Python program often looks close to plain English, so you can spend your energy on the problem you are solving instead of on punctuation. At the same time it is **powerful enough for professional work**: the same language you learn in this course runs systems at large companies.
@@ -2685,116 +2686,1411 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b3933661-bea6-5a27-a701-c2bd16814956', '{b}', 'Double the brace: f"{{" shows {.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0cfd4643-3e78-59d5-b3cd-63eac9019b05', '37389cba-5cda-5649-93a2-b48f7dc2c855', 5, 'What does `f"{0.25:.0%}"` give?', 'single', '[{"id":"a","text":"\"0.25%\""},{"id":"b","text":"\"25%\""},{"id":"c","text":"\"0%\""},{"id":"d","text":"\"25.0%\""}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0cfd4643-3e78-59d5-b3cd-63eac9019b05', '{b}', '% multiplies by 100 and adds a percent sign; .0 means no decimals.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c46ab156-0cd9-5e5e-9f4a-7267139c53af', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-booleans-operators', 'Python booleans and operators', 'True and False, comparisons and logical operators.', $sk$A **boolean** has one of two values: `True` or `False`. Comparisons produce booleans:
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c46ab156-0cd9-5e5e-9f4a-7267139c53af', 'b0d3e1e7-e327-5ded-bd74-1f3badf30073', 'python-booleans-operators', 'Python booleans and comparisons', 'True and False, comparison operators, and combining conditions with and, or and not.', $sk$Programs make decisions all the time: is the password correct, is the cart empty, did the student pass? Every decision comes down to a question with a yes-or-no answer. In Python those answers are **booleans**: the two values `True` and `False`. This page shows how to produce booleans by **comparing** values, and how to **combine** several conditions into one. These are the building blocks of the `if` statements and loops you will write next.
+
+## The two boolean values
+
+`True` and `False` are Python keywords and must start with a capital letter. They are values like any other, so you can store them in variables:
 
 ```python
-print(10 > 9)   # True
-print(10 == 9)  # False
-print(10 != 9)  # True
-```
-
-## Comparison operators
-
-| Operator | Meaning                  |
-|----------|--------------------------|
-| `==`     | equal to                 |
-| `!=`     | not equal to             |
-| `>` `<`  | greater / less than      |
-| `>=` `<=`| at least / at most       |
-
-## Logical operators
-
-```python
-x = 7
-print(x > 5 and x < 10)  # True: both are True
-print(x > 5 or x > 100)  # True: at least one is True
-print(not x > 5)         # False: reverses the result
-```
-
-## Truthy and falsy values
-
-Any value can be tested as a boolean with `bool()`. These are **falsy**: `False`, `None`, `0`, `0.0`, `""`, `[]`, `()`, `{}`. Almost everything else is **truthy**.
-
-```python
-print(bool("Hi"))  # True
-print(bool(""))    # False
-print(bool([0]))   # True: the list is not empty
-```
-
-## Membership
-
-`in` checks whether a value is inside a collection or a string:
-
-```python
-print("a" in "data")      # True
-print(3 in [1, 2, 3])     # True
-```$sk$, 6, 12, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 'c46ab156-0cd9-5e5e-9f4a-7267139c53af', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 1, 'What is `10 > 3 and 2 > 5`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '{b}', 'and is True only when both sides are True. 2 > 5 is False.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('20eca634-564f-5408-9601-95653f498827', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 2, 'Which values are falsy (count as False)? Choose all that apply.', 'multiple', '[{"id":"a","text":"0"},{"id":"b","text":"\"\" (empty string)"},{"id":"c","text":"\"False\" (a string)"},{"id":"d","text":"[] (empty list)"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('20eca634-564f-5408-9601-95653f498827', '{a,b,d}', 'Zero, empty strings and empty collections are falsy. A non-empty string like "False" is truthy.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('753297cd-efa7-5ef0-b007-0f576d20ec57', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-lists', 'Python lists', 'Ordered, changeable collections and their methods.', $sk$A **list** stores several items in one variable, in order. Write it with square brackets.
-
-```python
-fruits = ["apple", "banana", "cherry"]
-print(fruits)
-print(len(fruits))   # 3
-print(fruits[0])     # apple
-print(fruits[-1])    # cherry
-```
-
-Lists can hold any types, even mixed: `[1, "two", 3.0, True]`.
-
-## Changing items
-
-Lists are **mutable**: you can change them after creating them.
-
-```python
-fruits = ["apple", "banana", "cherry"]
-fruits[1] = "mango"
-fruits.append("orange")      # add to the end
-fruits.insert(0, "kiwi")     # add at a position
-fruits.remove("apple")       # remove by value
-last = fruits.pop()          # remove and return the last item
-print(fruits, last)
+is_logged_in = True
+has_paid = False
+print(is_logged_in, has_paid)
+print(type(is_logged_in))
 ```
 
 ```text
-['kiwi', 'mango', 'cherry'] orange
+True False
+<class 'bool'>
 ```
 
-## Sorting
+Name boolean variables like questions or states: `is_valid`, `has_access`, `can_edit`. Then the code reads naturally: `if has_access:`.
+
+## Comparison operators
+
+A comparison asks a question about two values and answers with `True` or `False`:
+
+| Operator | Meaning |
+|---|---|
+| `==` | equal to |
+| `!=` | not equal to |
+| `<` | less than |
+| `>` | greater than |
+| `<=` | less than or equal to |
+| `>=` | greater than or equal to |
 
 ```python
-scores = [72, 95, 58, 81]
-scores.sort()
-print(scores)            # [58, 72, 81, 95]
-print(sorted(scores, reverse=True))  # new list: [95, 81, 72, 58]
+score = 72
+print(score == 72)
+print(score != 50)
+print(score > 80)
+print(score >= 72)
+print(score < 100)
+```
+
+```text
+True
+True
+False
+True
+True
+```
+
+Note the double equals sign. `=` assigns a value; `==` compares two values. Mixing them up is one of the most common mistakes in all programming languages.
+
+Comparisons work on text too. Strings are equal only if every character matches, including case:
+
+```python
+password = "Secret123"
+print(password == "secret123")
+print(password.lower() == "secret123")
+print(len(password) >= 8)
+```
+
+```text
+False
+True
+True
+```
+
+Numbers of different types compare by value, so `5 == 5.0` is `True`. Text and numbers are never equal: `"5" == 5` is `False`.
+
+```python
+print(5 == 5.0)
+print("5" == 5)
+```
+
+```text
+True
+False
+```
+
+## Chained comparisons
+
+Python lets you chain comparisons, just like in maths. `a < b < c` means "a is less than b, and b is less than c":
+
+```python
+age = 25
+print(18 <= age < 30)
+temperature = 41
+print(0 < temperature < 35)
+```
+
+```text
+True
+False
+```
+
+This is clearer than writing the two comparisons separately, and it is a Python favourite.
+
+## Logical operators: and, or, not
+
+To combine conditions, use the words `and`, `or` and `not`.
+
+- `and` is `True` only if **both** sides are `True`.
+- `or` is `True` if **at least one** side is `True`.
+- `not` flips `True` to `False` and `False` to `True`.
+
+```python
+has_ticket = True
+has_id = False
+print(has_ticket and has_id)
+print(has_ticket or has_id)
+print(not has_id)
+```
+
+```text
+False
+True
+True
+```
+
+Here is the complete picture for `and` and `or`, called a **truth table**:
+
+```python
+for a in [True, False]:
+    for b in [True, False]:
+        print(a, b, "| and:", a and b, "| or:", a or b)
+```
+
+```text
+True True | and: True | or: True
+True False | and: False | or: True
+False True | and: False | or: True
+False False | and: False | or: False
+```
+
+## Real conditions
+
+Combining comparisons lets you express real rules. A shop gives free delivery to members, or to anyone spending at least 50:
+
+```python
+total = 42
+is_member = True
+free_delivery = is_member or total >= 50
+print("Free delivery:", free_delivery)
+```
+
+```text
+Free delivery: True
+```
+
+A student passes a course if they score at least 50 **and** submit the project:
+
+```python
+score = 64
+submitted = False
+passed = score >= 50 and submitted
+print("Passed:", passed)
+```
+
+```text
+Passed: False
+```
+
+## Order of evaluation
+
+`not` is applied first, then `and`, then `or`. That means `a or b and c` is read as `a or (b and c)`. When you mix `and` with `or`, add brackets so nobody has to remember the rule:
+
+```python
+is_admin = False
+is_owner = True
+is_locked = True
+can_edit = is_admin or (is_owner and not is_locked)
+print(can_edit)
+```
+
+```text
+False
+```
+
+## Short-circuit evaluation
+
+Python stops evaluating as soon as it knows the answer. With `and`, if the left side is `False` the right side is never run; with `or`, if the left side is `True` the right side is skipped. This lets you guard against errors:
+
+```python
+items = []
+# The length check runs first, so items[0] is never touched when the list is empty.
+if len(items) > 0 and items[0] == "apple":
+    print("Starts with apple")
+else:
+    print("Empty or not apple")
+```
+
+```text
+Empty or not apple
+```
+
+## and and or return values, not just True and False
+
+Strictly, `and` and `or` return **one of their operands**. `or` returns the first truthy value (or the last value if none is truthy). This gives a neat way to supply a default:
+
+```python
+nickname = ""
+display_name = nickname or "Guest"
+print(display_name)
+```
+
+```text
+Guest
+```
+
+Because the empty string is falsy, `or` moves on and returns `"Guest"`. Be careful: `0` is falsy too, so `count or 10` would replace a real count of 0 with 10.
+
+## Membership and identity
+
+Two more operators produce booleans. `in` checks whether a value is inside a collection or a string. `is` checks whether two names refer to the very same object; use it with `None`:
+
+```python
+roles = ["learner", "mentor"]
+print("mentor" in roles)
+print("admin" not in roles)
+
+result = None
+print(result is None)
+```
+
+```text
+True
+True
+True
+```
+
+The operators page that comes next explains `in` and `is` in more detail.
+
+## Booleans are numbers too
+
+`True` behaves like `1` and `False` like `0` in calculations. Summing a list of booleans counts the `True` values:
+
+```python
+answers_correct = [True, False, True, True, False]
+print(sum(answers_correct), "out of", len(answers_correct))
+```
+
+```text
+3 out of 5
+```
+
+## Common mistakes
+
+- **Using `=` instead of `==`** in a comparison. Python reports a `SyntaxError` inside an `if`.
+- **Writing `true` or `false`** in lower case: they are not defined. Use `True` and `False`.
+- **Writing `x == 1 or 2`.** This does not mean "x is 1 or 2"; `2` is always truthy, so it is always `True`. Write `x == 1 or x == 2`, or better `x in (1, 2)`.
+- **Mixing `and` and `or` without brackets**, which makes the meaning unclear.
+
+## Summary
+
+- Booleans are `True` and `False`; comparisons produce them.
+- Comparison operators: `==`, `!=`, `<`, `>`, `<=`, `>=`; they can be chained (`0 < x < 10`).
+- `and` needs both sides true, `or` needs one, `not` flips the value.
+- Python short-circuits: it stops as soon as the answer is known.
+- `or` returns the first truthy value, which is handy for defaults.
+- `in`, `not in` and `is None` also produce booleans.$sk$, 12, 12, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 'c46ab156-0cd9-5e5e-9f4a-7267139c53af', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 1, 'What is `5 == 5.0`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '{a}', '== compares values, and the int 5 and the float 5.0 have the same value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('20eca634-564f-5408-9601-95653f498827', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 2, 'What is `True and False`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('20eca634-564f-5408-9601-95653f498827', '{b}', 'and is True only when both sides are True.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f3a0de0e-f7c3-5001-b627-d6fc642dc7ea', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 3, 'What is `not (3 > 2)`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f3a0de0e-f7c3-5001-b627-d6fc642dc7ea', '{b}', '3 > 2 is True, and not turns True into False.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c92922d8-fd3a-551f-b504-2970ea61ddcc', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 4, 'With `age = 25`, what is `18 <= age < 30`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c92922d8-fd3a-551f-b504-2970ea61ddcc', '{a}', 'Python allows chained comparisons: 18 <= 25 and 25 < 30 are both True.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6918e1a5-28c5-57d1-856d-50a15d806d04', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 5, 'What does `"" or "guest"` evaluate to?', 'single', '[{"id":"a","text":"\"\""},{"id":"b","text":"\"guest\""},{"id":"c","text":"True"},{"id":"d","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6918e1a5-28c5-57d1-856d-50a15d806d04', '{b}', 'or returns the first truthy value. The empty string is falsy, so the result is "guest".') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('687d6b6c-109c-5f7c-a05b-f71f8ff11dc8', 'b0d3e1e7-e327-5ded-bd74-1f3badf30073', 'python-operators', 'Python operators in depth', 'Assignment shortcuts, membership with in, identity with is, operator precedence and operators on text and lists.', $sk$An **operator** is a symbol or word that does something with values: `+` adds, `==` compares, `and` combines conditions. You have already used the most important ones. This page fills in the rest of the picture: shortcuts for updating variables, checking membership and identity, how Python decides which operator goes first, and how the same operator can mean different things for numbers, text and lists. Knowing these makes your code shorter and your reading of other people's code faster.
+
+## Operator groups
+
+| Group | Operators |
+|---|---|
+| Arithmetic | `+ - * / // % **` |
+| Assignment | `= += -= *= /= //= %= **=` |
+| Comparison | `== != < > <= >=` |
+| Logical | `and or not` |
+| Membership | `in`, `not in` |
+| Identity | `is`, `is not` |
+
+The arithmetic and comparison operators have their own pages. Here we focus on the others.
+
+## Assignment shortcuts
+
+Updating a variable based on its current value is so common that Python has a short form for every arithmetic operator:
+
+```python
+balance = 100
+balance += 50    # balance = balance + 50
+balance -= 30    # balance = balance - 30
+balance *= 2     # balance = balance * 2
+print(balance)
+balance /= 4     # always gives a float
+print(balance)
+```
+
+```text
+240
+60.0
+```
+
+```python
+seconds = 3725
+seconds %= 3600     # keep the remainder after full hours
+print(seconds)
+minutes = seconds // 60
+minutes **= 2
+print(minutes)
+```
+
+```text
+125
+4
+```
+
+The shortcuts also work for text and lists, which makes building up results easy:
+
+```python
+message = "Hello"
+message += ", world"
+print(message)
+
+shopping = ["milk"]
+shopping += ["bread", "eggs"]
+print(shopping)
+```
+
+```text
+Hello, world
+['milk', 'bread', 'eggs']
+```
+
+## Membership: in and not in
+
+`in` asks "is this value inside that collection?" It works with strings, lists, tuples, sets and dictionaries:
+
+```python
+print("data" in "data science")
+print(3 in [1, 2, 3])
+print("Lahore" in ("Karachi", "Lahore"))
+print("blue" not in {"red", "green"})
+```
+
+```text
+True
+True
+True
+True
+```
+
+With a dictionary, `in` checks the **keys**, not the values:
+
+```python
+stock = {"apples": 12, "pears": 0}
+print("pears" in stock)
+print(12 in stock)
+print(12 in stock.values())
+```
+
+```text
+True
+False
+True
+```
+
+`in` often replaces several `or` comparisons and reads much better:
+
+```python
+day = "Sat"
+is_weekend = day in ("Sat", "Sun")
+print(is_weekend)
+```
+
+```text
+True
+```
+
+## Identity: is and is not
+
+`==` asks "do these have the same **value**?" `is` asks "are these the **same object** in memory?" Two different lists can hold equal values without being the same list:
+
+```python
+a = [1, 2, 3]
+b = [1, 2, 3]
+c = a
+print(a == b)
+print(a is b)
+print(a is c)
+```
+
+```text
+True
+False
+True
+```
+
+`c = a` does not copy the list; it gives the same list a second name. That is why changing `c` would also change `a`. The lists page returns to this idea.
+
+In everyday code, use `is` for one job only: comparing with `None` (and occasionally `True` or `False`):
+
+```python
+result = None
+if result is None:
+    print("No result yet")
+```
+
+```text
+No result yet
+```
+
+Do not use `is` to compare numbers or strings. It may seem to work for small values because Python reuses some objects, but it is unreliable. Use `==`.
+
+## Operator precedence
+
+When an expression has several operators, Python follows an order of **precedence**, from highest to lowest:
+
+1. Brackets `( )`
+2. Power `**`
+3. Unary minus `-x`
+4. `* / // %`
+5. `+ -`
+6. Comparisons, `in`, `is`
+7. `not`
+8. `and`
+9. `or`
+
+```python
+print(2 + 3 * 2 ** 2)
+print((2 + 3) * 2 ** 2)
+print(-2 ** 2)
+print((-2) ** 2)
+```
+
+```text
+14
+20
+-4
+4
+```
+
+The third line surprises many people: `**` is applied before the minus sign, so `-2 ** 2` is `-(2 ** 2)`. Brackets make your meaning clear, so use them whenever an expression is not obvious at a glance.
+
+Comparisons are evaluated before `and` and `or`, so this works without brackets:
+
+```python
+age = 20
+member = False
+print(age >= 18 and not member)
+```
+
+```text
+True
+```
+
+## One operator, many meanings
+
+The same symbol can do different jobs for different types. This is called **operator overloading**:
+
+```python
+print(3 + 4)                 # add numbers
+print("3" + "4")             # join text
+print([3] + [4])             # join lists
+print(3 * 4)                 # multiply
+print("ab" * 3)              # repeat text
+print([0] * 4)               # repeat a list
+```
+
+```text
+7
+34
+[3, 4]
+12
+ababab
+[0, 0, 0, 0]
+```
+
+Mixing incompatible types is an error, which protects you from mistakes:
+
+```python-error
+print("Total: " + 5)
+# TypeError: can only concatenate str (not "int") to str
+```
+
+Later, on the special methods page, you will see how to give your own classes support for operators like `+` and `==`.
+
+## The walrus operator :=
+
+Python 3.8 added `:=`, nicknamed the **walrus operator**. It assigns a value **and** uses it in the same expression. It is handy when you want to keep a result that you are also testing:
+
+```python
+words = ["python", "pandas", "numpy", "cpp"]
+if (n := len(words)) > 3:
+    print(f"Long list: {n} words")
+```
+
+```text
+Long list: 4 words
+```
+
+You do not need it often, but you will see it in modern code.
+
+## Common mistakes
+
+- **Using `is` to compare values.** `x is 5` is unreliable; write `x == 5`.
+- **Forgetting that `/=` makes a float.** Use `//=` for whole-number division.
+- **Expecting `in` on a dictionary to search values.** It searches keys; use `.values()` for values.
+- **Trusting precedence you are unsure of.** Add brackets: they cost nothing and prevent bugs.
+
+## Summary
+
+- Assignment shortcuts (`+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `**=`) update a variable in place; they also work for text and lists.
+- `in` / `not in` test membership in strings, lists, tuples, sets and dictionary keys.
+- `is` / `is not` test identity; use them for `None`, and `==` for values.
+- Precedence: brackets, `**`, `* / // %`, `+ -`, comparisons, `not`, `and`, `or`.
+- Operators like `+` and `*` behave differently for numbers, text and lists.$sk$, 11, 13, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('9efc28b7-5372-5881-9364-10ec0e1d385c', '687d6b6c-109c-5f7c-a05b-f71f8ff11dc8', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('285767de-33f0-5e15-88f2-531622428fe1', '9efc28b7-5372-5881-9364-10ec0e1d385c', 1, 'After `x = 10` and `x //= 3`, what is x?', 'single', '[{"id":"a","text":"3.33"},{"id":"b","text":"3"},{"id":"c","text":"1"},{"id":"d","text":"30"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('285767de-33f0-5e15-88f2-531622428fe1', '{b}', 'x //= 3 means x = x // 3, which is 3.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49c8bdd0-efbe-58df-832b-fcdd1bcb182b', '9efc28b7-5372-5881-9364-10ec0e1d385c', 2, 'What is `"py" in "python"`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49c8bdd0-efbe-58df-832b-fcdd1bcb182b', '{a}', 'in checks whether the text appears inside the other string.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b7433d8-2f9f-5bcc-a572-814823be2fb5', '9efc28b7-5372-5881-9364-10ec0e1d385c', 3, 'Which operator should you use to check whether a value is None?', 'single', '[{"id":"a","text":"=="},{"id":"b","text":"is"},{"id":"c","text":"in"},{"id":"d","text":"="}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b7433d8-2f9f-5bcc-a572-814823be2fb5', '{b}', 'Use `value is None`. is checks identity, and there is only one None object.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('660bb5d1-2a32-54c2-92ed-1ef112e6ee9a', '9efc28b7-5372-5881-9364-10ec0e1d385c', 4, 'What is `2 + 3 * 2 ** 2`?', 'single', '[{"id":"a","text":"14"},{"id":"b","text":"100"},{"id":"c","text":"36"},{"id":"d","text":"20"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('660bb5d1-2a32-54c2-92ed-1ef112e6ee9a', '{a}', 'Power first (2**2 = 4), then multiply (3*4 = 12), then add: 2 + 12 = 14.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4dac72a4-b20b-51b0-bca1-8f72cbb6edb3', '9efc28b7-5372-5881-9364-10ec0e1d385c', 5, 'What is `[1, 2] * 2`?', 'single', '[{"id":"a","text":"[2, 4]"},{"id":"b","text":"[1, 2, 1, 2]"},{"id":"c","text":"An error"},{"id":"d","text":"[1, 2, 2]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4dac72a4-b20b-51b0-bca1-8f72cbb6edb3', '{b}', '* repeats a list: the items appear twice.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('753297cd-efa7-5ef0-b007-0f576d20ec57', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-lists', 'Python lists', 'Store many values in order, read them by index and slice, change them, loop over them and avoid the shared-list trap.', $sk$A **list** stores several values, in order, under one name. A shopping list, the marks of a class, the lines of a file, the rows of a spreadsheet: whenever you have "many of something", a list is usually the first tool to reach for. Lists are flexible: they can grow and shrink, hold any type of value and be changed in place. This page covers creating lists, reading from them, changing them and looping over them. The next page lists the most useful list methods.
+
+## Creating a list
+
+Write the items inside square brackets, separated by commas:
+
+```python
+fruits = ["apple", "banana", "cherry"]
+marks = [78, 92, 65, 88]
+mixed = ["Ali", 29, True, 4.5]
+empty = []
+print(fruits)
+print(marks)
+print(mixed)
+print(empty)
+```
+
+```text
+['apple', 'banana', 'cherry']
+[78, 92, 65, 88]
+['Ali', 29, True, 4.5]
+[]
+```
+
+Lists can hold different types at once, but in practice a list usually holds one kind of thing, which keeps your code simple.
+
+## Length
+
+`len()` gives the number of items:
+
+```python
+marks = [78, 92, 65, 88]
+print(len(marks))
+print(len([]))
+```
+
+```text
+4
+0
+```
+
+## Reading items by index
+
+Like strings, lists are indexed from **0**. Negative indexes count from the end:
+
+```python
+fruits = ["apple", "banana", "cherry", "date"]
+print(fruits[0])
+print(fruits[2])
+print(fruits[-1])
+print(fruits[-2])
+```
+
+```text
+apple
+cherry
+date
+cherry
+```
+
+An index that does not exist raises an `IndexError`:
+
+```python-error
+fruits = ["apple", "banana"]
+print(fruits[2])
+# IndexError: list index out of range
+```
+
+## Slicing
+
+Slices work exactly as they do for strings and return a **new list**:
+
+```python
+nums = [0, 10, 20, 30, 40, 50]
+print(nums[1:4])
+print(nums[:3])
+print(nums[3:])
+print(nums[::2])
+print(nums[::-1])
+```
+
+```text
+[10, 20, 30]
+[0, 10, 20]
+[30, 40, 50]
+[0, 20, 40]
+[50, 40, 30, 20, 10, 0]
+```
+
+## Changing items
+
+Unlike strings, lists are **mutable**: you can change them after creating them. Assign to an index to replace an item:
+
+```python
+colors = ["red", "green", "blue"]
+colors[1] = "yellow"
+print(colors)
+```
+
+```text
+['red', 'yellow', 'blue']
+```
+
+You can even replace a whole slice at once:
+
+```python
+nums = [1, 2, 3, 4, 5]
+nums[1:3] = [20, 30]
+print(nums)
+```
+
+```text
+[1, 20, 30, 4, 5]
+```
+
+## Adding and removing items
+
+The most common changes are adding to the end with `append()` and removing with `remove()` or `pop()`:
+
+```python
+tasks = ["read lesson", "take quiz"]
+tasks.append("solve problem")      # add to the end
+tasks.insert(0, "warm up")         # add at a position
+print(tasks)
+
+tasks.remove("take quiz")          # remove by value
+last = tasks.pop()                 # remove and return the last item
+print(tasks)
+print("Removed:", last)
+```
+
+```text
+['warm up', 'read lesson', 'take quiz', 'solve problem']
+['warm up', 'read lesson']
+Removed: solve problem
+```
+
+`del` removes by index or by slice:
+
+```python
+nums = [10, 20, 30, 40, 50]
+del nums[0]
+del nums[-2:]
+print(nums)
+```
+
+```text
+[20, 30]
+```
+
+## Checking for an item
+
+`in` checks whether a value is in the list:
+
+```python
+guests = ["Amina", "Bilal", "Chen"]
+print("Bilal" in guests)
+print("Dara" not in guests)
+```
+
+```text
+True
+True
 ```
 
 ## Looping over a list
 
+A `for` loop visits each item in order. This is the most common thing you will do with a list:
+
 ```python
-for fruit in ["apple", "banana"]:
-    print(fruit.upper())
+prices = [4.5, 12.0, 3.25]
+total = 0
+for price in prices:
+    total += price
+print("Total:", total)
 ```
 
-## List comprehensions
+```text
+Total: 19.75
+```
 
-A short way to build a new list from another one:
+When you also need the position, use `enumerate()`, which gives the index and the item together:
 
 ```python
-nums = [1, 2, 3, 4]
-squares = [n * n for n in nums]
-evens = [n for n in nums if n % 2 == 0]
-print(squares, evens)  # [1, 4, 9, 16] [2, 4]
-```$sk$, 8, 13, 'published', true) on conflict do nothing;
+players = ["Sara", "Omar", "Lina"]
+for position, name in enumerate(players, start=1):
+    print(position, name)
+```
+
+```text
+1 Sara
+2 Omar
+3 Lina
+```
+
+## Useful built-in functions
+
+```python
+marks = [78, 92, 65, 88]
+print(sum(marks))
+print(min(marks), max(marks))
+print(sum(marks) / len(marks))
+print(sorted(marks))
+print(sorted(marks, reverse=True))
+```
+
+```text
+323
+65 92
+80.75
+[65, 78, 88, 92]
+[92, 88, 78, 65]
+```
+
+`sorted()` returns a new sorted list and leaves the original as it was. The next page shows `sort()`, which sorts the list in place.
+
+## Lists inside lists
+
+A list can contain other lists. This is a simple way to store a table: each inner list is a row.
+
+```python
+table = [
+    ["Name", "Score"],
+    ["Ali", 81],
+    ["Zara", 94],
+]
+print(table[2])
+print(table[2][1])
+for row in table[1:]:
+    print(row[0], "scored", row[1])
+```
+
+```text
+['Zara', 94]
+94
+Ali scored 81
+Zara scored 94
+```
+
+`table[2][1]` means "row 2, then item 1 of that row". For real tables of data you will later use Pandas, which is built for exactly this.
+
+## The shared-list trap
+
+Assigning a list to another name does **not** copy it. Both names refer to the **same** list, so a change through one name is visible through the other:
+
+```python
+original = ["a", "b"]
+alias = original
+alias.append("c")
+print(original)
+```
+
+```text
+['a', 'b', 'c']
+```
+
+To get an independent list, make a copy with `.copy()`, `list()` or a full slice `[:]`:
+
+```python
+original = ["a", "b"]
+copy = original.copy()
+copy.append("c")
+print(original)
+print(copy)
+```
+
+```text
+['a', 'b']
+['a', 'b', 'c']
+```
+
+These are **shallow** copies: inner lists are still shared. For lists of lists, use `copy.deepcopy()` from the `copy` module when you need a fully separate copy.
+
+## Building a list step by step
+
+A common pattern is to start with an empty list and append to it in a loop:
+
+```python
+marks = [45, 82, 67, 39, 90]
+passed = []
+for mark in marks:
+    if mark >= 50:
+        passed.append(mark)
+print(passed)
+```
+
+```text
+[82, 67, 90]
+```
+
+The list comprehensions page shows a shorter way to write exactly this.
+
+## Common mistakes
+
+- **Off-by-one indexing.** The first item is `[0]` and the last is `[-1]` or `[len(lst) - 1]`.
+- **Thinking `b = a` copies a list.** It does not; use `a.copy()`.
+- **Assigning the result of a method that returns None.** `nums = nums.append(4)` sets `nums` to `None`. Methods such as `append`, `sort` and `remove` change the list and return nothing.
+- **Changing a list while looping over it**, for example removing items. Loop over a copy (`for x in items[:]`) or build a new list.
+
+## Summary
+
+- Lists are ordered, changeable collections written in `[ ]`.
+- Index from 0, slice with `[start:stop:step]`, and assign to an index to change an item.
+- `append`, `insert`, `remove`, `pop` and `del` add and remove items.
+- `in` checks membership; `for` loops over items; `enumerate` adds positions.
+- `sum`, `min`, `max`, `len` and `sorted` work on lists.
+- `b = a` shares one list; copy with `.copy()`, `list(a)` or `a[:]`.$sk$, 13, 14, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('6d80d3f2-6e2e-503a-ac39-50b43f7607c5', '753297cd-efa7-5ef0-b007-0f576d20ec57', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 1, 'After `nums = [3, 1, 2]` and `nums.append(5)`, what is `nums`?', 'single', '[{"id":"a","text":"[5, 3, 1, 2]"},{"id":"b","text":"[3, 1, 2, 5]"},{"id":"c","text":"[1, 2, 3, 5]"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '{b}', 'append() adds one item to the end of the list.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('754180e9-088c-528e-8395-b14bfde73c21', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 2, 'What is `len(["a", "b", "c"])`?', 'single', '[{"id":"a","text":"2"},{"id":"b","text":"3"},{"id":"c","text":"\"abc\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('754180e9-088c-528e-8395-b14bfde73c21', '{b}', 'len() counts the items in a list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 1, 'With `nums = [10, 20, 30]`, what is `nums[1]`?', 'single', '[{"id":"a","text":"10"},{"id":"b","text":"20"},{"id":"c","text":"30"},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '{b}', 'List indexes start at 0, so index 1 is the second item.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('754180e9-088c-528e-8395-b14bfde73c21', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 2, 'What does `nums.append(40)` do to `[10, 20, 30]`?', 'single', '[{"id":"a","text":"Adds 40 at the start"},{"id":"b","text":"Adds 40 at the end"},{"id":"c","text":"Replaces 30 with 40"},{"id":"d","text":"Returns a new list and leaves nums unchanged"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('754180e9-088c-528e-8395-b14bfde73c21', '{b}', 'append adds one item to the end of the same list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b60ef68b-1058-557e-9e8c-c051e5fe20f0', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 3, 'What is `len([[1, 2], [3, 4]])`?', 'single', '[{"id":"a","text":"2"},{"id":"b","text":"4"},{"id":"c","text":"1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b60ef68b-1058-557e-9e8c-c051e5fe20f0', '{a}', 'The outer list has two items, each of which is a list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('473cdb03-5a03-5d87-89ef-241f69193887', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 4, 'After `a = [1, 2]`, `b = a` and `b.append(3)`, what is `a`?', 'single', '[{"id":"a","text":"[1, 2]"},{"id":"b","text":"[1, 2, 3]"},{"id":"c","text":"[3]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('473cdb03-5a03-5d87-89ef-241f69193887', '{b}', 'b = a does not copy the list; both names refer to the same list, so a sees the change.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2a912be0-0c4e-5224-9f3a-0aff784ad73d', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 5, 'How do you make an independent copy of a list `a`?', 'multiple', '[{"id":"a","text":"a.copy()"},{"id":"b","text":"a[:]"},{"id":"c","text":"list(a)"},{"id":"d","text":"b = a"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2a912be0-0c4e-5224-9f3a-0aff784ad73d', '{a,b,c}', 'copy(), a full slice and list() all create a new list. b = a only adds a second name.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('5445d2e3-53d2-5ed9-b462-6e68b3cba3e8', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-list-methods', 'Python list methods', 'Add, remove, find, count, sort and reverse items with the built-in list methods, and know which ones change the list.', $sk$Lists come with a set of **methods**: built-in functions you call with a dot, such as `scores.append(90)`. Unlike string methods, most list methods **change the list in place** and return `None`. That difference trips up many beginners, so this page groups the methods by what they do and makes it clear which ones change the list and which ones just give you information.
+
+## The full set at a glance
+
+| Method | What it does | Returns |
+|---|---|---|
+| `append(x)` | add `x` to the end | `None` |
+| `extend(items)` | add every item from another collection | `None` |
+| `insert(i, x)` | insert `x` before position `i` | `None` |
+| `remove(x)` | remove the first `x` | `None` |
+| `pop(i)` | remove and return the item at `i` (default: last) | the item |
+| `clear()` | remove everything | `None` |
+| `index(x)` | position of the first `x` | an int |
+| `count(x)` | how many times `x` appears | an int |
+| `sort()` | sort in place | `None` |
+| `reverse()` | reverse in place | `None` |
+| `copy()` | shallow copy | a new list |
+
+## Adding items: append, extend, insert
+
+```python
+cart = ["bread"]
+cart.append("milk")
+cart.extend(["eggs", "jam"])
+cart.insert(1, "butter")
+print(cart)
+```
+
+```text
+['bread', 'butter', 'milk', 'eggs', 'jam']
+```
+
+Be careful with `append` and `extend`: `append` always adds **one** item, even if that item is a list.
+
+```python
+a = [1, 2]
+a.append([3, 4])
+print(a)
+
+b = [1, 2]
+b.extend([3, 4])
+print(b)
+```
+
+```text
+[1, 2, [3, 4]]
+[1, 2, 3, 4]
+```
+
+`extend` accepts any collection, including a string, which adds each character:
+
+```python
+letters = ["a"]
+letters.extend("bc")
+print(letters)
+```
+
+```text
+['a', 'b', 'c']
+```
+
+## Removing items: remove, pop, clear
+
+`remove(x)` deletes the first item equal to `x`. If `x` is not in the list, you get a `ValueError`, so check with `in` first when you are not sure:
+
+```python
+queue = ["Ali", "Sara", "Ali", "Omar"]
+queue.remove("Ali")          # only the first Ali
+print(queue)
+
+if "Zain" in queue:
+    queue.remove("Zain")
+print(queue)
+```
+
+```text
+['Sara', 'Ali', 'Omar']
+['Sara', 'Ali', 'Omar']
+```
+
+`pop()` removes an item **and gives it back**, which is useful when you want to use it. Without an argument it takes the last item:
+
+```python
+stack = ["page 1", "page 2", "page 3"]
+current = stack.pop()
+first = stack.pop(0)
+print(current)
+print(first)
+print(stack)
+```
+
+```text
+page 3
+page 1
+['page 2']
+```
+
+Taking items from the end with `append` and `pop` makes a list work as a **stack** (last in, first out), like the Back button in a browser.
+
+`clear()` empties the list but keeps the same list object:
+
+```python
+log = ["a", "b"]
+log.clear()
+print(log, len(log))
+```
+
+```text
+[] 0
+```
+
+## Finding items: index and count
+
+```python
+answers = ["b", "a", "c", "a", "d"]
+print(answers.index("a"))
+print(answers.count("a"))
+print(answers.count("z"))
+```
+
+```text
+1
+2
+0
+```
+
+`index` raises a `ValueError` when the value is missing; `count` simply returns `0`.
+
+## Sorting
+
+`sort()` arranges the list in place, smallest first. `reverse=True` sorts largest first:
+
+```python
+marks = [72, 95, 58, 81]
+marks.sort()
+print(marks)
+marks.sort(reverse=True)
+print(marks)
+```
+
+```text
+[58, 72, 81, 95]
+[95, 81, 72, 58]
+```
+
+Strings sort alphabetically, with all capital letters before lower-case ones. Use `key=str.lower` to sort without caring about case:
+
+```python
+names = ["zara", "Ali", "bilal", "Chen"]
+names.sort()
+print(names)
+names.sort(key=str.lower)
+print(names)
+```
+
+```text
+['Ali', 'Chen', 'bilal', 'zara']
+['Ali', 'bilal', 'Chen', 'zara']
+```
+
+### Sorting with a key
+
+The `key` argument is a function applied to each item; the list is sorted by the results. This is very powerful:
+
+```python
+words = ["banana", "kiwi", "apple", "fig"]
+words.sort(key=len)
+print(words)
+```
+
+```text
+['fig', 'kiwi', 'apple', 'banana']
+```
+
+To sort a list of records, use a small `lambda` function (explained on its own page) to pick the field:
+
+```python
+students = [("Sara", 88), ("Omar", 72), ("Lina", 95)]
+students.sort(key=lambda s: s[1], reverse=True)
+for name, score in students:
+    print(name, score)
+```
+
+```text
+Lina 95
+Sara 88
+Omar 72
+```
+
+## sort() versus sorted()
+
+This is the most important distinction on the page:
+
+- `lst.sort()` changes `lst` and returns `None`.
+- `sorted(lst)` leaves `lst` alone and returns a **new** sorted list.
+
+```python
+original = [3, 1, 2]
+new = sorted(original)
+print(original, new)
+
+result = original.sort()
+print(original, result)
+```
+
+```text
+[3, 1, 2] [1, 2, 3]
+[1, 2, 3] None
+```
+
+Use `sorted()` when you need to keep the original order, and `sort()` when you do not.
+
+## Reversing
+
+`reverse()` flips the order in place. The slice `[::-1]` and the function `reversed()` give a reversed version without changing the list:
+
+```python
+steps = ["one", "two", "three"]
+print(steps[::-1])
+print(list(reversed(steps)))
+steps.reverse()
+print(steps)
+```
+
+```text
+['three', 'two', 'one']
+['three', 'two', 'one']
+['three', 'two', 'one']
+```
+
+## Copying
+
+`copy()` returns a new list with the same items, so you can change one without affecting the other:
+
+```python
+week1 = ["read", "quiz"]
+week2 = week1.copy()
+week2.append("project")
+print(week1)
+print(week2)
+```
+
+```text
+['read', 'quiz']
+['read', 'quiz', 'project']
+```
+
+## A worked example: a to-do list
+
+```python
+todo = []
+todo.append("Finish lesson 15")
+todo.append("Solve 2 problems")
+todo.insert(0, "Check streak")
+done = todo.pop(0)
+todo.extend(["Review notes", "Take quiz"])
+todo.sort()
+print("Done:", done)
+for i, task in enumerate(todo, start=1):
+    print(f"{i}. {task}")
+```
+
+```text
+Done: Check streak
+1. Finish lesson 15
+2. Review notes
+3. Solve 2 problems
+4. Take quiz
+```
+
+## Common mistakes
+
+- **Assigning the result of an in-place method.** `marks = marks.sort()` makes `marks` equal to `None`.
+- **Using `append` when you meant `extend`**, which nests a list inside your list.
+- **Calling `remove` or `index` on a missing value.** Both raise `ValueError`; check with `in` first.
+- **Sorting mixed types.** `[3, "a"].sort()` raises a `TypeError`, because numbers and text cannot be compared.
+
+## Summary
+
+- Adding: `append` (one item), `extend` (many items), `insert` (at a position).
+- Removing: `remove` (by value), `pop` (by position, returns the item), `clear` (everything).
+- Finding: `index` and `count`.
+- Ordering: `sort(key=..., reverse=...)` and `reverse()` change the list; `sorted()` and `reversed()` do not.
+- In-place methods return `None`, so never assign their result.$sk$, 12, 15, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('9a5791f9-2669-50ce-b308-74ca0afb736c', '5445d2e3-53d2-5ed9-b462-6e68b3cba3e8', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('60ae8bc9-287b-578f-a8ee-0121cfe0bd6e', '9a5791f9-2669-50ce-b308-74ca0afb736c', 1, 'What is the difference between `append` and `extend`?', 'single', '[{"id":"a","text":"There is none"},{"id":"b","text":"append adds one item; extend adds each item from another collection"},{"id":"c","text":"extend adds to the start"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('60ae8bc9-287b-578f-a8ee-0121cfe0bd6e', '{b}', 'lst.append([1, 2]) adds the list as one item; lst.extend([1, 2]) adds 1 and 2 separately.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9817cedb-33fa-5275-86be-ec2a49b5b08e', '9a5791f9-2669-50ce-b308-74ca0afb736c', 2, 'What does `nums.sort()` return?', 'single', '[{"id":"a","text":"The sorted list"},{"id":"b","text":"None"},{"id":"c","text":"A copy of the list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9817cedb-33fa-5275-86be-ec2a49b5b08e', '{b}', 'sort() sorts the list in place and returns None. Use sorted(nums) for a new list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('42789ae9-790b-52f8-bbc1-787acda0238a', '9a5791f9-2669-50ce-b308-74ca0afb736c', 3, 'What does `["b", "a", "b"].count("b")` return?', 'single', '[{"id":"a","text":"1"},{"id":"b","text":"2"},{"id":"c","text":"3"},{"id":"d","text":"0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('42789ae9-790b-52f8-bbc1-787acda0238a', '{b}', 'count returns how many times the value appears.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('980f7171-5fa6-5c4c-bb58-a34e1bed352f', '9a5791f9-2669-50ce-b308-74ca0afb736c', 4, 'How do you sort words by their length?', 'single', '[{"id":"a","text":"words.sort(len)"},{"id":"b","text":"words.sort(key=len)"},{"id":"c","text":"words.sort(length=True)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('980f7171-5fa6-5c4c-bb58-a34e1bed352f', '{b}', 'key=len tells sort to compare the length of each word.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('231d8a49-8e63-5fdc-a693-107b34c60c7a', '9a5791f9-2669-50ce-b308-74ca0afb736c', 5, 'What happens with `[1, 2].remove(5)`?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"ValueError"},{"id":"c","text":"It removes the last item"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('231d8a49-8e63-5fdc-a693-107b34c60c7a', '{b}', 'remove raises ValueError when the value is not in the list. Check with `in` first.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4172aa7b-8289-513c-b71e-c0ee141a5208', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-list-comprehensions', 'Python list comprehensions', 'Build new lists in one readable line - transform items, filter them, and know when a normal loop is clearer.', $sk$Many loops follow the same shape: start with an empty list, loop over some items, maybe skip a few, and append a transformed value. Python has a compact way to write that whole pattern in one line: the **list comprehension**. Comprehensions are everywhere in professional Python code, especially in data work, so learning to read and write them is a real step up. This page builds them up slowly from loops you already know.
+
+## From loop to comprehension
+
+Here is a loop that squares every number in a list:
+
+```python
+numbers = [1, 2, 3, 4, 5]
+squares = []
+for n in numbers:
+    squares.append(n * n)
+print(squares)
+```
+
+```text
+[1, 4, 9, 16, 25]
+```
+
+The same thing as a comprehension:
+
+```python
+numbers = [1, 2, 3, 4, 5]
+squares = [n * n for n in numbers]
+print(squares)
+```
+
+```text
+[1, 4, 9, 16, 25]
+```
+
+Read it from the inside out: "**n times n**, **for each n** in numbers". The general shape is:
+
+```text
+[expression for item in collection]
+```
+
+The expression is what goes into the new list; the `for` part says where the items come from.
+
+## Transforming items
+
+The expression can be any calculation or method call:
+
+```python
+names = ["amina", "bilal", "chen"]
+print([name.title() for name in names])
+print([len(name) for name in names])
+
+prices = [100, 250, 80]
+print([round(p * 1.17, 2) for p in prices])
+```
+
+```text
+['Amina', 'Bilal', 'Chen']
+[5, 5, 4]
+[117.0, 292.5, 93.6]
+```
+
+Converting text to numbers is a very common use:
+
+```python
+raw = ["12", "7", "30"]
+values = [int(x) for x in raw]
+print(values, sum(values))
+```
+
+```text
+[12, 7, 30] 49
+```
+
+## Filtering with if
+
+Add an `if` at the **end** to keep only some items:
+
+```python
+marks = [45, 82, 67, 39, 90, 51]
+passed = [m for m in marks if m >= 50]
+print(passed)
+```
+
+```text
+[82, 67, 90, 51]
+```
+
+You can transform and filter in the same comprehension:
+
+```python
+words = ["data", "AI", "python", "ML", "numpy"]
+long_upper = [w.upper() for w in words if len(w) > 2]
+print(long_upper)
+```
+
+```text
+['DATA', 'PYTHON', 'NUMPY']
+```
+
+Compare it with the loop it replaces:
+
+```python
+words = ["data", "AI", "python", "ML", "numpy"]
+long_upper = []
+for w in words:
+    if len(w) > 2:
+        long_upper.append(w.upper())
+print(long_upper)
+```
+
+```text
+['DATA', 'PYTHON', 'NUMPY']
+```
+
+Four lines became one, and the comprehension reads almost like a sentence.
+
+## Choosing a value with if/else
+
+An `if` at the end **filters** (some items are dropped). To **choose between two values** for every item, put a conditional expression **before** the `for`:
+
+```python
+marks = [45, 82, 67, 39]
+results = ["pass" if m >= 50 else "fail" for m in marks]
+print(results)
+```
+
+```text
+['fail', 'pass', 'pass', 'fail']
+```
+
+The difference in position matters:
+
+- `[x for x in items if test]` keeps only some items.
+- `[a if test else b for x in items]` keeps every item and picks a value.
+
+## Using range()
+
+`range()` produces a sequence of numbers, which makes comprehensions great for generating data:
+
+```python
+print([n for n in range(5)])
+print([n * 10 for n in range(1, 6)])
+print([n for n in range(20) if n % 4 == 0])
+```
+
+```text
+[0, 1, 2, 3, 4]
+[10, 20, 30, 40, 50]
+[0, 4, 8, 12, 16]
+```
+
+## Working with pairs and records
+
+Comprehensions work well with lists of tuples. You can unpack each tuple in the `for` part:
+
+```python
+orders = [("pen", 3, 1.5), ("book", 1, 12.0), ("bag", 2, 25.0)]
+totals = [qty * price for name, qty, price in orders]
+print(totals)
+print(sum(totals))
+expensive = [name for name, qty, price in orders if price > 10]
+print(expensive)
+```
+
+```text
+[4.5, 12.0, 50.0]
+66.5
+['book', 'bag']
+```
+
+## Nested loops
+
+A comprehension can have more than one `for`. They run in the same order as nested loops would, left to right:
+
+```python
+sizes = ["S", "M"]
+colors = ["red", "blue"]
+variants = [f"{c}-{s}" for c in colors for s in sizes]
+print(variants)
+```
+
+```text
+['red-S', 'red-M', 'blue-S', 'blue-M']
+```
+
+A common use is **flattening** a list of lists into one list:
+
+```python
+rows = [[1, 2, 3], [4, 5], [6]]
+flat = [value for row in rows for value in row]
+print(flat)
+```
+
+```text
+[1, 2, 3, 4, 5, 6]
+```
+
+## Other comprehensions
+
+The same idea works for dictionaries and sets, using curly braces.
+
+```python
+names = ["Sara", "Omar", "Lina"]
+lengths = {name: len(name) for name in names}
+print(lengths)
+
+emails = ["a@x.com", "b@y.com", "c@x.com"]
+domains = {e.split("@")[1] for e in emails}
+print(sorted(domains))
+```
+
+```text
+{'Sara': 4, 'Omar': 4, 'Lina': 4}
+['x.com', 'y.com']
+```
+
+A dictionary comprehension uses `key: value`; a set comprehension has just a value and removes duplicates automatically.
+
+If you use round brackets instead, you get a **generator expression**, which produces values one at a time instead of building a whole list. It is ideal inside functions such as `sum()`:
+
+```python
+print(sum(n * n for n in range(1, 101)))
+```
+
+```text
+338350
+```
+
+Generators get their own page near the end of this course.
+
+## When not to use a comprehension
+
+Comprehensions are for building a collection. Use a normal `for` loop when:
+
+- the loop body has several steps or side effects, such as printing or saving files;
+- the comprehension would need more than one `if` and two `for` parts;
+- a reader would need to stop and puzzle it out.
+
+Readable code beats short code. If a comprehension does not fit comfortably on one line, a loop is probably clearer.
+
+## Common mistakes
+
+- **Putting a filter `if` before the `for`.** `[x if x > 0 for x in nums]` is a `SyntaxError`; a filter goes at the end, and an if before the for needs an `else`.
+- **Using a comprehension just to run code**, such as `[print(x) for x in items]`. It builds a useless list of `None`s; use a loop.
+- **Getting nested loop order backwards.** The first `for` is the outer loop.
+- **Forgetting that the result is a new list.** The original list is not changed.
+
+## Summary
+
+- `[expression for item in collection]` builds a new list from each item.
+- Add `if condition` at the end to filter items.
+- Use `a if test else b` before the `for` to choose a value for every item.
+- Several `for` parts act like nested loops, useful for combinations and flattening.
+- `{k: v for ...}` builds a dictionary, `{v for ...}` a set and `(v for ...)` a generator.
+- Prefer a normal loop when the logic is long or has side effects.$sk$, 11, 16, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('aa4d5c5d-4f21-596a-96e9-adc9e4653346', '4172aa7b-8289-513c-b71e-c0ee141a5208', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d8690853-98e4-5116-856e-d7f2acd313ad', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 1, 'What is `[x * 2 for x in [1, 2, 3]]`?', 'single', '[{"id":"a","text":"[1, 2, 3, 1, 2, 3]"},{"id":"b","text":"[2, 4, 6]"},{"id":"c","text":"[1, 4, 9]"},{"id":"d","text":"6"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d8690853-98e4-5116-856e-d7f2acd313ad', '{b}', 'The expression x * 2 is applied to each item.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1dc7805e-12f7-53a1-bfd9-6343d0fa3d81', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 2, 'What is `[x for x in range(10) if x % 3 == 0]`?', 'single', '[{"id":"a","text":"[0, 3, 6, 9]"},{"id":"b","text":"[3, 6, 9]"},{"id":"c","text":"[1, 4, 7]"},{"id":"d","text":"[0, 1, 2]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1dc7805e-12f7-53a1-bfd9-6343d0fa3d81', '{a}', 'Only the numbers whose remainder by 3 is 0 are kept, including 0.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('03ee6c74-1937-5e2f-8434-1aed5efd9674', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 3, 'Where does the `if` go when you want to filter items?', 'single', '[{"id":"a","text":"Before the for"},{"id":"b","text":"After the for"},{"id":"c","text":"Either place, it means the same"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('03ee6c74-1937-5e2f-8434-1aed5efd9674', '{b}', 'A filter goes at the end: [x for x in items if condition].') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d73572e8-49dd-5d0b-bbee-b5dc1af3b554', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 4, 'What does `["pass" if m >= 50 else "fail" for m in [40, 70]]` give?', 'single', '[{"id":"a","text":"[\"fail\", \"pass\"]"},{"id":"b","text":"[\"pass\"]"},{"id":"c","text":"[70]"},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d73572e8-49dd-5d0b-bbee-b5dc1af3b554', '{a}', 'An if/else before the for chooses a value for every item; it does not filter.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f6561271-e2f4-5621-9bfb-3e36b1af08c6', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 5, 'What does `{n: n * n for n in range(3)}` create?', 'single', '[{"id":"a","text":"A list"},{"id":"b","text":"A set"},{"id":"c","text":"A dictionary {0: 0, 1: 1, 2: 4}"},{"id":"d","text":"A tuple"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f6561271-e2f4-5621-9bfb-3e36b1af08c6', '{c}', 'Curly braces with key: value make a dictionary comprehension.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('74f869f1-6e7f-5896-a40a-9cada488a897', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-tuples-sets', 'Python tuples and sets', 'Fixed sequences and collections of unique items.', $sk$## Tuples
 
 A **tuple** is like a list, but it cannot be changed after it is created (it is **immutable**). Write it with round brackets.
@@ -2842,7 +4138,7 @@ b = {3, 4}
 print(a | b)   # union: {1, 2, 3, 4}
 print(a & b)   # intersection: {3}
 print(a - b)   # difference: {1, 2}
-```$sk$, 6, 14, 'published', true) on conflict do nothing;
+```$sk$, 6, 17, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('cb9014a3-3b34-53fe-8d6e-29bab1024aa8', '74f869f1-6e7f-5896-a40a-9cada488a897', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 1, 'What is `len({1, 2, 2, 3})`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"3"},{"id":"c","text":"2"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', '{b}', 'A set keeps only unique values, so the duplicate 2 is stored once.') on conflict do nothing;
@@ -2905,7 +4201,7 @@ counts = {}
 for w in words:
     counts[w] = counts.get(w, 0) + 1
 print(counts)  # {'a': 3, 'b': 1, 'c': 1}
-```$sk$, 7, 15, 'published', true) on conflict do nothing;
+```$sk$, 7, 18, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('db3b4208-fa4a-52e4-8a10-723a37536700', 'ba9f8503-3275-58ee-bddb-f95188ab3f3e', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', 'db3b4208-fa4a-52e4-8a10-723a37536700', 1, 'With `p = {"name": "Ali", "age": 30}`, what is `p["age"]`?', 'single', '[{"id":"a","text":"\"age\""},{"id":"b","text":"30"},{"id":"c","text":"\"Ali\""}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', '{b}', 'You read a value by putting its key in square brackets.') on conflict do nothing;
@@ -2973,7 +4269,7 @@ An `if` block cannot be empty. Use `pass` as a placeholder while you write the r
 ```python
 if n > 100:
     pass
-```$sk$, 6, 16, 'published', true) on conflict do nothing;
+```$sk$, 6, 19, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c8e0447f-7f3a-58a7-a303-591cacbc8a7b', '31397b06-246a-54aa-b8c5-24484e360d16', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0b96389-d978-5007-b7ce-e912844ed147', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 1, 'With `marks = 65`, what does this print? `if marks >= 80: print("A")` / `elif marks >= 60: print("B")` / `else: print("C")`', 'single', '[{"id":"a","text":"A"},{"id":"b","text":"B"},{"id":"c","text":"C"},{"id":"d","text":"B and C"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0b96389-d978-5007-b7ce-e912844ed147', '{b}', 'Python runs only the first block whose condition is True: 65 >= 60.') on conflict do nothing;
@@ -3048,7 +4344,7 @@ total = 0
 for price in [120, 80, 300]:
     total += price
 print(total)  # 500
-```$sk$, 8, 17, 'published', true) on conflict do nothing;
+```$sk$, 8, 20, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c342b4ee-1022-5682-a962-1015174c0eac', 'c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', 'c342b4ee-1022-5682-a962-1015174c0eac', 1, 'What does `list(range(3))` give?', 'single', '[{"id":"a","text":"[1, 2, 3]"},{"id":"b","text":"[0, 1, 2]"},{"id":"c","text":"[0, 1, 2, 3]"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', '{b}', 'range(3) counts from 0 up to, but not including, 3.') on conflict do nothing;
@@ -3132,7 +4428,7 @@ def average(numbers):
     ...
 ```
 
-You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 18, 'published', true) on conflict do nothing;
+You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 21, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 'ff741f5b-7a78-527c-b85d-213470ef38c7', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 1, 'Which keyword defines a function?', 'single', '[{"id":"a","text":"function"},{"id":"b","text":"def"},{"id":"c","text":"fn"},{"id":"d","text":"define"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', '{b}', 'Functions are defined with def name(parameters):') on conflict do nothing;
