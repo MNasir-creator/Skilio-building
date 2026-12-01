@@ -13,6 +13,7 @@ insert into public.modules (id, course_id, title, position) select 'b0d3e1e7-e32
 insert into public.modules (id, course_id, title, position) select 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', c.id, 'Collections', 5 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', c.id, 'Control flow', 6 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 7 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'ee4789de-850e-5697-8f3e-84a890e3704f', c.id, 'Modules', 8 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what people build with it, and how a Python program runs, line by line.', $sk$**Python** is a programming language: a way to give a computer exact instructions in words that people can read. It was created by Guido van Rossum and first released in 1991, and today it is one of the most used languages in the world. Schools teach it as a first language, scientists use it to analyse experiments, and companies use it to run websites, process data and train machine-learning models.
 
 Python is popular for a simple reason: it is **easy to read**. A Python program often looks close to plain English, so you can spend your energy on the problem you are solving instead of on punctuation. At the same time it is **powerful enough for professional work**: the same language you learn in this course runs systems at large companies.
@@ -7780,6 +7781,975 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b1955398-14b9-5260-8d71-ff8bb32ff080', '{b}', 'Recursion matches data that contains smaller copies of itself.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8d0beade-963c-543f-877e-39ec970602eb', '8bd1d573-4933-5241-a731-e067d58fe370', 5, 'What does `functools.lru_cache` do for a recursive function?', 'single', '[{"id":"a","text":"Makes it run in parallel"},{"id":"b","text":"Remembers results so repeated calls are instant"},{"id":"c","text":"Removes the base case"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8d0beade-963c-543f-877e-39ec970602eb', '{b}', 'Caching (memoisation) avoids computing the same values again and again.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4391f226-458a-5799-8277-9ba09e76a5d4', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-modules', 'Python modules and packages', 'Reuse code with import - the standard library, your own modules, packages, pip and virtual environments.', $sk$No one writes every program from scratch. Python comes with a huge **standard library** of ready-made tools for maths, dates, files, the web, data formats and much more, and over half a million extra packages are available online. The way you use all of this is the `import` statement. This page explains how importing works, how to split your own code into modules, and how to install and manage extra packages such as NumPy and Pandas.
+
+## What is a module?
+
+A **module** is simply a Python file containing definitions: functions, classes and variables. When you **import** a module, Python runs that file once and gives you access to what it defines. A **package** is a folder of modules grouped together.
+
+## import
+
+The simplest form imports the whole module. You then use its contents with a dot:
+
+```python
+import math
+
+print(math.sqrt(144))
+print(math.pi)
+print(math.ceil(4.1))
+```
+
+```text
+12.0
+3.141592653589793
+5
+```
+
+Writing `math.` in front of each name makes it obvious where things come from.
+
+## from ... import
+
+You can import specific names directly into your file:
+
+```python
+from math import sqrt, floor
+from statistics import mean, median
+
+print(sqrt(81))
+print(floor(9.99))
+scores = [72, 88, 95, 61, 88]
+print(mean(scores), median(scores))
+```
+
+```text
+9.0
+9
+80.8 88
+```
+
+This is shorter to write, but readers can no longer see at a glance which module a name came from. Import a few specific names when they are used often; import the module when you use many of its parts.
+
+Avoid `from module import *`, which pulls in every name at once. It can silently overwrite your own names and makes code hard to follow.
+
+## Aliases with as
+
+`as` gives a module or name a shorter alias. Some aliases are so common that everyone uses them:
+
+```python
+import statistics as stats
+from datetime import date as Date
+
+print(stats.mode(["a", "b", "a"]))
+print(Date(2026, 12, 1).year)
+```
+
+```text
+a
+2026
+```
+
+You will write `import numpy as np` and `import pandas as pd` in the next courses; those aliases are a universal convention.
+
+## Exploring a module
+
+`dir()` lists the names a module provides, and `help()` shows its documentation:
+
+```python
+import random
+
+names = [n for n in dir(random) if not n.startswith("_")]
+print(len(names) > 20)
+print("choice" in names, "shuffle" in names)
+```
+
+```text
+True
+True True
+```
+
+In the interactive shell, `help(random.choice)` prints a description of a function. The official documentation at docs.python.org describes every standard module.
+
+## A tour of the standard library
+
+A few modules you will use again and again (several have their own page next):
+
+| Module | Use it for |
+|---|---|
+| `math` | square roots, rounding up/down, trigonometry, constants |
+| `random` | random numbers, shuffling, sampling |
+| `datetime` | dates, times and durations |
+| `json` | reading and writing JSON data |
+| `re` | regular expressions (text patterns) |
+| `pathlib`, `os` | files, folders and paths |
+| `csv` | reading and writing CSV files |
+| `collections` | `Counter`, `defaultdict`, `namedtuple`, `deque` |
+| `statistics` | mean, median, mode, standard deviation |
+| `itertools` | combining and slicing sequences efficiently |
+
+```python
+from collections import Counter
+from itertools import combinations
+
+print(Counter("mississippi").most_common(2))
+print(list(combinations(["A", "B", "C"], 2)))
+```
+
+```text
+[('i', 4), ('s', 4)]
+[('A', 'B'), ('A', 'C'), ('B', 'C')]
+```
+
+## Writing your own module
+
+Any `.py` file can be imported by another file in the same folder. Suppose you save this as `pricing.py`:
+
+```text
+# pricing.py
+TAX_RATE = 0.17
+
+def with_tax(price):
+    return round(price * (1 + TAX_RATE), 2)
+```
+
+Then, in `shop.py` in the same folder:
+
+```text
+# shop.py
+import pricing
+
+print(pricing.with_tax(100))   # 117.0
+```
+
+Splitting code into modules by topic (pricing, users, reports) keeps each file short and focused, and lets several programs share the same code.
+
+## if __name__ == "__main__"
+
+When Python runs a file directly, it sets a special variable `__name__` to `"__main__"`. When the file is **imported**, `__name__` is the module's name instead. This lets one file work both as a module and as a script:
+
+```python
+def main():
+    print("Running the report...")
+
+if __name__ == "__main__":
+    main()
+```
+
+```text
+Running the report...
+```
+
+Code inside the `if` block runs when you start the file with `python report.py`, but not when another file does `import report`. You will see this pattern at the bottom of most Python scripts.
+
+## Packages
+
+A **package** is a folder of modules. Importing uses dots to describe the path:
+
+```text
+shop/
+    __init__.py
+    pricing.py
+    stock.py
+```
+
+```text
+from shop.pricing import with_tax
+import shop.stock
+```
+
+`__init__.py` marks the folder as a package (it can be empty).
+
+## Installing packages with pip
+
+Packages that are not part of Python are installed from the **Python Package Index** (PyPI) with **pip**, from a terminal:
+
+```text
+pip install requests
+pip install numpy pandas
+pip list
+pip uninstall requests
+```
+
+On some systems the commands are `pip3` or `python -m pip`. After installing, you import the package as usual: `import requests`.
+
+## Virtual environments
+
+Different projects may need different versions of the same package. A **virtual environment** is a private folder of packages for one project, so projects do not interfere:
+
+```text
+python -m venv .venv
+source .venv/bin/activate      # on Windows: .venv\Scripts\activate
+pip install pandas
+pip freeze > requirements.txt
+```
+
+`requirements.txt` lists the exact packages a project needs, so someone else can recreate the environment with `pip install -r requirements.txt`. Creating one environment per project is a habit every professional Python developer has.
+
+## Common mistakes
+
+- **Naming your file after a module**, such as `random.py` or `math.py`. Python imports your file instead of the real module.
+- **`ModuleNotFoundError`** usually means the package is not installed in the environment you are using, or you activated a different virtual environment.
+- **Using `from module import *`**, which hides where names come from.
+- **Putting script code at the top level** of a module that others import; wrap it in `if __name__ == "__main__":`.
+
+## Summary
+
+- A module is a `.py` file; a package is a folder of modules.
+- `import module` (use `module.name`), `from module import name`, and `import module as alias`.
+- The standard library covers maths, dates, files, data formats, text patterns and more.
+- Your own `.py` files can be imported; `if __name__ == "__main__":` separates script code.
+- Install extra packages with `pip`, and give each project its own virtual environment.$sk$, 12, 32, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f8d61673-05ca-53df-81ef-860000ea8823', '4391f226-458a-5799-8277-9ba09e76a5d4', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('26226c31-c8dc-50fc-9e78-7324ecad53ee', 'f8d61673-05ca-53df-81ef-860000ea8823', 1, 'What does `import math` do?', 'single', '[{"id":"a","text":"Copies maths formulas into your file"},{"id":"b","text":"Loads the math module so you can use math.sqrt and friends"},{"id":"c","text":"Installs a maths package from the internet"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('26226c31-c8dc-50fc-9e78-7324ecad53ee', '{b}', 'import loads a module and gives you a name to use its contents.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ebd6a7df-529a-5e04-959f-8c576ecc9e0f', 'f8d61673-05ca-53df-81ef-860000ea8823', 2, 'After `from math import sqrt`, how do you call it?', 'single', '[{"id":"a","text":"math.sqrt(9)"},{"id":"b","text":"sqrt(9)"},{"id":"c","text":"import.sqrt(9)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ebd6a7df-529a-5e04-959f-8c576ecc9e0f', '{b}', 'from ... import brings the name itself into your file.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1cd9d129-f76c-59ba-a5f7-abdb5db146b9', 'f8d61673-05ca-53df-81ef-860000ea8823', 3, 'What is `import pandas as pd` doing with `as pd`?', 'single', '[{"id":"a","text":"Installing pandas"},{"id":"b","text":"Giving the module a shorter name"},{"id":"c","text":"Importing only part of pandas"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1cd9d129-f76c-59ba-a5f7-abdb5db146b9', '{b}', 'as creates an alias, so you can write pd.read_csv instead of pandas.read_csv.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fa0b760e-8f76-5a47-8937-b16249ba64a8', 'f8d61673-05ca-53df-81ef-860000ea8823', 4, 'Which tool installs third-party packages such as requests?', 'single', '[{"id":"a","text":"import"},{"id":"b","text":"pip"},{"id":"c","text":"python install"},{"id":"d","text":"setup"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fa0b760e-8f76-5a47-8937-b16249ba64a8', '{b}', 'pip install requests downloads and installs a package from PyPI.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('67681fc0-6a14-5f53-8f47-a49cda08c5e2', 'f8d61673-05ca-53df-81ef-860000ea8823', 5, 'What is the purpose of `if __name__ == "__main__":`?', 'single', '[{"id":"a","text":"It makes code run faster"},{"id":"b","text":"Code inside runs only when the file is run directly, not when imported"},{"id":"c","text":"It defines the main class"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('67681fc0-6a14-5f53-8f47-a49cda08c5e2', '{b}', 'When a file is imported, __name__ is the module name, so the block is skipped.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ca808df6-1474-53e6-b774-56a4a2e47697', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-math', 'Python math and statistics', 'The math module for square roots, rounding, powers, logarithms and angles, and the statistics module for averages and spread.', $sk$Python's arithmetic operators cover everyday sums, but real calculations soon need more: square roots for distances, rounding up for "how many boxes do I need", logarithms for growth, angles for maps and graphics, and averages for data. The **math** module provides fast, precise mathematical functions, and the **statistics** module adds the basic tools for describing data. Both come with Python; there is nothing to install.
+
+## Square roots and powers
+
+```python
+import math
+
+print(math.sqrt(49))
+print(math.isqrt(50))        # whole-number square root
+print(math.pow(2, 10))       # always a float
+print(2 ** 10)               # the operator keeps ints
+```
+
+```text
+7.0
+7
+1024.0
+1024
+```
+
+A classic use is the distance between two points, using Pythagoras:
+
+```python
+import math
+
+a = (1, 2)
+b = (4, 6)
+distance = math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)
+print(distance)
+print(math.dist(a, b))       # the same, built in
+```
+
+```text
+5.0
+5.0
+```
+
+## Rounding up, down and towards zero
+
+`round()` rounds to the nearest value. The math module adds three more ways:
+
+```python
+import math
+
+for x in [4.2, 4.8, -4.2]:
+    print(x, math.floor(x), math.ceil(x), math.trunc(x))
+```
+
+```text
+4.2 4 5 4
+4.8 4 5 4
+-4.2 -5 -4 -4
+```
+
+- `floor` rounds **down** (towards minus infinity).
+- `ceil` rounds **up** (towards plus infinity).
+- `trunc` cuts off the decimals (towards zero), like `int()`.
+
+`ceil` answers "how many do I need?" questions, where a partial group still needs a whole one:
+
+```python
+import math
+
+students = 47
+per_room = 10
+print("Rooms needed:", math.ceil(students / per_room))
+```
+
+```text
+Rooms needed: 5
+```
+
+## Constants
+
+```python
+import math
+
+print(math.pi)
+print(math.e)
+print(math.inf > 10 ** 100)
+print(math.isnan(math.nan))
+```
+
+```text
+3.141592653589793
+2.718281828459045
+True
+True
+```
+
+`math.inf` (infinity) is a handy starting value when searching for a minimum; `math.nan` ("not a number") marks missing or undefined results, and you will see it often in Pandas.
+
+## Circles and angles
+
+The trigonometry functions work in **radians**, not degrees. Convert with `math.radians` and `math.degrees`:
+
+```python
+import math
+
+radius = 3
+print(round(math.pi * radius ** 2, 2))      # area of a circle
+angle = math.radians(30)
+print(round(math.sin(angle), 3))
+print(round(math.degrees(math.pi / 4), 1))
+```
+
+```text
+28.27
+0.5
+45.0
+```
+
+## Logarithms and exponentials
+
+Logarithms answer "how many times must I multiply?" They are common in finance and science:
+
+```python
+import math
+
+print(math.log10(1000))
+print(math.log2(1024))
+print(round(math.log(math.e ** 3), 6))
+print(round(math.exp(1), 4))
+
+# How many years until money doubles at 7% a year?
+years = math.log(2) / math.log(1.07)
+print(round(years, 1))
+```
+
+```text
+3.0
+10.0
+3.0
+2.7183
+10.2
+```
+
+## Whole-number helpers
+
+```python
+import math
+
+print(math.factorial(6))
+print(math.gcd(48, 36))      # greatest common divisor
+print(math.lcm(4, 6))        # least common multiple
+print(math.comb(5, 2))       # ways to choose 2 from 5
+print(math.perm(5, 2))       # ordered arrangements of 2 from 5
+print(math.prod([2, 3, 4]))  # multiply all items
+```
+
+```text
+720
+12
+12
+10
+20
+24
+```
+
+## Comparing floats safely
+
+As the numbers page explained, floats carry tiny rounding errors. `math.isclose` compares them with a tolerance:
+
+```python
+import math
+
+total = 0.1 + 0.2
+print(total == 0.3)
+print(math.isclose(total, 0.3))
+print(math.isclose(100, 101, rel_tol=0.02))
+```
+
+```text
+False
+True
+True
+```
+
+`rel_tol=0.02` means "within 2% of each other".
+
+## The statistics module
+
+`statistics` describes a collection of numbers:
+
+```python
+import statistics as st
+
+marks = [72, 85, 90, 66, 85, 78, 94]
+print("mean:", round(st.mean(marks), 2))
+print("median:", st.median(marks))
+print("mode:", st.mode(marks))
+print("stdev:", round(st.stdev(marks), 2))
+print("range:", max(marks) - min(marks))
+```
+
+```text
+mean: 81.43
+median: 85
+mode: 85
+stdev: 9.96
+range: 28
+```
+
+- The **mean** is the ordinary average.
+- The **median** is the middle value when the data is sorted; it is not pulled around by a few extreme values.
+- The **mode** is the most common value.
+- The **standard deviation** measures how spread out the values are.
+
+The median is often a better summary than the mean for things like salaries or house prices, where a few very large values would distort the average:
+
+```python
+import statistics as st
+
+salaries = [42000, 45000, 47000, 51000, 400000]
+print(st.mean(salaries))
+print(st.median(salaries))
+```
+
+```text
+117000
+47000
+```
+
+## When to reach for NumPy
+
+`math` works on one number at a time and `statistics` on small lists. For thousands or millions of values, NumPy (the next course) does the same calculations on whole arrays at once, far faster. The ideas you learn here carry over directly.
+
+## Common mistakes
+
+- **Passing degrees to `sin`, `cos` or `tan`.** Convert with `math.radians` first.
+- **Expecting `math.floor(-4.2)` to be -4.** Floor rounds down to -5; use `math.trunc` to cut towards zero.
+- **Taking the square root of a negative number**: `math.sqrt(-1)` raises `ValueError`.
+- **Using the mean for skewed data.** Look at the median too.
+
+## Summary
+
+- `math.sqrt`, `math.isqrt`, `math.dist` and `**` cover roots, distances and powers.
+- `floor`, `ceil` and `trunc` round down, up and towards zero; `ceil` answers "how many do I need".
+- `math.pi`, `math.e`, `math.inf` and `math.nan` are useful constants.
+- Trigonometry uses radians; logs and `exp` handle growth.
+- `math.isclose` compares floats safely.
+- `statistics` provides mean, median, mode and standard deviation.$sk$, 10, 33, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f9a335bf-cf79-554b-9554-28980854e7da', 'ca808df6-1474-53e6-b774-56a4a2e47697', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7adb2916-fc82-5ece-9dea-a62f9d1d4a8b', 'f9a335bf-cf79-554b-9554-28980854e7da', 1, 'What is `math.ceil(4.2)`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"5"},{"id":"c","text":"4.2"},{"id":"d","text":"4.0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7adb2916-fc82-5ece-9dea-a62f9d1d4a8b', '{b}', 'ceil rounds up to the next whole number.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('05f6bbc3-e789-5fb4-8660-27ac0fda0b9c', 'f9a335bf-cf79-554b-9554-28980854e7da', 2, 'What is `math.floor(-4.2)`?', 'single', '[{"id":"a","text":"-4"},{"id":"b","text":"-5"},{"id":"c","text":"4"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('05f6bbc3-e789-5fb4-8660-27ac0fda0b9c', '{b}', 'floor rounds down, towards minus infinity, so -4.2 becomes -5.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3ab23613-80cb-5fc7-9553-d3122f4cc4d0', 'f9a335bf-cf79-554b-9554-28980854e7da', 3, 'Which function measures the middle value of a sorted list?', 'single', '[{"id":"a","text":"statistics.mean"},{"id":"b","text":"statistics.median"},{"id":"c","text":"statistics.mode"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3ab23613-80cb-5fc7-9553-d3122f4cc4d0', '{b}', 'The median is the middle value (or the average of the two middle values).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d9ca58cc-439d-540d-8e35-fc0cd07ef903', 'f9a335bf-cf79-554b-9554-28980854e7da', 4, 'Do math.sin and math.cos take degrees or radians?', 'single', '[{"id":"a","text":"Degrees"},{"id":"b","text":"Radians"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d9ca58cc-439d-540d-8e35-fc0cd07ef903', '{b}', 'Convert degrees first with math.radians().') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('42546344-3a9c-55e2-8620-610076baa3b2', 'f9a335bf-cf79-554b-9554-28980854e7da', 5, 'What does `math.isclose(0.1 + 0.2, 0.3)` return?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('42546344-3a9c-55e2-8620-610076baa3b2', '{a}', 'isclose allows for tiny floating-point errors, so it returns True.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('caa034f8-5458-59cb-873a-e07c5479a216', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-random', 'Python random numbers', 'Generate random numbers, pick and shuffle items, draw samples, make results repeatable with seeds, and know when to use secrets.', $sk$Randomness is surprisingly useful in programs: shuffling quiz questions, picking a winner, simulating dice or customers arriving at a shop, splitting data into training and test sets, or creating sample data to test your code. Python's **random** module covers all of these. This page shows the functions you will use most, how to make "random" results repeatable for testing, and why security-sensitive values need the separate **secrets** module.
+
+The examples call `random.seed()` first. That fixes the starting point of the random sequence, so the output is the same every time and can be shown on this page. Remove the `seed` line in Try it yourself and you will get different results on each run.
+
+## Random numbers
+
+```python
+import random
+
+random.seed(1)
+print(random.random())          # a float from 0.0 up to (not including) 1.0
+print(random.uniform(10, 20))   # a float between 10 and 20
+print(random.randint(1, 6))     # a whole number from 1 to 6, inclusive
+print(random.randrange(0, 100, 10))   # like range: 0, 10, ..., 90
+```
+
+```text
+0.13436424411240122
+18.47433736937233
+1
+40
+```
+
+Remember the difference: `randint(a, b)` **includes** `b`, while `randrange(a, b)` stops **before** `b`, like `range`.
+
+## Rolling dice
+
+A quick simulation: roll two dice 1000 times and count how often each total appears.
+
+```python
+import random
+from collections import Counter
+
+random.seed(7)
+totals = Counter(random.randint(1, 6) + random.randint(1, 6) for _ in range(1000))
+for total in range(2, 13):
+    print(f"{total:>2} {'#' * (totals[total] // 10)}")
+```
+
+```text
+ 2 ####
+ 3 #####
+ 4 #########
+ 5 ###########
+ 6 #############
+ 7 #################
+ 8 #############
+ 9 ##########
+10 #######
+11 ####
+12 ##
+```
+
+Seven is the most common total, because there are more ways to make it. Simulations like this let you explore probability without any maths.
+
+## Picking items
+
+`choice` picks one item; `choices` picks several **with** replacement (the same item can come up again); `sample` picks several **without** replacement:
+
+```python
+import random
+
+random.seed(3)
+students = ["Amina", "Bilal", "Chen", "Dara", "Eman"]
+print(random.choice(students))
+print(random.choices(students, k=3))
+print(random.sample(students, k=3))
+```
+
+```text
+Bilal
+['Chen', 'Amina', 'Eman']
+['Dara', 'Amina', 'Chen']
+```
+
+Use `sample` to pick distinct winners or a random group; use `choices` to simulate repeated independent events.
+
+### Weighted choices
+
+`choices` can make some items more likely than others with `weights`:
+
+```python
+import random
+from collections import Counter
+
+random.seed(5)
+outcomes = random.choices(["win", "draw", "lose"], weights=[5, 3, 2], k=1000)
+print(Counter(outcomes))
+```
+
+```text
+Counter({'win': 521, 'draw': 291, 'lose': 188})
+```
+
+The counts come out close to the 50% / 30% / 20% weights, as you would expect.
+
+## Shuffling
+
+`shuffle` puts a list in a random order, **in place**:
+
+```python
+import random
+
+random.seed(11)
+questions = ["Q1", "Q2", "Q3", "Q4", "Q5"]
+random.shuffle(questions)
+print(questions)
+```
+
+```text
+['Q3', 'Q1', 'Q2', 'Q5', 'Q4']
+```
+
+Like `list.sort()`, `shuffle` returns `None`. To keep the original order and get a shuffled copy, use `random.sample(questions, k=len(questions))`.
+
+## Splitting data at random
+
+A common data-science task is splitting records into a training set and a test set:
+
+```python
+import random
+
+random.seed(42)
+records = list(range(1, 11))
+random.shuffle(records)
+cut = int(len(records) * 0.8)
+train, test = records[:cut], records[cut:]
+print("train:", train)
+print("test:", test)
+```
+
+```text
+train: [8, 4, 3, 9, 6, 7, 10, 5]
+test: [1, 2]
+```
+
+## Repeatable results with seed
+
+Computers do not produce truly random numbers; they use a formula that produces a sequence that **looks** random, called **pseudo-random**. The seed is the starting point of that sequence. The same seed always gives the same sequence:
+
+```python
+import random
+
+random.seed(2026)
+first = [random.randint(1, 100) for _ in range(3)]
+random.seed(2026)
+second = [random.randint(1, 100) for _ in range(3)]
+print(first, second, first == second)
+```
+
+```text
+[16, 41, 65] [16, 41, 65] True
+```
+
+Seeds make experiments and tests reproducible: a bug that appears with seed 2026 will appear again every time you use that seed. Without a seed, Python picks a starting point from the system, so each run differs.
+
+## Random numbers from a distribution
+
+For simulations, you sometimes want values that cluster around an average, like heights or test scores. `gauss` draws from a normal (bell-curve) distribution:
+
+```python
+import random
+import statistics as st
+
+random.seed(10)
+heights = [random.gauss(170, 8) for _ in range(1000)]
+print(round(st.mean(heights), 1), round(st.stdev(heights), 1))
+```
+
+```text
+169.4 7.9
+```
+
+The average and spread come out very close to the 170 and 8 that were asked for.
+
+## Security: use secrets, not random
+
+Because `random` is predictable once someone knows its state, it must **never** be used for passwords, login codes or tokens. The `secrets` module uses the operating system's secure source of randomness:
+
+```python
+import secrets
+
+token = secrets.token_urlsafe(16)
+code = secrets.randbelow(1_000_000)
+print(len(token) > 16, 0 <= code < 1_000_000)
+```
+
+```text
+True True
+```
+
+(The values themselves change every time, which is the point, so only their properties are printed here.)
+
+## Common mistakes
+
+- **Mixing up `randint` and `randrange`** at the upper end.
+- **Writing `cards = random.shuffle(cards)`**, which sets `cards` to `None`.
+- **Using `random` for anything secret.** Use `secrets`.
+- **Seeding inside a loop**, which makes every round produce the same "random" value. Seed once at the start, if at all.
+
+## Summary
+
+- `random.random`, `uniform`, `randint` and `randrange` produce random numbers.
+- `choice` picks one item; `choices` picks with replacement (optionally weighted); `sample` picks without replacement.
+- `shuffle` reorders a list in place and returns `None`.
+- `random.seed(n)` makes results repeatable for testing and experiments.
+- `gauss` draws bell-curve values for simulations.
+- For security-sensitive values, use the `secrets` module.$sk$, 9, 34, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('24130f75-7531-50d6-90f8-4199aa08535b', 'caa034f8-5458-59cb-873a-e07c5479a216', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('84ff5e2e-e671-5518-a3e1-55442adb1456', '24130f75-7531-50d6-90f8-4199aa08535b', 1, 'Which call can return 6 when used as a dice roll?', 'single', '[{"id":"a","text":"random.randint(1, 6)"},{"id":"b","text":"random.randrange(1, 6)"},{"id":"c","text":"Both"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('84ff5e2e-e671-5518-a3e1-55442adb1456', '{a}', 'randint includes both ends; randrange stops before its end value, like range.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('64c09214-26b1-54ea-8868-a8954bb15632', '24130f75-7531-50d6-90f8-4199aa08535b', 2, 'What does `random.choice(["a", "b", "c"])` return?', 'single', '[{"id":"a","text":"A list"},{"id":"b","text":"One randomly chosen item"},{"id":"c","text":"All items in a random order"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('64c09214-26b1-54ea-8868-a8954bb15632', '{b}', 'choice picks a single item.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a4dade2d-1b31-5f20-8c90-446eda449223', '24130f75-7531-50d6-90f8-4199aa08535b', 3, 'What does `random.shuffle(cards)` return?', 'single', '[{"id":"a","text":"The shuffled list"},{"id":"b","text":"None (it shuffles the list in place)"},{"id":"c","text":"A new list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a4dade2d-1b31-5f20-8c90-446eda449223', '{b}', 'shuffle changes the list itself and returns None.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c26b0ca7-d4bd-5e71-bf7a-bb28f76d5c9a', '24130f75-7531-50d6-90f8-4199aa08535b', 4, 'Why would you call `random.seed(42)`?', 'single', '[{"id":"a","text":"To make results more random"},{"id":"b","text":"To get the same ''random'' results every time you run the program"},{"id":"c","text":"To speed things up"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c26b0ca7-d4bd-5e71-bf7a-bb28f76d5c9a', '{b}', 'A fixed seed makes the sequence repeatable, which is useful for testing.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c4248773-40aa-5000-83d4-63fc7f9dbe8f', '24130f75-7531-50d6-90f8-4199aa08535b', 5, 'Which module should you use to generate a password reset token?', 'single', '[{"id":"a","text":"random"},{"id":"b","text":"secrets"},{"id":"c","text":"math"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c4248773-40aa-5000-83d4-63fc7f9dbe8f', '{b}', 'secrets is designed for security; random is predictable.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('08d52a5a-00d8-580e-9690-926053dd1db7', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-datetime', 'Python dates and times', 'Create dates and times, do date arithmetic with timedelta, format and parse dates, and handle time zones correctly.', $sk$Dates and times appear in almost every real program: due dates, order times, streaks, birthdays, reports "for last month". They are also full of traps: months have different lengths, years can be leap years, clocks change for daylight saving, and users live in different time zones. Python's **datetime** module handles the hard parts for you. This page shows how to create dates and times, calculate with them, turn them into text and back, and deal with time zones.
+
+## The main types
+
+The `datetime` module has four types you will use:
+
+- `date`: a calendar date (year, month, day).
+- `time`: a time of day (hour, minute, second).
+- `datetime`: a date and a time together.
+- `timedelta`: a duration, such as "3 days" or "90 minutes".
+
+```python
+from datetime import date, time, datetime, timedelta
+
+launch = date(2026, 12, 1)
+alarm = time(7, 30)
+meeting = datetime(2026, 12, 1, 14, 45)
+print(launch)
+print(alarm)
+print(meeting)
+print(launch.year, launch.month, launch.day)
+```
+
+```text
+2026-12-01
+07:30:00
+2026-12-01 14:45:00
+2026 12 1
+```
+
+Python prints dates in the international **ISO format**, year-month-day, which sorts correctly as text and is never ambiguous.
+
+To get the current date or time, use `date.today()` and `datetime.now()`. Their values change every second, so the examples on this page use fixed dates.
+
+## Day of the week
+
+`weekday()` returns 0 for Monday up to 6 for Sunday; `strftime("%A")` gives the name:
+
+```python
+from datetime import date
+
+d = date(2026, 12, 1)
+print(d.weekday())
+print(d.strftime("%A"))
+print(d.isoweekday())   # 1 = Monday ... 7 = Sunday
+```
+
+```text
+1
+Tuesday
+2
+```
+
+## Date arithmetic with timedelta
+
+Add or subtract a `timedelta` to move a date or time:
+
+```python
+from datetime import date, timedelta
+
+start = date(2026, 12, 1)
+print(start + timedelta(days=30))
+print(start - timedelta(weeks=2))
+print(start + timedelta(days=31))
+```
+
+```text
+2026-12-31
+2026-11-17
+2027-01-01
+```
+
+The calendar is handled for you: month ends and year ends roll over correctly.
+
+Subtracting one date from another gives a `timedelta`:
+
+```python
+from datetime import date
+
+today = date(2026, 12, 1)
+exam = date(2027, 1, 15)
+gap = exam - today
+print(gap)
+print(gap.days, "days to go")
+print(gap.days // 7, "weeks and", gap.days % 7, "days")
+```
+
+```text
+45 days, 0:00:00
+45 days to go
+6 weeks and 3 days
+```
+
+With datetimes, timedeltas include hours, minutes and seconds:
+
+```python
+from datetime import datetime
+
+check_in = datetime(2026, 12, 1, 9, 15)
+check_out = datetime(2026, 12, 1, 17, 40)
+worked = check_out - check_in
+print(worked)
+print(worked.total_seconds() / 3600, "hours")
+```
+
+```text
+8:25:00
+8.416666666666666 hours
+```
+
+## Comparing and sorting dates
+
+Dates compare naturally: earlier is "less than" later.
+
+```python
+from datetime import date
+
+deadline = date(2026, 12, 10)
+submitted = date(2026, 12, 12)
+print(submitted > deadline)
+dates = [date(2026, 3, 1), date(2025, 12, 31), date(2026, 1, 15)]
+print(sorted(dates))
+print(min(dates))
+```
+
+```text
+True
+[datetime.date(2025, 12, 31), datetime.date(2026, 1, 15), datetime.date(2026, 3, 1)]
+2025-12-31
+```
+
+The middle line shows the `repr` of dates inside a list, which is how Python writes a date in code.
+
+## Formatting dates: strftime
+
+`strftime` ("string from time") turns a date into text using **format codes**:
+
+| Code | Meaning | Example |
+|---|---|---|
+| `%Y` | four-digit year | 2026 |
+| `%m` | month as two digits | 12 |
+| `%d` | day as two digits | 01 |
+| `%B` / `%b` | month name / short | December / Dec |
+| `%A` / `%a` | weekday / short | Tuesday / Tue |
+| `%H:%M` | 24-hour time | 14:45 |
+| `%I:%M %p` | 12-hour time | 02:45 PM |
+
+```python
+from datetime import datetime
+
+meeting = datetime(2026, 12, 1, 14, 45)
+print(meeting.strftime("%d/%m/%Y"))
+print(meeting.strftime("%A %d %B %Y"))
+print(meeting.strftime("%b %d, %Y at %I:%M %p"))
+print(f"{meeting:%Y-%m-%d %H:%M}")
+```
+
+```text
+01/12/2026
+Tuesday 01 December 2026
+Dec 01, 2026 at 02:45 PM
+2026-12-01 14:45
+```
+
+The last line shows that f-strings accept the same codes after a colon.
+
+## Parsing text: strptime
+
+`strptime` ("string parse time") does the opposite: it reads text in a known format and creates a `datetime`:
+
+```python
+from datetime import datetime
+
+raw = "25/12/2026 18:30"
+when = datetime.strptime(raw, "%d/%m/%Y %H:%M")
+print(when)
+print(when.date(), when.time())
+```
+
+```text
+2026-12-25 18:30:00
+2026-12-25 18:30:00
+```
+
+For ISO-format text, `fromisoformat` is simpler and faster:
+
+```python
+from datetime import date, datetime
+
+print(date.fromisoformat("2026-12-01"))
+print(datetime.fromisoformat("2026-12-01T14:45:00"))
+```
+
+```text
+2026-12-01
+2026-12-01 14:45:00
+```
+
+If the text does not match the format, Python raises a `ValueError`, which you can catch with `try`/`except`.
+
+## Useful calendar facts
+
+```python
+import calendar
+from datetime import date
+
+print(calendar.isleap(2028))
+print(calendar.monthrange(2027, 2)[1])   # days in February 2027
+first = date(2026, 12, 1)
+last = first.replace(day=calendar.monthrange(first.year, first.month)[1])
+print(last)
+```
+
+```text
+True
+28
+2026-12-31
+```
+
+`replace()` creates a new date with some parts changed, which is handy for "first day of the month" or "same day next year".
+
+## Time zones
+
+A datetime without time zone information is called **naive**. A datetime with a time zone is **aware**. Python's `zoneinfo` module (3.9+) knows the world's time zones and their daylight saving rules:
+
+```python
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+meeting_utc = datetime(2026, 12, 1, 9, 0, tzinfo=ZoneInfo("UTC"))
+for city, zone in [("Karachi", "Asia/Karachi"), ("London", "Europe/London"), ("New York", "America/New_York")]:
+    local = meeting_utc.astimezone(ZoneInfo(zone))
+    print(f"{city:<9} {local:%H:%M}")
+```
+
+```text
+Karachi   14:00
+London    09:00
+New York  04:00
+```
+
+The professional rule: **store times in UTC** and convert to each user's own time zone only when you show them. That is exactly how this site keeps your streak in your own time zone.
+
+## Common mistakes
+
+- **Adding a number to a date.** Use `timedelta(days=n)`.
+- **Mixing up `strftime` and `strptime`.** f-for-format (to text), p-for-parse (from text).
+- **Confusing `%m` (month) with `%M` (minute)** in format strings.
+- **Comparing naive and aware datetimes**, which raises a `TypeError`. Make both aware.
+- **Using `datetime.now()` in tests**, which makes results change; pass dates in as arguments instead.
+
+## Summary
+
+- `date`, `time`, `datetime` and `timedelta` model dates, times and durations.
+- Add a `timedelta` to move a date; subtract two dates to get a `timedelta`.
+- `strftime` and f-strings format dates as text; `strptime` and `fromisoformat` parse text.
+- `calendar` answers leap-year and month-length questions; `replace` changes parts of a date.
+- Use `zoneinfo` for time zones; store in UTC, display in local time.$sk$, 12, 35, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2f41362f-f060-5ab0-a224-197f1847ee28', '08d52a5a-00d8-580e-9690-926053dd1db7', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('de166502-2814-5ece-b1a3-fe64a68989b3', '2f41362f-f060-5ab0-a224-197f1847ee28', 1, 'What is `date(2026, 12, 25) - date(2026, 12, 1)`?', 'single', '[{"id":"a","text":"24"},{"id":"b","text":"timedelta(days=24)"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('de166502-2814-5ece-b1a3-fe64a68989b3', '{b}', 'Subtracting two dates gives a timedelta; its .days is 24.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b02262e1-fab6-57ba-9e10-f4870c422407', '2f41362f-f060-5ab0-a224-197f1847ee28', 2, 'Which method turns a datetime into text in a chosen format?', 'single', '[{"id":"a","text":"strptime"},{"id":"b","text":"strftime"},{"id":"c","text":"format_date"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b02262e1-fab6-57ba-9e10-f4870c422407', '{b}', 'strftime = string FROM time. strptime parses text INTO a datetime.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bcecef82-606a-5f24-9808-db1a69799dea', '2f41362f-f060-5ab0-a224-197f1847ee28', 3, 'What does the format code %Y mean?', 'single', '[{"id":"a","text":"Two-digit year"},{"id":"b","text":"Four-digit year"},{"id":"c","text":"Day of the year"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bcecef82-606a-5f24-9808-db1a69799dea', '{b}', '%Y is the full year, such as 2026; %y is the two-digit year.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6d557703-ff27-5a19-83d0-cb4f0397ff48', '2f41362f-f060-5ab0-a224-197f1847ee28', 4, 'How do you get the date 30 days after `d`?', 'single', '[{"id":"a","text":"d + 30"},{"id":"b","text":"d + timedelta(days=30)"},{"id":"c","text":"d.add(30)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6d557703-ff27-5a19-83d0-cb4f0397ff48', '{b}', 'Add a timedelta; plain numbers cannot be added to dates.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b39dd2b0-b772-524d-89b6-553b59fa3bc9', '2f41362f-f060-5ab0-a224-197f1847ee28', 5, 'Why should a web server store times in UTC?', 'single', '[{"id":"a","text":"UTC is faster"},{"id":"b","text":"One shared reference avoids confusion between users'' time zones and daylight saving"},{"id":"c","text":"Python requires it"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b39dd2b0-b772-524d-89b6-553b59fa3bc9', '{b}', 'Store in UTC and convert to each user''s local time only for display.') on conflict do nothing;
 
 -- NumPy tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('32b5f196-ef37-5976-a3e5-4daa3a3e66c5', 'numpy', 'NumPy', 'Fast maths on whole arrays of numbers: the foundation of data science in Python.', 2, 'published', true) on conflict do nothing;
