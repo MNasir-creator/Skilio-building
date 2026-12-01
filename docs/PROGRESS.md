@@ -21,7 +21,7 @@
 
 **Phase 6 (business leads):** code complete without an import. Migration `leads` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), with three fictional leads labelled Sample. The product owner has no lead source with proof of permission yet, so leads are added by hand by admins.
 
-**Design phase, steps 1–2 (brand look and home page):** code complete, no database change. The approved plan uses the product owner's logo, white and very light green, Bricolage Grotesque headings, Atkinson Hyperlegible Next body text and JetBrains Mono for code. The new home page has the "path of growth" particle field (philosophy in `docs/design/path-of-growth.md`) and real counts of courses, lessons and problems. Merged to main. **Step 3 (dashboard, side menu, top bar):** code complete: a "Continue where you left off" card first, a streak card with the last seven days and a five-week activity map, a grouped side menu with icons (one Menu button on phones; admin links stay visible), and a streak/level chip in the top bar. Steps 4–6 (lessons and problems, community and course cards, Premium/leads/admin) come next.
+**Design phase, steps 1–2 (brand look and home page):** code complete, no database change. The approved plan uses the product owner's logo, white and very light green, Bricolage Grotesque headings, Atkinson Hyperlegible Next body text and JetBrains Mono for code. The new home page has the "path of growth" particle field (philosophy in `docs/design/path-of-growth.md`) and real counts of courses, lessons and problems. Merged to main. **Step 3 (dashboard, side menu, top bar):** code complete: a "Continue where you left off" card first, a streak card with the last seven days and a five-week activity map, a grouped side menu with icons (one Menu button on phones; admin links stay visible), and a streak/level chip in the top bar. Merged to main. **Step 4 (lessons and problems):** code complete: a green course bar, the current page in solid green, big Previous/Next buttons, a course progress bar and "Try it yourself" on Python examples in lessons (runs in the browser with Pyodide, practice only, no XP); a problem list with search, level, topic and status filters and a solved counter by difficulty; LeetCode-style "Example 1: Input / Output" blocks on each problem. Steps 5–6 (community and course cards, Premium/leads/admin) come next.
 
 ## Done
 
@@ -271,6 +271,16 @@ The "unclear rules" from the planning message are still open (freezes, time zone
 4. Solve a problem or pass a quiz, then come back: today gets a tick, the chip's number goes up, and today's square turns green.
 5. The side menu is grouped (Progress, Build, People, Account) with icons; the current page is highlighted in mint.
 6. On a phone the menu is one "Menu: …" button that opens the full list and closes after you tap a link. Admins also see their admin links as buttons above it.
+
+## Manual test steps: design step 4 (lessons and problems)
+
+1. Open Courses → Python. A green bar runs across the top with the course names; the current course is mint.
+2. The left menu lists chapters in bold; the page you are on is solid green with white text. A tick shows pages you finished.
+3. Use the big "Next" and "Previous" buttons at the top and bottom of the page.
+4. Signed in, the header shows "x/13 pages completed in this course" with a green bar.
+5. On a Python example, press "Try it yourself": the example turns into an editor. Change it and press "Run code"; the result appears below (the first run loads Python, which takes a few seconds). "Reset" brings the example back. No XP is given for this.
+6. Open Problems. Search for "revenue", then filter by level, topic and (signed in) status; "Clear filters" resets. The "Solved" card shows your count per level.
+7. Open a problem: examples show as "Example 1 / Input / Output". Run and Submit work as before.
 
 ## Manual test steps: business leads (Phase 6)
 

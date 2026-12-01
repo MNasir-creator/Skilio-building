@@ -60,39 +60,47 @@ export default async function CoursePage({ params }: PageProps<"/courses/[course
         <article className="flex min-w-0 flex-col gap-8">
           <PrevNext courseSlug={tutorial.slug} prev={prev} next={next} />
 
-          <header className="flex flex-col gap-3 border-b border-border pb-6">
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span className="font-medium">{tutorial.title}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono text-xs">
+          <header className="flex flex-col gap-4 border-b border-border pb-8">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+              <span className="font-semibold text-primary">{tutorial.title}</span>
+              <span>
                 Page {index + 1} of {tutorial.pages.length}
               </span>
-              <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
-                <Clock className="size-3.5" aria-hidden="true" /> {lesson.estimated_minutes} min
+                <Clock className="size-4" aria-hidden="true" /> {lesson.estimated_minutes} min
               </span>
               {lesson.is_sample ? <Badge variant="sample">Sample</Badge> : null}
               {done ? <Badge>Completed</Badge> : null}
             </div>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance">{lesson.title}</h1>
+            <h1 className="text-4xl font-bold text-balance sm:text-5xl">{lesson.title}</h1>
             {lesson.summary ? (
-              <p className="text-lg text-muted-foreground">{lesson.summary}</p>
+              <p className="max-w-[65ch] text-lg text-muted-foreground">{lesson.summary}</p>
             ) : null}
             {user ? (
-              <p className="font-mono text-xs text-muted-foreground">
-                {doneCount}/{tutorial.pages.length} pages completed in this course
-              </p>
+              <div className="flex max-w-sm flex-col gap-1.5">
+                <p className="text-sm text-muted-foreground">
+                  {doneCount}/{tutorial.pages.length} pages completed in this course
+                </p>
+                <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-border/70">
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{
+                      width: `${tutorial.pages.length ? Math.round((100 * doneCount) / tutorial.pages.length) : 0}%`,
+                    }}
+                  />
+                </div>
+              </div>
             ) : null}
           </header>
 
-          <Markdown source={lesson.body_md} className="max-w-[72ch]" />
+          <Markdown source={lesson.body_md} className="max-w-[72ch]" tryIt />
 
           {quiz && quiz.questions.length > 0 ? (
             <section
               aria-labelledby="exercise-title"
-              className="flex max-w-[72ch] flex-col gap-5 rounded-xl border border-border bg-muted/40 p-5 sm:p-6"
+              className="flex max-w-[72ch] flex-col gap-5 rounded-2xl border border-border bg-muted p-5 sm:p-7"
             >
-              <h2 id="exercise-title" className="text-2xl font-semibold tracking-tight">
+              <h2 id="exercise-title" className="text-2xl font-bold">
                 Test yourself
               </h2>
               {canLearn ? (

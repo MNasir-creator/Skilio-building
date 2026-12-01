@@ -168,11 +168,11 @@ export function ProblemWorkspace({
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* Left: statement and history */}
-      <section className="flex min-w-0 flex-col rounded-xl border border-border bg-card lg:max-h-[calc(100dvh-7.5rem)]">
+      <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card lg:max-h-[calc(100dvh-7.5rem)]">
         <div
           role="tablist"
           aria-label="Problem"
-          className="flex gap-1 border-b border-border p-1.5"
+          className="flex gap-1 border-b border-border bg-muted p-1.5"
         >
           {tabs.map((t) => (
             <button
@@ -186,7 +186,7 @@ export function ProblemWorkspace({
               className={cn(
                 "min-h-9 rounded-md px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 tab === t.id
-                  ? "bg-accent text-accent-foreground"
+                  ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -206,9 +206,14 @@ export function ProblemWorkspace({
 
       {/* Right: editor, actions, results */}
       <section aria-label="Code" className="flex min-w-0 flex-col gap-4">
-        <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
-          <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
-            <span className="font-mono text-xs text-muted-foreground">solution.py · Python 3</span>
+        <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-3 py-1.5">
+            <span className="flex items-center gap-2 text-sm">
+              <span className="font-semibold">Code</span>
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                Python 3
+              </span>
+            </span>
             <Button
               type="button"
               variant="ghost"
@@ -267,7 +272,7 @@ export function ProblemWorkspace({
           ref={resultsRef}
           tabIndex={-1}
           aria-live="polite"
-          className="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-5 focus-visible:outline-none"
+          className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-5 focus-visible:outline-none"
         >
           <ResultsPanel panel={panel} problem={problem} />
         </div>
@@ -365,7 +370,7 @@ function ResultsPanel({ panel, problem }: { panel: Panel; problem: WorkspaceProb
         <p className="text-sm">
           Every test passed, including the hidden ones. Well done.
           {r.xpAwarded ? (
-            <span className="ml-2 font-mono font-medium text-primary">+{r.xpAwarded} XP</span>
+            <span className="ml-2 font-semibold text-primary">+{r.xpAwarded} XP</span>
           ) : null}
         </p>
       ) : null}

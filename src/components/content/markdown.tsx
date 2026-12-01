@@ -9,7 +9,16 @@ import { cn } from "@/lib/utils";
  * (react-markdown escapes it), and unsafe link schemes such as javascript:
  * are removed by react-markdown's default URL transform.
  */
-export function Markdown({ source, className }: { source: string; className?: string }) {
+export function Markdown({
+  source,
+  className,
+  tryIt = false,
+}: {
+  source: string;
+  className?: string;
+  /** Show "Try it yourself" on Python examples (lessons only). */
+  tryIt?: boolean;
+}) {
   return (
     <div className={cn("md", className)}>
       <ReactMarkdown
@@ -25,7 +34,11 @@ export function Markdown({ source, className }: { source: string; className?: st
               ? (children.props.className ?? "")
               : "";
             const language = /language-([\w+-]+)/.exec(className)?.[1] ?? null;
-            return <CodeBlock language={language}>{children}</CodeBlock>;
+            return (
+              <CodeBlock language={language} tryIt={tryIt}>
+                {children}
+              </CodeBlock>
+            );
           },
           table: ({ children }) => (
             <div className="md-table">
