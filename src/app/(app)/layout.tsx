@@ -1,4 +1,4 @@
-import { AppNav } from "@/components/app/app-nav";
+import { AppNav, type NavItem } from "@/components/app/app-nav";
 import { Avatar } from "@/components/community/avatar";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { isAdmin, isJudge, isReviewer, requireOnboardedUser } from "@/server/auth";
@@ -19,33 +19,52 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     getMyPremium(),
   ]);
   const client = profile.account_type === "client";
-  const items = [
-    { href: "/dashboard", label: "Dashboard" },
+  const items: NavItem[] = [
+    { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
     // Admins see their tools near the top, where they stay in view.
     ...(admin
-      ? [
-          { href: "/admin", label: "Users and roles", exact: true },
-          { href: "/admin/content", label: "Content" },
-          { href: "/admin/game", label: "Game settings" },
-          { href: "/admin/moderation", label: "Moderation" },
-          { href: "/admin/leads", label: "Leads (admin)" },
-          { href: "/admin/certificates", label: "Certificates (admin)" },
-        ]
+      ? ([
+          { href: "/admin", label: "Users and roles", icon: "admin", exact: true },
+          { href: "/admin/content", label: "Content", icon: "content" },
+          { href: "/admin/game", label: "Game settings", icon: "leaderboard" },
+          { href: "/admin/moderation", label: "Moderation", icon: "verified" },
+          { href: "/admin/leads", label: "Leads (admin)", icon: "leads" },
+          { href: "/admin/certificates", label: "Certificates (admin)", icon: "certificates" },
+        ].map((item) => ({ ...item, group: "Admin" })) as NavItem[])
       : []),
-    { href: "/leaderboard", label: "Leaderboard" },
-    { href: "/projects", label: "Projects" },
-    { href: "/teams", label: "Teams" },
-    { href: "/community", label: "Community" },
-    { href: "/messages", label: "Messages" },
-    ...(client ? [{ href: "/talent", label: "Find talent" }] : []),
-    { href: "/requests", label: "Hire requests" },
-    { href: "/certificates", label: "Certificates" },
-    { href: "/leads", label: "Business leads" },
-    ...(reviewer ? [{ href: "/review", label: "Review" }] : []),
-    ...(organizer ? [{ href: "/organize", label: "Organise" }] : []),
-    ...(judge ? [{ href: "/judge", label: "Judging" }] : []),
-    { href: "/premium", label: premium.isPremium ? "Premium" : "Go Premium" },
-    { href: "/settings/profile", label: "Settings", section: "/settings" },
+    { href: "/leaderboard", label: "Leaderboard", icon: "leaderboard", group: "Progress" },
+    { href: "/certificates", label: "Certificates", icon: "certificates", group: "Progress" },
+    { href: "/projects", label: "Projects", icon: "projects", group: "Build" },
+    { href: "/teams", label: "Teams", icon: "teams", group: "Build" },
+    ...(reviewer
+      ? [{ href: "/review", label: "Review", icon: "review", group: "Build" } as NavItem]
+      : []),
+    ...(organizer
+      ? [{ href: "/organize", label: "Organise", icon: "organise", group: "Build" } as NavItem]
+      : []),
+    ...(judge
+      ? [{ href: "/judge", label: "Judging", icon: "judging", group: "Build" } as NavItem]
+      : []),
+    { href: "/community", label: "Community", icon: "community", group: "People" },
+    { href: "/messages", label: "Messages", icon: "messages", group: "People" },
+    ...(client
+      ? [{ href: "/talent", label: "Find talent", icon: "talent", group: "People" } as NavItem]
+      : []),
+    { href: "/requests", label: "Hire requests", icon: "requests", group: "People" },
+    { href: "/leads", label: "Business leads", icon: "leads", group: "Account" },
+    {
+      href: "/premium",
+      label: premium.isPremium ? "Premium" : "Go Premium",
+      icon: "premium",
+      group: "Account",
+    },
+    {
+      href: "/settings/profile",
+      label: "Settings",
+      icon: "settings",
+      section: "/settings",
+      group: "Account",
+    },
   ];
 
   return (

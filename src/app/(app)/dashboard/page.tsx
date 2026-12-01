@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Trophy } from "lucide-react";
+import { ShieldCheck, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Avatar } from "@/components/community/avatar";
 import { FormMessage } from "@/components/forms/form-message";
@@ -14,7 +14,7 @@ import { RecentXp } from "@/components/game/recent-xp";
 import { SkillLevels } from "@/components/game/skill-levels";
 import { StreakCard } from "@/components/game/streak-card";
 import { ProgressBar } from "@/components/learn/progress-bar";
-import { levelProgress, localDate, streakState } from "@/lib/game";
+import { dailyXp, levelProgress, localDate, streakState, streakWeek } from "@/lib/game";
 import { isAdmin, requireOnboardedUser } from "@/server/auth";
 import {
   getCompletedLessonIds,
@@ -28,6 +28,7 @@ import {
   getOwnMedals,
   getOwnSkills,
   getOwnStats,
+  getOwnXpSince,
   getRecentXp,
   levelSettings,
   settingValue,
@@ -36,11 +37,14 @@ import { signOutAction } from "@/server/actions/auth";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
+/** Five weeks of activity on the streak card. */
+const ACTIVITY_DAYS = 35;
+
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const { profile } = await requireOnboardedUser("/dashboard");
   const params = await searchParams;
   const name = profile.display_name ?? profile.username;
-  const [paths, completed, admin, settings, stats, skills, medals, recent, eventMedals] =
+  const [paths, completed, admin, settings, stats, skills, medals, recent, eventMedals, xpRows] =
     await Promise.all([
       listPublishedPaths(),
       getCompletedLessonIds(),
@@ -51,6 +55,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       getOwnMedals(),
       getRecentXp(),
       getOwnEventMedals(),
+      getOwnXpSince(ACTIVITY_DAYS),
     ]);
   const levels = levelSettings(settings);
   const progress = levelProgress(stats.totalXp, levels);
@@ -74,6 +79,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
     },
   ];
   const next = await nextLesson(paths, completed);
+  const streak = streakState(stats, today);
 
   return (
     <>
@@ -131,15 +137,19 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </section>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <LevelCard progress={progress} />
+      <ContinueCard next={next} />
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <StreakCard
-          state={streakState(stats, today)}
+          state={streak}
           freezes={stats.freezes}
           maxFreezes={settingValue(settings, "streak.max_freezes", 2)}
           longest={stats.longestStreak}
+          week={streakWeek(stats, today, streak)}
+          activity={dailyXp(xpRows, profile.timezone, today, ACTIVITY_DAYS)}
         />
-        <div className="md:col-span-2 xl:col-span-1">
+        <div className="flex flex-col gap-4">
+          <LevelCard progress={progress} />
           <Medals medals={medalViews} />
         </div>
       </div>
@@ -165,23 +175,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </section>
       ) : null}
 
-      {next ? (
-        <Link
-          href={`/learn/lesson/${next.slug}`}
-          className="group mt-4 flex items-center justify-between gap-4 rounded-xl border border-primary/30 bg-accent px-5 py-4 text-accent-foreground transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transform-none"
-        >
-          <span className="flex min-w-0 flex-col">
-            <span className="text-sm font-medium">Next lesson</span>
-            <span className="truncate font-semibold">{next.title}</span>
-          </span>
-          <ArrowRight
-            className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </Link>
-      ) : null}
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <SkillLevels skills={skills} settings={levels} />
         <RecentXp entries={recent} />
       </div>
@@ -240,8 +234,20 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   );
 }
 
+type NextLesson = {
+  slug: string;
+  title: string;
+  path: string;
+  done: number;
+  total: number;
+  started: boolean;
+};
+
 /** The first lesson not done yet, in the first path the learner has started (or the first path). */
-async function nextLesson(paths: PathSummary[], completed: Set<string>) {
+async function nextLesson(
+  paths: PathSummary[],
+  completed: Set<string>,
+): Promise<NextLesson | null> {
   const started = paths.find(
     (p) =>
       p.lessonIds.some((id) => completed.has(id)) && p.lessonIds.some((id) => !completed.has(id)),
@@ -250,5 +256,66 @@ async function nextLesson(paths: PathSummary[], completed: Set<string>) {
   if (!path) return null;
   const tree = await getPathTree(path.slug);
   const lessons = tree?.courses.flatMap((c) => c.modules.flatMap((m) => m.lessons)) ?? [];
-  return lessons.find((l) => !completed.has(l.id)) ?? null;
+  const lesson = lessons.find((l) => !completed.has(l.id));
+  if (!lesson) return null;
+  const progress = progressOf(path.lessonIds, completed);
+  return {
+    slug: lesson.slug,
+    title: lesson.title,
+    path: path.title,
+    done: progress.done,
+    total: progress.total,
+    started: Boolean(started),
+  };
+}
+
+/** The first thing on the dashboard: one clear next step. */
+function ContinueCard({ next }: { next: NextLesson | null }) {
+  if (!next) {
+    return (
+      <section
+        aria-labelledby="continue-title"
+        className="rounded-3xl border border-border bg-secondary p-6 text-secondary-foreground sm:p-8"
+      >
+        <h2 id="continue-title" className="text-2xl font-bold sm:text-3xl">
+          You have finished every published lesson
+        </h2>
+        <p className="mt-2 max-w-xl">
+          Keep your streak going with a coding problem, or build a project to show your skills.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild size="lg" className="rounded-full">
+            <Link href="/problems">Solve a problem</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="rounded-full">
+            <Link href="/projects">See projects</Link>
+          </Button>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section
+      aria-labelledby="continue-title"
+      className="relative overflow-hidden rounded-3xl border border-border bg-secondary p-6 text-secondary-foreground sm:p-8"
+    >
+      <h2 id="continue-title" className="text-sm font-semibold">
+        {next.started ? "Continue where you left off" : "Start your first lesson"}
+      </h2>
+      <p className="mt-3 font-display text-3xl leading-tight font-bold text-balance text-foreground sm:text-4xl">
+        {next.title}
+      </p>
+      <p className="mt-1">{next.path}</p>
+      <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="w-full max-w-sm">
+          <ProgressBar done={next.done} total={next.total} label={`${next.path} progress`} />
+        </div>
+        <Button asChild size="lg" className="h-12 w-fit rounded-full px-7 text-base">
+          <Link href={`/learn/lesson/${next.slug}`}>
+            {next.started ? "Continue lesson" : "Start lesson"}
+          </Link>
+        </Button>
+      </div>
+    </section>
+  );
 }

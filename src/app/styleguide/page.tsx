@@ -5,7 +5,7 @@ import { RecentXp } from "@/components/game/recent-xp";
 import { SkillLevels } from "@/components/game/skill-levels";
 import { StreakCard } from "@/components/game/streak-card";
 import { EmptyState } from "@/components/states/empty-state";
-import { DEFAULT_LEVEL_SETTINGS, levelProgress } from "@/lib/game";
+import { DEFAULT_LEVEL_SETTINGS, addDays, levelProgress, streakWeek } from "@/lib/game";
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
 import { Badge } from "@/components/ui/badge";
@@ -93,6 +93,15 @@ export default function StyleguidePage() {
             freezes={1}
             maxFreezes={2}
             longest={14}
+            week={streakWeek(
+              { currentStreak: 9, lastCountedLocalDate: "2026-06-13" },
+              "2026-06-15",
+              { kind: "frozen", streak: 9, freezesNeeded: 1 },
+            )}
+            activity={Array.from({ length: 35 }, (_, i) => ({
+              date: addDays("2026-06-15", i - 34),
+              xp: [0, 30, 10, 0, 60, 20, 0][i % 7]! * (i > 20 ? 1 : 0.5),
+            }))}
           />
           <div className="md:col-span-2 xl:col-span-1">
             <Medals

@@ -153,6 +153,22 @@ export async function getRecentXp(limit = 8): Promise<LedgerEntry[]> {
   return (data ?? []) as LedgerEntry[];
 }
 
+/** The learner's own XP rows from the last `days` days, for the activity map. */
+export async function getOwnXpSince(
+  days: number,
+): Promise<{ amount: number; created_at: string }[]> {
+  if (!configured()) return [];
+  const supabase = await createSupabaseServerClient();
+  const since = new Date(Date.now() - (days + 1) * 86_400_000).toISOString();
+  const { data } = await supabase
+    .from("xp_ledger")
+    .select("amount, created_at")
+    .gte("created_at", since)
+    .order("created_at", { ascending: true })
+    .limit(2000);
+  return data ?? [];
+}
+
 export async function getLeaderboard(period: "week" | "all"): Promise<LeaderboardRow[]> {
   if (!configured()) return [];
   const supabase = await createSupabaseServerClient();

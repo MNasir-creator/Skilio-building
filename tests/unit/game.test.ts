@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
+  dailyXp,
   daysBetween,
   levelForPoints,
   levelProgress,
   localDate,
   pointsForLevel,
   streakState,
+  streakWeek,
 } from "@/lib/game";
 
 describe("levels (SPEC: points for level L = 5 × L × (L − 1))", () => {
@@ -141,5 +144,48 @@ describe("streak state today (missed days and freezes)", () => {
 
   it("a date before the last counted day (time zone change) is not a new day", () => {
     expect(streakState(base, "2026-05-09")).toEqual({ kind: "done-today", streak: 9 });
+  });
+});
+
+describe("streak week and activity map", () => {
+  const base = { longestStreak: 9, freezes: 1 };
+
+  it("adds days across month and year ends", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+  });
+
+  it("marks the days of a live streak, ending today", () => {
+    const stats = { ...base, currentStreak: 3, lastCountedLocalDate: "2026-06-15" };
+    const week = streakWeek(stats, "2026-06-15", streakState(stats, "2026-06-15"));
+    expect(week).toHaveLength(7);
+    expect(week.map((d) => d.done)).toEqual([false, false, false, false, true, true, true]);
+    expect(week.at(-1)).toMatchObject({ date: "2026-06-15", isToday: true, label: "Mon" });
+  });
+
+  it("keeps yesterday's streak but leaves today open", () => {
+    const stats = { ...base, currentStreak: 2, lastCountedLocalDate: "2026-06-14" };
+    const week = streakWeek(stats, "2026-06-15", streakState(stats, "2026-06-15"));
+    expect(week.map((d) => d.done)).toEqual([false, false, false, false, true, true, false]);
+  });
+
+  it("marks nothing when the streak is broken", () => {
+    const stats = { ...base, currentStreak: 5, lastCountedLocalDate: "2026-06-01" };
+    const week = streakWeek(stats, "2026-06-15", streakState(stats, "2026-06-15"));
+    expect(week.every((d) => !d.done)).toBe(true);
+  });
+
+  it("sums XP per local day in the learner's time zone", () => {
+    const rows = [
+      { amount: 30, created_at: "2026-06-14T23:30:00Z" }, // 15 June in Tokyo
+      { amount: 10, created_at: "2026-06-15T01:00:00Z" },
+      { amount: 20, created_at: "2026-06-13T10:00:00Z" },
+    ];
+    const days = dailyXp(rows, "Asia/Tokyo", "2026-06-15", 3);
+    expect(days).toEqual([
+      { date: "2026-06-13", xp: 20 },
+      { date: "2026-06-14", xp: 0 },
+      { date: "2026-06-15", xp: 40 },
+    ]);
   });
 });
