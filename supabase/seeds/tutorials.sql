@@ -13118,237 +13118,1723 @@ insert into public.learning_paths (id, slug, title, summary, position, status, i
 insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select 'd97aee33-80f1-5dee-97cf-4ef61fad0384', p.id, 'pandas-tutorial', 'Pandas tutorial', 'Series, DataFrames, reading files, selecting, cleaning, grouping and merging.', 1, 'published', true from public.learning_paths p where p.slug = 'pandas' on conflict do nothing;
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'pandas' where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', c.id, 'Getting started', 1 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select '92fe3002-fd55-50d1-a6ae-562be1010e27', c.id, 'Basics', 2 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select '1c66baac-5d1a-511c-8844-1a80fe62e832', c.id, 'Getting data', 3 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select '33d96119-eb9c-5f66-9afd-187b338ba9b6', c.id, 'Working with data', 4 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select '22b98527-c50e-5f40-9a5f-4ac8a46b9380', c.id, 'Analysis', 5 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cbfab682-bdca-557e-87c9-ff08494640c5', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-intro', 'Pandas introduction', 'What Pandas is for and how to import it.', $sk$**Pandas** is a Python library for working with **tables of data**: loading them, cleaning them, and answering questions about them. It is built on NumPy.
+insert into public.modules (id, course_id, title, position) select '1c66baac-5d1a-511c-8844-1a80fe62e832', c.id, 'Getting data', 2 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '33d96119-eb9c-5f66-9afd-187b338ba9b6', c.id, 'Working with data', 3 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '22b98527-c50e-5f40-9a5f-4ac8a46b9380', c.id, 'Analysis', 4 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cbfab682-bdca-557e-87c9-ff08494640c5', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-intro', 'Pandas introduction', 'What Pandas is, why analysts use it, and a first taste of loading, exploring and summarising a table in a few lines.', $sk$**Pandas** is the most popular Python library for working with **tables of data**: the kind of data you would otherwise keep in a spreadsheet. With a few lines of code you can load a file with millions of rows, clean up messy values, combine tables, and answer questions such as "which city had the highest sales last month?". Data analysts, scientists, engineers and finance teams use Pandas every day, and it is often the first tool a company expects a data candidate to know.
+
+This course assumes you know basic Python (variables, lists, dictionaries, functions and loops). If not, complete the Python course first. Knowing NumPy helps but is not required.
+
+## Why not just use a spreadsheet?
+
+Spreadsheets are great for small, one-off tasks. Pandas shines when:
+
+- the data is **large** (hundreds of thousands of rows make spreadsheets slow);
+- the work must be **repeated**: next month you re-run the same script on new data, instead of clicking through the same steps again;
+- the steps must be **checked**: a script records exactly what was done, so a colleague can review it;
+- the data comes from **several sources** that must be joined together.
 
 ## Installing and importing
 
-```bash
+Pandas is installed with pip, and on this site it is already available in **Try it yourself**:
+
+```text
 pip install pandas
 ```
 
-```python
-import pandas as pd
-
-print(pd.__version__)
-```
-
-## Two main objects
-
-- **Series**: one column of values with labels (an index)
-- **DataFrame**: a table of rows and columns, where each column is a Series
+By convention, everyone imports it under the short name `pd`:
 
 ```python
 import pandas as pd
 
-data = {
-    "city": ["Karachi", "Lahore", "Quetta"],
-    "temp": [34, 31, 22],
-}
-df = pd.DataFrame(data)
-print(df)
+print(pd.__version__.split(".")[0])
 ```
 
 ```text
-      city  temp
-0  Karachi    34
-1   Lahore    31
-2   Quetta    22
+3
 ```
 
-The numbers on the left (0, 1, 2) are the **index**: the row labels.
+This course is written for **Pandas 3**. Most examples also work with Pandas 2; where there is a difference, the page says so.
 
-## What you will learn
+## The two main structures
 
-1. Create Series and DataFrames
-2. Read CSV files
-3. Inspect, select and filter data
-4. Clean missing and duplicate values
-5. Group, summarise and merge tables$sk$, 5, 1, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('d578f328-ef4a-5e46-959f-92a13a425fa6', 'cbfab682-bdca-557e-87c9-ff08494640c5', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ed87b2dc-9c92-52f2-bb6a-4a71c8f8c39c', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 1, 'How is Pandas usually imported?', 'single', '[{"id":"a","text":"import pandas"},{"id":"b","text":"import pandas as pd"},{"id":"c","text":"import pd"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ed87b2dc-9c92-52f2-bb6a-4a71c8f8c39c', '{b}', 'The convention is import pandas as pd.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5a0cab9a-5d3f-5d4f-8dba-17195b2d56f2', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 2, 'What is a DataFrame?', 'single', '[{"id":"a","text":"A single column of values"},{"id":"b","text":"A table with labelled rows and columns"},{"id":"c","text":"A chart"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5a0cab9a-5d3f-5d4f-8dba-17195b2d56f2', '{b}', 'A DataFrame is a 2-D table. A single column is a Series.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('46ac82eb-b3a8-593c-9e9b-e5420b11c8bc', '92fe3002-fd55-50d1-a6ae-562be1010e27', 'pandas-series', 'Pandas Series', 'One labelled column of data.', $sk$A **Series** is a single column of values with an **index** (labels).
+Pandas has two core building blocks:
+
+- A **Series**: one column of values, with labels (an **index**) for each value.
+- A **DataFrame**: a table made of several Series that share the same index, like a spreadsheet with named columns.
 
 ```python
 import pandas as pd
 
-s = pd.Series([4, 7, 1])
-print(s)
+temps = pd.Series([31, 28, 35], index=["Lahore", "Karachi", "Multan"])
+print(temps)
 ```
 
 ```text
-0    4
-1    7
-2    1
+Lahore     31
+Karachi    28
+Multan     35
 dtype: int64
 ```
-
-## Custom labels
-
-```python
-sales = pd.Series([120, 340, 90], index=["Mon", "Tue", "Wed"])
-print(sales["Tue"])   # 340
-```
-
-From a dictionary, the keys become the labels:
-
-```python
-stock = pd.Series({"pens": 40, "books": 12})
-print(stock["books"])  # 12
-```
-
-## Maths and statistics
-
-Series work like NumPy arrays:
-
-```python
-print(sales * 2)
-print(sales.sum(), sales.mean(), sales.max())
-print(sales[sales > 100])   # filter
-```
-
-## Useful methods
-
-```python
-colours = pd.Series(["red", "blue", "red", "green", "red"])
-print(colours.value_counts())
-print(colours.unique())
-```
-
-```text
-red      3
-blue     1
-green    1
-Name: count, dtype: int64
-['red' 'blue' 'green']
-```$sk$, 6, 2, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', '46ac82eb-b3a8-593c-9e9b-e5420b11c8bc', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('21acdf85-b01e-5caf-84c4-f95c308fe8e3', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 1, 'With `s = pd.Series([4, 7, 1], index=["a", "b", "c"])`, what is `s["b"]`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"7"},{"id":"c","text":"1"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('21acdf85-b01e-5caf-84c4-f95c308fe8e3', '{b}', 'You can read a value by its label.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('621fa2eb-62a6-5d74-b5f9-bc0595645be6', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 2, 'What does `s.mean()` return for the Series [4, 7, 1]?', 'single', '[{"id":"a","text":"4.0"},{"id":"b","text":"12"},{"id":"c","text":"7"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('621fa2eb-62a6-5d74-b5f9-bc0595645be6', '{a}', '(4 + 7 + 1) / 3 = 4.0') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cd66bc30-a970-514b-b357-e41dcb90747f', '92fe3002-fd55-50d1-a6ae-562be1010e27', 'pandas-dataframes', 'Pandas DataFrames', 'Create tables, add columns and read their shape.', $sk$A **DataFrame** is a table. Create one from a dictionary of columns:
 
 ```python
 import pandas as pd
 
 df = pd.DataFrame({
-    "product": ["tea", "coffee", "juice"],
-    "price": [80, 250, 150],
-    "sold": [30, 12, 20],
+    "city": ["Lahore", "Karachi", "Multan"],
+    "temp": [31, 28, 35],
+    "rain_mm": [0.0, 2.5, 0.0],
 })
 print(df)
 ```
 
 ```text
-  product  price  sold
-0     tea     80    30
-1  coffee    250    12
-2   juice    150    20
+      city  temp  rain_mm
+0   Lahore    31      0.0
+1  Karachi    28      2.5
+2   Multan    35      0.0
 ```
 
-## Size and columns
+The numbers 0, 1, 2 on the left are the **index**: the row labels. You will learn to create and use both structures on the next pages.
 
-```python
-print(df.shape)     # (3, 3) → rows, columns
-print(df.columns)   # Index(['product', 'price', 'sold'], dtype='object')
-print(len(df))      # 3 rows
-```
+## A first analysis
 
-## Selecting columns
-
-```python
-print(df["price"])            # one column (a Series)
-print(df[["product", "sold"]])  # several columns (a DataFrame)
-```
-
-## Adding a column
-
-```python
-df["revenue"] = df["price"] * df["sold"]
-print(df)
-```
-
-```text
-  product  price  sold  revenue
-0     tea     80    30     2400
-1  coffee    250    12     3000
-2   juice    150    20     3000
-```
-
-## Sorting
-
-```python
-print(df.sort_values("revenue", ascending=False))
-```
-
-## Removing a column
-
-```python
-df = df.drop(columns=["sold"])
-```$sk$, 7, 3, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('ea87c878-600e-5278-b963-9fd657b87136', 'cd66bc30-a970-514b-b357-e41dcb90747f', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ef34726f-4cca-56e2-9615-64a27f53ae16', 'ea87c878-600e-5278-b963-9fd657b87136', 1, 'How do you select the column `price` from a DataFrame `df`?', 'single', '[{"id":"a","text":"df(price)"},{"id":"b","text":"df[\"price\"]"},{"id":"c","text":"df.price()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ef34726f-4cca-56e2-9615-64a27f53ae16', '{b}', 'df["price"] returns the column as a Series.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e635e9e3-6805-5278-bbdb-66400bc00820', 'ea87c878-600e-5278-b963-9fd657b87136', 2, 'What does `df.shape` return for a table with 100 rows and 4 columns?', 'single', '[{"id":"a","text":"(4, 100)"},{"id":"b","text":"(100, 4)"},{"id":"c","text":"400"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e635e9e3-6805-5278-bbdb-66400bc00820', '{b}', 'shape is (rows, columns).') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('41e94231-cece-5b09-a8d0-e5a42fe2194d', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-read-files', 'Pandas reading files', 'Load CSV and Excel files and save results.', $sk$Real data usually comes from files. **CSV** (comma-separated values) is the most common format.
-
-Example file `sales.csv`:
-
-```text
-date,city,amount
-2026-01-03,Lahore,1200
-2026-01-03,Karachi,950
-2026-01-04,Lahore,700
-```
-
-## Reading a CSV
+Here is a taste of what a typical Pandas workflow looks like. Don't worry about every detail yet; each step has its own page later.
 
 ```python
 import pandas as pd
 
-df = pd.read_csv("sales.csv")
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore"],
+    "product": ["pen", "book", "book", "pen", "pen", "pen"],
+    "units": [10, 3, 5, 8, 12, 7],
+    "price": [1.5, 12.0, 12.0, 1.5, 1.5, 1.5],
+})
+
+sales["revenue"] = sales["units"] * sales["price"]
+print(sales.head(3))
+print()
+print("Total revenue:", sales["revenue"].sum())
+print()
+print(sales.groupby("city")["revenue"].sum().sort_values(ascending=False))
+```
+
+```text
+      city product  units  price  revenue
+0   Lahore     pen     10    1.5     15.0
+1  Karachi    book      3   12.0     36.0
+2   Lahore    book      5   12.0     60.0
+
+Total revenue: 151.5
+
+city
+Lahore     85.5
+Karachi    54.0
+Multan     12.0
+Name: revenue, dtype: float64
+```
+
+In a few lines the code:
+
+1. built a table of sales;
+2. added a new column calculated from two others, for every row at once;
+3. totalled a column;
+4. grouped the rows by city and summed each group, sorted from highest to lowest.
+
+## Vectorised operations: the key idea
+
+Notice that `sales["units"] * sales["price"]` multiplied **whole columns**, with no loop. This is called a **vectorised** operation. Pandas runs it in fast, compiled code, which is dramatically quicker than a Python `for` loop over the rows, and it is shorter to write. Thinking in whole columns instead of single rows is the most important habit to build in this course.
+
+```python
+import pandas as pd
+
+prices = pd.Series([100, 250, 80])
+print(prices * 1.17)
+print(prices[prices > 90])
+```
+
+```text
+0    117.0
+1    292.5
+2     93.6
+dtype: float64
+0    100
+1    250
+dtype: int64
+```
+
+The second line shows another vectorised idea: `prices > 90` produces True or False for every value, and using it inside the brackets keeps only the matching rows. This is called **boolean filtering**, and it has its own page.
+
+## What you will learn in this course
+
+1. **Getting started**: Series and DataFrames, and creating them from Python data.
+2. **Getting data**: reading CSV, Excel and JSON files, and saving results.
+3. **Exploring**: inspecting, selecting, filtering, sorting and adding columns.
+4. **Cleaning**: missing values, duplicates, data types, text and dates.
+5. **Analysis**: statistics, grouping, pivot tables, reshaping, merging, time series and charts.
+6. **A final project**: a complete sales analysis from raw data to findings.
+
+## Common mistakes
+
+- **Importing without the alias**: `import pandas` works, but every example you find online uses `pd`.
+- **Looping over rows** to calculate a new column. Use column operations instead.
+- **Confusing a Series with a DataFrame**: one column versus a whole table.
+- **Expecting changes to stick without assignment**: most Pandas methods return a new object, so write `df = df.sort_values(...)`.
+
+## Summary
+
+- Pandas is Python's library for tabular data; import it as `pd`.
+- A Series is one labelled column; a DataFrame is a table of columns sharing an index.
+- Operations work on whole columns at once (vectorised), which is fast and concise.
+- Typical work: load, clean, transform, group and summarise, all in a repeatable script.$sk$, 10, 1, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d578f328-ef4a-5e46-959f-92a13a425fa6', 'cbfab682-bdca-557e-87c9-ff08494640c5', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ed87b2dc-9c92-52f2-bb6a-4a71c8f8c39c', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 1, 'How is Pandas usually imported?', 'single', '[{"id":"a","text":"import pandas"},{"id":"b","text":"import pandas as pd"},{"id":"c","text":"import pd"},{"id":"d","text":"from pandas import *"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ed87b2dc-9c92-52f2-bb6a-4a71c8f8c39c', '{b}', 'The convention, used in almost all code and documentation, is import pandas as pd.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5a0cab9a-5d3f-5d4f-8dba-17195b2d56f2', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 2, 'What is a DataFrame?', 'single', '[{"id":"a","text":"A single column of values"},{"id":"b","text":"A table with labelled rows and columns"},{"id":"c","text":"A chart"},{"id":"d","text":"A file format"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5a0cab9a-5d3f-5d4f-8dba-17195b2d56f2', '{b}', 'A DataFrame is a two-dimensional table. A single column is a Series.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e0780dae-643c-5ebc-8b04-7f05c94bb03a', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 3, 'Which library is Pandas built on?', 'single', '[{"id":"a","text":"NumPy"},{"id":"b","text":"Django"},{"id":"c","text":"Matplotlib"},{"id":"d","text":"Flask"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e0780dae-643c-5ebc-8b04-7f05c94bb03a', '{a}', 'Pandas stores its columns in NumPy-style arrays, which makes it fast.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ac87753b-4ac2-5667-90a9-f9722aabbb7c', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 4, 'Which tasks is Pandas good at? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"Reading CSV and Excel files"},{"id":"b","text":"Cleaning messy data"},{"id":"c","text":"Grouping and summarising"},{"id":"d","text":"Building mobile apps"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ac87753b-4ac2-5667-90a9-f9722aabbb7c', '{a,b,c}', 'Pandas is for tabular data: loading, cleaning, transforming and analysing it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a677b6f2-d6c5-5394-bfbe-b84df32fe50d', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 5, 'Why is Pandas faster than looping over rows in plain Python?', 'single', '[{"id":"a","text":"It uses more memory"},{"id":"b","text":"Operations work on whole columns at once in optimised code"},{"id":"c","text":"It skips some rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a677b6f2-d6c5-5394-bfbe-b84df32fe50d', '{b}', 'Vectorised operations on whole columns run in fast compiled code.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('46ac82eb-b3a8-593c-9e9b-e5420b11c8bc', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-series', 'Pandas Series', 'One labelled column of data - create a Series, use its index, do maths on whole columns and filter values.', $sk$A **Series** is Pandas' one-dimensional data structure: a single column of values, where every value has a **label**. If you know Python lists and dictionaries, a Series is like a mixture of both: it keeps values **in order** like a list, and lets you look them up **by label** like a dictionary. Every column of a DataFrame is a Series, so understanding Series makes everything else in Pandas easier.
+
+## Creating a Series
+
+The simplest way is from a list:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61])
+print(scores)
+```
+
+```text
+0    72
+1    88
+2    95
+3    61
+dtype: int64
+```
+
+There are three parts to what you see:
+
+- The **values**: 72, 88, 95, 61.
+- The **index** on the left: 0, 1, 2, 3. Without other instructions, Pandas numbers the rows from 0.
+- The **dtype** at the bottom: the type of the values, here 64-bit integers.
+
+You can give your own labels with `index=`, and a name with `name=`:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"], name="score")
+print(scores)
+```
+
+```text
+Amina    72
+Bilal    88
+Chen     95
+Dara     61
+Name: score, dtype: int64
+```
+
+A dictionary turns into a Series directly: the keys become the index.
+
+```python
+import pandas as pd
+
+population = pd.Series({"Karachi": 17.2, "Lahore": 13.1, "Faisalabad": 3.7})
+print(population)
+```
+
+```text
+Karachi       17.2
+Lahore        13.1
+Faisalabad     3.7
+dtype: float64
+```
+
+## Looking at a Series
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores.values)
+print(list(scores.index))
+print(scores.dtype, len(scores), scores.size)
+```
+
+```text
+[72 88 95 61]
+['Amina', 'Bilal', 'Chen', 'Dara']
+int64 4 4
+```
+
+`.values` gives the underlying array of numbers, and `.index` the labels.
+
+## Getting values
+
+Use a label with `.loc` and a position with `.iloc`. Being explicit like this avoids confusion when labels are numbers:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores.loc["Chen"])
+print(scores.iloc[0])
+print(scores.iloc[-1])
+print(scores.loc[["Amina", "Dara"]])
+```
+
+```text
+95
+72
+61
+Amina    72
+Dara     61
+dtype: int64
+```
+
+Plain square brackets with a label (`scores["Chen"]`) also work and are very common. Slices work as well. With labels, the end **is included**, which is different from Python lists:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores.loc["Bilal":"Chen"])
+print(scores.iloc[1:3])
+```
+
+```text
+Bilal    88
+Chen     95
+dtype: int64
+Bilal    88
+Chen     95
+dtype: int64
+```
+
+## Vectorised maths
+
+Arithmetic and comparisons apply to **every value at once**:
+
+```python
+import pandas as pd
+
+prices = pd.Series([100, 250, 80], index=["pen", "bag", "book"])
+print(prices * 1.17)
+print(prices - 10)
+print(prices > 90)
+```
+
+```text
+pen     117.0
+bag     292.5
+book     93.6
+dtype: float64
+pen      90
+bag     240
+book     70
+dtype: int64
+pen      True
+bag      True
+book    False
+dtype: bool
+```
+
+Compare that with a Python list, where `[100, 250, 80] * 2` would repeat the list. In Pandas you never need a loop to do the same calculation on every value.
+
+## Filtering with conditions
+
+A comparison produces a Series of True and False values (a **boolean mask**). Put it inside square brackets to keep only the True rows:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores[scores >= 80])
+print(scores[(scores > 65) & (scores < 90)])
+```
+
+```text
+Bilal    88
+Chen     95
+dtype: int64
+Amina    72
+Bilal    88
+dtype: int64
+```
+
+Combine conditions with `&` (and) and `|` (or), and wrap each condition in brackets. Python's `and` and `or` do not work here.
+
+## Built-in statistics
+
+A Series has methods for the most common summaries:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores.sum(), scores.mean(), scores.median())
+print(scores.min(), scores.max())
+print(scores.idxmax(), scores.idxmin())
+print(round(scores.std(), 2))
+```
+
+```text
+316 79.0 80.0
+61 95
+Chen Dara
+15.38
+```
+
+`idxmax()` returns the **label** of the largest value, which is often more useful than the value itself.
+
+## Alignment by label
+
+When you combine two Series, Pandas matches values by **label**, not by position. Labels that appear in only one of them produce `NaN` ("not a number"), Pandas' marker for a missing value:
+
+```python
+import pandas as pd
+
+jan = pd.Series({"pens": 120, "books": 30, "bags": 12})
+feb = pd.Series({"books": 45, "pens": 100, "maps": 7})
+print(jan + feb)
+print(jan.add(feb, fill_value=0))
+```
+
+```text
+bags       NaN
+books     75.0
+maps       NaN
+pens     220.0
+dtype: float64
+bags      12.0
+books     75.0
+maps       7.0
+pens     220.0
+dtype: float64
+```
+
+The order of `feb` did not matter: books were added to books. `add(..., fill_value=0)` treats missing labels as 0 instead of producing `NaN`. Alignment prevents a whole class of bugs where data in a different order would otherwise be combined wrongly.
+
+## Changing values
+
+```python
+import pandas as pd
+
+stock = pd.Series({"pens": 40, "books": 12, "bags": 0})
+stock["books"] = 15
+stock["maps"] = 9
+print(stock)
+print(stock.sort_values(ascending=False))
+```
+
+```text
+pens     40
+books    15
+bags      0
+maps      9
+dtype: int64
+pens     40
+books    15
+maps      9
+bags      0
+dtype: int64
+```
+
+Assigning to a new label adds a value. `sort_values()` returns a sorted copy; the original Series keeps its order.
+
+## Text in a Series
+
+A Series can hold text. Text methods live under `.str`:
+
+```python
+import pandas as pd
+
+cities = pd.Series(["  lahore", "KARACHI ", "Multan"])
+clean = cities.str.strip().str.title()
+print(clean)
+print(clean.str.len())
+```
+
+```text
+0     Lahore
+1    Karachi
+2     Multan
+dtype: str
+0    6
+1    7
+2    6
+dtype: int64
+```
+
+In Pandas 3, text columns have the dtype `str`. In Pandas 2 they show as `object`.
+
+## Common mistakes
+
+- **Using `and`/`or` in filters.** Use `&`/`|` and brackets around each condition.
+- **Forgetting that label slices include the end**, unlike list slices and `.iloc`.
+- **Mixing up labels and positions** when the index is made of numbers. Use `.loc` for labels and `.iloc` for positions.
+- **Being surprised by NaN after combining Series.** Check that the labels match, or use `fill_value`.
+
+## Summary
+
+- A Series is one column of values with an index of labels and a dtype.
+- Create it from a list (default index 0, 1, 2, ...) or a dictionary (keys become labels).
+- `.loc[label]` and `.iloc[position]` get values; label slices include the end.
+- Maths and comparisons are vectorised; boolean masks filter values.
+- `sum`, `mean`, `median`, `max`, `idxmax` and friends summarise data.
+- Operations between Series align on labels; missing matches give `NaN`.$sk$, 12, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', '46ac82eb-b3a8-593c-9e9b-e5420b11c8bc', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('21acdf85-b01e-5caf-84c4-f95c308fe8e3', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 1, 'What is a Series?', 'single', '[{"id":"a","text":"A table with many columns"},{"id":"b","text":"One column of values with a label for each value"},{"id":"c","text":"A list of DataFrames"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('21acdf85-b01e-5caf-84c4-f95c308fe8e3', '{b}', 'A Series is a one-dimensional array of values with an index.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('621fa2eb-62a6-5d74-b5f9-bc0595645be6', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 2, 'With `s = pd.Series([10, 20, 30], index=["a", "b", "c"])`, what is `s["b"]`?', 'single', '[{"id":"a","text":"10"},{"id":"b","text":"20"},{"id":"c","text":"\"b\""},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('621fa2eb-62a6-5d74-b5f9-bc0595645be6', '{b}', 'Square brackets with a label return the value stored under that label.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('18eaf489-3213-59a1-8ef1-8d5a7a1a468f', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 3, 'What does `s * 2` do to a Series?', 'single', '[{"id":"a","text":"Repeats the Series twice"},{"id":"b","text":"Multiplies every value by 2"},{"id":"c","text":"Raises an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('18eaf489-3213-59a1-8ef1-8d5a7a1a468f', '{b}', 'Arithmetic on a Series is applied to every value (vectorised).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e6af7e52-81d8-5eda-b439-2eefb23d401a', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 4, 'What happens when you add two Series with different labels?', 'single', '[{"id":"a","text":"They are matched by position"},{"id":"b","text":"They are matched by label; unmatched labels give NaN"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e6af7e52-81d8-5eda-b439-2eefb23d401a', '{b}', 'Pandas aligns on the index. A label present in only one Series produces NaN.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('283e2284-8b5f-5ef2-af7b-13df1b54fc92', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 5, 'Which property gives the type of the values in a Series?', 'single', '[{"id":"a","text":"s.type"},{"id":"b","text":"s.dtype"},{"id":"c","text":"s.kind"},{"id":"d","text":"s.values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('283e2284-8b5f-5ef2-af7b-13df1b54fc92', '{b}', 'dtype describes the type of the stored values, such as int64 or float64.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cd66bc30-a970-514b-b357-e41dcb90747f', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-dataframes', 'Pandas DataFrames', 'Tables with labelled rows and columns - look at their shape, columns and types, pick columns, and understand how a DataFrame is built from Series.', $sk$A **DataFrame** is the heart of Pandas: a two-dimensional table with labelled **rows** (the index) and labelled **columns**. Think of it as a spreadsheet you control with code, or as a dictionary of Series that all share the same row labels. Nearly everything you do in Pandas starts and ends with a DataFrame, so this page makes sure you are comfortable reading one and finding your way around it.
+
+## Creating a DataFrame
+
+The most common way to build a small DataFrame by hand is from a dictionary of lists. Each key becomes a column name, and each list becomes that column's values:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
+    "age": [24, 31, 28, 22],
+    "score": [88.5, 72.0, 95.0, 61.5],
+})
 print(df)
 ```
 
-## Useful options
+```text
+    name     city  age  score
+0  Amina   Lahore   24   88.5
+1  Bilal  Karachi   31   72.0
+2   Chen   Lahore   28   95.0
+3   Dara   Quetta   22   61.5
+```
+
+All lists must have the same length, because each position is one row. The next page shows other ways to create DataFrames; in real work you will usually **read** them from files.
+
+## Anatomy of a DataFrame
 
 ```python
-df = pd.read_csv(
-    "sales.csv",
-    parse_dates=["date"],    # read the date column as dates
-    usecols=["date", "amount"],  # only these columns
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
+    "age": [24, 31, 28, 22],
+    "score": [88.5, 72.0, 95.0, 61.5],
+})
+print(df.shape)
+print(list(df.columns))
+print(list(df.index))
+print(df.dtypes)
+```
+
+```text
+(4, 4)
+['name', 'city', 'age', 'score']
+[0, 1, 2, 3]
+name         str
+city         str
+age        int64
+score    float64
+dtype: object
+```
+
+- `shape` is `(rows, columns)`.
+- `columns` holds the column labels; `index` holds the row labels.
+- `dtypes` shows each column's type. Columns can have different types, but all values in one column share a type.
+
+## Selecting columns
+
+One column name in square brackets returns that column as a **Series**:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
+    "age": [24, 31, 28, 22],
+})
+ages = df["age"]
+print(type(ages).__name__)
+print(ages)
+print(ages.mean())
+```
+
+```text
+Series
+0    24
+1    31
+2    28
+3    22
+Name: age, dtype: int64
+26.25
+```
+
+A **list** of column names (note the double brackets) returns a smaller **DataFrame**:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
+    "age": [24, 31, 28, 22],
+})
+subset = df[["name", "age"]]
+print(type(subset).__name__)
+print(subset)
+```
+
+```text
+DataFrame
+    name  age
+0  Amina   24
+1  Bilal   31
+2   Chen   28
+3   Dara   22
+```
+
+You may also see `df.age` (dot notation). It works for simple names, but fails for names with spaces or names that clash with methods (a column called `count`, for example). Square brackets always work, so prefer them.
+
+## Columns are Series
+
+Every column is a Series that shares the DataFrame's index, so everything from the Series page works on a column:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "score": [88.5, 72.0, 95.0, 61.5],
+})
+print(df["score"].max())
+print(df["score"] >= 70)
+print(df["name"].str.upper().tolist())
+```
+
+```text
+95.0
+0     True
+1     True
+2     True
+3    False
+Name: score, dtype: bool
+['AMINA', 'BILAL', 'CHEN', 'DARA']
+```
+
+## Adding a column
+
+Assign to a new column name. A calculation on existing columns runs for every row:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "item": ["pen", "book", "bag"],
+    "price": [1.5, 12.0, 25.0],
+    "qty": [10, 2, 1],
+})
+df["total"] = df["price"] * df["qty"]
+df["currency"] = "PKR"
+print(df)
+```
+
+```text
+   item  price  qty  total currency
+0   pen    1.5   10   15.0      PKR
+1  book   12.0    2   24.0      PKR
+2   bag   25.0    1   25.0      PKR
+```
+
+A single value, like `"PKR"`, is repeated for every row. The adding columns page covers this in depth.
+
+## Rows: a first look
+
+Rows are selected with `.loc` (by label) and `.iloc` (by position). Selecting one row returns a Series whose index is the column names:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen"],
+    "age": [24, 31, 28],
+})
+print(df.iloc[0])
+print()
+print(df.loc[2, "name"])
+```
+
+```text
+name    Amina
+age        24
+Name: 0, dtype: object
+
+Chen
+```
+
+The selecting page explains `.loc` and `.iloc` fully.
+
+## Using a meaningful index
+
+The default index (0, 1, 2, ...) is fine, but often one column naturally identifies each row. `set_index` makes it the index:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "code": ["PK", "IN", "BD"],
+    "country": ["Pakistan", "India", "Bangladesh"],
+    "capital": ["Islamabad", "New Delhi", "Dhaka"],
+})
+by_code = df.set_index("code")
+print(by_code)
+print(by_code.loc["BD", "capital"])
+```
+
+```text
+         country    capital
+code                       
+PK      Pakistan  Islamabad
+IN         India  New Delhi
+BD    Bangladesh      Dhaka
+Dhaka
+```
+
+## Transposing
+
+`.T` swaps rows and columns, which is handy for viewing a wide table or a single record:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"min": [9, 11], "max": [22, 24]}, index=["Mon", "Tue"])
+print(df)
+print(df.T)
+```
+
+```text
+     min  max
+Mon    9   22
+Tue   11   24
+     Mon  Tue
+min    9   11
+max   22   24
+```
+
+## Common mistakes
+
+- **Single versus double brackets.** `df["a"]` is a Series; `df[["a"]]` and `df[["a", "b"]]` are DataFrames.
+- **Lists of different lengths** in the dictionary: Pandas raises `ValueError: All arrays must be of the same length`.
+- **Using dot notation for every column.** It fails for names with spaces or that match method names.
+- **Reading `shape` the wrong way round.** It is (rows, columns).
+
+## Summary
+
+- A DataFrame is a table: an index of row labels, column labels, and one Series per column.
+- `shape`, `columns`, `index` and `dtypes` describe its structure.
+- `df["col"]` gives a Series; `df[["a", "b"]]` gives a DataFrame.
+- Assign to `df["new"]` to add a calculated column.
+- `.loc` / `.iloc` select rows; `set_index` uses a column as row labels; `.T` transposes.$sk$, 12, 3, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('ea87c878-600e-5278-b963-9fd657b87136', 'cd66bc30-a970-514b-b357-e41dcb90747f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ef34726f-4cca-56e2-9615-64a27f53ae16', 'ea87c878-600e-5278-b963-9fd657b87136', 1, 'What does `df.shape` return for a table with 100 rows and 5 columns?', 'single', '[{"id":"a","text":"(5, 100)"},{"id":"b","text":"(100, 5)"},{"id":"c","text":"500"},{"id":"d","text":"[100, 5]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ef34726f-4cca-56e2-9615-64a27f53ae16', '{b}', 'shape is (rows, columns).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e635e9e3-6805-5278-bbdb-66400bc00820', 'ea87c878-600e-5278-b963-9fd657b87136', 2, 'What does `df["city"]` return?', 'single', '[{"id":"a","text":"A DataFrame"},{"id":"b","text":"A Series (one column)"},{"id":"c","text":"A list"},{"id":"d","text":"A string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e635e9e3-6805-5278-bbdb-66400bc00820', '{b}', 'Selecting one column with a single name gives a Series.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e497c41e-1001-569e-8299-c0b59a203f9f', 'ea87c878-600e-5278-b963-9fd657b87136', 3, 'What does `df[["city", "temp"]]` return?', 'single', '[{"id":"a","text":"A Series"},{"id":"b","text":"A DataFrame with two columns"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e497c41e-1001-569e-8299-c0b59a203f9f', '{b}', 'A list of column names (double brackets) returns a DataFrame.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('44ca9407-2bfc-55d9-9386-3f557fecd986', 'ea87c878-600e-5278-b963-9fd657b87136', 4, 'Which attribute lists the type of every column?', 'single', '[{"id":"a","text":"df.types"},{"id":"b","text":"df.dtypes"},{"id":"c","text":"df.columns"},{"id":"d","text":"df.info"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('44ca9407-2bfc-55d9-9386-3f557fecd986', '{b}', 'df.dtypes is a Series with one dtype per column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('afc2d726-7c5a-595c-83f9-3b2f4f5828d3', 'ea87c878-600e-5278-b963-9fd657b87136', 5, 'What does `df.T` do?', 'single', '[{"id":"a","text":"Sorts the table"},{"id":"b","text":"Swaps rows and columns (transpose)"},{"id":"c","text":"Shows the first rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('afc2d726-7c5a-595c-83f9-3b2f4f5828d3', '{b}', 'T is the transpose: rows become columns and columns become rows.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('fc078c81-faee-5b29-8653-cb8e7023b7ba', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-creating-dataframes', 'Creating DataFrames', 'Build DataFrames from dictionaries, lists of records, lists of lists and NumPy arrays, and generate sample data for practice.', $sk$Most of the time you will **read** DataFrames from files or databases. But building them by hand is a skill you will use constantly: for quick experiments, for testing your code with a small known dataset, for turning API results into a table, and for asking questions online with an example others can run. Pandas accepts data in many shapes; this page shows the ones you will meet most.
+
+## From a dictionary of lists (column by column)
+
+You saw this on the previous page: keys become columns, lists become their values.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "product": ["pen", "book", "bag"],
+    "price": [1.5, 12.0, 25.0],
+    "in_stock": [True, False, True],
+})
+print(df)
+```
+
+```text
+  product  price  in_stock
+0     pen    1.5      True
+1    book   12.0     False
+2     bag   25.0      True
+```
+
+## From a list of dictionaries (row by row)
+
+Data from web APIs and JSON files usually arrives as a list of **records**, one dictionary per row. Pandas turns each dictionary into a row and each key into a column:
+
+```python
+import pandas as pd
+
+orders = [
+    {"id": 1, "customer": "Amina", "total": 45.0},
+    {"id": 2, "customer": "Bilal", "total": 12.5},
+    {"id": 3, "customer": "Chen", "total": 80.0, "coupon": "SAVE10"},
+]
+df = pd.DataFrame(orders)
+print(df)
+```
+
+```text
+   id customer  total  coupon
+0   1    Amina   45.0     NaN
+1   2    Bilal   12.5     NaN
+2   3     Chen   80.0  SAVE10
+```
+
+Only the third order had a coupon, so the other two get `NaN` in that column. Pandas never refuses messy records; it fills the gaps and lets you clean them later.
+
+## From a list of lists (rows without names)
+
+When rows are plain lists (as from a CSV reader or a database cursor), give the column names separately:
+
+```python
+import pandas as pd
+
+rows = [
+    ["2026-12-01", "Lahore", 22],
+    ["2026-12-01", "Karachi", 27],
+    ["2026-12-02", "Lahore", 24],
+]
+df = pd.DataFrame(rows, columns=["date", "city", "max_temp"])
+print(df)
+```
+
+```text
+         date     city  max_temp
+0  2026-12-01   Lahore        22
+1  2026-12-01  Karachi        27
+2  2026-12-02   Lahore        24
+```
+
+## Choosing the index
+
+Pass `index=` to set row labels at creation time:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {"min": [9, 11, 8], "max": [22, 24, 19]},
+    index=["Mon", "Tue", "Wed"],
 )
+print(df)
+print(df.loc["Tue", "max"])
 ```
 
-Other common options: `sep=";"` for semicolon files, `encoding="utf-8"` for special characters, `nrows=100` to load only the first rows.
+```text
+     min  max
+Mon    9   22
+Tue   11   24
+Wed    8   19
+24
+```
 
-## Other formats
+## From a dictionary of dictionaries
+
+An outer dictionary of columns, each mapping row labels to values, builds a table with a labelled index straight away. `orient="index"` flips the meaning so the outer keys become rows:
 
 ```python
-pd.read_excel("report.xlsx")       # needs: pip install openpyxl
-pd.read_json("data.json")
+import pandas as pd
+
+data = {
+    "Amina": {"python": 88, "sql": 75},
+    "Bilal": {"python": 72, "sql": 90},
+}
+print(pd.DataFrame(data))
+print(pd.DataFrame.from_dict(data, orient="index"))
 ```
 
-## Saving
+```text
+        Amina  Bilal
+python     88     72
+sql        75     90
+       python  sql
+Amina      88   75
+Bilal      72   90
+```
+
+## From NumPy arrays
+
+A two-dimensional NumPy array becomes a DataFrame directly; add column names to make it readable:
 
 ```python
-df.to_csv("clean_sales.csv", index=False)
+import numpy as np
+import pandas as pd
+
+grid = np.arange(12).reshape(3, 4)
+df = pd.DataFrame(grid, columns=["a", "b", "c", "d"])
+print(df)
 ```
 
-`index=False` stops Pandas from writing the row numbers as an extra column.$sk$, 6, 4, 'published', true) on conflict do nothing;
+```text
+   a  b   c   d
+0  0  1   2   3
+1  4  5   6   7
+2  8  9  10  11
+```
+
+## Generating sample data
+
+For practice and tests you often want a realistic-looking dataset. Combine `pd.date_range` with NumPy's random generator. A fixed **seed** makes the data the same on every run:
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(seed=42)
+days = pd.date_range("2026-12-01", periods=7, freq="D")
+sales = pd.DataFrame({
+    "date": days,
+    "city": rng.choice(["Lahore", "Karachi", "Multan"], size=7),
+    "units": rng.integers(5, 50, size=7),
+})
+print(sales)
+print(sales.dtypes)
+```
+
+```text
+        date     city  units
+0 2026-12-01   Lahore     36
+1 2026-12-02   Multan     14
+2 2026-12-03  Karachi      9
+3 2026-12-04  Karachi     28
+4 2026-12-05  Karachi     48
+5 2026-12-06   Multan     38
+6 2026-12-07   Lahore     39
+date     datetime64[us]
+city                str
+units             int64
+dtype: object
+```
+
+Notice the `date` column has the type `datetime64`: Pandas understands these as real dates, which unlocks the date features you will learn later.
+
+## Adding rows
+
+Collect new rows in a list and build (or concatenate) once. Adding rows one at a time in a loop is slow and is no longer supported by older shortcuts such as `df.append`. The concat page covers combining tables:
+
+```python
+import pandas as pd
+
+rows = []
+for n in range(1, 4):
+    rows.append({"n": n, "square": n * n})
+table = pd.DataFrame(rows)
+more = pd.DataFrame([{"n": 4, "square": 16}])
+table = pd.concat([table, more], ignore_index=True)
+print(table)
+```
+
+```text
+   n  square
+0  1       1
+1  2       4
+2  3       9
+3  4      16
+```
+
+## Copying a DataFrame
+
+`df.copy()` makes an independent copy. In Pandas 3, selections and method results behave like copies anyway (this is called **Copy-on-Write**), so changing a subset never accidentally changes the original:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"a": [1, 2, 3]})
+subset = df[df["a"] > 1]
+subset["a"] = 0
+print(df["a"].tolist())
+print(subset["a"].tolist())
+```
+
+```text
+[1, 2, 3]
+[0, 0]
+```
+
+In older Pandas versions this pattern produced the famous `SettingWithCopyWarning`. With Pandas 3 the behaviour is simple: changing `subset` never changes `df`.
+
+## Common mistakes
+
+- **Lists of different lengths** in a dictionary of lists: Pandas raises a `ValueError`.
+- **Appending rows in a loop.** Collect them in a Python list and build the DataFrame once.
+- **Forgetting `columns=`** with a list of lists, which leaves columns named 0, 1, 2.
+- **Generating random data without a seed** when results must be reproducible.
+
+## Summary
+
+- Dictionary of lists: one key per column. List of dictionaries: one record per row, with `NaN` for missing keys.
+- List of lists needs `columns=`; `index=` sets row labels.
+- `DataFrame.from_dict(..., orient="index")` turns outer keys into rows.
+- NumPy arrays, `pd.date_range` and a seeded random generator make sample data.
+- Build rows in a list and create or `concat` once; in Pandas 3, subsets behave like copies.$sk$, 10, 4, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 'fc078c81-faee-5b29-8653-cb8e7023b7ba', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e6cd0192-49fb-5936-a9bc-ec0f50836fef', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 1, 'What does a list of dictionaries become in pd.DataFrame(...)?', 'single', '[{"id":"a","text":"One row per dictionary, with keys as columns"},{"id":"b","text":"One column per dictionary"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e6cd0192-49fb-5936-a9bc-ec0f50836fef', '{a}', 'Each dictionary is a record (row); its keys become column names.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('26e8a17f-bb9f-5bff-bde2-a4ef9f05c430', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 2, 'What happens when one record is missing a key that others have?', 'single', '[{"id":"a","text":"An error"},{"id":"b","text":"That cell becomes NaN (missing)"},{"id":"c","text":"The record is dropped"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('26e8a17f-bb9f-5bff-bde2-a4ef9f05c430', '{b}', 'Pandas fills missing fields with NaN.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1ab67b52-5e1b-5ffe-b9a3-042e39ed4693', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 3, 'Which argument names the columns when you build a DataFrame from a list of lists?', 'single', '[{"id":"a","text":"names="},{"id":"b","text":"columns="},{"id":"c","text":"header="},{"id":"d","text":"labels="}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1ab67b52-5e1b-5ffe-b9a3-042e39ed4693', '{b}', 'pd.DataFrame(rows, columns=[...]).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9d93de26-42e3-53d5-a4b3-672a933461b4', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 4, 'What does `pd.date_range("2026-01-01", periods=3, freq="D")` create?', 'single', '[{"id":"a","text":"Three random dates"},{"id":"b","text":"Three consecutive days starting 1 January 2026"},{"id":"c","text":"A DataFrame"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9d93de26-42e3-53d5-a4b3-672a933461b4', '{b}', 'date_range creates evenly spaced dates; freq="D" means daily.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('edd76939-5202-5b33-b74c-31fbd6001b82', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 5, 'Why do examples often set a random seed when generating sample data?', 'single', '[{"id":"a","text":"To make the data bigger"},{"id":"b","text":"So the same data is produced every time"},{"id":"c","text":"Pandas requires it"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('edd76939-5202-5b33-b74c-31fbd6001b82', '{b}', 'A fixed seed makes results reproducible, which makes examples and tests reliable.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('41e94231-cece-5b09-a8d0-e5a42fe2194d', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-read-files', 'Reading CSV files', 'Load CSV data with read_csv - separators, headers, choosing columns, types, dates, missing values and large files.', $sk$**CSV** (comma-separated values) is the most common format for sharing tables: spreadsheets export it, databases dump it, and most open-data portals publish it. Pandas reads CSV files with one function, `pd.read_csv`, which has sensible defaults and many options for the messy files you will meet in real life. Learning those options well saves hours of cleaning later.
+
+The examples below first write a small file and then read it, so they run anywhere, including in Try it yourself. In your own work, you would simply point `read_csv` at a file on your computer or at a web address.
+
+## The basics
+
+```python
+import pandas as pd
+
+with open("sales.csv", "w", encoding="utf-8") as f:
+    f.write("date,city,product,units,price\n")
+    f.write("2026-12-01,Lahore,pen,10,1.5\n")
+    f.write("2026-12-01,Karachi,book,3,12\n")
+    f.write("2026-12-02,Lahore,book,5,12\n")
+    f.write("2026-12-02,Multan,pen,8,1.5\n")
+
+df = pd.read_csv("sales.csv")
+print(df)
+print(df.dtypes)
+```
+
+```text
+         date     city product  units  price
+0  2026-12-01   Lahore     pen     10    1.5
+1  2026-12-01  Karachi    book      3   12.0
+2  2026-12-02   Lahore    book      5   12.0
+3  2026-12-02   Multan     pen      8    1.5
+date           str
+city           str
+product        str
+units        int64
+price      float64
+dtype: object
+```
+
+By default `read_csv`:
+
+- uses the first line as column names (the **header**);
+- splits values on commas;
+- guesses each column's type: numbers become `int64` or `float64`, everything else text.
+
+`read_csv` also accepts a web address, such as `pd.read_csv("https://example.com/data.csv")`, and even compressed files (`data.csv.zip`).
+
+## Different separators
+
+Not every "CSV" uses commas. European exports often use semicolons, and some files use tabs. Tell Pandas with `sep`:
+
+```python
+import pandas as pd
+
+with open("prices.csv", "w", encoding="utf-8") as f:
+    f.write("item;price\npen;1,50\nbook;12,00\n")
+
+df = pd.read_csv("prices.csv", sep=";", decimal=",")
+print(df)
+print(df["price"].sum())
+```
+
+```text
+   item  price
+0   pen    1.5
+1  book   12.0
+13.5
+```
+
+`decimal=","` handles numbers written with a decimal comma. For tab-separated files, use `sep="\t"`.
+
+## Headers and column names
+
+If a file has no header row, say so and provide names:
+
+```python
+import pandas as pd
+
+with open("raw.csv", "w", encoding="utf-8") as f:
+    f.write("Amina,88\nBilal,72\nChen,95\n")
+
+df = pd.read_csv("raw.csv", header=None, names=["student", "score"])
+print(df)
+```
+
+```text
+  student  score
+0   Amina     88
+1   Bilal     72
+2    Chen     95
+```
+
+Files sometimes start with title lines or notes. `skiprows` skips them:
+
+```python
+import pandas as pd
+
+with open("report.csv", "w", encoding="utf-8") as f:
+    f.write("Monthly report\nGenerated 2026-12-01\ncity,total\nLahore,120\nKarachi,95\n")
+
+df = pd.read_csv("report.csv", skiprows=2)
+print(df)
+```
+
+```text
+      city  total
+0   Lahore    120
+1  Karachi     95
+```
+
+## Reading only what you need
+
+Large files load faster and use less memory if you read only some columns or rows:
+
+```python
+import pandas as pd
+
+with open("sales.csv", "w", encoding="utf-8") as f:
+    f.write("date,city,product,units,price\n")
+    for i in range(1, 101):
+        f.write(f"2026-12-{(i % 28) + 1:02d},City{i % 5},item{i % 7},{i % 9 + 1},{i % 4 + 0.5}\n")
+
+few = pd.read_csv("sales.csv", usecols=["city", "units"], nrows=5)
+print(few)
+print(pd.read_csv("sales.csv").shape)
+```
+
+```text
+    city  units
+0  City1      2
+1  City2      3
+2  City3      4
+3  City4      5
+4  City0      6
+(100, 5)
+```
+
+`nrows` is perfect for peeking at a huge file before loading it all.
+
+## Choosing the index
+
+`index_col` makes a column the row index straight away:
+
+```python
+import pandas as pd
+
+with open("countries.csv", "w", encoding="utf-8") as f:
+    f.write("code,country,population_m\nPK,Pakistan,241\nBD,Bangladesh,173\n")
+
+df = pd.read_csv("countries.csv", index_col="code")
+print(df)
+print(df.loc["PK", "population_m"])
+```
+
+```text
+         country  population_m
+code                          
+PK      Pakistan           241
+BD    Bangladesh           173
+241
+```
+
+## Types and dates
+
+Pandas guesses types, but you can be explicit with `dtype`, which is useful for codes with leading zeros that must stay text. `parse_dates` turns date columns into real dates:
+
+```python
+import pandas as pd
+
+with open("orders.csv", "w", encoding="utf-8") as f:
+    f.write("order_id,postcode,ordered_on,total\n00123,05400,2026-12-01,45.5\n00124,54000,2026-12-03,12\n")
+
+df = pd.read_csv("orders.csv", dtype={"order_id": str, "postcode": str}, parse_dates=["ordered_on"])
+print(df)
+print(df.dtypes)
+print(df["ordered_on"].dt.day_name().tolist())
+```
+
+```text
+  order_id postcode ordered_on  total
+0    00123    05400 2026-12-01   45.5
+1    00124    54000 2026-12-03   12.0
+order_id                 str
+postcode                 str
+ordered_on    datetime64[us]
+total                float64
+dtype: object
+['Tuesday', 'Thursday']
+```
+
+Without `dtype`, `00123` would become the number `123` and the leading zeros would be lost.
+
+## Missing values
+
+Empty cells become `NaN`. Files often use other markers too, such as `n/a`, `-` or `unknown`. List them in `na_values`:
+
+```python
+import pandas as pd
+
+with open("survey.csv", "w", encoding="utf-8") as f:
+    f.write("name,age,city\nAmina,24,Lahore\nBilal,,Karachi\nChen,n/a,-\n")
+
+df = pd.read_csv("survey.csv", na_values=["n/a", "-"])
+print(df)
+print(df.isna().sum())
+```
+
+```text
+    name   age     city
+0  Amina  24.0   Lahore
+1  Bilal   NaN  Karachi
+2   Chen   NaN      NaN
+name    0
+age     2
+city    1
+dtype: int64
+```
+
+Recognising missing values correctly at load time means numeric columns stay numeric (here `age` is a float column, because `NaN` is a float).
+
+## Encodings
+
+Files saved by older programs may not be UTF-8. If you see a `UnicodeDecodeError`, try `encoding="latin-1"` or `encoding="cp1252"`. When **you** save files, always use UTF-8.
+
+## Very large files
+
+For files too big for memory, `chunksize` reads them in pieces that you process one at a time:
+
+```python
+import pandas as pd
+
+with open("big.csv", "w", encoding="utf-8") as f:
+    f.write("units\n" + "\n".join(str(i % 10) for i in range(10_000)) + "\n")
+
+total = 0
+for chunk in pd.read_csv("big.csv", chunksize=2_500):
+    total += chunk["units"].sum()
+print(total)
+```
+
+```text
+45000
+```
+
+## A loading checklist
+
+After loading any file, check it before you analyse it:
+
+1. `df.shape`: the number of rows and columns you expected?
+2. `df.head()`: do the values look right, and are the headers in the right place?
+3. `df.dtypes`: are numbers numeric and dates dates?
+4. `df.isna().sum()`: how many values are missing in each column?
+
+The next pages cover exactly these inspection tools.
+
+## Common mistakes
+
+- **Wrong separator**: everything ends up in one column. Check `df.shape` and use `sep`.
+- **Losing leading zeros** in IDs and postcodes. Read them as `str` with `dtype`.
+- **Dates left as text.** Use `parse_dates` (or `pd.to_datetime` later).
+- **Missing markers read as text**, which turns numeric columns into text. Use `na_values`.
+
+## Summary
+
+- `pd.read_csv(path_or_url)` loads a CSV into a DataFrame.
+- `sep`, `decimal`, `header`, `names` and `skiprows` handle different layouts.
+- `usecols` and `nrows` read less; `chunksize` processes huge files in parts.
+- `index_col`, `dtype` and `parse_dates` control the index and types.
+- `na_values` marks extra missing-value codes; check every loaded file before analysing it.$sk$, 12, 5, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('d0d45bec-bc9f-5003-b43b-0f480dc0772d', '41e94231-cece-5b09-a8d0-e5a42fe2194d', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('08f68166-984a-5acd-87a4-ba2f1596b91a', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 1, 'Which function reads a CSV file into a DataFrame?', 'single', '[{"id":"a","text":"pd.open_csv()"},{"id":"b","text":"pd.read_csv()"},{"id":"c","text":"pd.load()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('08f68166-984a-5acd-87a4-ba2f1596b91a', '{b}', 'pd.read_csv("file.csv") returns a DataFrame.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5d9b8b49-fcff-575b-91bf-43e171e53794', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 2, 'Why pass `index=False` to `to_csv()`?', 'single', '[{"id":"a","text":"To make the file smaller"},{"id":"b","text":"To avoid writing the row numbers as an extra column"},{"id":"c","text":"To sort the rows"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5d9b8b49-fcff-575b-91bf-43e171e53794', '{b}', 'Without it, the index is saved as an unnamed first column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('08f68166-984a-5acd-87a4-ba2f1596b91a', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 1, 'Which function reads a CSV file into a DataFrame?', 'single', '[{"id":"a","text":"pd.open_csv"},{"id":"b","text":"pd.read_csv"},{"id":"c","text":"pd.load"},{"id":"d","text":"pd.csv"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('08f68166-984a-5acd-87a4-ba2f1596b91a', '{b}', 'pd.read_csv(path) returns a DataFrame.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5d9b8b49-fcff-575b-91bf-43e171e53794', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 2, 'A file uses semicolons between values. What do you pass?', 'single', '[{"id":"a","text":"sep=\";\""},{"id":"b","text":"delimiter=\"comma\""},{"id":"c","text":"split=\";\""},{"id":"d","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5d9b8b49-fcff-575b-91bf-43e171e53794', '{a}', 'sep tells read_csv which character separates the values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('52281837-33cd-5da1-b96f-8afb7076bee7', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 3, 'What does `usecols=["date", "total"]` do?', 'single', '[{"id":"a","text":"Renames columns"},{"id":"b","text":"Reads only those columns"},{"id":"c","text":"Sorts by them"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('52281837-33cd-5da1-b96f-8afb7076bee7', '{b}', 'Reading only the columns you need saves memory and time.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b4caac70-4ae1-5e13-be84-3d81d5628cb5', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 4, 'How do you make Pandas treat the text "n/a" as missing?', 'single', '[{"id":"a","text":"na_values=[\"n/a\"]"},{"id":"b","text":"missing=\"n/a\""},{"id":"c","text":"dropna=\"n/a\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b4caac70-4ae1-5e13-be84-3d81d5628cb5', '{a}', 'na_values adds extra markers that should be read as NaN.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4f56a0bb-d9e8-565f-bdb1-9f20e28cdc01', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 5, 'Which argument turns a date column into real dates while reading?', 'single', '[{"id":"a","text":"dates=True"},{"id":"b","text":"parse_dates=[\"date\"]"},{"id":"c","text":"to_datetime=\"date\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4f56a0bb-d9e8-565f-bdb1-9f20e28cdc01', '{b}', 'parse_dates converts the listed columns to datetime.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('9a40f456-afb6-5c9b-b1d5-338f345aefc7', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-read-excel-json', 'Reading Excel, JSON and other sources', 'Load Excel workbooks and sheets, JSON records and nested API data, HTML-free text tables and SQL query results into DataFrames.', $sk$CSV is the most common format, but real data comes from many places: Excel workbooks shared by colleagues, JSON from web APIs, logs written one record per line, and databases. Pandas has a `read_...` function for each, and they all return the same thing, a DataFrame, so everything else you learn works no matter where the data came from. This page covers the sources you are most likely to meet at work.
+
+## Excel workbooks
+
+`pd.read_excel` reads `.xlsx` files. It needs the **openpyxl** package (`pip install openpyxl`). The example first creates a small workbook with two sheets, then reads it back:
+
+```python
+import pandas as pd
+
+with pd.ExcelWriter("budget.xlsx") as writer:
+    pd.DataFrame({"month": ["Jan", "Feb"], "spent": [420, 380]}).to_excel(writer, sheet_name="2026", index=False)
+    pd.DataFrame({"month": ["Jan", "Feb"], "spent": [450, 410]}).to_excel(writer, sheet_name="2027", index=False)
+
+first = pd.read_excel("budget.xlsx")
+print(first)
+print(pd.read_excel("budget.xlsx", sheet_name="2027"))
+```
+
+```text
+  month  spent
+0   Jan    420
+1   Feb    380
+  month  spent
+0   Jan    450
+1   Feb    410
+```
+
+By default the **first sheet** is read. Choose another with `sheet_name` (by name or by position, starting at 0).
+
+### All sheets at once
+
+`sheet_name=None` reads every sheet into a dictionary of DataFrames, keyed by sheet name. Combining them is then a one-liner with `concat` (covered later):
+
+```python
+import pandas as pd
+
+with pd.ExcelWriter("budget.xlsx") as writer:
+    pd.DataFrame({"month": ["Jan", "Feb"], "spent": [420, 380]}).to_excel(writer, sheet_name="2026", index=False)
+    pd.DataFrame({"month": ["Jan", "Feb"], "spent": [450, 410]}).to_excel(writer, sheet_name="2027", index=False)
+
+sheets = pd.read_excel("budget.xlsx", sheet_name=None)
+print(list(sheets))
+combined = pd.concat(sheets, names=["year", "row"]).reset_index(level="year")
+print(combined)
+```
+
+```text
+['2026', '2027']
+     year month  spent
+row                   
+0    2026   Jan    420
+1    2026   Feb    380
+0    2027   Jan    450
+1    2027   Feb    410
+```
+
+`read_excel` shares many options with `read_csv`: `usecols`, `skiprows`, `header`, `dtype`, `na_values` and `index_col` all work the same way. Spreadsheets made for people often have titles, merged cells and notes; `skiprows` and `usecols` (which also accepts Excel letters such as `"A:D"`) are your best friends there.
+
+## JSON records
+
+JSON from APIs usually arrives as a list of records. If you already have the Python data (after `json.loads` or from a library such as `requests`), pass it straight to `pd.DataFrame`. For JSON **text** or files, use `pd.read_json`:
+
+```python
+import io
+import pandas as pd
+
+text = '[{"id": 1, "city": "Lahore", "temp": 22}, {"id": 2, "city": "Karachi", "temp": 27}]'
+df = pd.read_json(io.StringIO(text))
+print(df)
+```
+
+```text
+   id     city  temp
+0   1   Lahore    22
+1   2  Karachi    27
+```
+
+`io.StringIO` wraps a string so it behaves like a file; with a real file you would pass its path.
+
+### JSON Lines
+
+Logs and big exports often use **JSON Lines**: one JSON object per line. Add `lines=True`:
+
+```python
+import pandas as pd
+
+with open("events.jsonl", "w", encoding="utf-8") as f:
+    f.write('{"user": "amina", "action": "login"}\n')
+    f.write('{"user": "bilal", "action": "purchase", "amount": 12.5}\n')
+    f.write('{"user": "amina", "action": "logout"}\n')
+
+events = pd.read_json("events.jsonl", lines=True)
+print(events)
+print(events["action"].value_counts())
+```
+
+```text
+    user    action  amount
+0  amina     login     NaN
+1  bilal  purchase    12.5
+2  amina    logout     NaN
+action
+login       1
+purchase    1
+logout      1
+Name: count, dtype: int64
+```
+
+## Nested JSON: json_normalize
+
+API data is often nested: an address inside a customer, a list of items inside an order. `pd.json_normalize` flattens nested dictionaries into columns with dotted names:
+
+```python
+import pandas as pd
+
+customers = [
+    {"id": 1, "name": "Amina", "address": {"city": "Lahore", "zip": "54000"}},
+    {"id": 2, "name": "Bilal", "address": {"city": "Karachi", "zip": "75500"}},
+]
+print(pd.json_normalize(customers))
+```
+
+```text
+   id   name address.city address.zip
+0   1  Amina       Lahore       54000
+1   2  Bilal      Karachi       75500
+```
+
+When each record contains a **list** of sub-records, `record_path` makes one row per sub-record, and `meta` copies fields from the parent:
+
+```python
+import pandas as pd
+
+orders = [
+    {"order": 101, "customer": "Amina", "items": [{"sku": "pen", "qty": 3}, {"sku": "book", "qty": 1}]},
+    {"order": 102, "customer": "Chen", "items": [{"sku": "bag", "qty": 1}]},
+]
+lines = pd.json_normalize(orders, record_path="items", meta=["order", "customer"])
+print(lines)
+```
+
+```text
+    sku  qty order customer
+0   pen    3   101    Amina
+1  book    1   101    Amina
+2   bag    1   102     Chen
+```
+
+This turns a nested API response into a tidy table with one row per order line, ready for analysis.
+
+## Text you copy from somewhere
+
+For quick experiments, a table pasted into a string can be read with `read_csv` and `io.StringIO`. `sep=r"\s+"` splits on any run of spaces:
+
+```python
+import io
+import pandas as pd
+
+table = """
+city     temp  rain
+Lahore     22   0.0
+Karachi    27   1.5
+Quetta      9   0.0
+"""
+df = pd.read_csv(io.StringIO(table), sep=r"\s+")
+print(df)
+print(df["temp"].mean())
+```
+
+```text
+      city  temp  rain
+0   Lahore    22   0.0
+1  Karachi    27   1.5
+2   Quetta     9   0.0
+19.333333333333332
+```
+
+## Databases with SQL
+
+Companies store most data in databases. `pd.read_sql` runs a SQL query and returns the result as a DataFrame. Python's built-in `sqlite3` module provides a small database to practise with:
+
+```python
+import sqlite3
+import pandas as pd
+
+conn = sqlite3.connect(":memory:")
+conn.execute("create table sales (city text, units integer)")
+conn.executemany("insert into sales values (?, ?)", [("Lahore", 10), ("Karachi", 4), ("Lahore", 6)])
+
+df = pd.read_sql("select city, sum(units) as units from sales group by city order by units desc", conn)
+print(df)
+conn.close()
+```
+
+```text
+      city  units
+0   Lahore     16
+1  Karachi      4
+```
+
+For other databases (PostgreSQL, MySQL, SQL Server) you create the connection with SQLAlchemy and pass it the same way. Doing heavy filtering and grouping in SQL, and only the final analysis in Pandas, is a good habit with very large tables.
+
+## Other formats you may meet
+
+| Format | Function | Notes |
+|---|---|---|
+| Parquet | `pd.read_parquet` | fast, compressed, keeps types; popular for big data |
+| Feather | `pd.read_feather` | very fast to read and write |
+| HTML tables | `pd.read_html` | reads `<table>` elements from a web page |
+| Clipboard | `pd.read_clipboard` | reads what you copied from a spreadsheet |
+| Stata, SAS, SPSS | `read_stata`, `read_sas`, `read_spss` | statistics software files |
+
+## Common mistakes
+
+- **Forgetting to install `openpyxl`** for Excel files: Pandas tells you which package is missing.
+- **Reading only the first sheet** when the data is spread over several. Use `sheet_name=None`.
+- **Passing nested JSON straight to `DataFrame`**, which leaves dictionaries inside cells. Use `json_normalize`.
+- **Loading a whole database table** when you only need a summary. Filter and group in SQL first.
+
+## Summary
+
+- `pd.read_excel(path, sheet_name=...)` reads workbooks; `sheet_name=None` reads every sheet.
+- `pd.read_json` reads JSON text or files; `lines=True` handles JSON Lines.
+- `pd.json_normalize` flattens nested records; `record_path` and `meta` expand lists.
+- `pd.read_csv(io.StringIO(text), sep=r"\s+")` reads pasted tables.
+- `pd.read_sql(query, connection)` loads query results; Parquet and others have their own readers.$sk$, 11, 6, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('462a088a-46a6-573b-8cd2-31c10328b01f', '9a40f456-afb6-5c9b-b1d5-338f345aefc7', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6c177847-1077-5168-8209-d4f36843758f', '462a088a-46a6-573b-8cd2-31c10328b01f', 1, 'Which function reads an Excel file?', 'single', '[{"id":"a","text":"pd.read_xlsx"},{"id":"b","text":"pd.read_excel"},{"id":"c","text":"pd.open_excel"},{"id":"d","text":"pd.excel"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6c177847-1077-5168-8209-d4f36843758f', '{b}', 'pd.read_excel reads .xlsx files (it needs the openpyxl package).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1db7401b-78d3-533c-903a-1343e9fdc5b0', '462a088a-46a6-573b-8cd2-31c10328b01f', 2, 'How do you read every sheet of a workbook at once?', 'single', '[{"id":"a","text":"sheet_name=\"all\""},{"id":"b","text":"sheet_name=None"},{"id":"c","text":"sheets=True"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1db7401b-78d3-533c-903a-1343e9fdc5b0', '{b}', 'sheet_name=None returns a dictionary of DataFrames, one per sheet.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('636ca281-7ed0-505d-825f-ad5c14500234', '462a088a-46a6-573b-8cd2-31c10328b01f', 3, 'Which function turns nested JSON records into flat columns?', 'single', '[{"id":"a","text":"pd.flatten"},{"id":"b","text":"pd.json_normalize"},{"id":"c","text":"pd.read_nested"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('636ca281-7ed0-505d-825f-ad5c14500234', '{b}', 'json_normalize turns nested keys into columns such as address.city.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('41976bc4-3dc3-57d2-8da0-1a72642f2df9', '462a088a-46a6-573b-8cd2-31c10328b01f', 4, 'What does `pd.read_json(..., lines=True)` expect?', 'single', '[{"id":"a","text":"One JSON object per line"},{"id":"b","text":"A JSON array"},{"id":"c","text":"A CSV file"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('41976bc4-3dc3-57d2-8da0-1a72642f2df9', '{a}', 'JSON Lines files have one record per line, common for logs and exports.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ae350789-3ef6-5ddc-aa82-4bf3ca19a6d7', '462a088a-46a6-573b-8cd2-31c10328b01f', 5, 'Which function runs a SQL query and returns a DataFrame?', 'single', '[{"id":"a","text":"pd.read_sql"},{"id":"b","text":"pd.query"},{"id":"c","text":"pd.sql_table"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ae350789-3ef6-5ddc-aa82-4bf3ca19a6d7', '{a}', 'pd.read_sql(query, connection) loads query results.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('0e619d3b-b0ca-5418-81e8-b6b5b06dd6ed', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-write-files', 'Saving data to files', 'Write DataFrames to CSV, Excel, JSON and Parquet, control the index, formats and encodings, and produce clean files for others.', $sk$Analysis is only useful if its results can be shared. Once your data is cleaned or summarised, you will want to save it: a CSV for a colleague, an Excel file for a manager, JSON for a web application, or Parquet for the next step of a data pipeline. Every reader on the previous pages has a matching writer: `read_csv` and `to_csv`, `read_excel` and `to_excel`, and so on. This page shows how to use them and how to produce files that other people (and programs) find easy to open.
+
+## Writing CSV
+
+`to_csv` writes a DataFrame to a CSV file. Without a path, it returns the CSV text, which is handy for seeing exactly what would be written:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Karachi"], "total": [120.5, 95.25]})
+print(df.to_csv())
+print(df.to_csv(index=False))
+```
+
+```text
+,city,total
+0,Lahore,120.5
+1,Karachi,95.25
+
+city,total
+Lahore,120.5
+Karachi,95.25
+```
+
+The first version includes the index as an extra unnamed column at the start. Unless the index means something (such as dates or IDs), pass `index=False`. It is the most common source of mysterious "Unnamed: 0" columns when the file is read back later.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Karachi"], "total": [120.5, 95.25]})
+df.to_csv("totals.csv", index=False)
+print(pd.read_csv("totals.csv"))
+```
+
+```text
+      city   total
+0   Lahore  120.50
+1  Karachi   95.25
+```
+
+## Formatting the output
+
+Options control how values are written:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "item": ["pen", "book", "bag"],
+    "price": [1.5, 12.0, 24.99999],
+    "note": ["", None, "gift"],
+})
+print(df.to_csv(index=False, sep=";", float_format="%.2f", na_rep="-"))
+```
+
+```text
+item;price;note
+pen;1.50;
+book;12.00;-
+bag;25.00;gift
+```
+
+- `sep` changes the separator (semicolons suit Excel in many European languages).
+- `float_format="%.2f"` writes floats with two decimals.
+- `na_rep` sets what is written for missing values.
+- `columns=[...]` writes only some columns, in the order you choose.
+
+### Encoding for Excel users
+
+Excel sometimes shows non-English characters incorrectly in UTF-8 CSV files. Writing with `encoding="utf-8-sig"` adds a marker that tells Excel the file is UTF-8:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Zürich", "Lahore"], "greeting": ["Grüezi", "سلام"]})
+df.to_csv("greetings.csv", index=False, encoding="utf-8-sig")
+print(pd.read_csv("greetings.csv", encoding="utf-8-sig"))
+```
+
+```text
+     city greeting
+0  Zürich   Grüezi
+1  Lahore     سلام
+```
+
+## Writing Excel
+
+`to_excel` writes a workbook (it needs `openpyxl`, like reading). To put several tables into one workbook, open a `pd.ExcelWriter` and give each a sheet name:
+
+```python
+import pandas as pd
+
+summary = pd.DataFrame({"city": ["Lahore", "Karachi"], "revenue": [8550.0, 5400.0]})
+detail = pd.DataFrame({"city": ["Lahore", "Lahore", "Karachi"], "order": [1, 2, 3]})
+
+with pd.ExcelWriter("report.xlsx") as writer:
+    summary.to_excel(writer, sheet_name="Summary", index=False)
+    detail.to_excel(writer, sheet_name="Orders", index=False)
+
+print(list(pd.read_excel("report.xlsx", sheet_name=None)))
+```
+
+```text
+['Summary', 'Orders']
+```
+
+Calling `to_excel` twice with the same path would replace the file each time, so use `ExcelWriter` for multi-sheet reports.
+
+## Writing JSON
+
+`to_json` supports several layouts through `orient`. The two most useful:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"id": [1, 2], "city": ["Lahore", "Karachi"], "temp": [22, 27]})
+print(df.to_json(orient="records"))
+print(df.to_json(orient="records", lines=True))
+```
+
+```text
+[{"id":1,"city":"Lahore","temp":22},{"id":2,"city":"Karachi","temp":27}]
+{"id":1,"city":"Lahore","temp":22}
+{"id":2,"city":"Karachi","temp":27}
+```
+
+- `orient="records"` produces a list of row objects: the shape web APIs and JavaScript expect.
+- `lines=True` writes JSON Lines, one object per line, which suits logs and large exports.
+
+Add `indent=2` for human-readable output and `force_ascii=False` to keep non-English characters as they are.
+
+## Writing Parquet
+
+**Parquet** is a column-oriented binary format used throughout the data industry. Compared with CSV it is much smaller, much faster to read and, crucially, it **remembers column types**, including dates. It needs the `pyarrow` package:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "day": pd.to_datetime(["2026-12-01", "2026-12-02"]),
+    "code": ["007", "042"],
+    "units": [10, 3],
+})
+try:
+    df.to_parquet("sales.parquet")
+    back = pd.read_parquet("sales.parquet")
+    print(back.dtypes.astype(str).tolist())
+except ImportError:
+    print("Parquet needs: pip install pyarrow")
+```
+
+```text
+['datetime64[us]', 'str', 'int64']
+```
+
+Each column comes back with its type: a CSV round trip would turn `day` back into text and `code` into the numbers 7 and 42, while Parquet keeps both exactly.
+
+## Saving to a folder
+
+Use `pathlib` to build paths and create output folders:
+
+```python
+from pathlib import Path
+import pandas as pd
+
+out = Path("output")
+out.mkdir(exist_ok=True)
+df = pd.DataFrame({"a": [1, 2]})
+path = out / "numbers.csv"
+df.to_csv(path, index=False)
+print(path.exists(), path.read_text().splitlines())
+```
+
+```text
+True ['a', '1', '2']
+```
+
+## Choosing a format
+
+| Audience or purpose | Format |
+|---|---|
+| Anyone, any tool | CSV (`index=False`) |
+| Managers and spreadsheet users | Excel, one sheet per table |
+| Web apps and APIs | JSON records |
+| Your own pipelines and big data | Parquet |
+
+## Common mistakes
+
+- **Writing the index by accident**, which creates an "Unnamed: 0" column when the file is read back.
+- **Overwriting a workbook** by calling `to_excel` repeatedly on the same path.
+- **Expecting CSV to keep types.** Dates become text and codes may lose leading zeros; use Parquet or re-apply types when reading.
+- **Garbled characters in Excel.** Write CSV with `encoding="utf-8-sig"`.
+
+## Summary
+
+- Every reader has a writer: `to_csv`, `to_excel`, `to_json`, `to_parquet`.
+- Pass `index=False` unless the index carries meaning.
+- `sep`, `float_format`, `na_rep` and `columns` control CSV output; `utf-8-sig` helps Excel.
+- `pd.ExcelWriter` writes several sheets into one workbook.
+- `to_json(orient="records")` suits APIs; Parquet keeps types and is fast and compact.$sk$, 9, 7, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('b7153893-305b-5caa-b569-181b06a1c9c7', '0e619d3b-b0ca-5418-81e8-b6b5b06dd6ed', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c169fb45-0896-54f5-ab31-841007b7fcbb', 'b7153893-305b-5caa-b569-181b06a1c9c7', 1, 'What does `index=False` do in `df.to_csv("out.csv", index=False)`?', 'single', '[{"id":"a","text":"Sorts the file"},{"id":"b","text":"Leaves the row labels out of the file"},{"id":"c","text":"Removes the header"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c169fb45-0896-54f5-ab31-841007b7fcbb', '{b}', 'Without it, the 0, 1, 2 index is written as an extra unnamed column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d2ffe767-a096-5ac5-abd8-b08d9bf62a9f', 'b7153893-305b-5caa-b569-181b06a1c9c7', 2, 'Which method writes an Excel file?', 'single', '[{"id":"a","text":"df.to_xlsx"},{"id":"b","text":"df.to_excel"},{"id":"c","text":"df.save_excel"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d2ffe767-a096-5ac5-abd8-b08d9bf62a9f', '{b}', 'df.to_excel(path) writes a workbook (needs openpyxl).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('31520692-7fb1-572d-b9ce-cb970b37d034', 'b7153893-305b-5caa-b569-181b06a1c9c7', 3, 'How do you write several DataFrames into one workbook as separate sheets?', 'single', '[{"id":"a","text":"Call to_excel twice with the same path"},{"id":"b","text":"Use pd.ExcelWriter and pass sheet_name for each"},{"id":"c","text":"It is not possible"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('31520692-7fb1-572d-b9ce-cb970b37d034', '{b}', 'Calling to_excel twice on the same path would overwrite the file; ExcelWriter keeps it open.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('62cc9e9e-c49d-52e2-b57a-3d66834e17c0', 'b7153893-305b-5caa-b569-181b06a1c9c7', 4, 'Which format keeps column types and is fast and compact for large data?', 'single', '[{"id":"a","text":"CSV"},{"id":"b","text":"Parquet"},{"id":"c","text":"TXT"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('62cc9e9e-c49d-52e2-b57a-3d66834e17c0', '{b}', 'Parquet stores types and compresses data; CSV loses types and is larger.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('360bc000-b637-5ae1-801a-b36685db9975', 'b7153893-305b-5caa-b569-181b06a1c9c7', 5, 'What does `orient="records"` produce in to_json?', 'single', '[{"id":"a","text":"A list of row objects"},{"id":"b","text":"One object per column"},{"id":"c","text":"A CSV string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('360bc000-b637-5ae1-801a-b36685db9975', '{a}', 'records gives [{column: value, ...}, ...], the most common JSON shape for APIs.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('760b02f8-bcec-5ba2-b464-54d8a66d5a9e', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-inspecting', 'Pandas inspecting data', 'head, info, describe and value_counts.', $sk$Before analysing data, look at it. These methods answer: *What is in here? Is anything wrong?*
 
 ```python
@@ -13405,7 +14891,7 @@ Lahore     3
 Karachi    2
 Quetta     1
 Name: count, dtype: int64
-```$sk$, 6, 5, 'published', true) on conflict do nothing;
+```$sk$, 6, 8, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('688906fb-75c9-52a8-b262-967dbba42a91', '760b02f8-bcec-5ba2-b464-54d8a66d5a9e', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '688906fb-75c9-52a8-b262-967dbba42a91', 1, 'Which method shows column types and how many values are missing?', 'single', '[{"id":"a","text":"df.head()"},{"id":"b","text":"df.info()"},{"id":"c","text":"df.describe()"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '{b}', 'info() lists each column''s type and non-null count.') on conflict do nothing;
@@ -13469,7 +14955,7 @@ Remember: `loc` slices **include** the end label; `iloc` slices **exclude** the 
 
 ```python
 df.loc[df["city"] == "Quetta", "city"] = "QTA"
-```$sk$, 8, 6, 'published', true) on conflict do nothing;
+```$sk$, 8, 9, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('aa07c854-22ec-5c52-b679-02277881374d', '16e5c964-f71e-5795-a245-cd110717d88f', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d53c4e26-ce8d-5a82-a03b-815175152555', 'aa07c854-22ec-5c52-b679-02277881374d', 1, 'What is the difference between `loc` and `iloc`?', 'single', '[{"id":"a","text":"loc uses labels, iloc uses positions"},{"id":"b","text":"loc is faster"},{"id":"c","text":"There is no difference"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d53c4e26-ce8d-5a82-a03b-815175152555', '{a}', 'loc selects by row/column labels; iloc selects by integer position.') on conflict do nothing;
@@ -13531,7 +15017,7 @@ print(df["salary"].dtype)   # float64
 ```python
 df = df.rename(columns={"salary": "salary_pkr"})
 df["name"] = df["name"].str.strip().str.title()
-```$sk$, 8, 7, 'published', true) on conflict do nothing;
+```$sk$, 8, 10, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('cbc93ae3-04d0-5029-9433-fabc99c7be82', 'a07ce59f-9098-5ba6-9161-4edbd6b033ee', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 1, 'Which method counts missing values in each column?', 'single', '[{"id":"a","text":"df.missing()"},{"id":"b","text":"df.isna().sum()"},{"id":"c","text":"df.count_null()"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', '{b}', 'isna() marks missing cells as True; sum() counts them per column.') on conflict do nothing;
@@ -13601,7 +15087,7 @@ Quetta    400     0
 ```python
 totals = sales.groupby("city", as_index=False)["amount"].sum()
 print(totals.sort_values("amount", ascending=False))
-```$sk$, 8, 8, 'published', true) on conflict do nothing;
+```$sk$, 8, 11, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('05ff03d5-6337-5eae-975d-54530318872e', 'b4888c09-4b34-5e2c-ad43-4ca9e8c88287', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '05ff03d5-6337-5eae-975d-54530318872e', 1, 'What does `df.groupby("city")["amount"].sum()` return?', 'single', '[{"id":"a","text":"The total amount for each city"},{"id":"b","text":"The number of cities"},{"id":"c","text":"The largest amount"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '{a}', 'groupby splits rows by city, then sum() totals amount within each group.') on conflict do nothing;
@@ -13668,7 +15154,7 @@ year = pd.concat([jan, feb], ignore_index=True)
 print(year)
 ```
 
-You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 9, 'published', true) on conflict do nothing;
+You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 12, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('7a62dcbf-646d-54c9-afc5-c6c4961e7727', '667f2418-2a77-593c-bd28-903f5dc4e920', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 1, 'Which `how` keeps every row from the left table, even without a match?', 'single', '[{"id":"a","text":"inner"},{"id":"b","text":"left"},{"id":"c","text":"right"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '{b}', 'A left join keeps all rows from the left table; missing matches become NaN.') on conflict do nothing;
