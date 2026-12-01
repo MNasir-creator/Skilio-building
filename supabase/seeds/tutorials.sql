@@ -15141,70 +15141,330 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a14154f-827f-5ecb-8c7b-d570a0b06ebd', '{b}', 'isna() marks missing cells as True; sum() counts the Trues per column.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d25f17ef-781d-57ea-a792-db8a011cae2e', '688906fb-75c9-52a8-b262-967dbba42a91', 5, 'By default, which columns does describe() summarise?', 'single', '[{"id":"a","text":"All columns"},{"id":"b","text":"Numeric columns"},{"id":"c","text":"Text columns only"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d25f17ef-781d-57ea-a792-db8a011cae2e', '{b}', 'Use describe(include="all") to include text columns too.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('16e5c964-f71e-5795-a245-cd110717d88f', '33d96119-eb9c-5f66-9afd-187b338ba9b6', 'pandas-selecting', 'Pandas selecting and filtering', 'loc, iloc and conditions to pick rows and columns.', $sk$```python
-import pandas as pd
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('16e5c964-f71e-5795-a245-cd110717d88f', '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', 'pandas-selecting', 'Selecting rows and columns', 'Pick exactly the data you need with [], loc and iloc - single values, rows, columns, slices and changing values safely.', $sk$Selecting data is what you will do most often in Pandas: "show me these columns", "give me the rows for Lahore", "what was the price in row 42?". Pandas offers three tools, and knowing which to use is the difference between clear code and confusing bugs. Square brackets `[]` are the quick way to pick columns. `.loc` selects by **labels** (row and column names). `.iloc` selects by **integer positions** (like list indexes). This page covers all three.
 
-df = pd.DataFrame({
-    "name": ["Ali", "Sara", "Omar", "Hina"],
-    "age": [23, 31, 40, 27],
-    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
-})
-```
-
-## Filtering rows with a condition
+The examples use this table, with order IDs as the row labels:
 
 ```python
-print(df[df["age"] > 25])
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+        "price": [1.5, 12.0, 12.0, 1.5, 25.0],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df)
 ```
 
 ```text
-   name  age     city
-1  Sara   31  Karachi
-2  Omar   40   Lahore
-3  Hina   27   Quetta
+        city product  units  price
+101   Lahore     pen     10    1.5
+102  Karachi    book      3   12.0
+103   Lahore    book      5   12.0
+104   Multan     pen      8    1.5
+105   Quetta     bag      1   25.0
 ```
 
-Combine conditions with `&` (and), `|` (or), `~` (not). Wrap each condition in brackets:
+## Square brackets: columns
+
+`df["col"]` returns one column as a Series; a list returns a DataFrame:
 
 ```python
-lahore_over_25 = df[(df["city"] == "Lahore") & (df["age"] > 25)]
-print(lahore_over_25)   # Omar
+import pandas as pd
+
+df = pd.DataFrame(
+    {"city": ["Lahore", "Karachi", "Lahore"], "units": [10, 3, 5], "price": [1.5, 12.0, 12.0]},
+    index=[101, 102, 103],
+)
+print(df["units"])
+print(df[["city", "price"]])
 ```
 
-Match one of several values with `isin()`:
-
-```python
-print(df[df["city"].isin(["Lahore", "Quetta"])])
+```text
+101    10
+102     3
+103     5
+Name: units, dtype: int64
+        city  price
+101   Lahore    1.5
+102  Karachi   12.0
+103   Lahore   12.0
 ```
 
-## loc: by label
+Square brackets with a **slice** select rows by position (`df[0:2]`), and with a **boolean condition** they filter rows (next page). For anything else, use `.loc` or `.iloc`, which say clearly what you mean.
+
+## .loc: selecting by label
+
+The general form is `df.loc[rows, columns]`. Each part can be a single label, a list of labels, a slice of labels or a condition:
 
 ```python
-print(df.loc[0])                    # row with index label 0
-print(df.loc[df["age"] > 30, "name"])  # names of people over 30
-print(df.loc[1:2, ["name", "city"]])    # rows 1 to 2 INCLUDING 2
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+        "price": [1.5, 12.0, 12.0, 1.5, 25.0],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df.loc[103])
+print()
+print(df.loc[103, "price"])
+print()
+print(df.loc[[101, 105], ["city", "units"]])
 ```
 
-## iloc: by position
+```text
+city       Lahore
+product      book
+units           5
+price        12.0
+Name: 103, dtype: object
 
-```python
-print(df.iloc[0])          # first row
-print(df.iloc[-1])         # last row
-print(df.iloc[0:2, 0:2])   # first 2 rows, first 2 columns (end excluded)
+12.0
+
+       city  units
+101  Lahore     10
+105  Quetta      1
 ```
 
-Remember: `loc` slices **include** the end label; `iloc` slices **exclude** the end position, like Python lists.
+- One row label gives the row as a Series.
+- A row label and a column label give a single value.
+- Lists of labels give a smaller DataFrame.
 
-## Changing values with loc
+### Slices with .loc include both ends
 
 ```python
-df.loc[df["city"] == "Quetta", "city"] = "QTA"
-```$sk$, 8, 9, 'published', true) on conflict do nothing;
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+        "price": [1.5, 12.0, 12.0, 1.5, 25.0],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df.loc[102:104, "city":"units"])
+print(df.loc[:, "units":])
+```
+
+```text
+        city product  units
+102  Karachi    book      3
+103   Lahore    book      5
+104   Multan     pen      8
+     units  price
+101     10    1.5
+102      3   12.0
+103      5   12.0
+104      8    1.5
+105      1   25.0
+```
+
+With labels, `102:104` includes 104 and `"city":"units"` includes `units`. A bare `:` means "everything" in that position.
+
+## .iloc: selecting by position
+
+`.iloc` works like Python list indexing: positions start at 0, negative positions count from the end, and slices **exclude** the end:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+        "price": [1.5, 12.0, 12.0, 1.5, 25.0],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df.iloc[0])
+print()
+print(df.iloc[-1, 0])
+print()
+print(df.iloc[1:3, [0, 2]])
+print()
+print(df.iloc[:, -1].tolist())
+```
+
+```text
+city       Lahore
+product       pen
+units          10
+price         1.5
+Name: 101, dtype: object
+
+Quetta
+
+        city  units
+102  Karachi      3
+103   Lahore      5
+
+[1.5, 12.0, 12.0, 1.5, 25.0]
+```
+
+`.iloc` ignores the labels completely, which makes it ideal for "the first five rows" or "the last column", whatever the labels are.
+
+## Single values: .at and .iat
+
+For one value, `.at` (labels) and `.iat` (positions) are slightly faster and make the intent obvious:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Karachi"], "units": [10, 3]}, index=[101, 102])
+print(df.at[102, "city"])
+print(df.iat[0, 1])
+```
+
+```text
+Karachi
+10
+```
+
+## Selecting with a condition inside .loc
+
+A boolean mask in the row position keeps the matching rows, and you can choose columns at the same time:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df.loc[df["city"] == "Lahore", ["product", "units"]])
+```
+
+```text
+    product  units
+101     pen     10
+103    book      5
+```
+
+Filtering gets its own page next, with many more conditions.
+
+## Changing values
+
+Use `.loc` (or `.at`) with the row and column in **one** call to change values in the original DataFrame:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {"city": ["Lahore", "Karachi", "Quetta"], "price": [1.5, 12.0, 25.0]},
+    index=[101, 102, 103],
+)
+df.loc[102, "price"] = 11.0
+df.loc[df["city"] == "Quetta", "price"] = df["price"] * 0.9
+df.loc[104] = ["Multan", 2.0]
+print(df)
+```
+
+```text
+        city  price
+101   Lahore    1.5
+102  Karachi   11.0
+103   Quetta   22.5
+104   Multan    2.0
+```
+
+The last line shows that assigning to a new row label adds a row.
+
+### Avoid chained indexing
+
+Writing two sets of brackets in a row, such as `df[df["city"] == "Quetta"]["price"] = 5`, first creates a filtered **copy** and then changes the copy, so the original never changes. In Pandas 3 this never works (in older versions it gave a `SettingWithCopyWarning` and sometimes worked). Always use a single `.loc[rows, column]`:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Quetta"], "price": [1.5, 25.0]})
+df[df["city"] == "Quetta"]["price"] = 5          # changes a temporary copy only
+print(df["price"].tolist())
+df.loc[df["city"] == "Quetta", "price"] = 5      # changes df
+print(df["price"].tolist())
+```
+
+```text
+[1.5, 25.0]
+[1.5, 5.0]
+```
+
+## Selecting columns by type or name
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Lahore", "Karachi"],
+    "units_jan": [10, 3],
+    "units_feb": [7, 6],
+    "price": [1.5, 12.0],
+})
+print(df.select_dtypes(include="number").columns.tolist())
+print(df.filter(like="units").columns.tolist())
+print(df.drop(columns=["price"]).columns.tolist())
+```
+
+```text
+['units_jan', 'units_feb', 'price']
+['units_jan', 'units_feb']
+['city', 'units_jan', 'units_feb']
+```
+
+- `select_dtypes` picks columns by type, for example all numeric columns.
+- `filter(like=...)` picks columns whose names contain some text.
+- `drop(columns=...)` returns everything except the listed columns.
+
+## Which tool when?
+
+| You want | Use |
+|---|---|
+| one or more columns | `df["col"]`, `df[["a", "b"]]` |
+| rows and columns by name | `df.loc[rows, cols]` |
+| rows and columns by position | `df.iloc[rows, cols]` |
+| one value | `df.at[row, col]` / `df.iat[i, j]` |
+| to change values | `df.loc[rows, col] = value` |
+
+## Common mistakes
+
+- **Mixing up labels and positions** when the index is numbers. `df.loc[0]` means "the row labelled 0", which may not be the first row after sorting or filtering.
+- **Forgetting that `.loc` slices include the end** while `.iloc` slices do not.
+- **Chained indexing** when changing values. Use one `.loc` call.
+- **`KeyError`** from a misspelled column name: check `df.columns`.
+
+## Summary
+
+- `[]` selects columns (and filters rows with conditions).
+- `.loc[rows, cols]` selects by labels; slices include both ends.
+- `.iloc[rows, cols]` selects by integer positions; slices exclude the end.
+- `.at` and `.iat` get single values quickly.
+- Change data with a single `.loc[rows, col] = value`, never chained brackets.
+- `select_dtypes`, `filter` and `drop` choose columns by type or name.$sk$, 13, 9, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('aa07c854-22ec-5c52-b679-02277881374d', '16e5c964-f71e-5795-a245-cd110717d88f', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d53c4e26-ce8d-5a82-a03b-815175152555', 'aa07c854-22ec-5c52-b679-02277881374d', 1, 'What is the difference between `loc` and `iloc`?', 'single', '[{"id":"a","text":"loc uses labels, iloc uses positions"},{"id":"b","text":"loc is faster"},{"id":"c","text":"There is no difference"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d53c4e26-ce8d-5a82-a03b-815175152555', '{a}', 'loc selects by row/column labels; iloc selects by integer position.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b9c4487-18ca-5e4f-ae89-965cdbad83c0', 'aa07c854-22ec-5c52-b679-02277881374d', 2, 'How do you keep rows where `city` is Lahore AND `age` is over 25?', 'single', '[{"id":"a","text":"df[df.city == \"Lahore\" and df.age > 25]"},{"id":"b","text":"df[(df[\"city\"] == \"Lahore\") & (df[\"age\"] > 25)]"},{"id":"c","text":"df.filter(Lahore, 25)"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b9c4487-18ca-5e4f-ae89-965cdbad83c0', '{b}', 'Use & between conditions, each wrapped in brackets. Python''s and does not work on columns.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d53c4e26-ce8d-5a82-a03b-815175152555', 'aa07c854-22ec-5c52-b679-02277881374d', 1, 'What is the difference between .loc and .iloc?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":".loc uses labels; .iloc uses integer positions"},{"id":"c","text":".loc is for columns, .iloc for rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d53c4e26-ce8d-5a82-a03b-815175152555', '{b}', 'loc = label-based, iloc = integer position-based.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b9c4487-18ca-5e4f-ae89-965cdbad83c0', 'aa07c854-22ec-5c52-b679-02277881374d', 2, 'Does `df.loc[0:2]` include the row labelled 2?', 'single', '[{"id":"a","text":"Yes, label slices include the end"},{"id":"b","text":"No, it stops before 2"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b9c4487-18ca-5e4f-ae89-965cdbad83c0', '{a}', 'With .loc, both ends of a slice are included. With .iloc, the end is excluded.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4e0ee42d-3808-5eab-940d-da3bb90bc226', 'aa07c854-22ec-5c52-b679-02277881374d', 3, 'How do you get the value in row label 3, column "price"?', 'single', '[{"id":"a","text":"df[3, \"price\"]"},{"id":"b","text":"df.loc[3, \"price\"]"},{"id":"c","text":"df.price(3)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4e0ee42d-3808-5eab-940d-da3bb90bc226', '{b}', 'df.loc[row_label, column_label] returns one value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('df7cf38f-fc5f-50f4-9d5c-c50a5cdcf4b5', 'aa07c854-22ec-5c52-b679-02277881374d', 4, 'What does `df.iloc[:, 0]` return?', 'single', '[{"id":"a","text":"The first row"},{"id":"b","text":"The first column"},{"id":"c","text":"The first value"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('df7cf38f-fc5f-50f4-9d5c-c50a5cdcf4b5', '{b}', '":" means all rows; 0 is the first column position.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('00faed0d-a80b-5370-804e-df817a55ff52', 'aa07c854-22ec-5c52-b679-02277881374d', 5, 'How do you change the price of every row where city is "Quetta"?', 'single', '[{"id":"a","text":"df[df.city == \"Quetta\"][\"price\"] = 5"},{"id":"b","text":"df.loc[df[\"city\"] == \"Quetta\", \"price\"] = 5"},{"id":"c","text":"df.price.Quetta = 5"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('00faed0d-a80b-5370-804e-df817a55ff52', '{b}', 'Use one .loc call with the row condition and the column; chained brackets do not change df.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a07ce59f-9098-5ba6-9161-4edbd6b033ee', '33d96119-eb9c-5f66-9afd-187b338ba9b6', 'pandas-cleaning', 'Pandas cleaning data', 'Missing values, duplicates, wrong types and renaming.', $sk$Real data is messy. Cleaning usually takes more time than the analysis itself.
 
 ```python
