@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Play } from "lucide-react";
+import { TryIt } from "@/components/content/try-it";
 
 const LABELS: Record<string, string> = {
   python: "Python",
@@ -14,12 +15,16 @@ const LABELS: Record<string, string> = {
 export function CodeBlock({
   language,
   children,
+  tryIt = false,
 }: {
   language: string | null;
   children: ReactNode;
+  tryIt?: boolean;
 }) {
   const ref = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);
+  const [tryCode, setTryCode] = useState<string | null>(null);
+  const canTry = tryIt && language === "python";
   const label = (language && LABELS[language]) ?? (language ? language : "Code");
   const isOutput = language === "text";
 
@@ -43,8 +48,22 @@ export function CodeBlock({
   return (
     <div className="code-box">
       <div className="code-box-head">
-        <span className="font-medium">{isOutput ? "Output" : `Example · ${label}`}</span>
+        <span className="font-medium">{isOutput ? "Output" : `${label} example`}</span>
         {isOutput ? null : (
+          <span className="flex items-center gap-1">
+          {canTry ? (
+            <button
+              type="button"
+              onClick={() =>
+                setTryCode((open) => (open === null ? (ref.current?.innerText ?? "").trimEnd() : null))
+              }
+              aria-expanded={tryCode !== null}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-primary hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <Play className="size-3.5" aria-hidden="true" />
+              Try it yourself
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={copy}
@@ -58,9 +77,14 @@ export function CodeBlock({
             )}
             {copied ? "Copied" : "Copy"}
           </button>
+          </span>
         )}
       </div>
-      <pre ref={ref}>{children}</pre>
+      {/* While trying, the editor takes the example's place. */}
+      <pre ref={ref} hidden={tryCode !== null}>
+        {children}
+      </pre>
+      {tryCode !== null ? <TryIt initialCode={tryCode} /> : null}
     </div>
   );
 }

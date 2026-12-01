@@ -17,9 +17,7 @@ export function CourseSidebar({
     <div className="flex flex-col gap-5">
       {tutorial.chapters.map((chapter) => (
         <div key={chapter.id} className="flex flex-col gap-1">
-          <p className="px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {chapter.title}
-          </p>
+          <p className="px-3 pb-1 text-sm font-bold text-foreground">{chapter.title}</p>
           <ul className="flex flex-col">
             {chapter.pages.map((page) => {
               const active = page.slug === activeSlug;
@@ -30,14 +28,18 @@ export function CourseSidebar({
                     href={`/courses/${tutorial.slug}/${page.slug}`}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-10 items-center gap-2 border-l-2 border-transparent px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                      active && "border-[var(--course)] bg-accent font-medium text-foreground",
+                      "flex min-h-10 items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      active &&
+                        "bg-primary font-semibold text-primary-foreground hover:bg-primary hover:text-primary-foreground",
                     )}
                   >
                     <span className="flex-1">{page.title}</span>
                     {done ? (
                       <Check
-                        className="size-3.5 shrink-0 text-primary"
+                        className={cn(
+                          "size-3.5 shrink-0",
+                          active ? "text-primary-foreground" : "text-primary",
+                        )}
                         aria-label="completed"
                         role="img"
                       />
@@ -54,11 +56,11 @@ export function CourseSidebar({
 
   return (
     <>
-      <details className="rounded-lg border border-border bg-card lg:hidden">
-        <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium">
+      <details className="rounded-xl border border-border bg-card lg:hidden">
+        <summary className="flex min-h-12 cursor-pointer items-center px-4 font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
           {tutorial.title}: course menu
         </summary>
-        <div className="border-t border-border py-3">{list}</div>
+        <div className="border-t border-border p-2 py-3">{list}</div>
       </details>
       <nav
         aria-label={`${tutorial.title} pages`}

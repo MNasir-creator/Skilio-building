@@ -42,18 +42,22 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
   const description = (
     <div className="flex flex-col gap-6">
       <Markdown source={problem.statement_md} />
-      <div className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold">Examples that Run checks</h2>
-        <ol className="flex flex-col gap-2">
-          {problem.samples.map((s, i) => (
-            <li key={s.position} className="rounded-md bg-muted px-3 py-2 font-mono text-xs">
-              <span className="text-muted-foreground">#{i + 1} </span>
-              {problem.function_name}({s.args.map((a) => formatValue(a, 200)).join(", ")})
-              <span className="text-muted-foreground"> → </span>
-              <span className="whitespace-pre-wrap">{formatValue(s.expected, 300)}</span>
-            </li>
-          ))}
-        </ol>
+      <div className="flex flex-col gap-4">
+        {problem.samples.map((s, i) => (
+          <div key={s.position} className="flex flex-col gap-2">
+            <h2 className="text-sm font-bold">Example {i + 1}</h2>
+            <div className="flex flex-col gap-1 border-l-2 border-border pl-4 font-mono text-sm">
+              <p>
+                <span className="font-sans font-semibold">Input: </span>
+                {problem.function_name}({s.args.map((a) => formatValue(a, 200)).join(", ")})
+              </p>
+              <p className="whitespace-pre-wrap">
+                <span className="font-sans font-semibold">Output: </span>
+                {formatValue(s.expected, 300)}
+              </p>
+            </div>
+          </div>
+        ))}
       </div>
       <p className="text-xs text-muted-foreground">
         Submit also runs hidden tests. Each test has a {problem.time_limit_ms / 1000}-second time
@@ -63,7 +67,7 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6">
       <div className="flex flex-col gap-2">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <Link href="/problems" className="m-link hover:text-foreground">
@@ -73,9 +77,7 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
           <span>{problem.topic}</span>
         </nav>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            {problem.title}
-          </h1>
+          <h1 className="text-2xl font-bold text-balance sm:text-3xl">{problem.title}</h1>
           <DifficultyBadge difficulty={problem.difficulty} />
           {problem.is_sample ? <Badge variant="sample">Sample</Badge> : null}
         </div>

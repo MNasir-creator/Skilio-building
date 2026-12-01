@@ -66,7 +66,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/lesson/[s
         {lesson.summary ? <p className="text-lg text-muted-foreground">{lesson.summary}</p> : null}
       </header>
 
-      <Markdown source={lesson.body_md} />
+      <Markdown source={lesson.body_md} tryIt />
 
       {canLearn ? (
         <TutorPanel
