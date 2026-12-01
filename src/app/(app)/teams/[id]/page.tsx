@@ -71,14 +71,14 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
           </Link>
         </nav>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight break-words">{team.name}</h1>
+          <h1 className="text-3xl font-bold break-words">{team.name}</h1>
           <TierBadge tier={team.tier} />
         </div>
         {team.description ? <p className="text-muted-foreground">{team.description}</p> : null}
         <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
           <div className="flex gap-1.5">
             <dt className="text-muted-foreground">Team XP</dt>
-            <dd className="font-mono font-medium tabular-nums">{fmt.format(team.totalXp)}</dd>
+            <dd className="font-medium tabular-nums">{fmt.format(team.totalXp)}</dd>
           </div>
           <div className="flex gap-1.5">
             <dt className="text-muted-foreground">Members</dt>
@@ -132,7 +132,7 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
                     className="flex items-center justify-between px-1 text-sm font-semibold"
                   >
                     {col.label}
-                    <span className="font-mono text-xs text-muted-foreground">{tasks.length}</span>
+                    <span className="text-xs text-muted-foreground">{tasks.length}</span>
                   </h2>
                   {tasks.length === 0 ? (
                     <p className="px-1 py-4 text-center text-sm text-muted-foreground">
@@ -231,7 +231,7 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
                   return (
                     <li
                       key={p.id}
-                      className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4"
+                      className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4"
                     >
                       <span className="flex flex-wrap items-center gap-2">
                         <Link href={`/projects/${p.slug}`} className="m-link font-medium">
@@ -309,7 +309,7 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
               Log what you did. An owner or maintainer accepts it; nobody accepts their own.
             </p>
             {teamProjects.length > 0 || openHackathons.length > 0 ? (
-              <div className="rounded-xl border border-border bg-card p-4">
+              <div className="rounded-2xl border border-border bg-card p-4">
                 <ContributionForm
                   teamId={team.id}
                   projects={teamProjects.map((p) => ({ id: p.id, title: p.title }))}
@@ -323,7 +323,7 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
                 description="Contributions appear here once a member logs one."
               />
             ) : (
-              <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+              <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
                 {team.contributions.map((c) => (
                   <li
                     key={c.id}
@@ -394,7 +394,7 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
             <h2 id="members-title" className="text-lg font-semibold">
               Members
             </h2>
-            <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+            <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
               {team.roster.map((m) => (
                 <li
                   key={m.user_id}
@@ -471,7 +471,7 @@ export default async function TeamPage({ params, searchParams }: PageProps<"/tea
           {manager ? (
             <section
               aria-labelledby="invite-title"
-              className="flex max-w-2xl flex-col gap-4 rounded-xl border border-border bg-card p-5"
+              className="flex max-w-2xl flex-col gap-4 rounded-2xl border border-border bg-card p-5"
             >
               <h2 id="invite-title" className="text-lg font-semibold">
                 Invite people

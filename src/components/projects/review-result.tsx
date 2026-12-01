@@ -55,7 +55,7 @@ export function SubmissionCard({
                 <div key={c.id} className="rounded-md bg-muted px-3 py-2 text-sm">
                   <dt className="flex justify-between gap-2">
                     <span>{c.title}</span>
-                    <span className="font-mono tabular-nums">{score?.score ?? "–"}/4</span>
+                    <span className="tabular-nums">{score?.score ?? "–"}/4</span>
                   </dt>
                   {score?.comment ? (
                     <dd className="mt-1 text-xs text-muted-foreground">{score.comment}</dd>

@@ -102,7 +102,7 @@ export function QuizForm({
             <li key={q.id}>
               <fieldset
                 className={cn(
-                  "flex flex-col gap-3 rounded-xl border border-border bg-card p-5",
+                  "flex flex-col gap-3 rounded-2xl border border-border bg-card p-5",
                   r && (r.correct ? "border-primary/50" : "border-destructive/50"),
                 )}
               >

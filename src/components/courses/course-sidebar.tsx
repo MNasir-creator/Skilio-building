@@ -56,7 +56,7 @@ export function CourseSidebar({
 
   return (
     <>
-      <details className="rounded-xl border border-border bg-card lg:hidden">
+      <details className="rounded-2xl border border-border bg-card lg:hidden">
         <summary className="flex min-h-12 cursor-pointer items-center px-4 font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
           {tutorial.title}: course menu
         </summary>

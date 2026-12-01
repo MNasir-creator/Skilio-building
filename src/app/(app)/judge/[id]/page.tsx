@@ -58,7 +58,7 @@ export default async function JudgeEventPage({ params, searchParams }: PageProps
           description="Nobody submitted an entry you can judge."
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {queue.map((e) => (
             <li key={e.entry_id}>
               <Link

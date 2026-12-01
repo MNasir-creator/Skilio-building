@@ -42,10 +42,10 @@ export default async function CertificateVerificationPage({ params }: PageProps<
       )}
       <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-8">
         <Award className="size-10 text-primary" aria-hidden="true" />
-        <p className="text-sm tracking-wide text-muted-foreground uppercase">
+        <p className="text-sm font-medium text-muted-foreground">
           {c.kind === "course" ? "Course completed" : "Project verified by a mentor"}
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">{c.title}</h1>
+        <h1 className="text-3xl font-bold text-balance">{c.title}</h1>
         <p className="text-lg">
           Awarded to <span className="font-semibold">{c.holder_name}</span>
         </p>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BadgeCheck, Handshake, Search, Users } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Avatar } from "@/components/community/avatar";
+import { CourseCover } from "@/components/learn/course-cover";
 import { Field } from "@/components/forms/field";
 import { Stars } from "@/components/portfolio/stars";
 import { EmptyState } from "@/components/states/empty-state";
@@ -93,7 +94,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
       <form
         method="get"
         role="search"
-        className="mb-8 grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-8 grid gap-4 rounded-2xl border border-border bg-muted p-5 sm:grid-cols-2 lg:grid-cols-4"
       >
         <div className="sm:col-span-2">
           <Field id="cm-q" label="Name, username or headline">
@@ -206,61 +207,66 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
               <li key={p.user_id}>
                 <Link
                   href={`/people/${p.username}`}
-                  className="m-lift flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="m-lift flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <span className="flex items-center gap-3">
-                    <Avatar
-                      username={p.username}
-                      name={p.display_name}
-                      hasAvatar={p.has_avatar}
-                      size="md"
-                    />
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate font-semibold">{p.display_name}</span>
-                      <span className="truncate text-sm text-muted-foreground">@{p.username}</span>
-                    </span>
-                    <span className="ml-auto rounded-lg bg-accent px-2 py-1 text-center text-accent-foreground">
-                      <span className="block text-[0.625rem] leading-none uppercase">Level</span>
-                      <span className="font-mono text-lg leading-tight font-semibold tabular-nums">
-                        {p.level}
-                      </span>
-                    </span>
+                  <span className="block h-14">
+                    <CourseCover slug={`person:${p.username}`} />
                   </span>
-                  {p.headline ? <span className="line-clamp-2 text-sm">{p.headline}</span> : null}
-                  {p.top_skills.length ? (
-                    <span className="flex flex-wrap gap-1.5">
-                      {p.top_skills.slice(0, 4).map((s) => (
-                        <span
-                          key={s.slug}
-                          className="rounded-md border border-border px-2 py-0.5 text-xs"
-                        >
-                          {s.name}{" "}
-                          <span className="font-mono text-muted-foreground">{s.level}</span>
+                  <span className="flex flex-1 flex-col gap-4 px-5 pb-5">
+                    <span className="flex items-end gap-3">
+                      <Avatar
+                        username={p.username}
+                        name={p.display_name}
+                        hasAvatar={p.has_avatar}
+                        size="md"
+                        className="-mt-6 border-4 border-card"
+                      />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate font-semibold">{p.display_name}</span>
+                        <span className="truncate text-sm text-muted-foreground">
+                          @{p.username}
                         </span>
-                      ))}
+                      </span>
+                      <span className="ml-auto rounded-full bg-secondary px-3 py-1 text-sm font-semibold whitespace-nowrap text-secondary-foreground tabular-nums">
+                        Level {p.level}
+                      </span>
                     </span>
-                  ) : null}
-                  <span className="mt-auto flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    {p.review_count ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Stars value={p.rating ?? 0} />
-                        {p.review_count}
+                    {p.headline ? <span className="line-clamp-2 text-sm">{p.headline}</span> : null}
+                    {p.top_skills.length ? (
+                      <span className="flex flex-wrap gap-1.5">
+                        {p.top_skills.slice(0, 4).map((s) => (
+                          <span
+                            key={s.slug}
+                            className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium"
+                          >
+                            {s.name}{" "}
+                            <span className="text-muted-foreground tabular-nums">{s.level}</span>
+                          </span>
+                        ))}
                       </span>
                     ) : null}
-                    {p.verified_count ? (
-                      <Badge variant="success">
-                        <BadgeCheck className="size-3.5" aria-hidden="true" /> {p.verified_count}{" "}
-                        verified
-                      </Badge>
-                    ) : null}
-                    {p.open_to_collaborate ? (
-                      <Badge variant="secondary">
-                        <Handshake className="size-3.5" aria-hidden="true" /> Open to collaborate
-                      </Badge>
-                    ) : null}
-                    {p.connection ? (
-                      <Badge variant="outline">{connectionLabel[p.connection]}</Badge>
-                    ) : null}
+                    <span className="mt-auto flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      {p.review_count ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Stars value={p.rating ?? 0} />
+                          {p.review_count}
+                        </span>
+                      ) : null}
+                      {p.verified_count ? (
+                        <Badge variant="success">
+                          <BadgeCheck className="size-3.5" aria-hidden="true" /> {p.verified_count}{" "}
+                          verified
+                        </Badge>
+                      ) : null}
+                      {p.open_to_collaborate ? (
+                        <Badge variant="secondary">
+                          <Handshake className="size-3.5" aria-hidden="true" /> Open to collaborate
+                        </Badge>
+                      ) : null}
+                      {p.connection ? (
+                        <Badge variant="outline">{connectionLabel[p.connection]}</Badge>
+                      ) : null}
+                    </span>
                   </span>
                 </Link>
               </li>

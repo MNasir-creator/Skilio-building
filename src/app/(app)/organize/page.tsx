@@ -31,7 +31,7 @@ export default async function OrganizePage() {
   const rest = admin ? events.filter((e) => e.status !== "pending_review") : events;
 
   const list = (items: typeof events) => (
-    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+    <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
       {items.map((h) => (
         <li key={h.id}>
           <Link

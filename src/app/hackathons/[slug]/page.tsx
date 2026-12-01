@@ -83,7 +83,7 @@ export default async function HackathonPage({ params }: PageProps<"/hackathons/[
           </Badge>
           {h.is_sample ? <Badge variant="sample">Sample</Badge> : null}
         </div>
-        <h1 className="text-4xl font-semibold tracking-tight text-balance">{h.title}</h1>
+        <h1 className="text-4xl font-bold text-balance">{h.title}</h1>
         <p className="text-muted-foreground">
           Organised by <span className="font-medium text-foreground">{h.organizer_name}</span>
         </p>
@@ -113,7 +113,7 @@ export default async function HackathonPage({ params }: PageProps<"/hackathons/[
           {results.length === 0 ? (
             <p className="text-muted-foreground">No entries were scored.</p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-border bg-card">
+            <div className="overflow-x-auto rounded-2xl border border-border bg-card">
               <table className="w-full text-sm">
                 <caption className="sr-only">Final ranking, best first</caption>
                 <thead className="border-b border-border text-left text-muted-foreground">
@@ -135,7 +135,7 @@ export default async function HackathonPage({ params }: PageProps<"/hackathons/[
                 <tbody className="divide-y divide-border">
                   {results.map((r) => (
                     <tr key={`${r.rank}-${r.entrant}`}>
-                      <td className="px-4 py-3 font-mono tabular-nums">#{r.rank}</td>
+                      <td className="px-4 py-3 tabular-nums">#{r.rank}</td>
                       <td className="px-4 py-3">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-medium">{r.entrant}</span>
@@ -143,7 +143,7 @@ export default async function HackathonPage({ params }: PageProps<"/hackathons/[
                           {r.medal ? <MedalBadge medal={r.medal} /> : null}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums">
+                      <td className="px-4 py-3 text-right tabular-nums">
                         {r.final_score.toFixed(1)}%
                       </td>
                       <td className="px-4 py-3">
@@ -163,7 +163,7 @@ export default async function HackathonPage({ params }: PageProps<"/hackathons/[
             </div>
           )}
           {feedback.length > 0 ? (
-            <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
               <h3 className="font-semibold">Judges’ feedback on your entry</h3>
               <ul className="flex flex-col gap-3">
                 {feedback.map((f, i) => (
@@ -183,7 +183,7 @@ export default async function HackathonPage({ params }: PageProps<"/hackathons/[
       {phase !== "results" && phase !== "cancelled" ? (
         <section
           aria-labelledby="take-part"
-          className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
         >
           <h2 id="take-part" className="text-lg font-semibold">
             Take part
@@ -285,7 +285,7 @@ export default async function HackathonPage({ params }: PageProps<"/hackathons/[
           </h2>
           <ul className="flex flex-col gap-3">
             {h.announcements.map((a) => (
-              <li key={a.id} className="rounded-xl border border-border bg-card p-5">
+              <li key={a.id} className="rounded-2xl border border-border bg-card p-5">
                 <p className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-semibold">{a.title}</span>
                   <time dateTime={a.created_at} className="text-xs text-muted-foreground">
@@ -333,11 +333,11 @@ export default async function HackathonPage({ params }: PageProps<"/hackathons/[
             {h.criteria.map((c) => (
               <li
                 key={c.id}
-                className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4"
+                className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4"
               >
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="font-medium">{c.title}</span>
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {Math.round((c.weight / maxScore) * 100)}%
                   </span>
                 </span>

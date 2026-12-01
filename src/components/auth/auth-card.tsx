@@ -14,10 +14,10 @@ export function AuthCard({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-bold">{title}</h1>
         {description ? <p className="text-muted-foreground">{description}</p> : null}
       </div>
-      <div className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6 shadow-xs sm:p-8">
+      <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
         {children}
       </div>
       {footer ? <div className="text-center text-sm text-muted-foreground">{footer}</div> : null}

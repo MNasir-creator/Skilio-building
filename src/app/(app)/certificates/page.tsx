@@ -45,7 +45,7 @@ export default async function CertificatesPage() {
               {claimable.map((c) => (
                 <li
                   key={`${c.kind}:${c.id}`}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3"
                 >
                   <span className="flex items-center gap-2">
                     <Badge variant="outline">{c.kind === "course" ? "Course" : "Project"}</Badge>
@@ -87,7 +87,7 @@ export default async function CertificatesPage() {
               {certificates.map((c) => (
                 <li
                   key={c.code}
-                  className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5"
+                  className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5"
                 >
                   <span className="flex items-center gap-2">
                     <Award className="size-5 text-primary" aria-hidden="true" />

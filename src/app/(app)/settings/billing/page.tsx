@@ -39,7 +39,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/settings
         ) : null}
         <section
           aria-labelledby="plan-title"
-          className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5"
+          className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5"
         >
           <h2 id="plan-title" className="flex items-center gap-2 text-lg font-semibold">
             Plan{" "}
@@ -77,7 +77,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/settings
         {premium.isPremium ? (
           <section
             aria-labelledby="usage-title"
-            className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5"
+            className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5"
           >
             <h2 id="usage-title" className="text-lg font-semibold">
               AI Tutor Plus usage

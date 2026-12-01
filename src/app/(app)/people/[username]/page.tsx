@@ -11,6 +11,7 @@ import {
   Settings2,
 } from "lucide-react";
 import { Avatar } from "@/components/community/avatar";
+import { CourseCover } from "@/components/learn/course-cover";
 import { ConnectForm } from "@/components/community/community-forms";
 import { TeamInviteForm } from "@/components/community/team-invite-form";
 import { MedalBadge } from "@/components/hackathons/hackathon-bits";
@@ -98,55 +99,66 @@ export default async function PersonPage({ params }: PageProps<"/people/[usernam
         </div>
       ) : null}
 
-      <header className="flex flex-col gap-6 sm:flex-row sm:items-start">
-        <Avatar username={p.username} name={p.display_name} hasAvatar={p.has_avatar} size="xl" />
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {p.open_to_collaborate ? (
-              <Badge variant="secondary">
-                <Handshake className="size-3.5" aria-hidden="true" /> Open to collaborate
-              </Badge>
-            ) : null}
-            {p.best_team_tier && p.best_team_tier !== "none" ? (
-              <TierBadge tier={p.best_team_tier} />
-            ) : null}
-            {p.medals.map((m) => (
-              <MedalBadge key={m} medal={m} />
-            ))}
-          </div>
-          <h1 className="text-4xl font-semibold tracking-tight text-balance">{p.display_name}</h1>
-          <p className="text-muted-foreground">
-            @{p.username} · member since {dateFmt.format(new Date(p.member_since))}
-          </p>
-          {p.headline ? <p className="text-xl">{p.headline}</p> : null}
-          <p className="flex flex-wrap items-center gap-2 text-sm">
-            {p.rating.count ? <Stars value={p.rating.average ?? 0} /> : null}
-            <span className="text-muted-foreground">
-              {ratingText(p.rating.average, p.rating.count)}
-            </span>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {p.is_owner ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href="/settings/profile">
-                  <Settings2 className="size-4" aria-hidden="true" /> Edit profile
-                </Link>
-              </Button>
-            ) : null}
-            {p.connection?.status === "accepted" ? (
-              <Button asChild size="sm">
-                <Link href={`/messages/${p.connection.id}`}>
-                  <MessageSquare className="size-4" aria-hidden="true" /> Message
-                </Link>
-              </Button>
-            ) : null}
-            {p.has_portfolio ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href={`/u/${p.username}`}>
-                  <Briefcase className="size-4" aria-hidden="true" /> Hiring portfolio
-                </Link>
-              </Button>
-            ) : null}
+      <header className="overflow-hidden rounded-3xl border border-border bg-card">
+        <div className="h-28 sm:h-36">
+          <CourseCover slug={`person:${p.username}`} />
+        </div>
+        <div className="flex flex-col gap-6 px-5 pb-6 sm:flex-row sm:items-start sm:px-8">
+          <Avatar
+            username={p.username}
+            name={p.display_name}
+            hasAvatar={p.has_avatar}
+            size="xl"
+            className="-mt-16 border-4 border-card"
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-3 sm:pt-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {p.open_to_collaborate ? (
+                <Badge variant="secondary">
+                  <Handshake className="size-3.5" aria-hidden="true" /> Open to collaborate
+                </Badge>
+              ) : null}
+              {p.best_team_tier && p.best_team_tier !== "none" ? (
+                <TierBadge tier={p.best_team_tier} />
+              ) : null}
+              {p.medals.map((m) => (
+                <MedalBadge key={m} medal={m} />
+              ))}
+            </div>
+            <h1 className="text-4xl font-bold text-balance">{p.display_name}</h1>
+            <p className="text-muted-foreground">
+              @{p.username} · member since {dateFmt.format(new Date(p.member_since))}
+            </p>
+            {p.headline ? <p className="text-xl">{p.headline}</p> : null}
+            <p className="flex flex-wrap items-center gap-2 text-sm">
+              {p.rating.count ? <Stars value={p.rating.average ?? 0} /> : null}
+              <span className="text-muted-foreground">
+                {ratingText(p.rating.average, p.rating.count)}
+              </span>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {p.is_owner ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/settings/profile">
+                    <Settings2 className="size-4" aria-hidden="true" /> Edit profile
+                  </Link>
+                </Button>
+              ) : null}
+              {p.connection?.status === "accepted" ? (
+                <Button asChild size="sm">
+                  <Link href={`/messages/${p.connection.id}`}>
+                    <MessageSquare className="size-4" aria-hidden="true" /> Message
+                  </Link>
+                </Button>
+              ) : null}
+              {p.has_portfolio ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`/u/${p.username}`}>
+                    <Briefcase className="size-4" aria-hidden="true" /> Hiring portfolio
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
           </div>
         </div>
       </header>
@@ -154,13 +166,13 @@ export default async function PersonPage({ params }: PageProps<"/people/[usernam
       {p.bio || p.collaborate_note ? (
         <div className="grid gap-4 sm:grid-cols-2">
           {p.bio ? (
-            <div className="rounded-xl border border-border bg-card p-5">
+            <div className="rounded-2xl border border-border bg-card p-5">
               <h2 className="mb-2 text-sm font-medium text-muted-foreground">About</h2>
               <p className="whitespace-pre-line">{p.bio}</p>
             </div>
           ) : null}
           {p.collaborate_note ? (
-            <div className="rounded-xl border border-border bg-card p-5">
+            <div className="rounded-2xl border border-border bg-card p-5">
               <h2 className="mb-2 text-sm font-medium text-muted-foreground">
                 Would like to work on
               </h2>
@@ -175,7 +187,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[usernam
           {stats.map((x) => (
             <div
               key={x.label}
-              className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4"
+              className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4"
             >
               <dt className="flex items-center gap-1 text-xs text-muted-foreground">
                 {x.label.includes("streak") ? (
@@ -183,7 +195,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[usernam
                 ) : null}
                 {x.label}
               </dt>
-              <dd className="font-mono text-2xl font-semibold tabular-nums">{x.value}</dd>
+              <dd className="font-display text-3xl font-bold tabular-nums">{x.value}</dd>
             </div>
           ))}
         </dl>
@@ -201,7 +213,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[usernam
                     style={{ width: `${Math.max(6, (k.level / maxSkill) * 100)}%` }}
                   />
                 </span>
-                <span className="font-mono text-sm tabular-nums">level {k.level}</span>
+                <span className="text-sm tabular-nums">level {k.level}</span>
               </li>
             ))}
           </ul>
@@ -238,7 +250,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[usernam
               <li key={m.slug}>
                 <Link
                   href={`/hackathons/${m.slug}#results`}
-                  className="m-lift flex items-center gap-3 rounded-xl border border-border bg-card p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="m-lift flex items-center gap-3 rounded-2xl border border-border bg-card p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <MedalBadge medal={m.medal} />
                   <span className="font-medium">{m.hackathon}</span>
@@ -257,7 +269,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[usernam
             {p.reviews.map((r) => (
               <li
                 key={r.id}
-                className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5"
+                className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5"
               >
                 <p className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{r.client}</span>
@@ -278,7 +290,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[usernam
       {!p.is_owner ? (
         <section
           aria-labelledby="connect-title"
-          className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
         >
           <h2 id="connect-title" className="text-xl font-semibold">
             Connect with {p.display_name}

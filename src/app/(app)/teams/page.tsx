@@ -81,7 +81,7 @@ export default async function TeamsPage() {
               <li key={t.id}>
                 <Link
                   href={`/teams/${t.id}`}
-                  className="m-lift flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="m-lift flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <span className="flex items-start justify-between gap-3">
                     <span className="text-lg font-semibold">{t.name}</span>
@@ -97,7 +97,7 @@ export default async function TeamsPage() {
                     <span>
                       {t.memberCount} {t.memberCount === 1 ? "member" : "members"}
                     </span>
-                    <span className="font-mono tabular-nums">{fmt.format(t.totalXp)} team XP</span>
+                    <span className="tabular-nums">{fmt.format(t.totalXp)} team XP</span>
                   </span>
                 </Link>
               </li>
@@ -108,7 +108,7 @@ export default async function TeamsPage() {
 
       <section
         aria-labelledby="create-title"
-        className="max-w-xl rounded-xl border border-border bg-card p-5"
+        className="max-w-xl rounded-2xl border border-border bg-card p-5"
       >
         <h2 id="create-title" className="mb-4 text-lg font-semibold">
           Create a team

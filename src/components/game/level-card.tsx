@@ -36,11 +36,13 @@ export function LevelCard({ progress }: { progress: LevelProgress }) {
       <dl className="grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
         <div>
           <dt className="text-muted-foreground">XP</dt>
-          <dd className="text-base font-semibold tabular-nums">{fmt.format(progress.xp)}</dd>
+          <dd className="font-display text-xl font-bold tabular-nums">{fmt.format(progress.xp)}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">Points</dt>
-          <dd className="text-base font-semibold tabular-nums">{fmt.format(progress.points)}</dd>
+          <dd className="font-display text-xl font-bold tabular-nums">
+            {fmt.format(progress.points)}
+          </dd>
         </div>
       </dl>
     </section>

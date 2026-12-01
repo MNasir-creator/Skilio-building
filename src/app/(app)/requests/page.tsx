@@ -60,7 +60,7 @@ function Step({
 function RequestCard({ r }: { r: HireRequestView }) {
   const open = r.status === "accepted";
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+    <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold break-words">{r.title}</p>

@@ -19,7 +19,7 @@ export default function StyleguidePage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-12 sm:px-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">UI states</h1>
+        <h1 className="text-3xl font-bold">UI states</h1>
         <p className="text-muted-foreground">
           Internal reference for buttons, badges and the loading, empty and error patterns.
         </p>

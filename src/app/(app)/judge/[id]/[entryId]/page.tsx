@@ -32,7 +32,7 @@ export default async function ScoreEntryPage({ params }: PageProps<"/judge/[id]/
         title={entry.entrant}
         description={`Submitted ${formatWhen(entry.submitted_at, profile.timezone)}`}
       />
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-wrap gap-4 text-sm">
           <a
             href={entry.repo_url}

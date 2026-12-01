@@ -17,7 +17,7 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verify">)
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-16 sm:px-6">
       <ShieldCheck className="size-8 text-primary" aria-hidden="true" />
-      <h1 className="text-4xl font-semibold tracking-tight">Verify a certificate</h1>
+      <h1 className="text-4xl font-bold">Verify a certificate</h1>
       <p className="text-muted-foreground">
         Enter the 12-character code printed on the certificate.
       </p>

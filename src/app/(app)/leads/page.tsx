@@ -65,7 +65,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
         description="Businesses that agreed to be contacted. Each listing is checked by our team, with its source and permission recorded, and disappears when that permission expires."
       />
       <p className="mb-6 text-sm" aria-live="polite">
-        <span className="font-mono font-semibold tabular-nums">
+        <span className="font-semibold tabular-nums">
           {used} of {limit}
         </span>{" "}
         leads opened this month. Opening the same lead again does not count.
@@ -73,7 +73,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
       <form
         method="get"
         role="search"
-        className="mb-8 grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-8 grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-4"
       >
         <Field id="ld-q" label="Business or need">
           {(p) => <Input {...p} name="q" defaultValue={f.q ?? ""} maxLength={80} />}
@@ -126,7 +126,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
             {leads.map((l) => (
               <li
                 key={l.id}
-                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5"
+                className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline">{l.industry}</Badge>

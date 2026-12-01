@@ -33,7 +33,7 @@ export default async function HackathonsPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex max-w-2xl flex-col gap-3">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance">Hackathons</h1>
+          <h1 className="text-4xl font-bold text-balance">Hackathons</h1>
           <p className="text-lg text-muted-foreground">
             Register alone or with your team, ship before the deadline, and get scored by assigned
             judges on a published rubric. Top places win event medals.
@@ -64,7 +64,7 @@ export default async function HackathonsPage() {
               <li key={h.id}>
                 <Link
                   href={`/hackathons/${h.slug}`}
-                  className="m-lift flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="m-lift flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <span className="flex flex-wrap items-center gap-2">
                     <PhaseBadge phase={h.phase} />
@@ -93,7 +93,7 @@ export default async function HackathonsPage() {
           <h2 id="past-title" className="text-lg font-semibold">
             Results
           </h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
             {past.map((h) => (
               <li key={h.id}>
                 <Link

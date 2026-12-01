@@ -167,7 +167,7 @@ export function StreakCard({
         </div>
         <div>
           <dt className="text-muted-foreground">Longest</dt>
-          <dd className="text-base font-semibold tabular-nums">{longest} days</dd>
+          <dd className="font-display text-xl font-bold tabular-nums">{longest} days</dd>
         </div>
       </dl>
     </section>

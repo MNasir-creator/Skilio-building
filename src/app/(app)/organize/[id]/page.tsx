@@ -38,7 +38,7 @@ function Section({
   return (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
     >
       <h2 id={id} className="text-lg font-semibold">
         {title}
@@ -222,7 +222,7 @@ export default async function ManageHackathonPage({
                       <td className="py-2 pr-4 tabular-nums">
                         {e.judges_done} / {view.judges.length}
                       </td>
-                      <td className="py-2 pr-4 text-right font-mono tabular-nums">
+                      <td className="py-2 pr-4 text-right tabular-nums">
                         {s ? `#${s.rank} · ${s.final_score.toFixed(1)}%` : "–"}
                       </td>
                     </tr>

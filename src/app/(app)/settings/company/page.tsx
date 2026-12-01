@@ -26,7 +26,7 @@ export default async function CompanySettingsPage() {
         title="Company"
         description="Learners see this name on your hire requests and reviews."
       />
-      <div className="max-w-xl rounded-xl border border-border bg-card p-5">
+      <div className="max-w-xl rounded-2xl border border-border bg-card p-5">
         <CompanyForm initial={await getOwnCompany()} />
       </div>
     </>

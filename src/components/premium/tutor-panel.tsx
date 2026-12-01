@@ -73,7 +73,7 @@ export function TutorPanel({
   return (
     <aside
       aria-labelledby="tutor-title"
-      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5"
+      className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5"
     >
       <h2 id="tutor-title" className="flex items-center gap-2 font-semibold">
         <Sparkles className="size-4 text-primary" aria-hidden="true" /> AI Tutor Plus

@@ -30,7 +30,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
       />
 
       {!visible ? (
-        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <EyeOff className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div>
@@ -78,7 +78,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
           description="Learners appear here once they earn XP and choose to be shown."
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card">
           <table className="w-full text-sm">
             <caption className="sr-only">
               {period === "week" ? "XP earned this week" : "XP earned in total"}
@@ -102,7 +102,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
             <tbody className="divide-y divide-border">
               {rows.map((r) => (
                 <tr key={r.username} className={cn(r.is_me && "bg-accent/60")}>
-                  <td className="px-4 py-3 font-mono tabular-nums">{r.rank}</td>
+                  <td className="px-4 py-3 tabular-nums">{r.rank}</td>
                   <td className="px-4 py-3">
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate font-medium">
@@ -113,7 +113,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
                     </span>
                   </td>
                   <td className="hidden px-4 py-3 tabular-nums sm:table-cell">{r.level}</td>
-                  <td className="px-4 py-3 text-right font-mono font-medium tabular-nums">
+                  <td className="px-4 py-3 text-right font-medium tabular-nums">
                     {fmt.format(r.xp)}
                   </td>
                 </tr>
