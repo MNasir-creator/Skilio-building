@@ -4091,122 +4091,1013 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d73572e8-49dd-5d0b-bbee-b5dc1af3b554', '{a}', 'An if/else before the for chooses a value for every item; it does not filter.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f6561271-e2f4-5621-9bfb-3e36b1af08c6', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 5, 'What does `{n: n * n for n in range(3)}` create?', 'single', '[{"id":"a","text":"A list"},{"id":"b","text":"A set"},{"id":"c","text":"A dictionary {0: 0, 1: 1, 2: 4}"},{"id":"d","text":"A tuple"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f6561271-e2f4-5621-9bfb-3e36b1af08c6', '{c}', 'Curly braces with key: value make a dictionary comprehension.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('74f869f1-6e7f-5896-a40a-9cada488a897', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-tuples-sets', 'Python tuples and sets', 'Fixed sequences and collections of unique items.', $sk$## Tuples
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('74f869f1-6e7f-5896-a40a-9cada488a897', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-tuples-sets', 'Python tuples and sets', 'Tuples for fixed groups of values and unpacking; sets for unique items and fast membership checks.', $sk$Lists are not the only way to group values. Python has two more collection types that you will meet all the time. A **tuple** is like a list that can never change: perfect for values that belong together, such as a coordinate or a date. A **set** is an unordered bag of **unique** items: perfect for removing duplicates and checking membership very quickly. Choosing the right one makes your intention clear and your code faster.
 
-A **tuple** is like a list, but it cannot be changed after it is created (it is **immutable**). Write it with round brackets.
+## Tuples
 
-```python
-point = (3, 4)
-print(point[0])   # 3
-x, y = point      # unpacking
-print(x + y)      # 7
-```
-
-Use a tuple for values that belong together and should not change, like coordinates or an RGB colour.
+A tuple is written with round brackets:
 
 ```python
 point = (3, 4)
-# point[0] = 5   # TypeError: 'tuple' object does not support item assignment
-```
-
-A tuple with one item needs a trailing comma: `(5,)`.
-
-## Sets
-
-A **set** is an unordered collection with **no duplicates**. Write it with curly braces.
-
-```python
-tags = {"python", "data", "python"}
-print(tags)        # {'data', 'python'} (order may vary)
-print(len(tags))   # 2
-```
-
-Sets are great for removing duplicates and checking membership quickly:
-
-```python
-emails = ["a@x.example", "b@x.example", "a@x.example"]
-unique = set(emails)
-print(len(unique))           # 2
-print("b@x.example" in unique)  # True
-```
-
-## Set operations
-
-```python
-a = {1, 2, 3}
-b = {3, 4}
-print(a | b)   # union: {1, 2, 3, 4}
-print(a & b)   # intersection: {3}
-print(a - b)   # difference: {1, 2}
-```$sk$, 6, 17, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('cb9014a3-3b34-53fe-8d6e-29bab1024aa8', '74f869f1-6e7f-5896-a40a-9cada488a897', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 1, 'What is `len({1, 2, 2, 3})`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"3"},{"id":"c","text":"2"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', '{b}', 'A set keeps only unique values, so the duplicate 2 is stored once.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b224bf66-a0ba-5bf5-86cf-8a2b4fa53cca', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 2, 'What happens with `t = (1, 2)` and then `t[0] = 5`?', 'single', '[{"id":"a","text":"t becomes (5, 2)"},{"id":"b","text":"An error: tuples cannot be changed"},{"id":"c","text":"t becomes (1, 2, 5)"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b224bf66-a0ba-5bf5-86cf-8a2b4fa53cca', '{b}', 'Tuples are immutable: you cannot change their items.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ba9f8503-3275-58ee-bddb-f95188ab3f3e', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-dictionaries', 'Python dictionaries', 'Store values by key and loop over them.', $sk$A **dictionary** stores **key: value** pairs. You look values up by key instead of by position.
-
-```python
-person = {
-    "name": "Ali",
-    "age": 30,
-    "city": "Lahore",
-}
-print(person["name"])   # Ali
-print(len(person))      # 3
-```
-
-## Adding and changing
-
-```python
-person["age"] = 31          # change
-person["email"] = "ali@x.example"  # add a new key
-del person["city"]          # remove
-print(person)
-```
-
-## Safe lookups with get()
-
-Reading a missing key with `[]` raises a `KeyError`. `get()` returns a default instead:
-
-```python
-print(person.get("phone"))              # None
-print(person.get("phone", "not given")) # not given
-```
-
-## Looping
-
-```python
-prices = {"tea": 80, "coffee": 250}
-
-for item in prices:
-    print(item)
-
-for item, price in prices.items():
-    print(f"{item}: {price}")
+birthday = (1998, 7, 21)
+student = ("Amina", 24, "Lahore")
+print(point)
+print(student[0])
+print(birthday[-1])
+print(len(student))
 ```
 
 ```text
-tea
-coffee
-tea: 80
-coffee: 250
+(3, 4)
+Amina
+21
+3
+```
+
+Indexing, slicing, `len()`, `in` and looping all work exactly as they do for lists.
+
+### Tuples cannot be changed
+
+Tuples are **immutable**. Once created, you cannot add, remove or replace items:
+
+```python-error
+point = (3, 4)
+point[0] = 10
+# TypeError: 'tuple' object does not support item assignment
+```
+
+Why would you want that? Because some data should not change by accident. A tuple tells every reader "this is a fixed record". Tuples are also slightly faster and smaller than lists, and they can be used as dictionary keys, which lists cannot.
+
+### The comma makes the tuple
+
+Strictly, it is the **comma** that creates a tuple, not the brackets. This matters for one-item tuples:
+
+```python
+not_a_tuple = (5)
+a_tuple = (5,)
+also_a_tuple = 1, 2, 3
+print(type(not_a_tuple), type(a_tuple))
+print(also_a_tuple)
+```
+
+```text
+<class 'int'> <class 'tuple'>
+(1, 2, 3)
+```
+
+### Unpacking
+
+**Unpacking** assigns the items of a tuple to separate names in one line:
+
+```python
+student = ("Amina", 24, "Lahore")
+name, age, city = student
+print(name)
+print(age)
+print(city)
+```
+
+```text
+Amina
+24
+Lahore
+```
+
+The number of names must match the number of items. A star (`*`) collects "the rest" into a list:
+
+```python
+scores = (91, 85, 77, 64, 58)
+best, second, *others = scores
+print(best, second, others)
+first, *middle, last = scores
+print(first, middle, last)
+```
+
+```text
+91 85 [77, 64, 58]
+91 [85, 77, 64] 58
+```
+
+By convention, `_` is used for values you want to ignore: `name, _, city = student`.
+
+### Returning several values
+
+Functions often return a tuple when they have more than one result, and the caller unpacks it:
+
+```python
+def min_max(values):
+    return min(values), max(values)
+
+low, high = min_max([12, 5, 30, 18])
+print(low, high)
+```
+
+```text
+5 30
+```
+
+### Looping over pairs
+
+Lists of tuples are a common way to store small records. Unpack them right in the `for` line:
+
+```python
+cities = [("Karachi", 17.2), ("Lahore", 13.1), ("Islamabad", 1.2)]
+for name, millions in cities:
+    print(f"{name}: {millions} million")
+```
+
+```text
+Karachi: 17.2 million
+Lahore: 13.1 million
+Islamabad: 1.2 million
+```
+
+### Tuple methods
+
+Because tuples cannot change, they have only two methods:
+
+```python
+answers = ("a", "c", "a", "b", "a")
+print(answers.count("a"))
+print(answers.index("b"))
+```
+
+```text
+3
+3
+```
+
+## Sets
+
+A set is written with curly braces. It keeps only **unique** items, and it has **no order**:
+
+```python
+tags = {"python", "data", "python", "ml", "data"}
+print(len(tags))
+print("ml" in tags)
+```
+
+```text
+3
+True
+```
+
+Because sets are unordered, they have no indexes; `tags[0]` is an error. When you print a set, the order you see is not guaranteed, so in examples we sort it first with `sorted()`.
+
+### Removing duplicates
+
+The most common use of a set is to get the unique values from a list:
+
+```python
+visits = ["home", "courses", "home", "problems", "courses", "home"]
+unique_pages = set(visits)
+print(len(visits), "visits,", len(unique_pages), "different pages")
+print(sorted(unique_pages))
+```
+
+```text
+6 visits, 3 different pages
+['courses', 'home', 'problems']
+```
+
+If you need to remove duplicates but **keep the original order**, use `dict.fromkeys()`, because dictionaries remember insertion order:
+
+```python
+visits = ["home", "courses", "home", "problems", "courses"]
+print(list(dict.fromkeys(visits)))
+```
+
+```text
+['home', 'courses', 'problems']
+```
+
+### Fast membership checks
+
+Checking `x in some_set` is very fast, even for millions of items, because sets use hashing (a clever way to find items directly). Checking `x in some_list` has to look through the list item by item. When you check membership often, convert to a set first:
+
+```python
+blocked = {"spam@example.com", "bot@example.com"}
+incoming = ["ana@example.com", "bot@example.com", "li@example.com"]
+allowed = [e for e in incoming if e not in blocked]
+print(allowed)
+```
+
+```text
+['ana@example.com', 'li@example.com']
+```
+
+### Changing a set
+
+Sets are mutable: you can add and remove items.
+
+```python
+skills = {"python"}
+skills.add("sql")
+skills.add("python")         # already there: no change
+skills.update(["pandas", "git"])
+skills.discard("git")        # no error if missing
+print(sorted(skills))
+```
+
+```text
+['pandas', 'python', 'sql']
+```
+
+`remove(x)` also deletes an item but raises a `KeyError` if it is missing; `discard(x)` is the safe version.
+
+### Empty sets and what can go in a set
+
+`{}` creates an empty **dictionary**, not a set. Use `set()`:
+
+```python
+empty = set()
+print(type({}), type(empty))
+```
+
+```text
+<class 'dict'> <class 'set'>
+```
+
+Items in a set must be **immutable** (hashable): numbers, strings and tuples are fine; lists and dictionaries are not. The next page covers set maths such as union and intersection.
+
+## Choosing between list, tuple and set
+
+| Need | Use |
+|---|---|
+| Ordered items that change | list |
+| A fixed record or values that must not change | tuple |
+| Unique items, fast "is it there?" checks | set |
+
+## Common mistakes
+
+- **Writing `(5)` for a one-item tuple.** Add a comma: `(5,)`.
+- **Using `{}` for an empty set.** That is a dictionary; use `set()`.
+- **Expecting a set to keep order or allow indexing.** Sort it or convert to a list when order matters.
+- **Unpacking the wrong number of values.** `a, b = (1, 2, 3)` raises `ValueError: too many values to unpack`.
+
+## Summary
+
+- Tuples are ordered and immutable; the comma creates them.
+- Unpacking (`a, b = pair`, `first, *rest = items`) assigns items to names.
+- Functions can return several values as a tuple.
+- Sets store unique, unordered items; `set(lst)` removes duplicates.
+- `in` on a set is very fast; use `add`, `update`, `discard` and `remove` to change it.
+- `{}` is an empty dict; `set()` is an empty set.$sk$, 12, 17, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cb9014a3-3b34-53fe-8d6e-29bab1024aa8', '74f869f1-6e7f-5896-a40a-9cada488a897', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 1, 'What is the main difference between a list and a tuple?', 'single', '[{"id":"a","text":"Tuples can only hold numbers"},{"id":"b","text":"Tuples cannot be changed after they are created"},{"id":"c","text":"Tuples are unordered"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', '{b}', 'Tuples are immutable: no items can be added, removed or replaced.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b224bf66-a0ba-5bf5-86cf-8a2b4fa53cca', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 2, 'How do you write a tuple with one item?', 'single', '[{"id":"a","text":"(5)"},{"id":"b","text":"(5,)"},{"id":"c","text":"[5]"},{"id":"d","text":"tuple 5"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b224bf66-a0ba-5bf5-86cf-8a2b4fa53cca', '{b}', 'The comma makes it a tuple. (5) is just the number 5 in brackets.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('51b57c1e-059d-58ec-8ede-3325c8ef98e3', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 3, 'What is `len({1, 2, 2, 3, 3, 3})`?', 'single', '[{"id":"a","text":"6"},{"id":"b","text":"3"},{"id":"c","text":"1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('51b57c1e-059d-58ec-8ede-3325c8ef98e3', '{b}', 'A set keeps only unique items: {1, 2, 3}.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b3210388-ef50-5a80-ae1b-2c111b507c9d', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 4, 'How do you create an empty set?', 'single', '[{"id":"a","text":"{}"},{"id":"b","text":"set()"},{"id":"c","text":"[]"},{"id":"d","text":"()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b3210388-ef50-5a80-ae1b-2c111b507c9d', '{b}', '{} is an empty dictionary. Use set() for an empty set.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d084b4af-1c51-556f-96c7-ba84ac818a78', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 5, 'After `x, y = (3, 4)`, what is y?', 'single', '[{"id":"a","text":"3"},{"id":"b","text":"4"},{"id":"c","text":"(3, 4)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d084b4af-1c51-556f-96c7-ba84ac818a78', '{b}', 'Unpacking assigns the items in order: x gets 3, y gets 4.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d75642da-6fe0-5d37-99cc-e321fb59bc76', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-set-operations', 'Python set operations', 'Compare groups of items with union, intersection, difference and symmetric difference, and test subsets.', $sk$Sets really shine when you **compare groups**. Which students took both courses? Which skills does a job need that a candidate does not have yet? Which customers bought this month but not last month? These are all questions about overlap between groups, and sets answer each of them in a single operation. The ideas come from school maths (Venn diagrams), and Python gives each one an operator and a method.
+
+The examples below wrap results in `sorted()` so the output always appears in the same order; sets themselves have no order.
+
+## Union: everything from both
+
+The **union** contains every item that is in either set. Use `|` or `.union()`:
+
+```python
+python_students = {"Amina", "Bilal", "Chen"}
+data_students = {"Chen", "Dara", "Eman"}
+everyone = python_students | data_students
+print(sorted(everyone))
+print(sorted(python_students.union(data_students)))
+```
+
+```text
+['Amina', 'Bilal', 'Chen', 'Dara', 'Eman']
+['Amina', 'Bilal', 'Chen', 'Dara', 'Eman']
+```
+
+Duplicates appear only once: Chen is in both groups but counted once.
+
+## Intersection: only what both share
+
+The **intersection** contains only the items in **both** sets. Use `&` or `.intersection()`:
+
+```python
+python_students = {"Amina", "Bilal", "Chen"}
+data_students = {"Chen", "Dara", "Eman", "Bilal"}
+both = python_students & data_students
+print(sorted(both))
+```
+
+```text
+['Bilal', 'Chen']
+```
+
+## Difference: in the first but not the second
+
+The **difference** `a - b` contains items in `a` that are **not** in `b`. Order matters:
+
+```python
+required = {"python", "sql", "pandas", "git"}
+candidate = {"python", "excel", "git"}
+missing = required - candidate
+extra = candidate - required
+print("Still to learn:", sorted(missing))
+print("Extra skills:", sorted(extra))
+```
+
+```text
+Still to learn: ['pandas', 'sql']
+Extra skills: ['excel']
+```
+
+This is a perfect example of how sets make a real question easy: "which required skills is this person missing?" is one line.
+
+## Symmetric difference: in exactly one
+
+The **symmetric difference** contains items that are in one set or the other, **but not both**. Use `^` or `.symmetric_difference()`:
+
+```python
+last_month = {"ana", "ben", "cara"}
+this_month = {"ben", "cara", "dev"}
+changed = last_month ^ this_month
+print(sorted(changed))
+```
+
+```text
+['ana', 'dev']
+```
+
+Ana left and Dev joined: the symmetric difference shows everyone whose status changed.
+
+## Operators versus methods
+
+The operators (`|`, `&`, `-`, `^`) need **sets on both sides**. The methods accept any collection, such as a list, which is sometimes more convenient:
+
+```python
+tags = {"python", "data"}
+print(sorted(tags.union(["ml", "python"])))
+print(sorted(tags.intersection(("data", "web"))))
+```
+
+```text
+['data', 'ml', 'python']
+['data']
+```
+
+Methods also accept several collections at once: `a.union(b, c, d)`.
+
+## Comparing sets: subsets and supersets
+
+You can ask whether one set is contained in another:
+
+```python
+basics = {"variables", "loops"}
+covered = {"variables", "loops", "functions"}
+print(basics.issubset(covered))
+print(covered.issuperset(basics))
+print(basics <= covered)
+print(basics < covered)
+```
+
+```text
+True
+True
+True
+True
+```
+
+- `a <= b` (or `a.issubset(b)`): every item of `a` is in `b`.
+- `a < b`: a subset, and `b` has at least one extra item.
+- `a >= b` (or `a.issuperset(b)`): `a` contains everything in `b`.
+
+`isdisjoint()` checks that two sets share **nothing**:
+
+```python
+morning = {"Ali", "Sara"}
+evening = {"Omar", "Lina"}
+print(morning.isdisjoint(evening))
+```
+
+```text
+True
+```
+
+Equality with `==` ignores order, because sets have none:
+
+```python
+print({1, 2, 3} == {3, 2, 1})
+```
+
+```text
+True
+```
+
+## Updating a set in place
+
+Each operation has an in-place version that changes the set instead of making a new one: `|=`, `&=`, `-=` and `^=` (or the methods `update`, `intersection_update`, `difference_update` and `symmetric_difference_update`):
+
+```python
+seen = {"home", "about"}
+seen |= {"courses", "home"}
+print(sorted(seen))
+seen -= {"about"}
+print(sorted(seen))
+```
+
+```text
+['about', 'courses', 'home']
+['courses', 'home']
+```
+
+## A worked example: comparing two class lists
+
+```python
+monday = ["Amina", "Bilal", "Chen", "Dara", "Amina"]
+friday = ["Chen", "Dara", "Eman", "Farah"]
+
+mon, fri = set(monday), set(friday)
+print("Came both days:", sorted(mon & fri))
+print("Only Monday:", sorted(mon - fri))
+print("Only Friday:", sorted(fri - mon))
+print("Different people in total:", len(mon | fri))
+```
+
+```text
+Came both days: ['Chen', 'Dara']
+Only Monday: ['Amina', 'Bilal']
+Only Friday: ['Eman', 'Farah']
+Different people in total: 6
+```
+
+Notice that Amina appeared twice on Monday's list, but converting to a set removed the duplicate before any comparison.
+
+## frozenset: a set that cannot change
+
+A `frozenset` is an immutable set. Because it cannot change, it can be stored inside another set or used as a dictionary key:
+
+```python
+team_a = frozenset(["Ali", "Sara"])
+teams = {team_a, frozenset(["Omar", "Lina"])}
+print(len(teams))
+print(frozenset(["Sara", "Ali"]) in teams)
+```
+
+```text
+2
+True
+```
+
+## Common mistakes
+
+- **Getting difference the wrong way round.** `a - b` and `b - a` are different; read it as "a without b".
+- **Using operators with a list.** `{1, 2} | [3]` is a `TypeError`; use `.union([3])` or convert the list with `set()`.
+- **Expecting a fixed order** when printing results. Sort them if order matters.
+- **Forgetting duplicates are removed.** `len(set(items))` counts different values, not all values.
+
+## Summary
+
+- Union `|`: in either set. Intersection `&`: in both. Difference `-`: in the first only. Symmetric difference `^`: in exactly one.
+- Methods (`union`, `intersection`, ...) accept any collection; operators need sets.
+- `issubset` / `<=`, `issuperset` / `>=` and `isdisjoint` compare sets.
+- `|=`, `&=`, `-=`, `^=` update a set in place.
+- `frozenset` is an immutable set that can be put inside other sets.$sk$, 9, 18, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 'd75642da-6fe0-5d37-99cc-e321fb59bc76', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0ebba116-c395-5be8-938b-5b95c461513c', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 1, 'What is `{1, 2, 3} & {2, 3, 4}`?', 'single', '[{"id":"a","text":"{1, 2, 3, 4}"},{"id":"b","text":"{2, 3}"},{"id":"c","text":"{1}"},{"id":"d","text":"{1, 4}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0ebba116-c395-5be8-938b-5b95c461513c', '{b}', '& is intersection: the items in both sets.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('52880297-49fb-5c13-9f07-9a6247f4aa3b', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 2, 'What is `{1, 2, 3} | {2, 3, 4}`?', 'single', '[{"id":"a","text":"{1, 2, 3, 4}"},{"id":"b","text":"{2, 3}"},{"id":"c","text":"{1, 4}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('52880297-49fb-5c13-9f07-9a6247f4aa3b', '{a}', '| is union: every item that is in either set.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cda4bbcd-a895-5ccd-b934-940d1b1be773', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 3, 'What is `{1, 2, 3} - {2, 3, 4}`?', 'single', '[{"id":"a","text":"{4}"},{"id":"b","text":"{1}"},{"id":"c","text":"{1, 4}"},{"id":"d","text":"{2, 3}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cda4bbcd-a895-5ccd-b934-940d1b1be773', '{b}', '- is difference: items in the first set that are not in the second.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('207177cb-2060-5043-913b-67d23f462738', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 4, 'What is `{1, 2, 3} ^ {2, 3, 4}`?', 'single', '[{"id":"a","text":"{1, 4}"},{"id":"b","text":"{2, 3}"},{"id":"c","text":"{1, 2, 3, 4}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('207177cb-2060-5043-913b-67d23f462738', '{a}', '^ is symmetric difference: items in exactly one of the sets.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0e4b846-ed5a-5099-b186-b68843ca7d62', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 5, 'What does `{1, 2}.issubset({1, 2, 3})` return?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0e4b846-ed5a-5099-b186-b68843ca7d62', '{a}', 'Every item of {1, 2} is in {1, 2, 3}, so it is a subset.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ba9f8503-3275-58ee-bddb-f95188ab3f3e', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-dictionaries', 'Python dictionaries', 'Store values under named keys, look them up safely, add, change and remove entries, and loop over keys and values.', $sk$A **dictionary** (type `dict`) stores values under **keys**, like a real dictionary stores definitions under words. Instead of asking for "item number 2", you ask for "the value called `email`". That makes dictionaries perfect for records (a person, a product, a setting), for counting things and for looking things up by name. They are one of Python's most used and most efficient types, and JSON data from the web maps straight onto them.
+
+## Creating a dictionary
+
+Write `key: value` pairs inside curly braces:
+
+```python
+student = {
+    "name": "Amina",
+    "age": 24,
+    "city": "Lahore",
+    "courses": ["Python", "Pandas"],
+}
+print(student)
+print(len(student))
+```
+
+```text
+{'name': 'Amina', 'age': 24, 'city': 'Lahore', 'courses': ['Python', 'Pandas']}
+4
+```
+
+Keys are usually strings, and values can be anything, including lists and other dictionaries. `len()` counts the pairs. Since Python 3.7, dictionaries **remember the order** in which keys were added.
+
+You can also build a dictionary with `dict()`:
+
+```python
+settings = dict(theme="dark", language="en")
+print(settings)
+```
+
+```text
+{'theme': 'dark', 'language': 'en'}
+```
+
+## Reading values
+
+Put the key in square brackets:
+
+```python
+student = {"name": "Amina", "age": 24, "city": "Lahore"}
+print(student["name"])
+print(student["age"] + 1)
+```
+
+```text
+Amina
+25
+```
+
+If the key does not exist, Python raises a `KeyError`:
+
+```python-error
+student = {"name": "Amina"}
+print(student["email"])
+# KeyError: 'email'
+```
+
+### Safe reading with get()
+
+`get()` returns `None`, or a default you choose, instead of raising an error:
+
+```python
+student = {"name": "Amina", "age": 24}
+print(student.get("email"))
+print(student.get("email", "not given"))
+print(student.get("age", 0))
+```
+
+```text
+None
+not given
+24
+```
+
+Use `[]` when the key **must** be there (a missing key is a real bug you want to hear about), and `get()` when it is **optional**.
+
+## Adding and changing values
+
+Assigning to a key adds it if it is new, or replaces the value if it exists:
+
+```python
+product = {"name": "Notebook", "price": 3.5}
+product["price"] = 3.0       # change
+product["stock"] = 120       # add
+print(product)
+```
+
+```text
+{'name': 'Notebook', 'price': 3.0, 'stock': 120}
+```
+
+Each key appears only once. Assigning to an existing key never creates a duplicate.
+
+## Removing entries
+
+```python
+product = {"name": "Notebook", "price": 3.0, "stock": 120, "colour": "blue"}
+del product["colour"]
+stock = product.pop("stock")
+print(product)
+print("Removed stock:", stock)
+print(product.pop("discount", None))
+```
+
+```text
+{'name': 'Notebook', 'price': 3.0}
+Removed stock: 120
+None
+```
+
+`pop(key)` removes the key and returns its value. Give it a default (here `None`) to avoid a `KeyError` when the key might be missing.
+
+## Checking for a key
+
+`in` checks the keys:
+
+```python
+student = {"name": "Amina", "age": 24}
+print("name" in student)
+print("email" in student)
+print("Amina" in student)
+```
+
+```text
+True
+False
+False
+```
+
+The last line is `False` because `"Amina"` is a value, not a key.
+
+## Looping over a dictionary
+
+Looping over a dictionary gives you its **keys**:
+
+```python
+prices = {"apple": 1.2, "bread": 2.5, "milk": 0.99}
+for item in prices:
+    print(item)
+```
+
+```text
+apple
+bread
+milk
+```
+
+Use `.items()` to get each key **and** its value, which is what you want most of the time:
+
+```python
+prices = {"apple": 1.2, "bread": 2.5, "milk": 0.99}
+for item, price in prices.items():
+    print(f"{item:<6} {price:>5.2f}")
+```
+
+```text
+apple   1.20
+bread   2.50
+milk    0.99
+```
+
+`.keys()` and `.values()` give just one side:
+
+```python
+prices = {"apple": 1.2, "bread": 2.5, "milk": 0.99}
+print(list(prices.keys()))
+print(round(sum(prices.values()), 2))
+```
+
+```text
+['apple', 'bread', 'milk']
+4.69
 ```
 
 ## Counting with a dictionary
 
+Counting how often things appear is a classic dictionary job. Use the item as the key and the count as the value:
+
 ```python
-words = ["a", "b", "a", "c", "a"]
+words = "the cat and the dog and the bird".split()
 counts = {}
-for w in words:
-    counts[w] = counts.get(w, 0) + 1
-print(counts)  # {'a': 3, 'b': 1, 'c': 1}
-```$sk$, 7, 18, 'published', true) on conflict do nothing;
+for word in words:
+    counts[word] = counts.get(word, 0) + 1
+print(counts)
+```
+
+```text
+{'the': 3, 'cat': 1, 'and': 2, 'dog': 1, 'bird': 1}
+```
+
+`counts.get(word, 0)` returns the current count, or 0 the first time a word is seen. The `collections.Counter` class does the same job in one line, and you will meet it on the modules page.
+
+## Nested dictionaries
+
+Values can themselves be dictionaries, which lets you store structured data:
+
+```python
+users = {
+    "amina": {"age": 24, "skills": ["python", "sql"]},
+    "bilal": {"age": 31, "skills": ["excel"]},
+}
+print(users["amina"]["skills"][0])
+users["bilal"]["skills"].append("python")
+for username, info in users.items():
+    print(username, info["age"], ", ".join(info["skills"]))
+```
+
+```text
+python
+amina 24 python, sql
+bilal 31 excel, python
+```
+
+Read `users["amina"]["skills"][0]` from left to right: the `amina` record, then its `skills` list, then the first skill.
+
+## A list of dictionaries
+
+Another very common shape is a **list of dictionaries**, where each dictionary is one record. It is exactly what you get from most web APIs and JSON files:
+
+```python
+orders = [
+    {"id": 1, "customer": "Ali", "total": 25.0},
+    {"id": 2, "customer": "Sara", "total": 40.5},
+    {"id": 3, "customer": "Ali", "total": 12.0},
+]
+ali_total = sum(o["total"] for o in orders if o["customer"] == "Ali")
+print(ali_total)
+biggest = max(orders, key=lambda o: o["total"])
+print(biggest["id"])
+```
+
+```text
+37.0
+2
+```
+
+## What can be a key?
+
+Keys must be **immutable**: strings, numbers and tuples are fine. Lists and dictionaries cannot be keys because they can change:
+
+```python
+distances = {("Lahore", "Karachi"): 1210, ("Lahore", "Islamabad"): 380}
+print(distances[("Lahore", "Islamabad")])
+```
+
+```text
+380
+```
+
+## Common mistakes
+
+- **Using `[]` for optional keys.** Use `get()` with a default to avoid `KeyError`.
+- **Expecting `in` to search values.** It checks keys; use `value in d.values()`.
+- **Changing a dictionary's size while looping over it.** Loop over `list(d)` or build a new dictionary instead.
+- **Using a list as a key.** Convert it to a tuple first.
+
+## Summary
+
+- Dictionaries map keys to values: `{"key": value}`. They keep insertion order.
+- Read with `d[key]` (error if missing) or `d.get(key, default)` (safe).
+- Assign to add or change; remove with `del` or `pop`.
+- `in` checks keys; loop with `.items()` for key-value pairs, or `.keys()` and `.values()`.
+- Dictionaries are ideal for records, counting and lookups; keys must be immutable.$sk$, 13, 19, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('db3b4208-fa4a-52e4-8a10-723a37536700', 'ba9f8503-3275-58ee-bddb-f95188ab3f3e', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', 'db3b4208-fa4a-52e4-8a10-723a37536700', 1, 'With `p = {"name": "Ali", "age": 30}`, what is `p["age"]`?', 'single', '[{"id":"a","text":"\"age\""},{"id":"b","text":"30"},{"id":"c","text":"\"Ali\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', '{b}', 'You read a value by putting its key in square brackets.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e0695d8d-cd11-5224-82c0-c7bfe7103364', 'db3b4208-fa4a-52e4-8a10-723a37536700', 2, 'What does `p.get("city", "unknown")` return when there is no "city" key?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"An error"},{"id":"c","text":"\"unknown\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e0695d8d-cd11-5224-82c0-c7bfe7103364', '{c}', 'get() returns the default value you give it when the key is missing, instead of raising an error.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', 'db3b4208-fa4a-52e4-8a10-723a37536700', 1, 'With `person = {"name": "Ali", "age": 30}`, what is `person["age"]`?', 'single', '[{"id":"a","text":"\"age\""},{"id":"b","text":"30"},{"id":"c","text":"\"Ali\""},{"id":"d","text":"1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', '{b}', 'Square brackets with a key return the value stored under that key.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e0695d8d-cd11-5224-82c0-c7bfe7103364', 'db3b4208-fa4a-52e4-8a10-723a37536700', 2, 'What happens with `person["email"]` when there is no "email" key?', 'single', '[{"id":"a","text":"It returns None"},{"id":"b","text":"KeyError"},{"id":"c","text":"It returns an empty string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e0695d8d-cd11-5224-82c0-c7bfe7103364', '{b}', 'A missing key with [] raises KeyError. Use get() to avoid the error.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('17e54d61-d1bb-5bf6-a552-4adffd022d12', 'db3b4208-fa4a-52e4-8a10-723a37536700', 3, 'What does `person.get("email", "none given")` return when the key is missing?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"\"none given\""},{"id":"c","text":"KeyError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('17e54d61-d1bb-5bf6-a552-4adffd022d12', '{b}', 'get() returns the default you give when the key is missing.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('13f68e8d-a0eb-5fdb-a090-3c5acfdadda5', 'db3b4208-fa4a-52e4-8a10-723a37536700', 4, 'Which of these can be a dictionary key? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"\"name\""},{"id":"b","text":"42"},{"id":"c","text":"(1, 2)"},{"id":"d","text":"[1, 2]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('13f68e8d-a0eb-5fdb-a090-3c5acfdadda5', '{a,b,c}', 'Keys must be immutable (hashable). Lists can change, so they cannot be keys.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7ca7c388-a6aa-5b9a-ab5f-216f5eb9313d', 'db3b4208-fa4a-52e4-8a10-723a37536700', 5, 'What does `for k, v in d.items():` give you on each loop?', 'single', '[{"id":"a","text":"Only keys"},{"id":"b","text":"Only values"},{"id":"c","text":"Each key with its value"},{"id":"d","text":"The index and the key"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7ca7c388-a6aa-5b9a-ab5f-216f5eb9313d', '{c}', 'items() gives (key, value) pairs, which the loop unpacks into k and v.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('860ba127-cef6-5b1c-9d65-71e0e0a61f6d', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-dictionary-methods', 'Python dictionary methods and patterns', 'update, setdefault, dictionary comprehensions, sorting by value, merging, and grouping data into dictionaries.', $sk$You can already create dictionaries, read values and loop over them. Real programs need a few more moves: merging two dictionaries, filling in defaults, turning a list into a lookup table, sorting a dictionary by its values and grouping records by a field. This page collects these patterns. They appear constantly in data work, in web code and in interview questions, so they are worth practising until they feel natural.
+
+## The main methods at a glance
+
+| Method | What it does |
+|---|---|
+| `get(k, default)` | value for `k`, or `default` |
+| `keys()`, `values()`, `items()` | views of keys, values, pairs |
+| `update(other)` | add or overwrite entries from another dict |
+| `setdefault(k, default)` | get `k`, inserting `default` if missing |
+| `pop(k, default)` | remove `k` and return its value |
+| `popitem()` | remove and return the last added pair |
+| `copy()` | shallow copy |
+| `clear()` | remove everything |
+| `dict.fromkeys(keys, value)` | new dict with the given keys |
+
+## Merging dictionaries
+
+`update()` copies entries from another dictionary into this one. Keys that already exist are overwritten:
+
+```python
+defaults = {"theme": "light", "language": "en", "notifications": True}
+user_choices = {"theme": "dark"}
+settings = defaults.copy()
+settings.update(user_choices)
+print(settings)
+```
+
+```text
+{'theme': 'dark', 'language': 'en', 'notifications': True}
+```
+
+Python 3.9 added the merge operator `|`, which creates a new dictionary, and `|=`, which updates in place. The right-hand side wins when keys clash:
+
+```python
+defaults = {"theme": "light", "language": "en"}
+user_choices = {"theme": "dark", "font": "large"}
+print(defaults | user_choices)
+```
+
+```text
+{'theme': 'dark', 'language': 'en', 'font': 'large'}
+```
+
+This "defaults, then user choices" pattern is how many programs handle settings.
+
+## Filling in defaults with setdefault
+
+`setdefault(key, default)` returns the value for `key`; if the key is missing, it first inserts `default`. It is handy for building a dictionary of lists:
+
+```python
+enrolments = [("Python", "Amina"), ("Pandas", "Bilal"), ("Python", "Chen")]
+by_course = {}
+for course, student in enrolments:
+    by_course.setdefault(course, []).append(student)
+print(by_course)
+```
+
+```text
+{'Python': ['Amina', 'Chen'], 'Pandas': ['Bilal']}
+```
+
+## Grouping with defaultdict
+
+The `collections` module has `defaultdict`, which creates a default value automatically for any missing key. It makes grouping even shorter:
+
+```python
+from collections import defaultdict
+
+sales = [("north", 120), ("south", 80), ("north", 50), ("east", 30)]
+totals = defaultdict(int)       # missing keys start at 0
+for region, amount in sales:
+    totals[region] += amount
+print(dict(totals))
+```
+
+```text
+{'north': 170, 'south': 80, 'east': 30}
+```
+
+`defaultdict(list)` starts missing keys with an empty list, `defaultdict(int)` with 0.
+
+## Counting with Counter
+
+Counting is so common that `collections.Counter` does it for you, and adds useful extras such as `most_common()`:
+
+```python
+from collections import Counter
+
+answers = ["b", "a", "b", "c", "b", "a"]
+counts = Counter(answers)
+print(counts)
+print(counts["b"])
+print(counts.most_common(2))
+```
+
+```text
+Counter({'b': 3, 'a': 2, 'c': 1})
+3
+[('b', 3), ('a', 2)]
+```
+
+## Dictionary comprehensions
+
+Like list comprehensions, but with `key: value` in curly braces:
+
+```python
+prices = {"apple": 1.2, "bread": 2.5, "milk": 0.99}
+with_tax = {item: round(p * 1.1, 2) for item, p in prices.items()}
+print(with_tax)
+cheap = {item: p for item, p in prices.items() if p < 2}
+print(cheap)
+```
+
+```text
+{'apple': 1.32, 'bread': 2.75, 'milk': 1.09}
+{'apple': 1.2, 'milk': 0.99}
+```
+
+A comprehension is also a quick way to **invert** a dictionary (swap keys and values), as long as the values are unique:
+
+```python
+codes = {"PK": "Pakistan", "IN": "India", "BD": "Bangladesh"}
+by_name = {name: code for code, name in codes.items()}
+print(by_name["India"])
+```
+
+```text
+IN
+```
+
+## Building a dictionary from two lists
+
+`zip()` pairs up items from two lists, and `dict()` turns the pairs into a dictionary:
+
+```python
+names = ["Amina", "Bilal", "Chen"]
+scores = [88, 72, 95]
+results = dict(zip(names, scores))
+print(results)
+```
+
+```text
+{'Amina': 88, 'Bilal': 72, 'Chen': 95}
+```
+
+## Sorting by key or by value
+
+Dictionaries have no `sort()` method, but `sorted()` works on their items. Sorting by key:
+
+```python
+results = {"Chen": 95, "Amina": 88, "Bilal": 72}
+for name in sorted(results):
+    print(name, results[name])
+```
+
+```text
+Amina 88
+Bilal 72
+Chen 95
+```
+
+Sorting by value, largest first, using a `key` function:
+
+```python
+results = {"Chen": 95, "Amina": 88, "Bilal": 72}
+ranking = sorted(results.items(), key=lambda pair: pair[1], reverse=True)
+for place, (name, score) in enumerate(ranking, start=1):
+    print(place, name, score)
+```
+
+```text
+1 Chen 95
+2 Amina 88
+3 Bilal 72
+```
+
+To get a sorted dictionary back, pass the sorted pairs to `dict()`: `dict(ranking)`.
+
+## Finding the key with the largest value
+
+```python
+results = {"Chen": 95, "Amina": 88, "Bilal": 72}
+top = max(results, key=results.get)
+print(top)
+```
+
+```text
+Chen
+```
+
+`max` loops over the keys and uses `results.get` to compare their values.
+
+## Building a lookup table
+
+Turning a list of records into a dictionary keyed by ID makes later lookups instant:
+
+```python
+products = [
+    {"sku": "A1", "name": "Pen", "price": 1.5},
+    {"sku": "B2", "name": "Book", "price": 12.0},
+]
+by_sku = {p["sku"]: p for p in products}
+print(by_sku["B2"]["name"])
+```
+
+```text
+Book
+```
+
+## Views update automatically
+
+`keys()`, `values()` and `items()` return **views**, which always reflect the current dictionary:
+
+```python
+stock = {"pens": 10}
+keys = stock.keys()
+stock["books"] = 4
+print(list(keys))
+```
+
+```text
+['pens', 'books']
+```
+
+## Common mistakes
+
+- **Forgetting that `update` and `|` overwrite** existing keys with the new values.
+- **Calling `.sort()` on a dictionary.** Use `sorted(d.items(), key=...)`.
+- **Inverting a dictionary with repeated values.** Later keys overwrite earlier ones, so information is lost.
+- **Changing a dictionary while looping over its view.** Loop over `list(d.items())` if you need to change it.
+
+## Summary
+
+- Merge with `update()` or `|`; the right-hand side wins on shared keys.
+- `setdefault`, `defaultdict` and `Counter` make grouping and counting short.
+- Dictionary comprehensions transform, filter and invert dictionaries.
+- `dict(zip(keys, values))` builds a dictionary from two lists.
+- Sort with `sorted(d)` (by key) or `sorted(d.items(), key=lambda kv: kv[1])` (by value).
+- A dictionary keyed by ID turns slow searches into instant lookups.$sk$, 12, 20, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('69312ff9-11ca-572b-bf40-f3f78a51eeb9', '860ba127-cef6-5b1c-9d65-71e0e0a61f6d', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3b34153c-eab7-5be7-b969-420113bd6d5c', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 1, 'What does `a | b` do with two dictionaries (Python 3.9+)?', 'single', '[{"id":"a","text":"Finds common keys"},{"id":"b","text":"Merges them; b''s values win for shared keys"},{"id":"c","text":"Raises a TypeError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3b34153c-eab7-5be7-b969-420113bd6d5c', '{b}', 'The | operator merges dictionaries; values from the right-hand dictionary replace equal keys.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4ddc63a6-63ff-5b92-9fb1-4dda251f8bdd', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 2, 'What does `d.setdefault("k", [])` do when "k" is missing?', 'single', '[{"id":"a","text":"Raises KeyError"},{"id":"b","text":"Adds \"k\" with [] and returns that list"},{"id":"c","text":"Returns None and changes nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4ddc63a6-63ff-5b92-9fb1-4dda251f8bdd', '{b}', 'setdefault inserts the default when the key is missing and returns the stored value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a48c43cf-ba4d-54c8-ba78-8bb834429c19', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 3, 'How do you sort a dictionary''s items by value, largest first?', 'single', '[{"id":"a","text":"sorted(d)"},{"id":"b","text":"sorted(d.items(), key=lambda kv: kv[1], reverse=True)"},{"id":"c","text":"d.sort()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a48c43cf-ba4d-54c8-ba78-8bb834429c19', '{b}', 'Sort the (key, value) pairs using the value as the key; dictionaries have no sort() method.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f121797b-2304-5397-852d-976815d7d7b5', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 4, 'What is `{k: v for k, v in [("a", 1), ("b", 2)]}`?', 'single', '[{"id":"a","text":"{\"a\": 1, \"b\": 2}"},{"id":"b","text":"[(\"a\", 1), (\"b\", 2)]"},{"id":"c","text":"{\"a\", \"b\"}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f121797b-2304-5397-852d-976815d7d7b5', '{a}', 'A dictionary comprehension builds a dict from key: value expressions.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f32e5cea-7298-5585-bb77-dc23ea1937e9', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 5, 'Which tool from the collections module counts items for you?', 'single', '[{"id":"a","text":"Counter"},{"id":"b","text":"Tally"},{"id":"c","text":"Count"},{"id":"d","text":"Histogram"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f32e5cea-7298-5585-bb77-dc23ea1937e9', '{a}', 'collections.Counter counts how many times each item appears.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('31397b06-246a-54aa-b8c5-24484e360d16', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-if-else', 'Python if, elif and else', 'Run different code depending on conditions.', $sk$`if` runs a block only when its condition is `True`.
 
 ```python
@@ -4269,7 +5160,7 @@ An `if` block cannot be empty. Use `pass` as a placeholder while you write the r
 ```python
 if n > 100:
     pass
-```$sk$, 6, 19, 'published', true) on conflict do nothing;
+```$sk$, 6, 21, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c8e0447f-7f3a-58a7-a303-591cacbc8a7b', '31397b06-246a-54aa-b8c5-24484e360d16', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0b96389-d978-5007-b7ce-e912844ed147', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 1, 'With `marks = 65`, what does this print? `if marks >= 80: print("A")` / `elif marks >= 60: print("B")` / `else: print("C")`', 'single', '[{"id":"a","text":"A"},{"id":"b","text":"B"},{"id":"c","text":"C"},{"id":"d","text":"B and C"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0b96389-d978-5007-b7ce-e912844ed147', '{b}', 'Python runs only the first block whose condition is True: 65 >= 60.') on conflict do nothing;
@@ -4344,7 +5235,7 @@ total = 0
 for price in [120, 80, 300]:
     total += price
 print(total)  # 500
-```$sk$, 8, 20, 'published', true) on conflict do nothing;
+```$sk$, 8, 22, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c342b4ee-1022-5682-a962-1015174c0eac', 'c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', 'c342b4ee-1022-5682-a962-1015174c0eac', 1, 'What does `list(range(3))` give?', 'single', '[{"id":"a","text":"[1, 2, 3]"},{"id":"b","text":"[0, 1, 2]"},{"id":"c","text":"[0, 1, 2, 3]"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', '{b}', 'range(3) counts from 0 up to, but not including, 3.') on conflict do nothing;
@@ -4428,7 +5319,7 @@ def average(numbers):
     ...
 ```
 
-You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 21, 'published', true) on conflict do nothing;
+You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 23, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 'ff741f5b-7a78-527c-b85d-213470ef38c7', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 1, 'Which keyword defines a function?', 'single', '[{"id":"a","text":"function"},{"id":"b","text":"def"},{"id":"c","text":"fn"},{"id":"d","text":"define"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', '{b}', 'Functions are defined with def name(parameters):') on conflict do nothing;
