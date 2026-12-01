@@ -8750,6 +8750,529 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6d557703-ff27-5a19-83d0-cb4f0397ff48', '{b}', 'Add a timedelta; plain numbers cannot be added to dates.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b39dd2b0-b772-524d-89b6-553b59fa3bc9', '2f41362f-f060-5ab0-a224-197f1847ee28', 5, 'Why should a web server store times in UTC?', 'single', '[{"id":"a","text":"UTC is faster"},{"id":"b","text":"One shared reference avoids confusion between users'' time zones and daylight saving"},{"id":"c","text":"Python requires it"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b39dd2b0-b772-524d-89b6-553b59fa3bc9', '{b}', 'Store in UTC and convert to each user''s local time only for display.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('f6436e5d-8575-5c66-8dfc-c52baa4376bd', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-json', 'Python JSON', 'Read and write JSON, the data format of the web - convert between JSON text and Python dictionaries and lists, and work with nested API data.', $sk$**JSON** (JavaScript Object Notation) is the most common way to send structured data between programs. When a website loads your profile, when an app talks to a server, when a service sends you weather data or exchange rates, the data almost always travels as JSON. It is plain text, easy for humans to read, and it maps almost perfectly onto Python's dictionaries and lists. The built-in **json** module converts between the two in one line each way.
+
+## What JSON looks like
+
+JSON looks very like a Python dictionary:
+
+```text
+{
+  "name": "Amina",
+  "age": 24,
+  "verified": true,
+  "skills": ["python", "sql"],
+  "manager": null
+}
+```
+
+The differences from Python are small but important:
+
+| JSON | Python |
+|---|---|
+| object `{ }` | `dict` |
+| array `[ ]` | `list` |
+| string `"..."` (double quotes only) | `str` |
+| number | `int` or `float` |
+| `true` / `false` | `True` / `False` |
+| `null` | `None` |
+
+## From JSON text to Python: loads
+
+`json.loads()` ("load string") parses JSON text and returns Python objects:
+
+```python
+import json
+
+text = '{"name": "Amina", "age": 24, "verified": true, "skills": ["python", "sql"], "manager": null}'
+data = json.loads(text)
+print(type(data))
+print(data["name"], data["age"])
+print(data["verified"], data["manager"])
+print(data["skills"][0])
+```
+
+```text
+<class 'dict'>
+Amina 24
+True None
+python
+```
+
+After `loads`, you work with normal dictionaries and lists, using everything you already know.
+
+## From Python to JSON text: dumps
+
+`json.dumps()` ("dump string") turns Python objects into JSON text:
+
+```python
+import json
+
+order = {"id": 1042, "paid": True, "items": ["pen", "book"], "coupon": None, "total": 13.5}
+text = json.dumps(order)
+print(text)
+print(type(text))
+```
+
+```text
+{"id": 1042, "paid": true, "items": ["pen", "book"], "coupon": null, "total": 13.5}
+<class 'str'>
+```
+
+Notice how `True` became `true` and `None` became `null`.
+
+### Pretty printing
+
+`indent` makes JSON readable, and `sort_keys` puts keys in alphabetical order, which is helpful when comparing files:
+
+```python
+import json
+
+profile = {"name": "Chen", "level": 7, "courses": ["Python", "NumPy"]}
+print(json.dumps(profile, indent=2, sort_keys=True))
+```
+
+```text
+{
+  "courses": [
+    "Python",
+    "NumPy"
+  ],
+  "level": 7,
+  "name": "Chen"
+}
+```
+
+### Non-English text
+
+By default, `dumps` escapes non-ASCII characters. Pass `ensure_ascii=False` to keep them readable:
+
+```python
+import json
+
+city = {"city": "Zürich", "greeting": "سلام"}
+print(json.dumps(city))
+print(json.dumps(city, ensure_ascii=False))
+```
+
+```text
+{"city": "Z\u00fcrich", "greeting": "\u0633\u0644\u0627\u0645"}
+{"city": "Zürich", "greeting": "سلام"}
+```
+
+Both versions mean exactly the same thing to a JSON reader.
+
+## Reading and writing JSON files
+
+For files, use `json.dump()` and `json.load()` (no "s"), which work with an open file instead of a string. Files are covered on their own page; here is the pattern:
+
+```python
+import json
+
+settings = {"theme": "dark", "language": "en", "daily_goal": 3}
+with open("settings.json", "w", encoding="utf-8") as f:
+    json.dump(settings, f, indent=2)
+
+with open("settings.json", encoding="utf-8") as f:
+    loaded = json.load(f)
+print(loaded == settings)
+print(loaded["daily_goal"])
+```
+
+```text
+True
+3
+```
+
+Saving settings, caches and small datasets as JSON files is very common, because any language and many tools can read them.
+
+## Working with nested API data
+
+Data from web APIs is often deeply nested: dictionaries inside lists inside dictionaries. Read it one level at a time:
+
+```python
+import json
+
+response = """
+{
+  "city": "Lahore",
+  "days": [
+    {"date": "2026-12-01", "temp": {"min": 9, "max": 22}, "rain": false},
+    {"date": "2026-12-02", "temp": {"min": 11, "max": 24}, "rain": true},
+    {"date": "2026-12-03", "temp": {"min": 8, "max": 19}, "rain": false}
+  ]
+}
+"""
+weather = json.loads(response)
+for day in weather["days"]:
+    umbrella = "take an umbrella" if day["rain"] else "dry"
+    print(f"{day['date']}: {day['temp']['min']}-{day['temp']['max']}°C, {umbrella}")
+warmest = max(weather["days"], key=lambda d: d["temp"]["max"])
+print("Warmest:", warmest["date"])
+```
+
+```text
+2026-12-01: 9-22°C, dry
+2026-12-02: 11-24°C, take an umbrella
+2026-12-03: 8-19°C, dry
+Warmest: 2026-12-02
+```
+
+When a key might be missing in real-world data, use `.get()` with a default instead of `[]`, so one incomplete record does not crash your program.
+
+## What JSON cannot store
+
+JSON has no types for dates, sets, tuples or your own classes. `dumps` raises an error for them:
+
+```python-error
+import json
+from datetime import date
+json.dumps({"day": date(2026, 12, 1)})
+# TypeError: Object of type date is not JSON serializable
+```
+
+Convert such values first. Dates are usually stored as ISO text:
+
+```python
+import json
+from datetime import date
+
+event = {"title": "Hackathon", "day": date(2026, 12, 1).isoformat(), "tags": sorted({"ai", "data"})}
+print(json.dumps(event))
+```
+
+```text
+{"title": "Hackathon", "day": "2026-12-01", "tags": ["ai", "data"]}
+```
+
+Tuples are saved as JSON arrays and come back as lists. JSON object keys are always strings, so integer keys come back as strings too:
+
+```python
+import json
+
+print(json.loads(json.dumps({"point": (3, 4), 1: "one"})))
+```
+
+```text
+{'point': [3, 4], '1': 'one'}
+```
+
+## Handling bad JSON
+
+Text from outside your program may not be valid JSON. `loads` then raises `json.JSONDecodeError`, which you can catch:
+
+```python
+import json
+
+for raw in ['{"ok": true}', "{'single': 'quotes'}", ""]:
+    try:
+        print(json.loads(raw))
+    except json.JSONDecodeError as error:
+        print("Invalid JSON:", error.msg)
+```
+
+```text
+{'ok': True}
+Invalid JSON: Expecting property name enclosed in double quotes
+Invalid JSON: Expecting value
+```
+
+The second example is a classic mistake: JSON requires **double** quotes.
+
+## Common mistakes
+
+- **Mixing up `loads`/`dumps` (strings) with `load`/`dump` (files).**
+- **Writing JSON by hand with single quotes** or Python's `True`/`None`. Let `json.dumps` produce it.
+- **Trying to save dates, sets or objects directly.** Convert them to strings, lists or dictionaries first.
+- **Assuming integer keys survive a round trip.** JSON keys are always strings.
+
+## Summary
+
+- JSON is the web's text format for structured data; objects become dicts, arrays become lists.
+- `json.loads(text)` parses JSON; `json.dumps(obj)` creates JSON text.
+- `indent`, `sort_keys` and `ensure_ascii=False` make output readable.
+- `json.load(f)` and `json.dump(obj, f)` read and write files.
+- Convert dates and other special types before saving; catch `json.JSONDecodeError` for bad input.$sk$, 11, 36, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('a8448d84-9876-57cb-b0bb-bbe427175946', 'f6436e5d-8575-5c66-8dfc-c52baa4376bd', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('95858508-58a0-5990-92ff-0a6c3ad54f04', 'a8448d84-9876-57cb-b0bb-bbe427175946', 1, 'Which Python type does a JSON object `{...}` become?', 'single', '[{"id":"a","text":"list"},{"id":"b","text":"dict"},{"id":"c","text":"tuple"},{"id":"d","text":"str"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('95858508-58a0-5990-92ff-0a6c3ad54f04', '{b}', 'JSON objects map to dictionaries; JSON arrays map to lists.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cb726fdf-b6f3-50d7-8508-b63856e44a44', 'a8448d84-9876-57cb-b0bb-bbe427175946', 2, 'What does `json.loads(text)` do?', 'single', '[{"id":"a","text":"Loads a file from disk"},{"id":"b","text":"Turns JSON text into Python objects"},{"id":"c","text":"Turns Python objects into JSON text"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cb726fdf-b6f3-50d7-8508-b63856e44a44', '{b}', 'loads = load from a string. dumps does the reverse.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eabd97f9-9cb3-53a7-a5db-e239d7fc03be', 'a8448d84-9876-57cb-b0bb-bbe427175946', 3, 'How does JSON write the Python value None?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"null"},{"id":"c","text":"\"\""},{"id":"d","text":"undefined"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eabd97f9-9cb3-53a7-a5db-e239d7fc03be', '{b}', 'JSON uses null; True and False become true and false.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1b1a88e7-3764-51af-bfa3-9749f81f460b', 'a8448d84-9876-57cb-b0bb-bbe427175946', 4, 'What does `indent=2` do in json.dumps?', 'single', '[{"id":"a","text":"Rounds numbers to 2 places"},{"id":"b","text":"Pretty-prints the JSON with 2 spaces per level"},{"id":"c","text":"Limits nesting to 2 levels"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1b1a88e7-3764-51af-bfa3-9749f81f460b', '{b}', 'indent makes the JSON readable for humans.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3fa7f72b-538b-5957-9a84-2718ff524200', 'a8448d84-9876-57cb-b0bb-bbe427175946', 5, 'Which of these cannot be saved with json.dumps without extra work?', 'single', '[{"id":"a","text":"A dict of strings"},{"id":"b","text":"A list of numbers"},{"id":"c","text":"A datetime object"},{"id":"d","text":"True"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3fa7f72b-538b-5957-9a84-2718ff524200', '{c}', 'JSON has no date type; convert datetimes to text (for example ISO format) first.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('7afa1419-96d5-510a-949e-bb49329b797f', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-regex', 'Python regular expressions', 'Find, check, extract and replace text patterns with the re module - digits, words, emails, dates and more.', $sk$String methods such as `find` and `replace` work with exact text. But many real tasks are about **patterns**: "find every phone number", "check that this looks like an email", "pull the dates out of this log", "replace any run of spaces with one space". **Regular expressions** (regex for short) are a mini-language for describing text patterns, and Python's **re** module runs them. Regex can look cryptic at first, but a small set of building blocks covers most everyday needs. This page teaches those blocks one at a time.
+
+## A first search
+
+```python
+import re
+
+text = "Order 1042 shipped on 2026-12-01 to Lahore."
+match = re.search(r"\d+", text)
+print(match.group())
+print(re.findall(r"\d+", text))
+```
+
+```text
+1042
+['1042', '2026', '12', '01']
+```
+
+- `\d` means "any digit".
+- `+` means "one or more of the thing before it".
+- `re.search` finds the **first** match; `re.findall` returns **all** matches as a list of strings.
+
+The `r` before the quotes makes a **raw string**, in which backslashes are kept exactly as typed. Always write patterns as raw strings, or Python will treat sequences like `\d` and `\b` as its own escapes.
+
+## The main building blocks
+
+| Pattern | Matches |
+|---|---|
+| `.` | any character except a new line |
+| `\d` / `\D` | a digit / a non-digit |
+| `\w` / `\W` | a word character (letter, digit, `_`) / anything else |
+| `\s` / `\S` | whitespace (space, tab, new line) / anything else |
+| `[abc]` | one of a, b or c |
+| `[a-z]` / `[0-9]` | a range of characters |
+| `[^abc]` | any character **except** a, b, c |
+| `^` / `$` | start / end of the text |
+| `\b` | a word boundary |
+
+### How many: quantifiers
+
+| Pattern | Meaning |
+|---|---|
+| `*` | zero or more |
+| `+` | one or more |
+| `?` | zero or one (optional) |
+| `{3}` | exactly 3 |
+| `{2,4}` | between 2 and 4 |
+
+```python
+import re
+
+print(re.findall(r"\b\w{5}\b", "Learn data with real practice"))
+print(re.findall(r"colou?r", "color and colour"))
+print(re.findall(r"[A-Z]\w+", "Amina met Bilal in Lahore"))
+```
+
+```text
+['Learn']
+['color', 'colour']
+['Amina', 'Bilal', 'Lahore']
+```
+
+## Checking a whole value: fullmatch
+
+To **validate** input, the whole string must match the pattern. `re.fullmatch` does that; it returns a match object or `None`:
+
+```python
+import re
+
+for code in ["54000", "5400", "54A00", "540001"]:
+    ok = re.fullmatch(r"\d{5}", code) is not None
+    print(code, "valid" if ok else "invalid")
+```
+
+```text
+54000 valid
+5400 invalid
+54A00 invalid
+540001 invalid
+```
+
+`re.match` checks only at the **start** of the text, and `re.search` looks **anywhere**. For validation, `fullmatch` is almost always what you want.
+
+## Groups: extracting parts
+
+Brackets create **groups**. After a match, `group(1)`, `group(2)` and so on return the parts:
+
+```python
+import re
+
+m = re.search(r"(\d{4})-(\d{2})-(\d{2})", "Due date: 2026-12-15, please.")
+print(m.group(0))
+year, month, day = m.groups()
+print(year, month, day)
+```
+
+```text
+2026-12-15
+2026 12 15
+```
+
+Named groups, written `(?P<name>...)`, make longer patterns readable:
+
+```python
+import re
+
+line = "2026-12-01 14:32:07 ERROR Payment failed for order 1042"
+pattern = r"(?P<date>\S+) (?P<time>\S+) (?P<level>[A-Z]+) (?P<message>.*)"
+m = re.match(pattern, line)
+print(m.group("level"))
+print(m.group("message"))
+print(m.groupdict()["date"])
+```
+
+```text
+ERROR
+Payment failed for order 1042
+2026-12-01
+```
+
+With groups, `findall` returns tuples of the groups:
+
+```python
+import re
+
+text = "Amina: 88, Bilal: 72, Chen: 95"
+pairs = re.findall(r"(\w+): (\d+)", text)
+print(pairs)
+scores = {name: int(score) for name, score in pairs}
+print(scores)
+```
+
+```text
+[('Amina', '88'), ('Bilal', '72'), ('Chen', '95')]
+{'Amina': 88, 'Bilal': 72, 'Chen': 95}
+```
+
+## Replacing with sub
+
+`re.sub(pattern, replacement, text)` replaces every match:
+
+```python
+import re
+
+messy = "Too    many     spaces   here"
+print(re.sub(r"\s+", " ", messy))
+
+phone = "Call 0300-1234567 or 0321-7654321"
+print(re.sub(r"\d{4}-\d{7}", "[hidden]", phone))
+```
+
+```text
+Too many spaces here
+Call [hidden] or [hidden]
+```
+
+The replacement can refer to groups with `\1`, `\2`:
+
+```python
+import re
+
+us_dates = "Start 12/25/2026, end 01/05/2027"
+print(re.sub(r"(\d{2})/(\d{2})/(\d{4})", r"\3-\1-\2", us_dates))
+```
+
+```text
+Start 2026-12-25, end 2027-01-05
+```
+
+## Splitting with a pattern
+
+`re.split` splits wherever the pattern matches, which handles several separators at once:
+
+```python
+import re
+
+print(re.split(r"[,;\s]+", "python, sql;excel  pandas"))
+```
+
+```text
+['python', 'sql', 'excel', 'pandas']
+```
+
+## Flags
+
+Flags change how matching works. `re.IGNORECASE` ignores case; `re.MULTILINE` makes `^` and `$` work on each line:
+
+```python
+import re
+
+print(re.findall(r"python", "Python, PYTHON and python", flags=re.IGNORECASE))
+log = "OK start\nERR disk\nOK done\nERR network"
+print(re.findall(r"^ERR (\w+)", log, flags=re.MULTILINE))
+```
+
+```text
+['Python', 'PYTHON', 'python']
+['disk', 'network']
+```
+
+## A practical example: a simple email check
+
+Perfect email validation is famously complicated, but a simple pattern catches most typing mistakes:
+
+```python
+import re
+
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+for address in ["amina@example.com", "bilal.k+news@mail.example.org", "chen@", "no spaces@x.com"]:
+    print(address, bool(EMAIL.fullmatch(address)))
+```
+
+```text
+amina@example.com True
+bilal.k+news@mail.example.org True
+chen@ False
+no spaces@x.com False
+```
+
+`re.compile` creates a pattern object you can reuse; it is tidy and slightly faster when the same pattern is used many times.
+
+## Greedy and lazy matching
+
+Quantifiers are **greedy**: they match as much as they can. Add `?` to make them **lazy** (as little as possible):
+
+```python
+import re
+
+html = "<b>bold</b> and <i>italic</i>"
+print(re.findall(r"<.+>", html))
+print(re.findall(r"<.+?>", html))
+```
+
+```text
+['<b>bold</b> and <i>italic</i>']
+['<b>', '</b>', '<i>', '</i>']
+```
+
+(For real HTML, use a proper parser rather than regex; this example just shows the difference.)
+
+## When not to use regex
+
+Regex is powerful but hard to read. If a string method does the job (`startswith`, `split`, `in`, `replace`), use it. Reach for regex when you need patterns, not exact text. And keep patterns small: several simple patterns with comments beat one enormous one.
+
+## Common mistakes
+
+- **Forgetting the `r` prefix**, so backslashes get swallowed by Python.
+- **Using `search` or `match` to validate**, which accepts extra text; use `fullmatch`.
+- **Forgetting to escape special characters.** To match a real dot, write `\.`; `.` matches anything.
+- **Calling `.group()` on `None`.** Check that a match was found before using it.
+
+## Summary
+
+- `re.search` finds the first match, `re.findall` all matches, `re.fullmatch` checks a whole string.
+- Building blocks: `\d \w \s . [ ] ^ $ \b`; quantifiers: `* + ? {n} {m,n}`.
+- Brackets create groups; named groups `(?P<name>...)` improve readability.
+- `re.sub` replaces (with `\1` for groups); `re.split` splits on a pattern.
+- Use raw strings, flags such as `re.IGNORECASE`, and `re.compile` for reused patterns.$sk$, 13, 37, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('3c75175f-4a30-51e0-8c97-a3c0e86c77c6', '7afa1419-96d5-510a-949e-bb49329b797f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a680acee-56d2-5453-b055-32f9ffb2c95e', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 1, 'What does the pattern `\d+` match?', 'single', '[{"id":"a","text":"One letter d"},{"id":"b","text":"One or more digits"},{"id":"c","text":"Any word"},{"id":"d","text":"A plus sign"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a680acee-56d2-5453-b055-32f9ffb2c95e', '{b}', '\d is a digit and + means ''one or more''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('32ac64a9-af4c-534a-b54f-f8716dd4f518', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 2, 'What does `re.findall(r"\d+", "5 cats and 12 dogs")` return?', 'single', '[{"id":"a","text":"[''5'', ''12'']"},{"id":"b","text":"[5, 12]"},{"id":"c","text":"''5''"},{"id":"d","text":"17"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('32ac64a9-af4c-534a-b54f-f8716dd4f518', '{a}', 'findall returns every match as a string in a list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bff2b270-ba56-5a6b-a517-9be5f79cfd57', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 3, 'Why are regex patterns usually written as raw strings (r"...")?', 'single', '[{"id":"a","text":"They run faster"},{"id":"b","text":"Backslashes are kept as they are instead of being escape sequences"},{"id":"c","text":"Raw strings ignore case"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bff2b270-ba56-5a6b-a517-9be5f79cfd57', '{b}', 'In r"\d" the backslash reaches the regex engine unchanged.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4199b192-1e2f-52ef-948b-40452b10d555', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 4, 'What is the difference between re.match and re.search?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"match only checks at the start of the text; search looks anywhere"},{"id":"c","text":"search returns a list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4199b192-1e2f-52ef-948b-40452b10d555', '{b}', 're.match anchors at the beginning; re.search scans the whole string.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e470c4c2-8ce1-5b59-9df8-095b597f8d5e', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 5, 'In the pattern `(\d{4})-(\d{2})`, what do the brackets do?', 'single', '[{"id":"a","text":"Make the pattern optional"},{"id":"b","text":"Create groups you can extract separately"},{"id":"c","text":"Repeat the pattern"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e470c4c2-8ce1-5b59-9df8-095b597f8d5e', '{b}', 'Brackets capture groups: match.group(1) is the year, group(2) the month.') on conflict do nothing;
 
 -- NumPy tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('32b5f196-ef37-5976-a3e5-4daa3a3e66c5', 'numpy', 'NumPy', 'Fast maths on whole arrays of numbers: the foundation of data science in Python.', 2, 'published', true) on conflict do nothing;
