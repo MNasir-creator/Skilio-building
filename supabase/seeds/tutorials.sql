@@ -14,6 +14,7 @@ insert into public.modules (id, course_id, title, position) select 'd6ad9aa5-c9c
 insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', c.id, 'Control flow', 6 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 7 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'ee4789de-850e-5697-8f3e-84a890e3704f', c.id, 'Modules', 8 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', c.id, 'Files and errors', 9 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what people build with it, and how a Python program runs, line by line.', $sk$**Python** is a programming language: a way to give a computer exact instructions in words that people can read. It was created by Guido van Rossum and first released in 1991, and today it is one of the most used languages in the world. Schools teach it as a first language, scientists use it to analyse experiments, and companies use it to run websites, process data and train machine-learning models.
 
 Python is popular for a simple reason: it is **easy to read**. A Python program often looks close to plain English, so you can spend your energy on the problem you are solving instead of on punctuation. At the same time it is **powerful enough for professional work**: the same language you learn in this course runs systems at large companies.
@@ -9273,6 +9274,953 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4199b192-1e2f-52ef-948b-40452b10d555', '{b}', 're.match anchors at the beginning; re.search scans the whole string.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e470c4c2-8ce1-5b59-9df8-095b597f8d5e', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 5, 'In the pattern `(\d{4})-(\d{2})`, what do the brackets do?', 'single', '[{"id":"a","text":"Make the pattern optional"},{"id":"b","text":"Create groups you can extract separately"},{"id":"c","text":"Repeat the pattern"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e470c4c2-8ce1-5b59-9df8-095b597f8d5e', '{b}', 'Brackets capture groups: match.group(1) is the year, group(2) the month.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('123e81e1-0e1a-5a0c-b1ca-e503ba75ee8e', 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', 'python-files', 'Python files', 'Read and write text files safely with open() and with, work line by line, handle CSV data and manage paths with pathlib.', $sk$So far every value in your programs disappeared when the program ended. **Files** let programs keep data: save settings, write reports, log what happened, and read data that someone else produced, such as a spreadsheet exported as CSV. Python makes file handling short and safe. This page covers opening files, reading them whole or line by line, writing and appending, working with CSV data, and handling paths with `pathlib`.
+
+The examples write their own small files first and then read them, so they run anywhere, including Try it yourself.
+
+## Opening a file
+
+`open(path, mode)` opens a file and returns a file object. The **mode** says what you want to do:
+
+| Mode | Meaning |
+|---|---|
+| `"r"` | read (the default); error if the file does not exist |
+| `"w"` | write; creates the file or **empties** an existing one |
+| `"a"` | append; writes to the end, keeping what is there |
+| `"x"` | create; error if the file already exists |
+
+Always pass `encoding="utf-8"` for text files, so letters such as é or ü, and scripts such as Urdu, are read and written the same way on every computer.
+
+## with: closing files automatically
+
+Files must be closed after use. The `with` statement does it for you, even if an error happens inside the block:
+
+```python
+with open("notes.txt", "w", encoding="utf-8") as f:
+    f.write("Learn Python\n")
+    f.write("Practise every day\n")
+
+with open("notes.txt", encoding="utf-8") as f:
+    content = f.read()
+print(content)
+```
+
+```text
+Learn Python
+Practise every day
+```
+
+`write()` does not add new lines for you; include `\n` yourself. When the `with` block ends, the file is closed. Use `with` for every file you open.
+
+## Reading a file
+
+There are three common ways to read:
+
+```python
+with open("cities.txt", "w", encoding="utf-8") as f:
+    f.write("Karachi\nLahore\nQuetta\n")
+
+with open("cities.txt", encoding="utf-8") as f:
+    print(repr(f.read()))
+
+with open("cities.txt", encoding="utf-8") as f:
+    print(f.readlines())
+
+with open("cities.txt", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+```
+
+```text
+'Karachi\nLahore\nQuetta\n'
+['Karachi\n', 'Lahore\n', 'Quetta\n']
+Karachi
+Lahore
+Quetta
+```
+
+- `read()` gives the whole file as one string.
+- `readlines()` gives a list of lines, each still ending in `\n`.
+- Looping over the file gives one line at a time, which uses very little memory even for huge files. This is the usual choice.
+
+Each line keeps its new-line character, so call `.strip()` (or `.rstrip("\n")`) before using it.
+
+## Writing and appending
+
+`"w"` replaces the whole file; `"a"` adds to the end. A log file is the classic use of append mode:
+
+```python
+with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("12:00 started\n")
+
+with open("log.txt", "a", encoding="utf-8") as f:
+    f.write("12:05 lesson finished\n")
+    f.write("12:10 quiz passed\n")
+
+with open("log.txt", encoding="utf-8") as f:
+    print(f.read())
+```
+
+```text
+12:00 started
+12:05 lesson finished
+12:10 quiz passed
+```
+
+`print()` can also write to a file with `file=`, which adds the new line for you:
+
+```python
+with open("report.txt", "w", encoding="utf-8") as f:
+    for name, score in [("Amina", 88), ("Bilal", 72)]:
+        print(f"{name}: {score}", file=f)
+
+with open("report.txt", encoding="utf-8") as f:
+    print(f.read(), end="")
+```
+
+```text
+Amina: 88
+Bilal: 72
+```
+
+## Processing a file line by line
+
+Real files need cleaning: blank lines, extra spaces, comments. Combine what you know about loops and strings:
+
+```python
+with open("scores.txt", "w", encoding="utf-8") as f:
+    f.write("# name,score\nAmina,88\n\nBilal, 72\nChen,95\n")
+
+total = 0
+count = 0
+with open("scores.txt", encoding="utf-8") as f:
+    for line in f:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, score = line.split(",")
+        total += int(score)
+        count += 1
+print(f"{count} students, average {total / count:.1f}")
+```
+
+```text
+3 students, average 85.0
+```
+
+## CSV files
+
+**CSV** (comma-separated values) is the simplest spreadsheet format, and almost every tool can export it. Splitting on commas by hand breaks when a value itself contains a comma, so use the `csv` module. `DictReader` turns each row into a dictionary keyed by the header:
+
+```python
+import csv
+
+with open("orders.csv", "w", encoding="utf-8", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["customer", "city", "total"])
+    writer.writerow(["Amina", "Lahore", 45.0])
+    writer.writerow(["Bilal", "Karachi, Sindh", 12.5])
+    writer.writerow(["Chen", "Lahore", 80.0])
+
+with open("orders.csv", encoding="utf-8", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+print(rows[1]["city"])
+lahore = sum(float(r["total"]) for r in rows if r["city"] == "Lahore")
+print("Lahore total:", lahore)
+```
+
+```text
+Karachi, Sindh
+Lahore total: 125.0
+```
+
+Note that the comma inside "Karachi, Sindh" was handled correctly, and that every value comes back as **text**, so convert numbers with `float()` or `int()`. Open CSV files with `newline=""`, as the csv documentation recommends. For serious data analysis, Pandas reads CSV files in one line, as you will see in that course.
+
+## Paths with pathlib
+
+`pathlib` represents file paths as objects that work the same on Windows, macOS and Linux. Join parts with `/`:
+
+```python
+from pathlib import Path
+
+folder = Path("reports")
+folder.mkdir(exist_ok=True)
+file = folder / "summary.txt"
+file.write_text("All good\n", encoding="utf-8")
+
+print(file.exists())
+print(file.name, file.suffix, file.stem)
+print(file.read_text(encoding="utf-8"), end="")
+print(sorted(p.name for p in folder.glob("*.txt")))
+```
+
+```text
+True
+summary.txt .txt summary
+All good
+['summary.txt']
+```
+
+- `mkdir(exist_ok=True)` creates a folder if it does not exist.
+- `write_text` and `read_text` are shortcuts for small files.
+- `glob("*.txt")` finds files matching a pattern.
+
+## Handling missing files
+
+Opening a file that does not exist raises `FileNotFoundError`. Either check first with `Path.exists()`, or catch the error (exceptions are covered on the next page):
+
+```python
+from pathlib import Path
+
+path = Path("missing.txt")
+if path.exists():
+    print(path.read_text(encoding="utf-8"))
+else:
+    print("No such file yet:", path)
+
+try:
+    with open("missing.txt", encoding="utf-8") as f:
+        f.read()
+except FileNotFoundError:
+    print("Could not open the file.")
+```
+
+```text
+No such file yet: missing.txt
+Could not open the file.
+```
+
+## Common mistakes
+
+- **Opening with `"w"` when you meant `"a"`**, which wipes the existing content.
+- **Forgetting `encoding="utf-8"`**, so non-English text breaks on some computers.
+- **Not stripping lines**, so `"Lahore\n" == "Lahore"` is `False`.
+- **Forgetting that file data is text.** Convert numbers with `int()` or `float()`.
+- **Using backslashes in Windows paths** in normal strings. Use `pathlib` or forward slashes.
+
+## Summary
+
+- `open(path, mode, encoding="utf-8")` with modes `"r"`, `"w"`, `"a"` and `"x"`.
+- Always use `with`, which closes the file automatically.
+- Read with `read()`, `readlines()` or, best for large files, a `for` loop over the file.
+- Write with `write()` or `print(..., file=f)`; include new lines yourself with `write`.
+- Use the `csv` module for CSV data, and `pathlib.Path` for paths and folders.
+- Missing files raise `FileNotFoundError`; check with `exists()` or catch the error.$sk$, 13, 38, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', '123e81e1-0e1a-5a0c-b1ca-e503ba75ee8e', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('167305c6-0128-5121-a134-4c93a9a2765b', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 1, 'What does the mode "w" do when opening a file?', 'single', '[{"id":"a","text":"Opens for reading"},{"id":"b","text":"Creates the file or empties it, then writes"},{"id":"c","text":"Adds to the end of the file"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('167305c6-0128-5121-a134-4c93a9a2765b', '{b}', '"w" overwrites. Use "a" to append to the end without deleting what is there.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0f153d34-e517-56c6-b4e5-8a89c38a5496', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 2, 'Why use `with open(...) as f:`?', 'single', '[{"id":"a","text":"It is faster"},{"id":"b","text":"The file is closed automatically, even if an error happens"},{"id":"c","text":"It makes the file read-only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0f153d34-e517-56c6-b4e5-8a89c38a5496', '{b}', 'with guarantees the file is closed when the block ends.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fc74debc-ccdf-5add-80d9-bd1f52d2aee6', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 3, 'What does `f.readlines()` return?', 'single', '[{"id":"a","text":"One string with the whole file"},{"id":"b","text":"A list of lines, each ending in a new line character"},{"id":"c","text":"The number of lines"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fc74debc-ccdf-5add-80d9-bd1f52d2aee6', '{b}', 'readlines returns a list of lines; read returns one string.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('65514f47-c016-5ac5-9170-66a8069d356b', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 4, 'Which module is best for reading comma-separated files correctly?', 'single', '[{"id":"a","text":"json"},{"id":"b","text":"csv"},{"id":"c","text":"re"},{"id":"d","text":"math"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('65514f47-c016-5ac5-9170-66a8069d356b', '{b}', 'The csv module handles quotes, commas inside values and other details.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('875ed70b-7cf5-51e1-890e-db7ae8a3d08a', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 5, 'What does `Path("data") / "sales.csv"` create?', 'single', '[{"id":"a","text":"A division error"},{"id":"b","text":"A path object for data/sales.csv"},{"id":"c","text":"A string \"data/sales.csv\" without checking"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('875ed70b-7cf5-51e1-890e-db7ae8a3d08a', '{b}', 'pathlib uses / to join path parts, and works on every operating system.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('05273888-90f6-5ac3-a4d0-85137c88064f', 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', 'python-exceptions', 'Python errors and exceptions', 'Read error messages and tracebacks, handle problems with try, except, else and finally, and choose which errors to catch.', $sk$Things go wrong in every program: a user types letters where a number was expected, a file is missing, a network request times out, data has a value nobody planned for. When Python hits a problem it cannot continue from, it **raises an exception**: it stops and reports an error. An unhandled exception ends the program. With `try` and `except`, you can **handle** expected problems gracefully instead: show a helpful message, use a default value, or try again. This page also teaches you to read error messages, which is one of the most valuable skills a programmer has.
+
+## Two kinds of errors
+
+**Syntax errors** happen before the program runs: Python cannot even understand the code. A missing bracket or colon is a syntax error, and you fix it by correcting the code.
+
+**Exceptions** happen while the program runs, when an operation is not possible with the values it gets:
+
+```python-error
+numbers = [1, 2, 3]
+print(numbers[10])
+# IndexError: list index out of range
+```
+
+## Reading a traceback
+
+When an exception is not handled, Python prints a **traceback**:
+
+```text
+Traceback (most recent call last):
+  File "report.py", line 7, in <module>
+    print(average([]))
+  File "report.py", line 3, in average
+    return sum(values) / len(values)
+ZeroDivisionError: division by zero
+```
+
+Read it **from the bottom up**:
+
+1. The last line names the exception type (`ZeroDivisionError`) and describes the problem.
+2. The lines above show where it happened: line 3, inside the function `average`.
+3. Further up you see who called that function (line 7).
+
+Most of the time the bottom two lines tell you exactly what to fix.
+
+## Common exception types
+
+| Exception | Typical cause |
+|---|---|
+| `NameError` | using a name that does not exist (often a typo) |
+| `TypeError` | an operation on the wrong type, such as `"a" + 1` |
+| `ValueError` | the right type but a bad value, such as `int("abc")` |
+| `IndexError` | a list index that is out of range |
+| `KeyError` | a dictionary key that does not exist |
+| `AttributeError` | a method or attribute the object does not have |
+| `ZeroDivisionError` | dividing by zero |
+| `FileNotFoundError` | opening a file that does not exist |
+
+## try and except
+
+Put code that might fail in a `try` block, and the handling code in an `except` block:
+
+```python
+def to_int(text):
+    try:
+        return int(text)
+    except ValueError:
+        print(f"Could not convert {text!r}; using 0")
+        return 0
+
+print(to_int("42"))
+print(to_int("forty-two"))
+```
+
+```text
+42
+Could not convert 'forty-two'; using 0
+0
+```
+
+If the code in `try` runs without problems, the `except` block is skipped. If a `ValueError` happens, Python jumps straight to the `except` block, and the program carries on afterwards.
+
+## Catching specific exceptions
+
+Always name the exception you expect. You can have several `except` blocks for different problems, or catch several types in one tuple:
+
+```python
+def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return "cannot divide by zero"
+    except TypeError:
+        return "numbers only, please"
+
+print(safe_divide(10, 4))
+print(safe_divide(10, 0))
+print(safe_divide(10, "two"))
+```
+
+```text
+2.5
+cannot divide by zero
+numbers only, please
+```
+
+```python
+data = {"price": "12.5"}
+for key in ["price", "quantity"]:
+    try:
+        value = float(data[key])
+        print(key, value)
+    except (KeyError, ValueError):
+        print(key, "is missing or not a number")
+```
+
+```text
+price 12.5
+quantity is missing or not a number
+```
+
+## Getting the error details
+
+`except SomeError as error` gives you the exception object, whose text explains what went wrong:
+
+```python
+try:
+    int("12abc")
+except ValueError as error:
+    print("Problem:", error)
+    print("Type:", type(error).__name__)
+```
+
+```text
+Problem: invalid literal for int() with base 10: '12abc'
+Type: ValueError
+```
+
+## else and finally
+
+A full `try` statement can have four parts:
+
+- `try`: the code that might fail.
+- `except`: runs if a matching error happened.
+- `else`: runs if **no** error happened.
+- `finally`: runs **always**, error or not.
+
+```python
+def read_number(text):
+    try:
+        value = float(text)
+    except ValueError:
+        print(f"{text!r}: not a number")
+    else:
+        print(f"{text!r}: ok, doubled is {value * 2}")
+    finally:
+        print("checked", repr(text))
+
+read_number("3.5")
+read_number("x")
+```
+
+```text
+'3.5': ok, doubled is 7.0
+checked '3.5'
+'x': not a number
+checked 'x'
+```
+
+Keep the `try` block small, containing only the line that can fail; put the rest in `else`. `finally` is for clean-up that must always happen, such as closing a connection (for files, `with` already does this for you).
+
+## Catching too much
+
+It can be tempting to catch everything with a bare `except:` or `except Exception:`. Doing so hides real bugs. In this example, a typo is silently swallowed:
+
+```python
+def total_price(items):
+    try:
+        return sum(item["price"] for item in itmes)   # typo: itmes
+    except Exception:
+        return 0
+
+print(total_price([{"price": 5}]))
+```
+
+```text
+0
+```
+
+The function returns a wrong answer instead of reporting the `NameError`. Catch only the exceptions you expect and can handle properly; let everything else crash loudly, so you can find and fix it.
+
+## Handling errors in loops
+
+In batch jobs, one bad record should not stop everything. Catch the error per item, record it, and carry on:
+
+```python
+rows = ["12", "7", "abc", "30", ""]
+good, bad = [], []
+for row in rows:
+    try:
+        good.append(int(row))
+    except ValueError:
+        bad.append(row)
+print("sum:", sum(good))
+print("skipped:", bad)
+```
+
+```text
+sum: 49
+skipped: ['abc', '']
+```
+
+## Asking forgiveness or permission
+
+There are two styles of dealing with possible problems:
+
+- **Look before you leap**: check first (`if key in data:`).
+- **Easier to ask forgiveness than permission**: just try it, and handle the exception.
+
+```python
+stock = {"pens": 10}
+
+# check first
+if "books" in stock:
+    print(stock["books"])
+else:
+    print("no books")
+
+# try it
+try:
+    print(stock["books"])
+except KeyError:
+    print("no books")
+```
+
+```text
+no books
+no books
+```
+
+Both are fine. Python programmers often prefer `try`/`except` when the problem is rare, and checks when the situation is common or cheap to test.
+
+## Common mistakes
+
+- **Catching everything** with `except:` or `except Exception:`, which hides bugs.
+- **Putting too much code in `try`**, so you cannot tell which line failed.
+- **Silently ignoring errors** with `except: pass`. At least log or print what went wrong.
+- **Reading a traceback from the top.** The useful information is at the bottom.
+
+## Summary
+
+- Syntax errors stop a program before it runs; exceptions happen while it runs.
+- Read tracebacks from the bottom up: exception type, message, failing line.
+- `try` / `except SpecificError` handles expected problems; `as error` gives details.
+- `else` runs when no error happened; `finally` always runs.
+- Catch only the errors you expect; let unexpected ones surface.$sk$, 13, 39, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('b0fef4e3-3502-514f-a786-11f2b453d94b', '05273888-90f6-5ac3-a4d0-85137c88064f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8188fe3e-7581-50a4-adbd-7f5a4aa296be', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 1, 'Which error do you get from `int("abc")`?', 'single', '[{"id":"a","text":"TypeError"},{"id":"b","text":"ValueError"},{"id":"c","text":"NameError"},{"id":"d","text":"SyntaxError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8188fe3e-7581-50a4-adbd-7f5a4aa296be', '{b}', 'The type (str) is acceptable to int(), but this particular value cannot be converted, so it is a ValueError.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('06194844-4d0c-5ebc-85c3-a043b28a4767', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 2, 'When does the `else` block of a try statement run?', 'single', '[{"id":"a","text":"Always"},{"id":"b","text":"Only if an exception happened"},{"id":"c","text":"Only if no exception happened in the try block"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('06194844-4d0c-5ebc-85c3-a043b28a4767', '{c}', 'else runs when the try block finished without raising.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9efd9977-ef52-599b-a4a5-8b44f51ac0a4', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 3, 'When does `finally` run?', 'single', '[{"id":"a","text":"Only on success"},{"id":"b","text":"Only on error"},{"id":"c","text":"Always, whether or not there was an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9efd9977-ef52-599b-a4a5-8b44f51ac0a4', '{c}', 'finally is for clean-up that must always happen.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('20d403ad-6821-5079-ad6a-84091eb3f3c3', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 4, 'Why is a bare `except:` (catching everything) usually a bad idea?', 'single', '[{"id":"a","text":"It is slower"},{"id":"b","text":"It hides real bugs, including typos, and even Ctrl+C"},{"id":"c","text":"It is a syntax error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('20d403ad-6821-5079-ad6a-84091eb3f3c3', '{b}', 'Catch only the specific errors you expect and know how to handle.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('07f675c9-bf8c-559d-90e7-ca8314c22163', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 5, 'In a traceback, where is the line that actually failed?', 'single', '[{"id":"a","text":"At the top"},{"id":"b","text":"At the bottom, just above the error message"},{"id":"c","text":"It is not shown"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('07f675c9-bf8c-559d-90e7-ca8314c22163', '{b}', 'Read a traceback from the bottom up: the last lines show the failing line and the error.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cfab6d52-a379-504c-a789-a599cfd54981', 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', 'python-raise-exceptions', 'Python raising exceptions and assertions', 'Signal problems in your own code with raise, create custom exception classes, re-raise and chain errors, and use assert for sanity checks.', $sk$On the previous page you **handled** exceptions that Python raised. Your own functions also need a way to say "this is not possible". A function that calculates the average of an empty list, a bank account asked to withdraw more than it holds, a form with a negative age: returning a strange value like `-1` or `None` hides the problem, and the caller may not notice. The clear way is to **raise an exception**. This page shows how to raise built-in exceptions, define your own, pass errors on, and use `assert` to catch your own mistakes during development.
+
+## raise
+
+`raise` creates an exception and stops the function immediately, just like Python's own errors:
+
+```python
+def set_age(age):
+    if age < 0:
+        raise ValueError(f"Age cannot be negative (got {age})")
+    return age
+
+print(set_age(30))
+try:
+    set_age(-5)
+except ValueError as error:
+    print("Error:", error)
+```
+
+```text
+30
+Error: Age cannot be negative (got -5)
+```
+
+Pick the built-in exception that best describes the problem:
+
+- `ValueError`: the type is fine, but the value is not allowed.
+- `TypeError`: the wrong kind of value was passed.
+- `KeyError` / `IndexError`: something was looked up that does not exist.
+
+Write messages that help: say what was expected and what was received.
+
+## Validating input at the start of a function
+
+Checking arguments at the top of a function and raising early keeps the rest of the function simple. This style is called **fail fast**:
+
+```python
+def average(values):
+    if not isinstance(values, list):
+        raise TypeError("values must be a list")
+    if not values:
+        raise ValueError("cannot average an empty list")
+    return sum(values) / len(values)
+
+print(average([4, 8, 9]))
+for bad in [[], "123"]:
+    try:
+        average(bad)
+    except (TypeError, ValueError) as error:
+        print(type(error).__name__ + ":", error)
+```
+
+```text
+7.0
+ValueError: cannot average an empty list
+TypeError: values must be a list
+```
+
+Raising beats returning a special value, because an exception cannot be accidentally ignored. If nobody handles it, the program stops and tells you exactly what went wrong.
+
+## Custom exceptions
+
+For errors that belong to your own program, define your own exception classes. A custom exception is a small class that **inherits** from `Exception` (classes and inheritance are explained in the next chapter; here you only need the pattern):
+
+```python
+class InsufficientFundsError(Exception):
+    """Raised when a withdrawal is larger than the balance."""
+
+
+def withdraw(balance, amount):
+    if amount > balance:
+        raise InsufficientFundsError(f"Balance {balance}, asked for {amount}")
+    return balance - amount
+
+try:
+    withdraw(500, 800)
+except InsufficientFundsError as error:
+    print("Declined:", error)
+```
+
+```text
+Declined: Balance 500, asked for 800
+```
+
+Custom exceptions let callers catch **exactly** your errors and nothing else. For a larger program, a base class groups related errors:
+
+```python
+class ShopError(Exception):
+    """Base class for all shop errors."""
+
+class OutOfStockError(ShopError):
+    pass
+
+class InvalidCouponError(ShopError):
+    pass
+
+def checkout(item, stock, coupon=None):
+    if stock.get(item, 0) == 0:
+        raise OutOfStockError(f"{item} is out of stock")
+    if coupon and coupon != "SAVE10":
+        raise InvalidCouponError(f"unknown coupon {coupon!r}")
+    return "ordered " + item
+
+stock = {"pen": 3, "bag": 0}
+for item, coupon in [("pen", None), ("bag", None), ("pen", "FREE")]:
+    try:
+        print(checkout(item, stock, coupon))
+    except ShopError as error:
+        print(type(error).__name__, "-", error)
+```
+
+```text
+ordered pen
+OutOfStockError - bag is out of stock
+InvalidCouponError - unknown coupon 'FREE'
+```
+
+Catching `ShopError` catches both kinds, because they inherit from it.
+
+## Re-raising
+
+Sometimes you want to react to an error (for example, log it) but still let it continue upwards. A bare `raise` inside an `except` block re-raises the same exception:
+
+```python
+def load_score(text):
+    try:
+        return int(text)
+    except ValueError:
+        print("log: bad score", repr(text))
+        raise
+
+try:
+    load_score("ninety")
+except ValueError as error:
+    print("caller saw:", error)
+```
+
+```text
+log: bad score 'ninety'
+caller saw: invalid literal for int() with base 10: 'ninety'
+```
+
+## Chaining: raise ... from
+
+When you turn a low-level error into a clearer, higher-level one, use `raise NewError(...) from error`. The traceback then shows both, so no information is lost:
+
+```python
+class ConfigError(Exception):
+    pass
+
+def read_port(settings):
+    try:
+        return int(settings["port"])
+    except (KeyError, ValueError) as error:
+        raise ConfigError("settings need a numeric 'port'") from error
+
+try:
+    read_port({"port": "eighty"})
+except ConfigError as error:
+    print(error)
+    print("caused by:", repr(error.__cause__))
+```
+
+```text
+settings need a numeric 'port'
+caused by: ValueError("invalid literal for int() with base 10: 'eighty'")
+```
+
+## assert: sanity checks for programmers
+
+`assert condition, message` raises an `AssertionError` if the condition is false. Use it to state things that **must** be true if your code is correct:
+
+```python
+def apply_discount(price, percent):
+    new_price = price * (1 - percent / 100)
+    assert 0 <= new_price <= price, "discount produced an impossible price"
+    return round(new_price, 2)
+
+print(apply_discount(200, 15))
+try:
+    apply_discount(200, 150)
+except AssertionError as error:
+    print("Bug found:", error)
+```
+
+```text
+170.0
+Bug found: discount produced an impossible price
+```
+
+Assertions are for **catching bugs**, not for checking user input. Python skips all `assert` statements when run with the `-O` (optimise) option, so a validation done with `assert` might silently disappear. For anything that depends on outside data, use `if` and `raise`.
+
+Assertions are also the heart of automated tests. A test is often just a function full of asserts:
+
+```python
+def test_apply_discount():
+    assert apply_discount(100, 10) == 90.0
+    assert apply_discount(80, 0) == 80.0
+    assert apply_discount(50, 100) == 0.0
+
+def apply_discount(price, percent):
+    return round(price * (1 - percent / 100), 2)
+
+test_apply_discount()
+print("all tests passed")
+```
+
+```text
+all tests passed
+```
+
+Tools such as **pytest** find and run functions like this automatically. Writing tests alongside your code is how professional teams make sure changes do not break things.
+
+## Common mistakes
+
+- **Returning `None` or `-1` to signal an error**, which callers easily forget to check. Raise an exception instead.
+- **Raising the generic `Exception`.** Choose a specific type or define your own.
+- **Using `assert` for input validation.** It can be switched off; use `raise`.
+- **Losing the original error** when converting it. Use `raise ... from error`.
+
+## Summary
+
+- `raise SomeError("message")` signals a problem and stops the function.
+- Validate arguments early and fail fast with clear messages.
+- Define custom exceptions as classes inheriting from `Exception`, grouped under a base class.
+- A bare `raise` re-raises; `raise New(...) from error` keeps the original cause.
+- `assert` checks internal assumptions and powers automated tests, but is not for user input.$sk$, 10, 40, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 'cfab6d52-a379-504c-a789-a599cfd54981', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eedbda72-c1e2-53dc-bc29-ac09e2440b19', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 1, 'What does `raise ValueError("Age must be positive")` do?', 'single', '[{"id":"a","text":"Prints a warning and continues"},{"id":"b","text":"Stops the function by raising a ValueError with that message"},{"id":"c","text":"Returns False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eedbda72-c1e2-53dc-bc29-ac09e2440b19', '{b}', 'raise creates an exception; unless someone catches it, the program stops with that message.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9c9bb011-964c-5595-a450-a2c6a875bf6f', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 2, 'How do you create your own exception type?', 'single', '[{"id":"a","text":"def MyError():"},{"id":"b","text":"class MyError(Exception): pass"},{"id":"c","text":"exception MyError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9c9bb011-964c-5595-a450-a2c6a875bf6f', '{b}', 'Custom exceptions are classes that inherit from Exception.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('25c8be11-8dc4-5398-87d6-578bf23f9c18', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 3, 'What does a bare `raise` inside an except block do?', 'single', '[{"id":"a","text":"Raises a new empty error"},{"id":"b","text":"Re-raises the exception that is currently being handled"},{"id":"c","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('25c8be11-8dc4-5398-87d6-578bf23f9c18', '{b}', 'A bare raise passes the same exception on, after you have, for example, logged it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a3100ab8-cf51-59c2-8543-430f9ae5d238', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 4, 'What happens when `assert total >= 0` is false?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"An AssertionError is raised"},{"id":"c","text":"total is set to 0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a3100ab8-cf51-59c2-8543-430f9ae5d238', '{b}', 'assert raises AssertionError when its condition is false.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4ccac240-4e2c-5c86-8fb0-43afb4dd4866', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 5, 'Why should you not use assert to check user input?', 'single', '[{"id":"a","text":"It is too slow"},{"id":"b","text":"Assertions can be switched off with python -O, so the check might not run"},{"id":"c","text":"assert only works with numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4ccac240-4e2c-5c86-8fb0-43afb4dd4866', '{b}', 'Use if + raise for validation; assert is for internal sanity checks.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('72d6e2bf-e102-527c-86e1-47fc658e44cc', 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', 'python-debugging', 'Debugging Python code', 'A calm, repeatable way to find bugs - reproduce, read the error, print and inspect values, use breakpoints, logging and tests.', $sk$Every programmer, at every level, writes bugs. What separates experienced developers from beginners is not fewer bugs, but a calm, systematic way of finding them. **Debugging** is detective work: you gather evidence, form a theory, test it, and narrow down where the program's behaviour differs from what you expected. This page gives you a step-by-step method and the tools Python provides, from simple `print` calls to the built-in debugger and the logging module.
+
+## A method that works
+
+1. **Reproduce** the bug. Find the smallest input that makes it happen every time.
+2. **Read** the error message and traceback, from the bottom up.
+3. **Locate**: find the first place where a value is not what you expected.
+4. **Explain** why it is wrong. Do not change code until you can.
+5. **Fix** it, then **test**: run the failing case again, plus the cases that already worked.
+
+Guessing and changing random lines ("maybe if I add +1 here...") wastes time and often adds new bugs. Each step above is about **evidence**.
+
+## Read the message first
+
+Many bugs are solved by reading the error carefully. Common messages and what they usually mean:
+
+| Message | Usually means |
+|---|---|
+| `NameError: name 'totl' is not defined` | a typo, or a variable used before it was assigned |
+| `TypeError: can only concatenate str (not "int") to str` | text and a number joined with `+` |
+| `TypeError: 'NoneType' object is not subscriptable` | a function returned `None` (often a missing `return`) |
+| `IndexError: list index out of range` | an off-by-one error or an empty list |
+| `KeyError: 'email'` | the dictionary has no such key; check spelling or use `get()` |
+| `AttributeError: 'list' object has no attribute 'split'` | calling a string method on a list |
+
+## Logic bugs: no error, wrong answer
+
+The trickiest bugs give no error at all; the result is just wrong. This function should average the marks above 50, but the answer looks too low:
+
+```python
+def average_passing(marks):
+    total = 0
+    for m in marks:
+        if m > 50:
+            total += m
+    return total / len(marks)
+
+print(average_passing([40, 60, 80]))
+```
+
+```text
+46.666666666666664
+```
+
+The expected answer is 70 (the average of 60 and 80). To find out why, look at the values the program is really using.
+
+## Print debugging
+
+The quickest tool is a well-placed `print`. The f-string `=` trick shows names and values together:
+
+```python
+def average_passing(marks):
+    total = 0
+    for m in marks:
+        if m > 50:
+            total += m
+    print(f"{total=} {len(marks)=}")
+    return total / len(marks)
+
+average_passing([40, 60, 80])
+```
+
+```text
+total=140 len(marks)=3
+```
+
+The total is right, but it is divided by **all** marks (3) instead of only the passing ones (2). Now the fix is obvious:
+
+```python
+def average_passing(marks):
+    passing = [m for m in marks if m > 50]
+    if not passing:
+        return 0
+    return sum(passing) / len(passing)
+
+print(average_passing([40, 60, 80]))
+print(average_passing([10, 20]))
+```
+
+```text
+70.0
+0
+```
+
+Notice the extra test with no passing marks: fixing one bug is a good moment to check the edge cases around it.
+
+## Check types and shapes
+
+Many bugs come from a value being a different **type** than you think: a number stored as text, a list where you expected one item, `None` instead of a result. `type()` and `repr()` reveal it, including hidden spaces and new lines:
+
+```python
+row = "Amina, 88 \n"
+name, score = row.split(",")
+print(repr(name), repr(score), type(score).__name__)
+print(score.strip() == "88")
+```
+
+```text
+'Amina' ' 88 \n' str
+True
+```
+
+`repr` showed that `score` still contains a space and a new line, which would make `score == "88"` false.
+
+## The debugger: breakpoint()
+
+Python has a built-in debugger called **pdb**. Put `breakpoint()` on a line, run the program in a terminal, and it pauses there. You can then type commands:
+
+| Command | Does |
+|---|---|
+| `p name` | print a variable |
+| `n` | run the next line |
+| `s` | step into a function call |
+| `c` | continue until the next breakpoint |
+| `l` | list the code around the current line |
+| `q` | quit |
+
+```text
+def apply_discount(price, percent):
+    breakpoint()
+    return price - price * percent / 100
+```
+
+Code editors such as VS Code and PyCharm offer the same features with buttons: click in the margin to set a breakpoint, then step through the code and watch variables change. Learning your editor's debugger is one of the best investments you can make. (The debugger needs an interactive terminal, so it does not run in Try it yourself.)
+
+## Logging instead of print
+
+`print` statements are fine while you investigate, but in real programs you want messages that can be switched on and off, and that record when and where they happened. That is what the **logging** module is for:
+
+```python
+import logging
+import sys
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", stream=sys.stdout)
+log = logging.getLogger("shop")
+
+def checkout(cart):
+    log.debug("cart contents: %s", cart)        # hidden at INFO level
+    total = sum(cart.values())
+    log.info("checkout total %.2f", total)
+    if total > 1000:
+        log.warning("large order: %.2f", total)
+    return total
+
+checkout({"pen": 3.0, "laptop": 1200.0})
+```
+
+```text
+INFO checkout total 1203.00
+WARNING large order: 1203.00
+```
+
+The levels, from most to least detailed, are `DEBUG`, `INFO`, `WARNING`, `ERROR` and `CRITICAL`. Setting the level to `DEBUG` would also show the cart contents; in production you would usually keep it at `INFO` or `WARNING`.
+
+## Rubber duck debugging
+
+Explain your code, line by line, to someone else, or to a rubber duck on your desk. Saying "this line adds the mark to the total, and then we divide by the number of marks" out loud is often exactly when you notice the problem. It sounds silly, and it works remarkably often.
+
+## Shrink the problem
+
+If a big program fails, cut it down. Comment out parts, use smaller data, and test one function at a time, until you find the smallest piece of code that still shows the bug. A small example is also exactly what you should share when asking for help online or from a mentor.
+
+## Prevent bugs with tests
+
+Once you have fixed a bug, write a small test that would have caught it, so it can never come back unnoticed:
+
+```python
+def average_passing(marks):
+    passing = [m for m in marks if m > 50]
+    return sum(passing) / len(passing) if passing else 0
+
+assert average_passing([40, 60, 80]) == 70
+assert average_passing([]) == 0
+assert average_passing([100]) == 100
+print("tests passed")
+```
+
+```text
+tests passed
+```
+
+## Common mistakes
+
+- **Changing code before understanding the bug.** Find the cause first.
+- **Changing several things at once**, so you cannot tell which change helped.
+- **Ignoring the traceback** or reading it from the top.
+- **Leaving debug prints in finished code.** Remove them, or use logging.
+- **Not re-testing the cases that worked before**, so the fix breaks something else.
+
+## Summary
+
+- Debug with a method: reproduce, read, locate, explain, fix, test.
+- Read error messages carefully; logic bugs need you to inspect real values.
+- `print(f"{value=}")`, `repr()` and `type()` reveal what the program is really working with.
+- `breakpoint()` and your editor's debugger let you pause and step through code.
+- Use the `logging` module for messages in real programs.
+- Turn every fixed bug into a test.$sk$, 11, 41, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('c7179524-3fce-50a0-adab-61f5cd859efa', '72d6e2bf-e102-527c-86e1-47fc658e44cc', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('430e0e7d-2485-5bc0-b93c-9d4ca8fa4c49', 'c7179524-3fce-50a0-adab-61f5cd859efa', 1, 'What is the first step when you find a bug?', 'single', '[{"id":"a","text":"Rewrite the whole program"},{"id":"b","text":"Reproduce it reliably with a small example"},{"id":"c","text":"Ask someone else immediately"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('430e0e7d-2485-5bc0-b93c-9d4ca8fa4c49', '{b}', 'If you can make the bug happen on demand, you can test every idea about its cause.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f3335ca0-5d80-52ba-a069-c56d695153c9', 'c7179524-3fce-50a0-adab-61f5cd859efa', 2, 'What does `breakpoint()` do?', 'single', '[{"id":"a","text":"Ends the program"},{"id":"b","text":"Pauses the program and opens the debugger at that line"},{"id":"c","text":"Prints all variables"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f3335ca0-5d80-52ba-a069-c56d695153c9', '{b}', 'breakpoint() starts pdb, where you can inspect values and step through code.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e24b6273-0f88-5359-88ac-8d8c10e481e8', 'c7179524-3fce-50a0-adab-61f5cd859efa', 3, 'Which logging level is meant for detailed information that you only need while debugging?', 'single', '[{"id":"a","text":"DEBUG"},{"id":"b","text":"WARNING"},{"id":"c","text":"ERROR"},{"id":"d","text":"CRITICAL"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e24b6273-0f88-5359-88ac-8d8c10e481e8', '{a}', 'DEBUG is the most detailed level and is usually switched off in production.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b5eb6c18-923a-5fb0-936c-d49f20f05956', 'c7179524-3fce-50a0-adab-61f5cd859efa', 4, 'What does `print(f"{total=}")` show when total is 42?', 'single', '[{"id":"a","text":"42"},{"id":"b","text":"total=42"},{"id":"c","text":"{total=}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b5eb6c18-923a-5fb0-936c-d49f20f05956', '{b}', 'The = in an f-string prints the expression and its value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('37ad5a1d-b442-5b88-8533-5cc8fc4ac2d0', 'c7179524-3fce-50a0-adab-61f5cd859efa', 5, 'What is ''rubber duck debugging''?', 'single', '[{"id":"a","text":"Using a special debugger"},{"id":"b","text":"Explaining your code line by line out loud, which often reveals the bug"},{"id":"c","text":"Deleting code until it works"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('37ad5a1d-b442-5b88-8533-5cc8fc4ac2d0', '{b}', 'Explaining what each line should do forces you to notice where reality differs.') on conflict do nothing;
 
 -- NumPy tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('32b5f196-ef37-5976-a3e5-4daa3a3e66c5', 'numpy', 'NumPy', 'Fast maths on whole arrays of numbers: the foundation of data science in Python.', 2, 'published', true) on conflict do nothing;
