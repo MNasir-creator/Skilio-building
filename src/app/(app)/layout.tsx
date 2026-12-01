@@ -50,7 +50,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-8 px-4 py-8 sm:px-6 md:grid-cols-[13rem_minmax(0,1fr)] md:py-12">
-      <aside className="flex min-w-0 flex-col gap-4 md:sticky md:top-20 md:max-h-[calc(100dvh-6rem)] md:self-start md:overflow-y-auto">
+      <aside className="flex min-w-0 flex-col gap-4 md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto">
         <div className="hidden items-center gap-3 px-3 md:flex">
           <Avatar
             username={profile.username ?? ""}

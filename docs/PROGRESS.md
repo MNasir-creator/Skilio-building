@@ -21,6 +21,8 @@
 
 **Phase 6 (business leads):** code complete without an import. Migration `leads` applied to the dev project `skilio` on 2026-11-30 (function fingerprints match the repository), with three fictional leads labelled Sample. The product owner has no lead source with proof of permission yet, so leads are added by hand by admins.
 
+**Design phase, steps 1–2 (brand look and home page):** code complete, no database change. The approved plan uses the product owner's logo, white and very light green, Bricolage Grotesque headings, Atkinson Hyperlegible Next body text and JetBrains Mono for code. The new home page has the "path of growth" particle field (philosophy in `docs/design/path-of-growth.md`) and real counts of courses, lessons and problems. Steps 3–6 (dashboard and menu, lessons and problems, community and course cards, Premium/leads/admin) come next.
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -249,6 +251,17 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: design steps 1–2 (brand look and home page)
+
+1. Open the home page. The logo is in the header and in the browser tab, the hero is light mint, and green particles flow in an S shape from bottom-left to top-right, with a few faint symbols ({ }, </>, Σ, ✓) among them.
+2. Move the mouse through the particles: the flow parts around the pointer and closes behind it.
+3. Under the hero, check the numbers match the real content (Admin → Content): courses, lessons and practice problems. A number that is 0 is left out.
+4. Scroll on: How it works (4 steps), a real problem list with difficulty, the streak card marked Sample, the hiring section, Questions and the closing button.
+5. Switch to dark mode (moon button): the page turns deep forest green and the particles glow brighter.
+6. Turn on "reduce motion" in your device settings and reload: the particles are drawn once and do not move.
+7. On a phone: the menu button (three lines) opens the links and the theme buttons, and closes after you tap a link.
+8. Visit any other page (Courses, Problems, Dashboard): the new colours and fonts apply everywhere.
 
 ## Manual test steps: business leads (Phase 6)
 

@@ -84,11 +84,16 @@ test.describe("landing page", () => {
     }
   });
 
-  test("the product preview is labelled as sample data", async ({ page }) => {
+  test("the streak preview is labelled as sample data", async ({ page }) => {
     await page.goto("/");
-    await expect(
-      page.getByRole("img", { name: /sample of the planned problem screen/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("img", { name: /^sample streak card/i })).toBeVisible();
+  });
+
+  test("the particle field is decorative and the hero still reads without it", async ({ page }) => {
+    await page.goto("/");
+    const field = page.getByTestId("growth-field");
+    await expect(field).toHaveAttribute("aria-hidden", "true");
+    await expect(page.getByRole("link", { name: "Start learning free" }).first()).toBeVisible();
   });
 
   test("FAQ answers open with the keyboard", async ({ page }) => {
@@ -98,7 +103,9 @@ test.describe("landing page", () => {
     const question = page.getByText("Can I sign up today?");
     await question.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByText(/sample Python lessons and quizzes are in review/)).toBeVisible();
+    await expect(
+      page.getByText(/courses, coding problems, projects, teams and hackathons are open now/),
+    ).toBeVisible();
   });
 });
 

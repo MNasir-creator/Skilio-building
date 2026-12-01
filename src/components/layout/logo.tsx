@@ -1,21 +1,30 @@
+import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+import mark from "../../../public/brand/skilio-mark.png";
 
-/** Three rising steps: learn → practise → get hired. */
+/** The brand mark: the green S ribbon with a graduation cap and a rising arrow. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("size-6", className)}>
-      <rect width="24" height="24" rx="6" className="fill-primary" />
-      <rect x="5" y="13" width="3.5" height="6" rx="1" className="fill-primary-foreground/70" />
-      <rect x="10.25" y="9" width="3.5" height="10" rx="1" className="fill-primary-foreground/85" />
-      <rect x="15.5" y="5" width="3.5" height="14" rx="1" className="fill-primary-foreground" />
-    </svg>
+    <Image
+      src={mark}
+      alt=""
+      aria-hidden="true"
+      sizes="40px"
+      priority
+      className={cn("size-8 shrink-0 object-contain", className)}
+    />
   );
 }
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight",
+        className,
+      )}
+    >
       <LogoMark />
       <span>{siteConfig.name}</span>
     </span>

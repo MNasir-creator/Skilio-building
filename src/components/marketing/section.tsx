@@ -23,17 +23,14 @@ export function Section({
       id={id}
       aria-labelledby={headingId}
       className={cn(
-        "scroll-mt-14",
-        tone === "muted" && "border-y border-border bg-muted/40",
+        "scroll-mt-20",
+        tone === "muted" && "border-y border-border bg-muted",
         className,
       )}
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
         <div className="max-w-2xl">
-          <h2
-            id={headingId}
-            className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-          >
+          <h2 id={headingId} className="text-4xl font-bold text-balance sm:text-5xl">
             {title}
           </h2>
           {lead ? <p className="mt-4 text-lg text-pretty text-muted-foreground">{lead}</p> : null}

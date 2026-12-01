@@ -62,7 +62,7 @@ export function CourseSidebar({
       </details>
       <nav
         aria-label={`${tutorial.title} pages`}
-        className="sticky top-16 hidden max-h-[calc(100svh-5rem)] overflow-y-auto pr-2 pb-8 lg:block"
+        className="sticky top-20 hidden max-h-[calc(100svh-6rem)] overflow-y-auto pr-2 pb-8 lg:block"
       >
         {list}
       </nav>
