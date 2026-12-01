@@ -15,6 +15,7 @@ insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf
 insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 7 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'ee4789de-850e-5697-8f3e-84a890e3704f', c.id, 'Modules', 8 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', c.id, 'Files and errors', 9 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', c.id, 'Classes', 10 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what people build with it, and how a Python program runs, line by line.', $sk$**Python** is a programming language: a way to give a computer exact instructions in words that people can read. It was created by Guido van Rossum and first released in 1991, and today it is one of the most used languages in the world. Schools teach it as a first language, scientists use it to analyse experiments, and companies use it to run websites, process data and train machine-learning models.
 
 Python is popular for a simple reason: it is **easy to read**. A Python program often looks close to plain English, so you can spend your energy on the problem you are solving instead of on punctuation. At the same time it is **powerful enough for professional work**: the same language you learn in this course runs systems at large companies.
@@ -10221,6 +10222,1361 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b5eb6c18-923a-5fb0-936c-d49f20f05956', '{b}', 'The = in an f-string prints the expression and its value.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('37ad5a1d-b442-5b88-8533-5cc8fc4ac2d0', 'c7179524-3fce-50a0-adab-61f5cd859efa', 5, 'What is ''rubber duck debugging''?', 'single', '[{"id":"a","text":"Using a special debugger"},{"id":"b","text":"Explaining your code line by line out loud, which often reveals the bug"},{"id":"c","text":"Deleting code until it works"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('37ad5a1d-b442-5b88-8533-5cc8fc4ac2d0', '{b}', 'Explaining what each line should do forces you to notice where reality differs.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('474db826-0334-5df0-82d1-de83eda9abd1', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-classes-objects', 'Python classes and objects', 'Define your own types with class, create objects, store data in attributes with __init__ and add behaviour with methods.', $sk$So far you have used Python's built-in types: numbers, strings, lists and dictionaries. Each type bundles **data** (the characters in a string) with **behaviour** (methods such as `upper()`). **Classes** let you create your own types that do the same for things in your program: a bank account with a balance and a `deposit` method, a course with lessons and a `progress` method, a student with a name and scores. This style is called **object-oriented programming** (OOP). It is how most large Python programs and libraries, including Pandas, are organised.
+
+## Classes and objects
+
+A **class** is a blueprint. An **object** (also called an **instance**) is one specific thing built from that blueprint. `str` is a class; `"hello"` is an object of that class. Here is the simplest possible class:
+
+```python
+class Course:
+    pass
+
+python = Course()
+pandas = Course()
+print(type(python))
+print(python is pandas)
+```
+
+```text
+<class '__main__.Course'>
+False
+```
+
+`Course()` creates a new object. `python` and `pandas` are two separate objects of the same class. Class names use **CapitalisedWords** by convention.
+
+## Attributes and __init__
+
+Objects store their data in **attributes**. The special method `__init__` runs automatically every time a new object is created, and sets up its starting attributes:
+
+```python
+class Course:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.completed = 0
+
+python = Course("Python", 50)
+numpy = Course("NumPy", 25)
+print(python.title, python.pages, python.completed)
+print(numpy.title, numpy.pages)
+```
+
+```text
+Python 50 0
+NumPy 25
+```
+
+When you write `Course("Python", 50)`, Python creates an empty object and calls `__init__` with that object as `self`, `"Python"` as `title` and `50` as `pages`. Lines like `self.title = title` store the values **on the object**, so each object remembers its own data.
+
+You can read and change attributes with a dot:
+
+```python
+class Course:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.completed = 0
+
+python = Course("Python", 50)
+python.completed = 12
+print(python.completed)
+```
+
+```text
+12
+```
+
+## Methods: behaviour
+
+A **method** is a function defined inside a class. Its first parameter is always `self`, the object the method is called on:
+
+```python
+class Course:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.completed = 0
+
+    def complete_page(self):
+        if self.completed < self.pages:
+            self.completed += 1
+
+    def progress(self):
+        return self.completed / self.pages
+
+python = Course("Python", 50)
+for _ in range(5):
+    python.complete_page()
+print(python.completed)
+print(f"{python.progress():.0%}")
+```
+
+```text
+5
+10%
+```
+
+When you call `python.complete_page()`, Python passes `python` as `self` automatically. That is why you define the method with `self` but call it without passing anything.
+
+## Why bundle data and behaviour?
+
+Compare a "loose" approach with a class. Without a class, the data and the functions that work on it are separate, and nothing stops you from making mistakes like a negative balance:
+
+```python
+class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            raise ValueError("Insufficient funds")
+        self.balance -= amount
+
+account = BankAccount("Amina", 1000)
+account.deposit(250)
+account.withdraw(400)
+print(account.owner, account.balance)
+try:
+    account.withdraw(5000)
+except ValueError as error:
+    print("Refused:", error)
+print(account.balance)
+```
+
+```text
+Amina 850
+Refused: Insufficient funds
+850
+```
+
+The class guarantees that every balance change goes through rules. Code that uses an account does not need to know those rules; it just calls `deposit` and `withdraw`. Hiding the details behind a few clear methods is called **encapsulation**.
+
+## Each object has its own data
+
+```python
+class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def increment(self):
+        self.count += 1
+        return self.count
+
+a = Counter()
+b = Counter()
+a.increment()
+a.increment()
+b.increment()
+print(a.count, b.count)
+```
+
+```text
+2 1
+```
+
+## Class attributes
+
+An attribute defined directly in the class body (not on `self`) is a **class attribute**, shared by all objects. It suits constants and shared settings:
+
+```python
+class Course:
+    passing_score = 70          # shared by every course
+
+    def __init__(self, title):
+        self.title = title       # each course has its own
+
+python = Course("Python")
+cpp = Course("C++")
+print(python.passing_score, cpp.passing_score)
+Course.passing_score = 75
+print(python.passing_score, cpp.passing_score)
+```
+
+```text
+70 70
+75 75
+```
+
+Do not use a mutable class attribute (such as a list) to store per-object data: every object would share the same list. Create such lists in `__init__` instead.
+
+## Objects working together
+
+Objects can hold other objects. A student can have a list of course objects:
+
+```python
+class Course:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.completed = 0
+
+    def progress(self):
+        return self.completed / self.pages
+
+
+class Student:
+    def __init__(self, name):
+        self.name = name
+        self.courses = []
+
+    def enrol(self, course):
+        self.courses.append(course)
+
+    def report(self):
+        for c in self.courses:
+            print(f"{self.name} - {c.title}: {c.progress():.0%}")
+
+hina = Student("Hina")
+py = Course("Python", 50)
+py.completed = 20
+hina.enrol(py)
+hina.enrol(Course("Pandas", 30))
+hina.report()
+```
+
+```text
+Hina - Python: 40%
+Hina - Pandas: 0%
+```
+
+Designing programs as objects that talk to each other ("a student enrols in a course") often mirrors how people describe the real problem, which makes the code easier to understand.
+
+## Checking objects
+
+```python
+class Course:
+    def __init__(self, title):
+        self.title = title
+
+c = Course("Python")
+print(isinstance(c, Course))
+print(hasattr(c, "title"), hasattr(c, "pages"))
+print(vars(c))
+```
+
+```text
+True
+True False
+{'title': 'Python'}
+```
+
+`vars()` shows an object's attributes as a dictionary, which is handy when debugging.
+
+## Common mistakes
+
+- **Forgetting `self`** as the first parameter of a method: calling it gives `TypeError: takes 0 positional arguments but 1 was given`.
+- **Forgetting `self.`** when storing data: `title = title` in `__init__` creates a local variable that disappears; write `self.title = title`.
+- **Calling the class without brackets**: `account = BankAccount` refers to the class, it does not create an object.
+- **Storing per-object lists as class attributes**, so every object shares them.
+
+## Summary
+
+- A class is a blueprint; objects (instances) are built from it with `ClassName(...)`.
+- `__init__` sets up each new object's attributes on `self`.
+- Methods are functions in the class; `self` is the object they were called on.
+- Classes bundle data with the rules for changing it (encapsulation).
+- Class attributes are shared; instance attributes belong to one object.
+- Objects can contain other objects, which models real relationships.$sk$, 13, 42, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cbd7b62f-1d8e-5902-b903-66ff26adccc7', '474db826-0334-5df0-82d1-de83eda9abd1', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1db6ac01-222f-59c7-818b-55dcc413d9b0', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 1, 'What is the relationship between a class and an object?', 'single', '[{"id":"a","text":"They are the same thing"},{"id":"b","text":"A class is a blueprint; an object is one thing built from it"},{"id":"c","text":"An object is a blueprint for classes"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1db6ac01-222f-59c7-818b-55dcc413d9b0', '{b}', 'Course is a class; python_course = Course(...) is an object (an instance).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0ab87af-a239-5ee2-8c79-1ca70a79115c', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 2, 'When does `__init__` run?', 'single', '[{"id":"a","text":"When the class is defined"},{"id":"b","text":"Every time a new object is created"},{"id":"c","text":"When the program ends"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0ab87af-a239-5ee2-8c79-1ca70a79115c', '{b}', '__init__ sets up each new object''s starting data.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9569eea6-7f1e-584d-8489-79d7c2a53b40', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 3, 'What is `self` inside a method?', 'single', '[{"id":"a","text":"The class itself"},{"id":"b","text":"The object the method was called on"},{"id":"c","text":"A keyword that must be typed in capitals"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9569eea6-7f1e-584d-8489-79d7c2a53b40', '{b}', 'When you call account.deposit(50), self is account.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7172036a-25fe-528c-b49b-af93d0d51a8b', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 4, 'Given `class Dog: def __init__(self, name): self.name = name`, what does `Dog("Rex").name` return?', 'single', '[{"id":"a","text":"\"name\""},{"id":"b","text":"\"Rex\""},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7172036a-25fe-528c-b49b-af93d0d51a8b', '{b}', '__init__ stored the argument in the attribute name.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b59303ee-5660-562b-9082-91475468d601', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 5, 'Two objects made from the same class...', 'single', '[{"id":"a","text":"share all their attribute values"},{"id":"b","text":"each have their own attribute values"},{"id":"c","text":"cannot exist at the same time"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b59303ee-5660-562b-9082-91475468d601', '{b}', 'Each instance has its own data, set in __init__.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('27359cff-f78a-5913-8205-0abd258a5bf2', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-methods', 'Python methods and properties', 'Instance, class and static methods, readable objects with __str__ and __repr__, and safe attributes with @property.', $sk$The previous page introduced classes with `__init__` and ordinary methods. This page adds the tools that make classes pleasant to use. You will learn how to make objects print nicely, how to build objects in more than one way with **class methods**, when to use **static methods**, and how **properties** let you protect and calculate attributes while keeping a simple interface. These are the features you will meet constantly when reading other people's classes.
+
+## Making objects readable: __str__ and __repr__
+
+By default, printing an object shows something unhelpful:
+
+```python
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+print(Product("Notebook", 3.5))
+```
+
+The output looks like `<__main__.Product object at 0x7f...>` (the number changes each run). Define two special methods to fix that:
+
+- `__str__`: a friendly description for users, used by `print()` and `str()`.
+- `__repr__`: an exact description for developers, used in lists, the shell and debugging. A good `__repr__` looks like code that would recreate the object.
+
+```python
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __str__(self):
+        return f"{self.name} ({self.price:.2f})"
+
+    def __repr__(self):
+        return f"Product({self.name!r}, {self.price!r})"
+
+p = Product("Notebook", 3.5)
+print(p)
+print(repr(p))
+print([p, Product("Pen", 1.25)])
+```
+
+```text
+Notebook (3.50)
+Product('Notebook', 3.5)
+[Product('Notebook', 3.5), Product('Pen', 1.25)]
+```
+
+If you only write one, write `__repr__`: Python falls back to it when there is no `__str__`.
+
+## Instance methods (the usual kind)
+
+Ordinary methods take `self` and work with one object's data. They can call each other through `self`:
+
+```python
+class Cart:
+    def __init__(self):
+        self.items = []
+
+    def add(self, name, price, qty=1):
+        self.items.append((name, price, qty))
+
+    def subtotal(self):
+        return sum(price * qty for _, price, qty in self.items)
+
+    def total(self, tax_rate=0.17):
+        return round(self.subtotal() * (1 + tax_rate), 2)
+
+cart = Cart()
+cart.add("pen", 1.5, 4)
+cart.add("book", 12.0)
+print(cart.subtotal(), cart.total())
+```
+
+```text
+18.0 21.06
+```
+
+## Class methods: alternative constructors
+
+A **class method** receives the **class** as its first argument, by convention called `cls`. Mark it with the `@classmethod` decorator. Its most common use is an alternative way to create objects, for example from a line of text:
+
+```python
+class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    @classmethod
+    def from_csv(cls, line):
+        name, score = line.split(",")
+        return cls(name.strip(), int(score))
+
+    def __repr__(self):
+        return f"Student({self.name!r}, {self.score})"
+
+students = [Student.from_csv(row) for row in ["Amina, 88", "Bilal,72"]]
+print(students)
+```
+
+```text
+[Student('Amina', 88), Student('Bilal', 72)]
+```
+
+You will see this pattern in many libraries: `datetime.fromisoformat(...)`, `dict.fromkeys(...)` and Pandas' `DataFrame.from_records(...)` are all class methods.
+
+## Static methods: helpers that belong to the class
+
+A **static method** receives neither the object nor the class. It is a plain function placed inside the class because it belongs there logically. Mark it with `@staticmethod`:
+
+```python
+class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    @staticmethod
+    def c_to_f(c):
+        return c * 9 / 5 + 32
+
+    def fahrenheit(self):
+        return self.c_to_f(self.celsius)
+
+print(Temperature.c_to_f(100))
+print(Temperature(25).fahrenheit())
+```
+
+```text
+212.0
+77.0
+```
+
+If a helper does not need anything from the class, a normal function outside the class is often just as good. Use static methods when grouping keeps the code tidier.
+
+## Protecting data: the underscore convention
+
+Python has no truly private attributes. Instead, a leading underscore says "internal: please do not touch this from outside the class":
+
+```python
+class Account:
+    def __init__(self, balance):
+        self._balance = balance      # internal detail
+
+    def deposit(self, amount):
+        self._balance += amount
+
+    def balance(self):
+        return self._balance
+
+acc = Account(100)
+acc.deposit(50)
+print(acc.balance())
+```
+
+```text
+150
+```
+
+Code outside the class should use the methods, so the class can keep its rules (no negative deposits, for instance) and change its internal design later without breaking anyone.
+
+## Properties: methods that look like attributes
+
+Writing `acc.balance()` with brackets is fine, but often an attribute-like interface reads better. The `@property` decorator turns a method into a read-only attribute:
+
+```python
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    @property
+    def area(self):
+        return self.width * self.height
+
+r = Rectangle(4, 5)
+print(r.area)
+r.width = 10
+print(r.area)
+```
+
+```text
+20
+50
+```
+
+`r.area` is calculated fresh every time, so it is always up to date, and it cannot get out of step with `width` and `height`.
+
+### Setters: validating changes
+
+Add a **setter** to control what happens when someone assigns to the property. This lets you validate values while keeping the simple `obj.attribute = value` syntax:
+
+```python
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age          # goes through the setter below
+
+    @property
+    def age(self):
+        return self._age
+
+    @age.setter
+    def age(self, value):
+        if not 0 < value < 120:
+            raise ValueError(f"Unrealistic age: {value}")
+        self._age = value
+
+s = Student("Hina", 22)
+s.age = 23
+print(s.age)
+try:
+    s.age = -4
+except ValueError as error:
+    print(error)
+print(s.age)
+```
+
+```text
+23
+Unrealistic age: -4
+23
+```
+
+Even the assignment inside `__init__` goes through the setter, so an invalid object can never be created. Properties are a big reason Python classes rarely need "getter" and "setter" methods like `get_age()` and `set_age()`.
+
+## Choosing the right kind of method
+
+| Kind | First parameter | Use it for |
+|---|---|---|
+| instance method | `self` | behaviour that uses one object's data (most methods) |
+| `@classmethod` | `cls` | alternative constructors, class-wide settings |
+| `@staticmethod` | none | helpers that logically belong to the class |
+| `@property` | `self` | computed or validated attributes |
+
+## Common mistakes
+
+- **Returning nothing from `__str__` or `__repr__`.** They must return a string, not print one.
+- **Calling a property with brackets**: `r.area()` raises `TypeError: 'int' object is not callable`.
+- **Storing the value in the property's own name** inside a setter (`self.age = value`), which calls the setter again forever. Store it in `self._age`.
+- **Using a static method when you need `self` or `cls`.**
+
+## Summary
+
+- `__str__` gives a friendly text for `print`; `__repr__` gives a precise one for developers.
+- Instance methods use `self`; `@classmethod` methods use `cls` and often build objects; `@staticmethod` methods use neither.
+- A leading underscore marks attributes as internal.
+- `@property` exposes computed values like attributes; `@name.setter` validates assignments.$sk$, 12, 43, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', '27359cff-f78a-5913-8205-0abd258a5bf2', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d966ef3e-3ab8-5ece-b83d-aa0ad0737fa7', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 1, 'Which decorator makes a method receive the class (cls) instead of an object?', 'single', '[{"id":"a","text":"@staticmethod"},{"id":"b","text":"@classmethod"},{"id":"c","text":"@property"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d966ef3e-3ab8-5ece-b83d-aa0ad0737fa7', '{b}', '@classmethod methods get the class as their first argument, often used for alternative constructors.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8bdfe7d2-af74-5b4c-bf24-3a25852651d1', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 2, 'What does `print(obj)` use to produce its text?', 'single', '[{"id":"a","text":"__init__"},{"id":"b","text":"__str__ (falling back to __repr__)"},{"id":"c","text":"__name__"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8bdfe7d2-af74-5b4c-bf24-3a25852651d1', '{b}', 'print calls str(obj), which uses __str__ if it is defined.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('96b70980-4eb1-5ff3-9226-4ec6ba13cfb0', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 3, 'What does @property let you do?', 'single', '[{"id":"a","text":"Make a method run faster"},{"id":"b","text":"Access a method like an attribute, without brackets"},{"id":"c","text":"Make an attribute private"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('96b70980-4eb1-5ff3-9226-4ec6ba13cfb0', '{b}', 'With @property, account.balance runs a method but reads like an attribute.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5464ea4c-7128-5e5d-8bda-6955cf3afa77', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 4, 'What does a leading underscore, as in `self._balance`, signal?', 'single', '[{"id":"a","text":"Python forbids access to it"},{"id":"b","text":"It is meant for internal use; code outside the class should not touch it"},{"id":"c","text":"It is a class attribute"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5464ea4c-7128-5e5d-8bda-6955cf3afa77', '{b}', 'It is a convention, not a lock: a polite ''please do not use this directly''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ffb1d91c-7443-5780-8456-ca302bde17f2', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 5, 'When is a @staticmethod a good fit?', 'single', '[{"id":"a","text":"When the method needs self"},{"id":"b","text":"For a helper that belongs to the class but needs neither the object nor the class"},{"id":"c","text":"Never"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ffb1d91c-7443-5780-8456-ca302bde17f2', '{b}', 'Static methods are plain functions grouped inside a class for organisation.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('8bfd4e1b-cdbe-5051-a4d1-784810ede9b7', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-inheritance', 'Python inheritance', 'Build specialised classes from general ones - inherit attributes and methods, override them, use super() and polymorphism.', $sk$Many things in the real world are specialised versions of something more general. A mentor is a user with extra abilities; a savings account is a bank account that also earns interest; a PDF file and an image file are both uploaded files. **Inheritance** lets one class build on another: the new **child** class automatically gets all the attributes and methods of its **parent**, and can add new ones or change the ones it inherited. It avoids copying code and expresses "is a kind of" relationships directly.
+
+## A parent and a child
+
+```python
+class User:
+    def __init__(self, name):
+        self.name = name
+
+    def greet(self):
+        return f"Hello, {self.name}"
+
+
+class Mentor(User):
+    def review(self, project):
+        return f"{self.name} is reviewing {project}"
+
+
+m = Mentor("Omar")
+print(m.greet())
+print(m.review("Sales dashboard"))
+```
+
+```text
+Hello, Omar
+Omar is reviewing Sales dashboard
+```
+
+`class Mentor(User):` means "Mentor inherits from User". `Mentor` did not define `__init__` or `greet`, but it has both, inherited from `User`. It also adds its own method, `review`.
+
+Terminology you will meet: the parent is also called the **base class** or **superclass**; the child is the **subclass** or **derived class**.
+
+## Adding attributes with super()
+
+Often the child needs extra data. Define `__init__` in the child and call the parent's version with `super()`, so the parent can set up its part:
+
+```python
+class User:
+    def __init__(self, name, email):
+        self.name = name
+        self.email = email
+
+
+class Mentor(User):
+    def __init__(self, name, email, skills):
+        super().__init__(name, email)     # let User set name and email
+        self.skills = skills              # Mentor's own attribute
+
+
+m = Mentor("Omar", "omar@example.com", ["Python", "SQL"])
+print(m.name, m.email, m.skills)
+```
+
+```text
+Omar omar@example.com ['Python', 'SQL']
+```
+
+If you forget `super().__init__(...)`, the parent's attributes are never created, and later code fails with an `AttributeError`.
+
+## Overriding methods
+
+A child can **override** a parent method by defining one with the same name. Child objects then use the child's version:
+
+```python
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def monthly_update(self):
+        pass                                   # a plain account changes nothing
+
+    def describe(self):
+        return f"{self.owner}: {self.balance:.2f}"
+
+
+class SavingsAccount(Account):
+    def __init__(self, owner, balance=0, rate=0.01):
+        super().__init__(owner, balance)
+        self.rate = rate
+
+    def monthly_update(self):
+        self.balance += self.balance * self.rate
+
+
+acc = Account("Hina", 1000)
+sav = SavingsAccount("Bilal", 1000, rate=0.02)
+for a in (acc, sav):
+    a.monthly_update()
+    print(a.describe())
+```
+
+```text
+Hina: 1000.00
+Bilal: 1020.00
+```
+
+### Extending instead of replacing
+
+An overriding method can still use the parent's version through `super()`, adding to it instead of replacing it:
+
+```python
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def describe(self):
+        return f"{self.owner}: {self.balance:.2f}"
+
+
+class SavingsAccount(Account):
+    def __init__(self, owner, balance=0, rate=0.01):
+        super().__init__(owner, balance)
+        self.rate = rate
+
+    def describe(self):
+        return super().describe() + f" (savings, {self.rate:.0%} a month)"
+
+
+print(SavingsAccount("Bilal", 1500, 0.02).describe())
+```
+
+```text
+Bilal: 1500.00 (savings, 2% a month)
+```
+
+## Polymorphism: one interface, many forms
+
+Because every subclass has the same method names, code can work with any of them without knowing which one it has. This is called **polymorphism**:
+
+```python
+class Shape:
+    def area(self):
+        raise NotImplementedError("Each shape must define area()")
+
+
+class Rectangle(Shape):
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+
+    def area(self):
+        return self.w * self.h
+
+
+class Circle(Shape):
+    def __init__(self, r):
+        self.r = r
+
+    def area(self):
+        return round(3.14159 * self.r ** 2, 2)
+
+
+shapes = [Rectangle(3, 4), Circle(1), Rectangle(2, 2)]
+for s in shapes:
+    print(type(s).__name__, s.area())
+print("Total area:", sum(s.area() for s in shapes))
+```
+
+```text
+Rectangle 12
+Circle 3.14
+Rectangle 4
+Total area: 19.14
+```
+
+The loop never checks "is this a circle?". It just calls `area()`, and each object answers in its own way. Adding a new shape later needs no changes to the loop. The base class raising `NotImplementedError` documents that every subclass must provide `area()`. (Python's `abc` module can enforce this more strictly with abstract base classes.)
+
+## Checking types and the inheritance chain
+
+An object of a child class **is also** an object of the parent class:
+
+```python
+class User:
+    pass
+
+class Mentor(User):
+    pass
+
+m = Mentor()
+print(isinstance(m, Mentor), isinstance(m, User))
+print(issubclass(Mentor, User), issubclass(User, Mentor))
+print([c.__name__ for c in Mentor.__mro__])
+```
+
+```text
+True True
+True False
+['Mentor', 'User', 'object']
+```
+
+`__mro__` (method resolution order) is the order in which Python looks for a method: first in the class itself, then in its parent, and so on, ending at `object`, the root of all Python classes.
+
+## Inheriting from built-in types
+
+You can inherit from built-in classes too. Custom exceptions, which you met earlier, are exactly that: they inherit from `Exception`. You can also extend types such as `dict`:
+
+```python
+class Inventory(dict):
+    def low_stock(self, limit=5):
+        return sorted(item for item, qty in self.items() if qty < limit)
+
+
+stock = Inventory(pens=40, bags=2, books=4)
+print(stock["pens"])
+print(stock.low_stock())
+```
+
+```text
+40
+['bags', 'books']
+```
+
+## Composition: "has a" instead of "is a"
+
+Inheritance is for **"is a kind of"** relationships. Many relationships are **"has a"** instead: a course **has** lessons; a car **has** an engine. For those, store objects as attributes (**composition**) rather than inheriting:
+
+```python
+class Lesson:
+    def __init__(self, title, minutes):
+        self.title = title
+        self.minutes = minutes
+
+
+class Course:
+    def __init__(self, title):
+        self.title = title
+        self.lessons = []          # a Course HAS lessons
+
+    def add(self, lesson):
+        self.lessons.append(lesson)
+
+    def total_minutes(self):
+        return sum(l.minutes for l in self.lessons)
+
+
+c = Course("Python")
+c.add(Lesson("Intro", 10))
+c.add(Lesson("Variables", 12))
+print(c.title, c.total_minutes(), "minutes")
+```
+
+```text
+Python 22 minutes
+```
+
+A common piece of advice is "prefer composition over inheritance": deep inheritance trees become hard to follow, while small objects combined together stay flexible. Use inheritance when a child really is a special kind of its parent and can be used anywhere the parent is expected.
+
+## Common mistakes
+
+- **Forgetting `super().__init__(...)`** in a child's `__init__`, so the parent's attributes are missing.
+- **Misspelling an overriding method**, which silently adds a new method instead of replacing the parent's.
+- **Using inheritance for "has a" relationships.** Use composition.
+- **Building very deep hierarchies.** Two or three levels is usually plenty.
+
+## Summary
+
+- `class Child(Parent):` gives the child all of the parent's attributes and methods.
+- Call `super().__init__(...)` to let the parent set up its attributes.
+- Override a method by redefining it; use `super().method()` to extend instead of replace.
+- Polymorphism lets code call the same method on different kinds of objects.
+- `isinstance` treats a child object as a parent object too.
+- Prefer composition for "has a" relationships.$sk$, 12, 44, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cac8d89c-9f4f-541c-8c9f-3df17a181254', '8bfd4e1b-cdbe-5051-a4d1-784810ede9b7', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('dfdd31e8-6ad3-5931-9b4c-c0c38f35e9fe', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 1, 'In `class Mentor(User):`, which is the parent class?', 'single', '[{"id":"a","text":"Mentor"},{"id":"b","text":"User"},{"id":"c","text":"Both"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('dfdd31e8-6ad3-5931-9b4c-c0c38f35e9fe', '{b}', 'The class in brackets is the parent (base) class; Mentor is the child (subclass).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7f9fa187-ae2a-5bf1-bf83-38980c7f5385', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 2, 'What does `super().__init__(name)` do in a child class?', 'single', '[{"id":"a","text":"Creates a second object"},{"id":"b","text":"Runs the parent class''s __init__ so it can set up its attributes"},{"id":"c","text":"Deletes the parent"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7f9fa187-ae2a-5bf1-bf83-38980c7f5385', '{b}', 'super() gives access to the parent''s methods, here its initialiser.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('57d6b002-6689-5168-96de-9c674e920842', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 3, 'What is overriding?', 'single', '[{"id":"a","text":"Deleting a method"},{"id":"b","text":"Defining a method in the child with the same name as one in the parent, replacing it for the child"},{"id":"c","text":"Calling two methods at once"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('57d6b002-6689-5168-96de-9c674e920842', '{b}', 'The child''s version is used for child objects.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('48f7424f-22bd-51a7-9d71-b500f2756523', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 4, 'If `class Admin(User)`, what is `isinstance(Admin("a"), User)`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('48f7424f-22bd-51a7-9d71-b500f2756523', '{a}', 'An Admin is also a User, because Admin inherits from User.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d46aabb9-3118-5f9e-af8f-c71968d3c4b0', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 5, 'When is composition (having an object) better than inheritance (being one)?', 'single', '[{"id":"a","text":"Never"},{"id":"b","text":"When the relationship is ''has a'' rather than ''is a''"},{"id":"c","text":"Only for numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d46aabb9-3118-5f9e-af8f-c71968d3c4b0', '{b}', 'A Car has an Engine; it is not a kind of Engine.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a5cc3eec-6539-5456-85e6-42ec84a3f5d5', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-special-methods', 'Python special methods', 'Make your classes work with Python''s built-in syntax - comparison, arithmetic, len(), in, indexing, iteration and more with dunder methods.', $sk$Why does `len()` work on lists, strings and dictionaries? Why can you add two numbers or two strings with `+`, compare dates with `<` and loop over a file? Behind each of these is a **special method**: a method with double underscores on both sides, such as `__len__` or `__add__`. Python calls them automatically when you use built-in syntax. These are often called **dunder methods** ("double underscore"). By writing them in your own classes, you can make your objects feel as natural to use as Python's built-in types. You have already met three: `__init__`, `__str__` and `__repr__`.
+
+## Equality: __eq__
+
+By default, `==` on two objects checks whether they are the **same object**, which is rarely what you want for data:
+
+```python
+class Point:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+print(Point(1, 2) == Point(1, 2))
+```
+
+```text
+False
+```
+
+Define `__eq__` to compare by value:
+
+```python
+class Point:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __eq__(self, other):
+        if not isinstance(other, Point):
+            return NotImplemented
+        return (self.x, self.y) == (other.x, other.y)
+
+print(Point(1, 2) == Point(1, 2))
+print(Point(1, 2) == Point(2, 1))
+print(Point(1, 2) == "a point")
+```
+
+```text
+True
+False
+False
+```
+
+Returning `NotImplemented` (a special value, not an error) tells Python "I do not know how to compare with that type", and Python falls back to its default, which answers `False`.
+
+## Ordering: __lt__ and friends
+
+`<` calls `__lt__` ("less than"). Once you define it, `sorted()`, `min()` and `max()` work on your objects. The `functools.total_ordering` decorator fills in `<=`, `>` and `>=` from `__eq__` and `__lt__`:
+
+```python
+from functools import total_ordering
+
+@total_ordering
+class Version:
+    def __init__(self, text):
+        self.parts = tuple(int(p) for p in text.split("."))
+
+    def __eq__(self, other):
+        return self.parts == other.parts
+
+    def __lt__(self, other):
+        return self.parts < other.parts
+
+    def __repr__(self):
+        return "v" + ".".join(map(str, self.parts))
+
+versions = [Version("1.10.0"), Version("1.2.5"), Version("1.9.9")]
+print(sorted(versions))
+print(max(versions))
+print(Version("2.0.0") >= Version("1.99.0"))
+```
+
+```text
+[v1.2.5, v1.9.9, v1.10.0]
+v1.10.0
+True
+```
+
+Comparing the parts as tuples of numbers gets `1.10.0 > 1.9.9` right, which a simple text comparison would get wrong.
+
+## Arithmetic: __add__, __sub__, __mul__
+
+Operators map to methods: `+` to `__add__`, `-` to `__sub__`, `*` to `__mul__`, and so on. A small money class shows the idea:
+
+```python
+class Money:
+    def __init__(self, amount, currency="PKR"):
+        self.amount = amount
+        self.currency = currency
+
+    def __add__(self, other):
+        if self.currency != other.currency:
+            raise ValueError("Cannot add different currencies")
+        return Money(self.amount + other.amount, self.currency)
+
+    def __mul__(self, factor):
+        return Money(self.amount * factor, self.currency)
+
+    def __repr__(self):
+        return f"{self.amount:,.2f} {self.currency}"
+
+price = Money(1500)
+total = price * 3 + Money(250)
+print(total)
+```
+
+```text
+4,750.00 PKR
+```
+
+Each method returns a **new** object rather than changing `self`, just as `3 + 4` creates a new number.
+
+## Length, membership and truth
+
+```python
+class Playlist:
+    def __init__(self, name, songs=None):
+        self.name = name
+        self.songs = list(songs or [])
+
+    def __len__(self):
+        return len(self.songs)
+
+    def __contains__(self, song):
+        return song in self.songs
+
+    def __bool__(self):
+        return len(self.songs) > 0
+
+p = Playlist("Focus", ["Rain", "Lo-fi", "Piano"])
+print(len(p))
+print("Piano" in p)
+print(bool(Playlist("Empty")))
+```
+
+```text
+3
+True
+False
+```
+
+- `len(p)` calls `__len__`.
+- `x in p` calls `__contains__`.
+- `if p:` and `bool(p)` call `__bool__` (or `__len__` if there is no `__bool__`).
+
+## Indexing and iteration
+
+`__getitem__` makes square brackets work. Defining `__iter__` makes the object usable in `for` loops, comprehensions and functions such as `sum()` and `list()`:
+
+```python
+class Week:
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+    def __init__(self, minutes):
+        self.minutes = minutes          # study minutes per day
+
+    def __getitem__(self, day):
+        return self.minutes[self.days.index(day)]
+
+    def __iter__(self):
+        return iter(zip(self.days, self.minutes))
+
+w = Week([30, 0, 45, 20, 0, 60, 15])
+print(w["Wed"])
+for day, mins in w:
+    if mins == 0:
+        print("Rest day:", day)
+print(sum(mins for _, mins in w))
+```
+
+```text
+45
+Rest day: Tue
+Rest day: Fri
+170
+```
+
+## Calling objects: __call__
+
+`__call__` lets you call an object like a function. It is useful for objects that hold settings and then do one job:
+
+```python
+class Discount:
+    def __init__(self, percent):
+        self.percent = percent
+
+    def __call__(self, price):
+        return round(price * (1 - self.percent / 100), 2)
+
+student = Discount(20)
+print(student(150))
+print(list(map(student, [100, 50])))
+```
+
+```text
+120.0
+[80.0, 40.0]
+```
+
+## Context managers: __enter__ and __exit__
+
+The `with` statement you used for files works with any object that defines `__enter__` and `__exit__`. That makes "set up, then always clean up" easy to reuse:
+
+```python
+import time
+
+class Timer:
+    def __enter__(self):
+        self.start = time.perf_counter()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.seconds = time.perf_counter() - self.start
+        return False          # do not hide exceptions
+
+with Timer() as t:
+    total = sum(range(1_000_000))
+print(total, t.seconds < 5)
+```
+
+```text
+499999500000 True
+```
+
+(The exact time varies from computer to computer, so the example only checks that it was measured.)
+
+## A reference table
+
+| Syntax | Method |
+|---|---|
+| `str(x)`, `print(x)` | `__str__` |
+| `repr(x)` | `__repr__` |
+| `x == y`, `x < y` | `__eq__`, `__lt__` (and `__le__`, `__gt__`, `__ge__`) |
+| `x + y`, `x - y`, `x * y` | `__add__`, `__sub__`, `__mul__` |
+| `len(x)` | `__len__` |
+| `item in x` | `__contains__` |
+| `x[key]` | `__getitem__` (and `__setitem__` for assignment) |
+| `for item in x` | `__iter__` |
+| `x(...)` | `__call__` |
+| `with x:` | `__enter__`, `__exit__` |
+| `hash(x)`, dict keys, sets | `__hash__` |
+
+## Common mistakes
+
+- **Raising an error instead of returning `NotImplemented`** in comparison and arithmetic methods for unknown types.
+- **Changing `self` in `__add__`.** Operators should return a new object.
+- **Defining `__eq__` but expecting objects to work in sets.** Defining `__eq__` removes the default `__hash__`; define `__hash__` as well (dataclasses, next page, can do this for you).
+- **Calling dunder methods directly** (`obj.__len__()`). Use the built-in syntax (`len(obj)`).
+
+## Summary
+
+- Special (dunder) methods connect your classes to Python's built-in syntax.
+- `__eq__` and `__lt__` (with `total_ordering`) enable comparison and sorting.
+- `__add__`, `__mul__` and friends define operators; return new objects.
+- `__len__`, `__contains__`, `__bool__`, `__getitem__` and `__iter__` make objects behave like collections.
+- `__call__` makes objects callable; `__enter__` and `__exit__` make them work with `with`.$sk$, 11, 45, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('76b1a070-8762-56b4-ab37-42c0e652d2c3', 'a5cc3eec-6539-5456-85e6-42ec84a3f5d5', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2803ed9a-1178-5374-9d64-678fa29b6575', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 1, 'Which special method does `a == b` call?', 'single', '[{"id":"a","text":"__equal__"},{"id":"b","text":"__eq__"},{"id":"c","text":"__cmp__"},{"id":"d","text":"__same__"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2803ed9a-1178-5374-9d64-678fa29b6575', '{b}', '== calls __eq__.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('adf5d737-d15c-5693-aef5-82198d623895', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 2, 'Which method makes `len(obj)` work?', 'single', '[{"id":"a","text":"__size__"},{"id":"b","text":"__len__"},{"id":"c","text":"__count__"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('adf5d737-d15c-5693-aef5-82198d623895', '{b}', 'len() calls __len__, which must return a whole number.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('af3a01d0-c2db-5153-8438-c90c76de540e', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 3, 'What does `a + b` call when a is your object?', 'single', '[{"id":"a","text":"a.__add__(b)"},{"id":"b","text":"b.__add__(a)"},{"id":"c","text":"add(a, b)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('af3a01d0-c2db-5153-8438-c90c76de540e', '{a}', 'The + operator calls the left operand''s __add__ method.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('307a9959-a068-53d8-9667-05ea29632970', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 4, 'Which method makes `obj[i]` work?', 'single', '[{"id":"a","text":"__index__"},{"id":"b","text":"__getitem__"},{"id":"c","text":"__item__"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('307a9959-a068-53d8-9667-05ea29632970', '{b}', 'Square-bracket access calls __getitem__.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('62579762-be71-5c31-a32f-ac418ee844ca', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 5, 'Why are these called ''dunder'' methods?', 'single', '[{"id":"a","text":"They are dangerous"},{"id":"b","text":"Their names have double underscores on each side"},{"id":"c","text":"They are deprecated"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('62579762-be71-5c31-a32f-ac418ee844ca', '{b}', 'Dunder is short for ''double underscore'', as in __init__.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('28332d51-8760-5fcb-b301-fb4074ed6f00', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-dataclasses', 'Python dataclasses and named tuples', 'Write classes that mainly hold data with far less code - @dataclass, default values, field(), frozen objects, ordering and NamedTuple.', $sk$Many classes exist mainly to **hold data**: a product with a name and a price, a point with x and y, an order with an id, a customer and a total. Writing such classes by hand means a lot of repetition: an `__init__` that copies every argument to `self`, a `__repr__` that lists every field, an `__eq__` that compares every field. Python's **dataclasses** generate all of that from a short list of fields. They are now the standard way to write data-holding classes in modern Python.
+
+## The problem: boilerplate
+
+A plain class for a product needs three methods before it is pleasant to use:
+
+```python
+class Product:
+    def __init__(self, name, price, stock):
+        self.name = name
+        self.price = price
+        self.stock = stock
+
+    def __repr__(self):
+        return f"Product(name={self.name!r}, price={self.price!r}, stock={self.stock!r})"
+
+    def __eq__(self, other):
+        return (self.name, self.price, self.stock) == (other.name, other.price, other.stock)
+
+print(Product("Pen", 1.5, 40))
+```
+
+```text
+Product(name='Pen', price=1.5, stock=40)
+```
+
+Every field name appears four times. Adding a field means editing three methods, and forgetting one creates a bug.
+
+## The dataclass version
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Product:
+    name: str
+    price: float
+    stock: int
+
+pen = Product("Pen", 1.5, 40)
+print(pen)
+print(pen.price)
+print(pen == Product("Pen", 1.5, 40))
+```
+
+```text
+Product(name='Pen', price=1.5, stock=40)
+1.5
+True
+```
+
+The `@dataclass` decorator reads the **fields** (the annotated names in the class body) and writes `__init__`, `__repr__` and `__eq__` for you. The result behaves exactly like the hand-written class.
+
+The annotations (`str`, `float`, `int`) declare the fields and document their types, but Python does **not** check them at run time: `Product("Pen", "cheap", 40)` would be accepted. Tools such as mypy, or your editor, can check types before the program runs (see the type hints page).
+
+## Default values
+
+Fields can have defaults. Fields with defaults must come after fields without:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Lesson:
+    title: str
+    minutes: int = 10
+    published: bool = False
+
+print(Lesson("Variables"))
+print(Lesson("Loops", 15, True))
+print(Lesson("Files", published=True))
+```
+
+```text
+Lesson(title='Variables', minutes=10, published=False)
+Lesson(title='Loops', minutes=15, published=True)
+Lesson(title='Files', minutes=10, published=True)
+```
+
+## Mutable defaults with field()
+
+As with function defaults, a list or dictionary must not be a plain default, or every object would share it. Dataclasses refuse it outright, and `field(default_factory=...)` creates a fresh one for each object:
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Student:
+    name: str
+    scores: list[int] = field(default_factory=list)
+
+a = Student("Amina")
+b = Student("Bilal")
+a.scores.append(90)
+print(a)
+print(b)
+```
+
+```text
+Student(name='Amina', scores=[90])
+Student(name='Bilal', scores=[])
+```
+
+## Methods and properties still work
+
+A dataclass is a normal class, so you can add methods and properties:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class OrderLine:
+    product: str
+    unit_price: float
+    quantity: int = 1
+
+    @property
+    def total(self):
+        return round(self.unit_price * self.quantity, 2)
+
+    def describe(self):
+        return f"{self.quantity} x {self.product} = {self.total:.2f}"
+
+lines = [OrderLine("pen", 1.5, 4), OrderLine("book", 12.0)]
+for line in lines:
+    print(line.describe())
+print("Order total:", sum(l.total for l in lines))
+```
+
+```text
+4 x pen = 6.00
+1 x book = 12.00
+Order total: 18.0
+```
+
+## Validation with __post_init__
+
+Because `__init__` is generated, put validation or derived values in `__post_init__`, which runs right after it:
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Rectangle:
+    width: float
+    height: float
+    area: float = field(init=False)
+
+    def __post_init__(self):
+        if self.width <= 0 or self.height <= 0:
+            raise ValueError("Sides must be positive")
+        self.area = self.width * self.height
+
+print(Rectangle(3, 4))
+try:
+    Rectangle(-1, 4)
+except ValueError as error:
+    print(error)
+```
+
+```text
+Rectangle(width=3, height=4, area=12)
+Sides must be positive
+```
+
+`field(init=False)` means `area` is not an argument of `__init__`; it is calculated instead.
+
+## Frozen dataclasses
+
+`frozen=True` makes objects **immutable**: fields cannot be changed after creation. Frozen objects are safe to share, and they can be used in sets and as dictionary keys:
+
+```python
+from dataclasses import dataclass, FrozenInstanceError
+
+@dataclass(frozen=True)
+class Coordinate:
+    lat: float
+    lon: float
+
+lahore = Coordinate(31.52, 74.36)
+visited = {lahore, Coordinate(24.86, 67.01), Coordinate(31.52, 74.36)}
+print(len(visited))
+try:
+    lahore.lat = 0
+except FrozenInstanceError:
+    print("Coordinates cannot be changed")
+```
+
+```text
+2
+Coordinates cannot be changed
+```
+
+To "change" a frozen object, create a modified copy with `dataclasses.replace(lahore, lat=31.6)`.
+
+## Sorting with order=True
+
+`order=True` adds `<`, `<=`, `>` and `>=`, comparing fields in the order they are declared:
+
+```python
+from dataclasses import dataclass
+
+@dataclass(order=True)
+class Result:
+    score: int
+    name: str
+
+results = [Result(72, "Omar"), Result(95, "Lina"), Result(72, "Ali")]
+for r in sorted(results, reverse=True):
+    print(r.name, r.score)
+```
+
+```text
+Lina 95
+Omar 72
+Ali 72
+```
+
+## Converting to dictionaries
+
+`asdict` turns a dataclass into a dictionary, ready for `json.dumps`:
+
+```python
+import json
+from dataclasses import dataclass, asdict
+
+@dataclass
+class User:
+    username: str
+    level: int
+
+print(json.dumps(asdict(User("hina", 4))))
+```
+
+```text
+{"username": "hina", "level": 4}
+```
+
+## NamedTuple: a lightweight alternative
+
+For small, fixed records, `typing.NamedTuple` gives you a tuple with named fields. It is immutable, can be unpacked like any tuple and uses little memory:
+
+```python
+from typing import NamedTuple
+
+class City(NamedTuple):
+    name: str
+    population_m: float
+
+cities = [City("Karachi", 17.2), City("Lahore", 13.1)]
+for name, pop in cities:
+    print(name, pop)
+print(cities[1].name, cities[1][1])
+print(max(cities, key=lambda c: c.population_m).name)
+```
+
+```text
+Karachi 17.2
+Lahore 13.1
+Lahore 13.1
+Karachi
+```
+
+Choose a **dataclass** for records that may change or need methods and validation; choose a **NamedTuple** for small, read-only records, especially when tuple behaviour (unpacking, indexing) is useful.
+
+## Common mistakes
+
+- **Using `[]` or `{}` as a field default.** Use `field(default_factory=list)`.
+- **Putting fields with defaults before fields without.** Python raises a `TypeError`.
+- **Expecting annotations to convert or check types.** They do not at run time.
+- **Changing a frozen object.** Use `dataclasses.replace` to make a modified copy.
+
+## Summary
+
+- `@dataclass` generates `__init__`, `__repr__` and `__eq__` from annotated fields.
+- Defaults are allowed; mutable defaults need `field(default_factory=...)`.
+- Add methods and properties as usual; validate in `__post_init__`.
+- `frozen=True` makes objects immutable and hashable; `order=True` adds sorting.
+- `asdict` converts to a dictionary; `NamedTuple` is a light, immutable alternative.$sk$, 11, 46, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('5d29e37d-efcc-521e-80bd-f1cf7279bd7d', '28332d51-8760-5fcb-b301-fb4074ed6f00', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e1c7cd6c-ce63-5d14-a06c-b0b9deb7f642', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 1, 'What does @dataclass write for you automatically?', 'multiple', '[{"id":"a","text":"__init__"},{"id":"b","text":"__repr__"},{"id":"c","text":"__eq__"},{"id":"d","text":"Your business logic"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e1c7cd6c-ce63-5d14-a06c-b0b9deb7f642', '{a,b,c}', 'From the fields, dataclass generates __init__, __repr__ and __eq__ (and more with options).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('70ba4f91-f0db-545c-b750-0716946d161d', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 2, 'How do you give a dataclass field a list as its default?', 'single', '[{"id":"a","text":"tags: list = []"},{"id":"b","text":"tags: list = field(default_factory=list)"},{"id":"c","text":"tags = list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('70ba4f91-f0db-545c-b750-0716946d161d', '{b}', 'A plain [] would be shared; default_factory creates a new list for every object.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4ed93b80-ee99-55f5-bf10-7171fcc830b6', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 3, 'What does `@dataclass(frozen=True)` do?', 'single', '[{"id":"a","text":"Makes the class faster"},{"id":"b","text":"Makes objects read-only after creation"},{"id":"c","text":"Stops the class from being imported"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4ed93b80-ee99-55f5-bf10-7171fcc830b6', '{b}', 'Assigning to a field of a frozen dataclass raises FrozenInstanceError.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a191d986-e8f1-53b0-9b79-c8169c0b8e85', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 4, 'What do the type annotations (such as `name: str`) do at run time in a dataclass?', 'single', '[{"id":"a","text":"They convert values to that type"},{"id":"b","text":"They declare the fields; Python does not check the types"},{"id":"c","text":"They raise errors for wrong types"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a191d986-e8f1-53b0-9b79-c8169c0b8e85', '{b}', 'Annotations name the fields and document types; tools like mypy can check them, Python does not.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('97b42c38-f3ad-5d95-aed7-fa66e8223e1e', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 5, 'What is a NamedTuple?', 'single', '[{"id":"a","text":"A dictionary"},{"id":"b","text":"A tuple whose items can also be read by name"},{"id":"c","text":"A list with a name"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('97b42c38-f3ad-5d95-aed7-fa66e8223e1e', '{b}', 'It behaves like a tuple (immutable, unpackable) but adds named fields.') on conflict do nothing;
 
 -- NumPy tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('32b5f196-ef37-5976-a3e5-4daa3a3e66c5', 'numpy', 'NumPy', 'Fast maths on whole arrays of numbers: the foundation of data science in Python.', 2, 'published', true) on conflict do nothing;
