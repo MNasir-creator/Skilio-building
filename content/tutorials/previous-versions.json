@@ -1,0 +1,125 @@
+{
+  "cpp-arrays": [
+    "190bb887b6b4e0946b8d24c494d9f97c"
+  ],
+  "cpp-comments-variables": [
+    "bf3997b9410be5cec7759d0c584dfd6c"
+  ],
+  "cpp-data-types": [
+    "9f216d3eaf6e62be39b36cdfcb2adb24"
+  ],
+  "cpp-functions": [
+    "85f11daca9107ce3829a1af6f3019f3d"
+  ],
+  "cpp-if-switch": [
+    "dfc705f1c96a57c2676c38ac575eb5b1"
+  ],
+  "cpp-input": [
+    "3e93269a9c6d939261e8ebdb0c358f30"
+  ],
+  "cpp-intro": [
+    "5ae978c785408e5727563e9dcb003de2"
+  ],
+  "cpp-loops": [
+    "f2d81fb4ed0782d2def21b428c7812c1"
+  ],
+  "cpp-operators": [
+    "6a96e7191c7c22924369e0f0df798cba"
+  ],
+  "cpp-strings": [
+    "17c6c2d3a3d62bc0a46a5abc6e266d15"
+  ],
+  "cpp-syntax-output": [
+    "17b8a6b59027ff72a1a7285d36b4bdcf"
+  ],
+  "numpy-aggregations": [
+    "4c0975cd5c99c99f9b145abf79167d83"
+  ],
+  "numpy-creating-arrays": [
+    "9243ccec34e5d16f7c8027aaa34f0c1d"
+  ],
+  "numpy-data-types": [
+    "6ee70371a78b81224cad88c2843201e8"
+  ],
+  "numpy-indexing-slicing": [
+    "9086660ea202879bdc3220d1ea311203"
+  ],
+  "numpy-intro": [
+    "cb5ed992d2105f12d5667b4ed444b097"
+  ],
+  "numpy-math-broadcasting": [
+    "ed60bbef2ac9b4abbd7c14f8e2a45d2c"
+  ],
+  "numpy-random": [
+    "fb3d6fc5d566ab31266390019292fd52"
+  ],
+  "numpy-shape-reshape": [
+    "1d2bef28db4f958f53eaba3ef40bfec6"
+  ],
+  "pandas-cleaning": [
+    "c15ed2a1a3fb71af5ad43b5cb434d61f"
+  ],
+  "pandas-dataframes": [
+    "55d9a7e62228f76b41d9636c9cd39cf6"
+  ],
+  "pandas-groupby": [
+    "73d9b8aea0d5e1ede0eb1dcf409f4391"
+  ],
+  "pandas-inspecting": [
+    "d3931be669da181a7bb44d490372847a"
+  ],
+  "pandas-intro": [
+    "072cd657debc4cfbf225aa388f031055"
+  ],
+  "pandas-merging": [
+    "bb7b78bdf067d8efdc39fb77bb8168a1"
+  ],
+  "pandas-read-files": [
+    "2e667df9a5f859f6f2af6d4ede202ea8"
+  ],
+  "pandas-selecting": [
+    "e4b9d48d2bfd45ae7fb609c303e838bd"
+  ],
+  "pandas-series": [
+    "c4a41d667f276c104b1ea35b3b529505"
+  ],
+  "python-booleans-operators": [
+    "cee1b5e875768451db23691f7a441161"
+  ],
+  "python-data-types": [
+    "c465baf53579111f16ee16c515367c16"
+  ],
+  "python-dictionaries": [
+    "abdfc25f369df1f185524f3a8be4743c"
+  ],
+  "python-functions": [
+    "65fd0571219b08b4ae15afab4de81d94"
+  ],
+  "python-if-else": [
+    "6c53160095f0f121db3470945e4b1285"
+  ],
+  "python-intro": [
+    "4db842b4857ce6696c4fc3c78de78030"
+  ],
+  "python-lists": [
+    "5698c502d1498969441d1c54eb454f0a"
+  ],
+  "python-loops": [
+    "ddc9abb6649a100cc28c75daf511d9f4"
+  ],
+  "python-numbers": [
+    "021dd6a108cf81b0a4c00836c9ba6d8e"
+  ],
+  "python-strings": [
+    "6ad897ced9118f293d14100b0ca27095"
+  ],
+  "python-syntax": [
+    "3f62a072205f96bfb4198b869b4751c0"
+  ],
+  "python-tuples-sets": [
+    "cfa8e0e40c451c934c60f648f82a73ac"
+  ],
+  "python-variables": [
+    "5ccb21968b3964c441e6b07b1c70fa53"
+  ]
+}

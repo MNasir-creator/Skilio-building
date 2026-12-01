@@ -1,18 +1,25 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/forms/form-state";
 import content from "@/generated/tutorial-content.json";
+import { planPageSync } from "@/lib/content-sync";
 import { audit } from "@/server/audit";
 import { requireAdmin } from "@/server/auth";
 import { consumeRateLimit } from "@/server/rate-limit";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
 
 /**
- * Admin only: add the tutorial courses from content/tutorials (bundled as JSON)
- * to the database. Adds what is missing; never overwrites existing rows, so
- * pages an admin has edited are kept.
+ * Admin only: bring the tutorial courses in the database up to date with
+ * content/tutorials (bundled as JSON). New chapters and pages are added, pages
+ * move to their new place, and a page's text and quiz are replaced only when
+ * the database still holds an earlier version we shipped (see
+ * content/tutorials/previous-versions.json). Pages an admin edited are never
+ * overwritten, and nothing is deleted.
  */
+const md5 = (text: string) => createHash("md5").update(text).digest("hex");
+
 export async function importTutorialsAction(): Promise<FormState> {
   const { user } = await requireAdmin();
   if (!(await consumeRateLimit(`import:${user.id}`, 5, 600))) {
@@ -20,6 +27,7 @@ export async function importTutorialsAction(): Promise<FormState> {
   }
   const db = createSupabaseAdminClient();
   let added = 0;
+  let updated = 0;
 
   try {
     for (const c of content) {
@@ -92,6 +100,7 @@ export async function importTutorialsAction(): Promise<FormState> {
         if (skillError) throw skillError;
       }
 
+      // New chapters are added; existing ones keep their title and get their new position.
       const { error: modError } = await db.from("modules").upsert(
         c.modules.map((m) => ({
           id: m.id,
@@ -99,49 +108,81 @@ export async function importTutorialsAction(): Promise<FormState> {
           title: m.title,
           position: m.position,
         })),
-        { onConflict: "id", ignoreDuplicates: true },
+        { onConflict: "id" },
       );
       if (modError) throw modError;
 
-      // Skip lessons whose slug is already taken (e.g. edited or renamed by an admin).
-      const { data: existing } = await db
+      const { data: existing, error: readError } = await db
         .from("lessons")
-        .select("slug")
+        .select("id, slug, body_md")
         .in(
           "slug",
           c.lessons.map((l) => l.slug),
         );
-      const taken = new Set((existing ?? []).map((r) => r.slug as string));
-      const fresh = c.lessons.filter((l) => !taken.has(l.slug));
-      if (fresh.length === 0) continue;
-
-      const { error: lessonError } = await db.from("lessons").insert(
-        fresh.map((l) => ({
-          id: l.id,
-          module_id: l.moduleId,
-          slug: l.slug,
-          title: l.title,
-          summary: l.summary,
-          body_md: l.bodyMd,
-          estimated_minutes: l.minutes,
-          position: l.position,
-          status: "published",
-          is_sample: true,
-        })),
+      if (readError) throw readError;
+      const bySlug = new Map(
+        (existing ?? []).map((r) => [
+          r.slug as string,
+          { id: r.id as string, bodyMd5: md5(r.body_md as string) },
+        ]),
       );
-      if (lessonError) throw lessonError;
-      added += fresh.length;
 
-      const withQuiz = fresh.filter((l) => l.quizId && l.questions.length > 0);
-      if (withQuiz.length === 0) continue;
-      const { error: quizError } = await db
-        .from("quizzes")
-        .insert(withQuiz.map((l) => ({ id: l.quizId, lesson_id: l.id, pass_percent: 70 })));
+      const inserts = [];
+      const quizPages = [];
+      for (const l of c.lessons) {
+        const plan = planPageSync(l, bySlug.get(l.slug));
+        if (plan === "skip") continue;
+        if (plan === "insert") {
+          inserts.push({
+            id: l.id,
+            module_id: l.moduleId,
+            slug: l.slug,
+            title: l.title,
+            summary: l.summary,
+            body_md: l.bodyMd,
+            estimated_minutes: l.minutes,
+            position: l.position,
+            status: "published",
+            is_sample: true,
+          });
+        } else {
+          // "move" and "replace" both put the page in its new chapter and place.
+          const content =
+            plan === "replace"
+              ? {
+                  title: l.title,
+                  summary: l.summary,
+                  body_md: l.bodyMd,
+                  estimated_minutes: l.minutes,
+                  updated_at: new Date().toISOString(),
+                }
+              : {};
+          const { error } = await db
+            .from("lessons")
+            .update({ module_id: l.moduleId, position: l.position, ...content })
+            .eq("id", l.id);
+          if (error) throw error;
+          if (plan === "replace") updated += 1;
+        }
+        // Quizzes follow their page: written for new and replaced pages only.
+        if (plan !== "move" && l.quizId && l.questions.length > 0) quizPages.push(l);
+      }
+
+      if (inserts.length > 0) {
+        const { error } = await db.from("lessons").insert(inserts);
+        if (error) throw error;
+        added += inserts.length;
+      }
+      if (quizPages.length === 0) continue;
+      const { error: quizError } = await db.from("quizzes").upsert(
+        quizPages.map((l) => ({ id: l.quizId, lesson_id: l.id, pass_percent: 70 })),
+        { onConflict: "id", ignoreDuplicates: true },
+      );
       if (quizError) throw quizError;
-      const questions = withQuiz.flatMap((l) =>
+      const questions = quizPages.flatMap((l) =>
         l.questions.map((q) => ({ ...q, quizId: l.quizId })),
       );
-      const { error: qError } = await db.from("quiz_questions").insert(
+      const { error: qError } = await db.from("quiz_questions").upsert(
         questions.map((q) => ({
           id: q.id,
           quiz_id: q.quizId,
@@ -150,14 +191,16 @@ export async function importTutorialsAction(): Promise<FormState> {
           kind: q.kind,
           options: q.options,
         })),
+        { onConflict: "id" },
       );
       if (qError) throw qError;
-      const { error: keyError } = await db.from("quiz_answer_keys").insert(
+      const { error: keyError } = await db.from("quiz_answer_keys").upsert(
         questions.map((q) => ({
           question_id: q.id,
           correct_option_ids: q.correct,
           explanation: q.explanation,
         })),
+        { onConflict: "question_id" },
       );
       if (keyError) throw keyError;
     }
@@ -165,17 +208,21 @@ export async function importTutorialsAction(): Promise<FormState> {
     console.error("tutorial import failed", error);
     return {
       status: "error",
-      message: `Import stopped after adding ${added} page(s). Check the server logs.`,
+      message: `Import stopped after adding ${added} and updating ${updated} page(s). Check the server logs.`,
     };
   }
 
   await audit(user.id, "content.tutorials.imported", "content", "tutorials", {
     pages_added: added,
+    pages_updated: updated,
   });
   revalidatePath("/admin/content");
   revalidatePath("/courses", "layout");
   return {
     status: "success",
-    message: added === 0 ? "Everything is already imported." : `Imported ${added} page(s).`,
+    message:
+      added === 0 && updated === 0
+        ? "Everything is already up to date."
+        : `Added ${added} new page(s) and updated ${updated} page(s) to the latest version.`,
   };
 }
