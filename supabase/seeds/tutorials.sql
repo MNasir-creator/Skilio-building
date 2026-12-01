@@ -16,6 +16,7 @@ insert into public.modules (id, course_id, title, position) select 'c26236aa-114
 insert into public.modules (id, course_id, title, position) select 'ee4789de-850e-5697-8f3e-84a890e3704f', c.id, 'Modules', 8 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', c.id, 'Files and errors', 9 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', c.id, 'Classes', 10 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'be9236b0-22d0-5873-90f6-677ecb13543f', c.id, 'Advanced', 11 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what people build with it, and how a Python program runs, line by line.', $sk$**Python** is a programming language: a way to give a computer exact instructions in words that people can read. It was created by Guido van Rossum and first released in 1991, and today it is one of the most used languages in the world. Schools teach it as a first language, scientists use it to analyse experiments, and companies use it to run websites, process data and train machine-learning models.
 
 Python is popular for a simple reason: it is **easy to read**. A Python program often looks close to plain English, so you can spend your energy on the problem you are solving instead of on punctuation. At the same time it is **powerful enough for professional work**: the same language you learn in this course runs systems at large companies.
@@ -11577,6 +11578,1118 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a191d986-e8f1-53b0-9b79-c8169c0b8e85', '{b}', 'Annotations name the fields and document types; tools like mypy can check them, Python does not.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('97b42c38-f3ad-5d95-aed7-fa66e8223e1e', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 5, 'What is a NamedTuple?', 'single', '[{"id":"a","text":"A dictionary"},{"id":"b","text":"A tuple whose items can also be read by name"},{"id":"c","text":"A list with a name"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('97b42c38-f3ad-5d95-aed7-fa66e8223e1e', '{b}', 'It behaves like a tuple (immutable, unpackable) but adds named fields.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4e7ccf9d-6419-57fc-ba53-95b48e2f029a', 'be9236b0-22d0-5873-90f6-677ecb13543f', 'python-iterators-generators', 'Python iterators and generators', 'How for loops really work, and how generators with yield produce values one at a time to save memory and build data pipelines.', $sk$You have looped over lists, strings, dictionaries, files and ranges with `for`. They all work because they follow the same small protocol called **iteration**. Understanding it unlocks one of Python's most useful features: **generators**, functions that produce a series of values **one at a time**, only when asked. Generators let you process files with millions of lines, endless streams of data or expensive calculations without loading everything into memory at once.
+
+## Iterables and iterators
+
+- An **iterable** is anything you can loop over: a list, a string, a dictionary, a file, a range.
+- An **iterator** is the object that actually hands out the values, one at a time.
+
+`iter()` gets an iterator from an iterable, and `next()` asks it for the next value:
+
+```python
+colors = ["red", "green", "blue"]
+it = iter(colors)
+print(next(it))
+print(next(it))
+print(next(it))
+```
+
+```text
+red
+green
+blue
+```
+
+When there are no values left, `next()` raises `StopIteration`:
+
+```python-error
+it = iter(["only one"])
+next(it)
+next(it)
+# StopIteration
+```
+
+A `for` loop does exactly this behind the scenes: it calls `iter()` once, then `next()` repeatedly, and stops quietly when `StopIteration` appears.
+
+## Generators: functions that yield
+
+A **generator function** looks like a normal function but uses `yield` instead of (or as well as) `return`. Calling it does not run the body; it returns a **generator** object. Each time a value is requested, the function runs until the next `yield`, hands out that value and **pauses**, keeping all its local variables:
+
+```python
+def countdown(n):
+    print("starting")
+    while n > 0:
+        yield n
+        n -= 1
+    print("finished")
+
+gen = countdown(3)
+print(type(gen).__name__)
+for value in gen:
+    print(value)
+```
+
+```text
+generator
+starting
+3
+2
+1
+finished
+```
+
+Notice that "starting" was printed only when the loop asked for the first value, not when `countdown(3)` was called. Generators are **lazy**: they do no work until a value is needed.
+
+## Why lazy matters: memory
+
+A list holds all its values in memory at once. A generator holds only its current state. Compare:
+
+```python
+import sys
+
+squares_list = [n * n for n in range(1_000_000)]
+squares_gen = (n * n for n in range(1_000_000))
+print(sys.getsizeof(squares_list) > 1_000_000)
+print(sys.getsizeof(squares_gen) < 1_000)
+print(sum(squares_gen) == sum(squares_list))
+```
+
+```text
+True
+True
+True
+```
+
+The list takes megabytes; the generator takes a few hundred bytes, yet both give the same total. The round-bracket form `(expression for item in items)` is a **generator expression**, the lazy cousin of a list comprehension. When you only need to loop over results once, or pass them to `sum`, `max`, `any` or `all`, a generator expression is the efficient choice:
+
+```python
+words = ["data", "python", "ai", "numpy"]
+print(any(len(w) > 5 for w in words))
+print(all(w.islower() for w in words))
+print(max(len(w) for w in words))
+```
+
+```text
+True
+True
+6
+```
+
+## Infinite generators
+
+Because values are produced only on request, a generator can even be **endless**. The consumer decides when to stop:
+
+```python
+def ids(prefix):
+    n = 1
+    while True:
+        yield f"{prefix}-{n:04d}"
+        n += 1
+
+gen = ids("ORD")
+print(next(gen))
+print(next(gen))
+print([next(gen) for _ in range(3)])
+```
+
+```text
+ORD-0001
+ORD-0002
+['ORD-0003', 'ORD-0004', 'ORD-0005']
+```
+
+`itertools.islice` takes the first few values of any iterator neatly:
+
+```python
+from itertools import islice
+
+def fibonacci():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+print(list(islice(fibonacci(), 10)))
+```
+
+```text
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+```
+
+## Data pipelines
+
+Generators chain together beautifully. Each step takes an iterable and yields processed values, so data flows through the whole pipeline one item at a time. This is how you would process a huge log file without reading it all into memory:
+
+```python
+log_lines = [
+    "INFO user=amina action=login",
+    "ERROR user=bilal action=pay code=402",
+    "INFO user=chen action=logout",
+    "ERROR user=amina action=upload code=413",
+]
+
+def errors(lines):
+    for line in lines:
+        if line.startswith("ERROR"):
+            yield line
+
+def parse(lines):
+    for line in lines:
+        fields = dict(part.split("=") for part in line.split()[1:])
+        yield fields
+
+for event in parse(errors(log_lines)):
+    print(event["user"], event["action"], event["code"])
+```
+
+```text
+bilal pay 402
+amina upload 413
+```
+
+With a real file, you would pass the open file object instead of the list; nothing else changes.
+
+## yield from
+
+`yield from` hands out every value from another iterable, which is handy when a generator delegates to another one, for example when walking nested data:
+
+```python
+def flatten(items):
+    for item in items:
+        if isinstance(item, list):
+            yield from flatten(item)
+        else:
+            yield item
+
+print(list(flatten([1, [2, [3, 4]], 5])))
+```
+
+```text
+[1, 2, 3, 4, 5]
+```
+
+## Generators are single-use
+
+Once a generator has produced all its values, it is exhausted. Looping over it again gives nothing:
+
+```python
+gen = (n * 2 for n in range(3))
+print(list(gen))
+print(list(gen))
+```
+
+```text
+[0, 2, 4]
+[]
+```
+
+If you need the values twice, either create a new generator or store them in a list.
+
+## Useful tools in itertools
+
+The `itertools` module is full of building blocks that work lazily:
+
+```python
+from itertools import count, chain, groupby, accumulate
+
+print(list(zip(count(1), ["a", "b", "c"])))
+print(list(chain([1, 2], (3, 4), range(5, 7))))
+print(list(accumulate([5, 10, 3])))
+sales = [("north", 5), ("north", 3), ("south", 7)]
+for region, rows in groupby(sales, key=lambda r: r[0]):
+    print(region, sum(qty for _, qty in rows))
+```
+
+```text
+[(1, 'a'), (2, 'b'), (3, 'c')]
+[1, 2, 3, 4, 5, 6]
+[5, 15, 18]
+north 8
+south 7
+```
+
+Note that `groupby` only groups **neighbouring** items with the same key, so sort the data by that key first.
+
+## Common mistakes
+
+- **Expecting a generator function to run when called.** It only runs when values are requested.
+- **Looping over an exhausted generator** and wondering why it is empty.
+- **Using `len()` or indexing on a generator.** Generators have neither; convert to a list if you need them.
+- **Building a big list just to loop over it once.** Use a generator expression instead.
+
+## Summary
+
+- `for` loops use iterators: `iter()` gets one, `next()` asks for values, `StopIteration` ends.
+- A function with `yield` is a generator: it pauses at each `yield` and resumes on the next request.
+- Generators are lazy and memory-efficient; generator expressions use round brackets.
+- They can be infinite, and chain into pipelines that process data one item at a time.
+- `yield from` delegates to another iterable; `itertools` offers lazy building blocks.
+- Generators are single-use.$sk$, 12, 47, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('715fe77e-4749-5956-bcc5-fcd6a321edad', '4e7ccf9d-6419-57fc-ba53-95b48e2f029a', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8a5e1c8a-245f-562e-9c46-d77f244593d9', '715fe77e-4749-5956-bcc5-fcd6a321edad', 1, 'What does `next(iterator)` do?', 'single', '[{"id":"a","text":"Restarts the iterator"},{"id":"b","text":"Returns the next value, or raises StopIteration when there are none left"},{"id":"c","text":"Returns all remaining values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8a5e1c8a-245f-562e-9c46-d77f244593d9', '{b}', 'next() asks for one value at a time; StopIteration signals the end.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f6306bc1-d991-5f93-834e-769f1d18e195', '715fe77e-4749-5956-bcc5-fcd6a321edad', 2, 'What makes a function a generator?', 'single', '[{"id":"a","text":"The word generator in its name"},{"id":"b","text":"Using yield in its body"},{"id":"c","text":"Returning a list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f6306bc1-d991-5f93-834e-769f1d18e195', '{b}', 'Any function containing yield returns a generator when called.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('be517cbe-07b3-59bd-a334-cad7a64466e3', '715fe77e-4749-5956-bcc5-fcd6a321edad', 3, 'What happens to a generator''s local variables between values?', 'single', '[{"id":"a","text":"They are reset"},{"id":"b","text":"They are kept, and the function resumes after the yield"},{"id":"c","text":"They become global"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('be517cbe-07b3-59bd-a334-cad7a64466e3', '{b}', 'A generator pauses at yield and continues from there on the next request.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('22bb7fa5-bfd7-5e66-9637-179d0495edaf', '715fe77e-4749-5956-bcc5-fcd6a321edad', 4, 'Why is `sum(x * x for x in range(10_000_000))` memory-friendly?', 'single', '[{"id":"a","text":"sum is special"},{"id":"b","text":"The generator expression produces one value at a time instead of building a list"},{"id":"c","text":"Python compresses the numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('22bb7fa5-bfd7-5e66-9637-179d0495edaf', '{b}', 'Round brackets create a lazy generator; square brackets would build a huge list first.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('564e14b3-05c2-5392-aa37-410564a88efb', '715fe77e-4749-5956-bcc5-fcd6a321edad', 5, 'What happens if you loop over the same generator twice?', 'single', '[{"id":"a","text":"The values repeat"},{"id":"b","text":"The second loop gets nothing, because a generator is used up after one pass"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('564e14b3-05c2-5392-aa37-410564a88efb', '{b}', 'Generators are single-use. Create a new one to loop again.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('fb029376-03ad-5016-8875-6fcddd4dceba', 'be9236b0-22d0-5873-90f6-677ecb13543f', 'python-decorators', 'Python decorators', 'Functions as values, closures, and decorators that add behaviour such as timing, logging, caching and validation to existing functions.', $sk$You have already used decorators without writing one: `@property`, `@classmethod`, `@dataclass` and `@lru_cache`. A **decorator** wraps a function (or class) to add behaviour, such as timing it, logging calls, checking permissions or caching results, without changing the function's own code. Web frameworks use them to connect URLs to functions, and testing tools use them to mark tests. Writing your own decorators requires one idea that may be new: functions are values, just like numbers and strings.
+
+## Functions are values
+
+A function can be stored in a variable, kept in a list, passed to another function and returned from a function:
+
+```python
+def shout(text):
+    return text.upper() + "!"
+
+def whisper(text):
+    return text.lower() + "..."
+
+speak = shout                       # no brackets: the function itself
+print(speak("hello"))
+for style in [shout, whisper]:
+    print(style("Python"))
+
+def apply(func, value):
+    return func(value)
+
+print(apply(whisper, "QUIET"))
+```
+
+```text
+HELLO!
+PYTHON!
+python...
+quiet...
+```
+
+Functions that take or return other functions are called **higher-order functions**. You used them already: `sorted(..., key=len)` takes the function `len` as an argument.
+
+## Functions inside functions, and closures
+
+A function can define another function inside it and return it. The inner function **remembers** the variables of the outer one, even after the outer function has finished. This is a **closure**:
+
+```python
+def make_multiplier(factor):
+    def multiply(number):
+        return number * factor
+    return multiply
+
+double = make_multiplier(2)
+triple = make_multiplier(3)
+print(double(10), triple(10))
+```
+
+```text
+20 30
+```
+
+Decorators are built from exactly this pattern.
+
+## A first decorator
+
+A decorator is a function that takes a function and returns a new function, usually a **wrapper** that does something extra and then calls the original:
+
+```python
+def announce(func):
+    def wrapper():
+        print("Before", func.__name__)
+        func()
+        print("After", func.__name__)
+    return wrapper
+
+def say_hello():
+    print("Hello!")
+
+say_hello = announce(say_hello)
+say_hello()
+```
+
+```text
+Before say_hello
+Hello!
+After say_hello
+```
+
+`announce(say_hello)` returned `wrapper`, which we stored under the old name. Now every call to `say_hello` goes through the wrapper.
+
+## The @ syntax
+
+Writing `func = decorator(func)` after every definition is clumsy, so Python provides the `@` shortcut. These two forms do exactly the same thing:
+
+```python
+def announce(func):
+    def wrapper():
+        print("Before", func.__name__)
+        func()
+        print("After", func.__name__)
+    return wrapper
+
+@announce
+def say_goodbye():
+    print("Goodbye!")
+
+say_goodbye()
+```
+
+```text
+Before say_goodbye
+Goodbye!
+After say_goodbye
+```
+
+## Passing arguments through
+
+The wrapper above only works for functions with no parameters. A general-purpose decorator accepts any arguments with `*args` and `**kwargs`, passes them on, and **returns** the original function's result:
+
+```python
+import functools
+
+def log_calls(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        result = func(*args, **kwargs)
+        print(f"{func.__name__}{args} -> {result}")
+        return result
+    return wrapper
+
+@log_calls
+def add(a, b):
+    """Add two numbers."""
+    return a + b
+
+total = add(2, 3)
+add(10, b=5)
+print(total)
+print(add.__name__, "-", add.__doc__)
+```
+
+```text
+add(2, 3) -> 5
+add(10,) -> 15
+5
+add - Add two numbers.
+```
+
+`functools.wraps(func)` copies the original function's name and docstring onto the wrapper. Without it, `add.__name__` would say `wrapper`, which confuses debugging tools and documentation. Always use it.
+
+## Practical decorators
+
+### Timing
+
+```python
+import functools
+import time
+
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        wrapper.last_seconds = elapsed
+        return result
+    return wrapper
+
+@timer
+def slow_sum(n):
+    return sum(range(n))
+
+print(slow_sum(1_000_000))
+print(slow_sum.last_seconds < 5)
+```
+
+```text
+499999500000
+True
+```
+
+(In a real program you would print or log the time; here it is stored so the example's output does not change from run to run.)
+
+### Validation
+
+A decorator can check arguments before the function runs:
+
+```python
+import functools
+
+def positive_only(func):
+    @functools.wraps(func)
+    def wrapper(*args):
+        if any(a <= 0 for a in args):
+            raise ValueError(f"{func.__name__} needs positive numbers, got {args}")
+        return func(*args)
+    return wrapper
+
+@positive_only
+def rectangle_area(w, h):
+    return w * h
+
+print(rectangle_area(3, 4))
+try:
+    rectangle_area(3, -1)
+except ValueError as error:
+    print(error)
+```
+
+```text
+12
+rectangle_area needs positive numbers, got (3, -1)
+```
+
+### Caching
+
+`functools.lru_cache` (or `functools.cache`) remembers the results of previous calls, so repeated calls with the same arguments return instantly:
+
+```python
+import functools
+
+calls = 0
+
+@functools.cache
+def exchange_rate(currency):
+    global calls
+    calls += 1                     # pretend this is a slow network request
+    return {"USD": 280.5, "EUR": 302.1}[currency]
+
+for c in ["USD", "EUR", "USD", "USD"]:
+    exchange_rate(c)
+print("real lookups:", calls)
+```
+
+```text
+real lookups: 2
+```
+
+## Decorators with their own arguments
+
+To configure a decorator, as in `@retry(times=3)`, add one more layer: a function that takes the settings and **returns** the decorator:
+
+```python
+import functools
+
+def repeat(times):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            return [func(*args, **kwargs) for _ in range(times)]
+        return wrapper
+    return decorator
+
+@repeat(times=3)
+def greet(name):
+    return f"Hi {name}"
+
+print(greet("Hina"))
+```
+
+```text
+['Hi Hina', 'Hi Hina', 'Hi Hina']
+```
+
+`@repeat(times=3)` first calls `repeat(3)`, which returns `decorator`, which is then applied to `greet`.
+
+## Stacking decorators
+
+Several decorators can be applied to one function. They apply from the bottom up: the one nearest the function wraps it first.
+
+```python
+import functools
+
+def bold(func):
+    @functools.wraps(func)
+    def wrapper():
+        return "**" + func() + "**"
+    return wrapper
+
+def shout(func):
+    @functools.wraps(func)
+    def wrapper():
+        return func().upper()
+    return wrapper
+
+@bold
+@shout
+def message():
+    return "well done"
+
+print(message())
+```
+
+```text
+**WELL DONE**
+```
+
+## Common mistakes
+
+- **Forgetting to return the wrapper** from the decorator, so the function becomes `None`.
+- **Forgetting to return the result** inside the wrapper, so the decorated function always returns `None`.
+- **Calling the function in the decorator line**, as in `@announce()` for a decorator that takes no settings.
+- **Leaving out `functools.wraps`**, which loses the function's name and docstring.
+
+## Summary
+
+- Functions are values: they can be stored, passed and returned.
+- A closure is an inner function that remembers the outer function's variables.
+- A decorator takes a function and returns a wrapper; `@decorator` applies it.
+- Wrappers should accept `*args, **kwargs`, return the result and use `functools.wraps`.
+- Common uses: timing, logging, validation and caching (`functools.cache` / `lru_cache`).
+- Decorators with settings need one extra layer; stacked decorators apply bottom up.$sk$, 12, 48, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('a4f1e814-040c-5d10-8191-bb1070285fd4', 'fb029376-03ad-5016-8875-6fcddd4dceba', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2be31a68-a57f-59b4-b512-2638da098ee2', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 1, 'What does the `@timer` line above a function do?', 'single', '[{"id":"a","text":"Calls timer once when the program starts"},{"id":"b","text":"Replaces the function with timer(function)"},{"id":"c","text":"Comments out the function"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2be31a68-a57f-59b4-b512-2638da098ee2', '{b}', '@timer is shorthand for func = timer(func).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('43d70dad-5f6a-55d6-9e93-540f3e28548d', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 2, 'Why does a decorator''s wrapper usually accept `*args, **kwargs`?', 'single', '[{"id":"a","text":"To make it faster"},{"id":"b","text":"So it can pass any arguments through to the original function"},{"id":"c","text":"It is required by Python"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('43d70dad-5f6a-55d6-9e93-540f3e28548d', '{b}', 'The wrapper does not know the decorated function''s parameters, so it forwards everything.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ff435734-20d7-5a5e-8304-f1d5fb18bf96', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 3, 'What does `functools.wraps` fix?', 'single', '[{"id":"a","text":"Errors in the decorator"},{"id":"b","text":"The wrapped function keeps its original name and docstring"},{"id":"c","text":"Makes the decorator run twice"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ff435734-20d7-5a5e-8304-f1d5fb18bf96', '{b}', 'Without wraps, the decorated function''s __name__ would be ''wrapper''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('704afdc2-601c-5750-b47c-be95a703a398', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 4, 'Can a function be stored in a variable and passed to another function?', 'single', '[{"id":"a","text":"No"},{"id":"b","text":"Yes, functions are values like any other"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('704afdc2-601c-5750-b47c-be95a703a398', '{b}', 'Functions are objects; that is what makes decorators possible.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bb9be614-a9d0-5e68-835f-e7e01b267604', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 5, 'Which built-in decorator caches results of expensive calls?', 'single', '[{"id":"a","text":"@functools.lru_cache"},{"id":"b","text":"@property"},{"id":"c","text":"@staticmethod"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bb9be614-a9d0-5e68-835f-e7e01b267604', '{a}', 'lru_cache remembers results for arguments it has seen before.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e8ae2bc9-0003-5907-982a-90ebeec1d200', 'be9236b0-22d0-5873-90f6-677ecb13543f', 'python-type-hints', 'Python type hints', 'Describe what types your functions expect and return - basic hints, collections, optional values, unions and checking them with tools.', $sk$Python is **dynamically typed**: a variable can hold any type, and functions accept whatever you pass them. That makes small programs quick to write, but in larger code it becomes hard to remember what each function expects. Is `user_id` a number or a string? Can this function return `None`? **Type hints** answer such questions right in the code. Python itself ignores them when running, but your editor uses them to give better suggestions, and checking tools use them to find bugs before the program ever runs. Most modern Python libraries and team codebases use type hints throughout.
+
+## Hinting variables and functions
+
+Add a colon and a type after a name; add `->` and a type for a function's return value:
+
+```python
+def full_name(first: str, last: str) -> str:
+    return f"{first} {last}"
+
+def average(scores: list[float]) -> float:
+    return sum(scores) / len(scores)
+
+level: int = 3
+print(full_name("Amina", "Khan"))
+print(average([72.5, 88.0]))
+```
+
+```text
+Amina Khan
+80.25
+```
+
+Read `def average(scores: list[float]) -> float` as "average takes a list of floats and returns a float". The hints describe the **contract** of the function.
+
+## Hints are not enforced
+
+Python stores hints but does not check them at run time. This call breaks the hint and still runs:
+
+```python
+def double(x: int) -> int:
+    return x * 2
+
+print(double("ab"))
+```
+
+```text
+abab
+```
+
+That is why separate tools exist. Running **mypy** (`pip install mypy`, then `mypy program.py`) on this file would report:
+
+```text
+error: Argument 1 to "double" has incompatible type "str"; expected "int"
+```
+
+Editors such as VS Code (with Pylance) and PyCharm show the same kind of warnings as you type, which catches mistakes in seconds.
+
+## The basic types
+
+The built-in types can be used directly: `int`, `float`, `str`, `bool`, `bytes`, and `None` for "returns nothing":
+
+```python
+def log(message: str) -> None:
+    print("LOG:", message)
+
+log("started")
+```
+
+```text
+LOG: started
+```
+
+## Collections
+
+Put the type of the items in square brackets:
+
+```python
+def count_words(text: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for word in text.lower().split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+def first_and_last(items: list[str]) -> tuple[str, str]:
+    return items[0], items[-1]
+
+tags: set[str] = {"python", "data"}
+print(count_words("Data beats opinions data wins"))
+print(first_and_last(["a", "b", "c"]))
+```
+
+```text
+{'data': 2, 'beats': 1, 'opinions': 1, 'wins': 1}
+('a', 'c')
+```
+
+- `list[int]`: a list of ints.
+- `dict[str, float]`: keys are strings, values are floats.
+- `tuple[str, int]`: exactly two items, a string then an int; `tuple[int, ...]` means any number of ints.
+- `set[str]`: a set of strings.
+
+## Optional values and unions
+
+When a value may be missing, say so. `X | None` means "an X or None" (Python 3.10+; older code writes `Optional[X]` from the `typing` module):
+
+```python
+def find_user(users: dict[int, str], user_id: int) -> str | None:
+    return users.get(user_id)
+
+users = {1: "amina", 2: "bilal"}
+name = find_user(users, 3)
+if name is None:
+    print("No such user")
+else:
+    print(name.upper())
+```
+
+```text
+No such user
+```
+
+The hint warns every caller that the result might be `None`, and checkers complain if you call `.upper()` without handling that case first. This alone prevents a whole category of crashes.
+
+`|` also combines other types:
+
+```python
+def to_float(value: int | float | str) -> float:
+    return float(value)
+
+print(to_float(3), to_float(2.5), to_float("1.25"))
+```
+
+```text
+3.0 2.5 1.25
+```
+
+## Hinting classes and dataclasses
+
+Your own classes are types too. Dataclasses (from the earlier page) are built on hints:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Course:
+    title: str
+    pages: int
+    tags: list[str]
+
+def longest(courses: list[Course]) -> Course:
+    return max(courses, key=lambda c: c.pages)
+
+catalog = [Course("Python", 50, ["basics"]), Course("Pandas", 30, ["data"])]
+print(longest(catalog).title)
+```
+
+```text
+Python
+```
+
+## Functions as values
+
+`Callable` from `collections.abc` describes functions: `Callable[[ArgTypes], ReturnType]`:
+
+```python
+from collections.abc import Callable
+
+def apply_to_all(values: list[float], func: Callable[[float], float]) -> list[float]:
+    return [func(v) for v in values]
+
+print(apply_to_all([1.0, 2.0], lambda x: x * 10))
+```
+
+```text
+[10.0, 20.0]
+```
+
+## Type aliases
+
+Long types can be given a name, which makes signatures easier to read:
+
+```python
+Scores = dict[str, list[int]]
+
+def best_student(scores: Scores) -> str:
+    return max(scores, key=lambda name: sum(scores[name]) / len(scores[name]))
+
+print(best_student({"amina": [80, 90], "bilal": [95, 70], "chen": [88, 91]}))
+```
+
+```text
+chen
+```
+
+## Any: the escape hatch
+
+`Any` (from `typing`) means "any type, do not check". Use it sparingly, for values that are genuinely unpredictable, such as parsed JSON:
+
+```python
+import json
+from typing import Any
+
+def load(text: str) -> dict[str, Any]:
+    return json.loads(text)
+
+print(load('{"name": "Hina", "level": 4}')["level"])
+```
+
+```text
+4
+```
+
+## How much to annotate
+
+- Annotate function **parameters and return values**: this is where hints help most.
+- Local variables rarely need hints; tools work out their types from the values.
+- Start with the most important functions; you can add hints to an existing codebase gradually.
+
+## Common mistakes
+
+- **Expecting hints to convert or validate values.** They do neither at run time.
+- **Forgetting `| None`** on functions that can return `None`.
+- **Writing `list(str)` or `[str]`** instead of `list[str]`.
+- **Using `Any` everywhere**, which switches the checking off.
+
+## Summary
+
+- Hints describe types: `name: type` for parameters and variables, `-> type` for return values.
+- Python ignores hints at run time; mypy and editors check them before you run.
+- Collections: `list[int]`, `dict[str, float]`, `tuple[str, int]`, `set[str]`.
+- `X | None` marks optional values; `A | B` allows several types.
+- Your own classes and dataclasses are types; `Callable` and type aliases describe more complex things.$sk$, 10, 49, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('68a54598-e069-5afd-8bc0-e2084f9bbd37', 'e8ae2bc9-0003-5907-982a-90ebeec1d200', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a2caeca8-cfd5-54d6-b62e-7ecc48289348', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 1, 'What does Python do at run time with the hint in `def f(x: int) -> int:`?', 'single', '[{"id":"a","text":"Converts x to int"},{"id":"b","text":"Raises an error if x is not an int"},{"id":"c","text":"Nothing: hints are for people and tools"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a2caeca8-cfd5-54d6-b62e-7ecc48289348', '{c}', 'Python stores hints but does not enforce them. Tools such as mypy check them before you run the code.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3059bef7-3557-5bb9-9075-50daa38809f8', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 2, 'How do you write ''a list of strings'' as a type hint?', 'single', '[{"id":"a","text":"list(str)"},{"id":"b","text":"list[str]"},{"id":"c","text":"[str]"},{"id":"d","text":"List<str>"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3059bef7-3557-5bb9-9075-50daa38809f8', '{b}', 'Since Python 3.9 you can write list[str].') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8dec2951-30fb-5a57-a742-1d99acb83b66', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 3, 'What does `str | None` mean?', 'single', '[{"id":"a","text":"A string or None"},{"id":"b","text":"A string that is never None"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8dec2951-30fb-5a57-a742-1d99acb83b66', '{a}', '| combines types: the value may be a string or None (Python 3.10+).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('713de6fa-4f63-5f97-834d-ef1f3f773464', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 4, 'Which hint describes a dictionary from names to scores?', 'single', '[{"id":"a","text":"dict[str, int]"},{"id":"b","text":"dict(str: int)"},{"id":"c","text":"{str: int}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('713de6fa-4f63-5f97-834d-ef1f3f773464', '{a}', 'dict[KeyType, ValueType].') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eb186c4c-0634-560d-9bf4-72b98e49cb03', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 5, 'What is the main benefit of type hints?', 'single', '[{"id":"a","text":"Faster programs"},{"id":"b","text":"Clearer code, better editor help and errors found before running"},{"id":"c","text":"Smaller files"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eb186c4c-0634-560d-9bf4-72b98e49cb03', '{b}', 'Hints document intent and let tools catch mistakes early.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('44c0014e-63cb-5f7e-a2c7-ebc2f8c6eb5a', 'be9236b0-22d0-5873-90f6-677ecb13543f', 'python-project-budget', 'Python project: a budget tracker', 'Put the whole course together - build a small budget tracker with dataclasses, functions, validation, files, JSON and a clear report.', $sk$Congratulations on reaching the last page of the Python course. Learning features one at a time is important, but real skill comes from **combining** them to solve a whole problem. On this page you will build a small but complete program: a **personal budget tracker**. It records income and spending, checks that the data is valid, groups spending by category, warns when you go over a budget, and saves everything to a JSON file. Every part uses something you learned earlier, and the section headings point you back to those pages.
+
+Read each step, run it with Try it yourself, and change things. The final section suggests ways to extend the project on your own.
+
+## Step 1: plan the program
+
+Before writing code, describe what it must do in plain words:
+
+1. Store **transactions**: a date, a description, a category and an amount.
+2. Reject invalid data, such as an empty description or an amount of zero.
+3. Report the total income, total spending and balance.
+4. Total the spending per category and compare it with a monthly budget.
+5. Save the transactions to a file and load them again.
+
+Writing the requirements first makes the code easier to plan and to test. It is also exactly what professional developers do before starting a feature.
+
+## Step 2: model a transaction (dataclasses, validation)
+
+A transaction is a record of data, so a dataclass fits. Money is stored as a whole number of **paisa** (1 rupee = 100 paisa) to avoid floating-point rounding errors (numbers page). Positive amounts are income; negative amounts are spending.
+
+```python
+from dataclasses import dataclass
+from datetime import date
+
+@dataclass
+class Transaction:
+    day: date
+    description: str
+    category: str
+    amount: int          # in paisa; negative means spending
+
+    def __post_init__(self):
+        if not self.description.strip():
+            raise ValueError("description cannot be empty")
+        if self.amount == 0:
+            raise ValueError("amount cannot be zero")
+        self.category = self.category.strip().lower()
+
+t = Transaction(date(2026, 12, 1), "Salary", "Income", 15_000_000)
+print(t)
+try:
+    Transaction(date(2026, 12, 2), "  ", "food", -50_000)
+except ValueError as error:
+    print("Rejected:", error)
+```
+
+```text
+Transaction(day=datetime.date(2026, 12, 1), description='Salary', category='income', amount=15000000)
+Rejected: description cannot be empty
+```
+
+Validation in `__post_init__` (dataclasses page) means no invalid transaction can ever enter the tracker, however it is created. Cleaning the category with `strip().lower()` (string methods page) means "Food" and "food " count as the same category.
+
+## Step 3: helpers for money (functions, formatting)
+
+Small, well-named functions keep the rest of the code readable:
+
+```python
+def to_paisa(rupees: float) -> int:
+    return round(rupees * 100)
+
+def money(paisa: int) -> str:
+    sign = "-" if paisa < 0 else ""
+    return f"{sign}Rs {abs(paisa) / 100:,.2f}"
+
+print(to_paisa(1250.5))
+print(money(125050), money(-4599))
+```
+
+```text
+125050
+Rs 1,250.50 -Rs 45.99
+```
+
+The f-string format `:,.2f` adds thousands separators and two decimals (string formatting page).
+
+## Step 4: the tracker class (classes, methods, comprehensions)
+
+The tracker holds the list of transactions and answers questions about it:
+
+```python
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date
+
+@dataclass
+class Transaction:
+    day: date
+    description: str
+    category: str
+    amount: int
+
+class Budget:
+    def __init__(self, limits: dict[str, int] | None = None):
+        self.transactions: list[Transaction] = []
+        self.limits = limits or {}
+
+    def add(self, t: Transaction) -> None:
+        self.transactions.append(t)
+
+    def income(self) -> int:
+        return sum(t.amount for t in self.transactions if t.amount > 0)
+
+    def spending(self) -> int:
+        return -sum(t.amount for t in self.transactions if t.amount < 0)
+
+    def balance(self) -> int:
+        return self.income() - self.spending()
+
+    def by_category(self) -> dict[str, int]:
+        totals: dict[str, int] = defaultdict(int)
+        for t in self.transactions:
+            if t.amount < 0:
+                totals[t.category] += -t.amount
+        return dict(sorted(totals.items(), key=lambda kv: kv[1], reverse=True))
+
+    def over_budget(self) -> list[str]:
+        spent = self.by_category()
+        return [cat for cat, limit in self.limits.items() if spent.get(cat, 0) > limit]
+
+b = Budget(limits={"food": 2_000_000, "transport": 800_000})
+b.add(Transaction(date(2026, 12, 1), "Salary", "income", 15_000_000))
+b.add(Transaction(date(2026, 12, 2), "Groceries", "food", -1_250_000))
+b.add(Transaction(date(2026, 12, 3), "Fuel", "transport", -900_000))
+b.add(Transaction(date(2026, 12, 5), "Dinner out", "food", -450_000))
+print(b.income(), b.spending(), b.balance())
+print(b.by_category())
+print(b.over_budget())
+```
+
+```text
+15000000 2600000 12400000
+{'food': 1700000, 'transport': 900000}
+['transport']
+```
+
+Notice how each method is short and does one thing. `defaultdict(int)` groups the totals (dictionary methods page), the comprehension in `over_budget` filters the categories (list comprehensions page), and sorting by value uses a `lambda` key (lambda page).
+
+## Step 5: a readable report (loops, alignment)
+
+Numbers are only useful if people can read them. A report method turns the data into a tidy table:
+
+```python
+def report(budget_totals: dict[str, int], limits: dict[str, int]) -> None:
+    print(f"{'Category':<12}{'Spent':>14}{'Limit':>14}  Status")
+    for cat, spent in budget_totals.items():
+        limit = limits.get(cat)
+        if limit is None:
+            status, limit_text = "", "-"
+        else:
+            status = "OVER" if spent > limit else "ok"
+            limit_text = f"{limit / 100:,.2f}"
+        print(f"{cat:<12}{spent / 100:>14,.2f}{limit_text:>14}  {status}")
+
+report({"food": 1_700_000, "transport": 900_000, "books": 120_000},
+       {"food": 2_000_000, "transport": 800_000})
+```
+
+```text
+Category             Spent         Limit  Status
+food             17,000.00     20,000.00  ok
+transport         9,000.00      8,000.00  OVER
+books             1,200.00             -
+```
+
+## Step 6: saving and loading (files, JSON, dates)
+
+To keep data between runs, convert the transactions to dictionaries, store dates as ISO text, and write JSON (JSON and dates pages):
+
+```python
+import json
+from dataclasses import dataclass, asdict
+from datetime import date
+from pathlib import Path
+
+@dataclass
+class Transaction:
+    day: date
+    description: str
+    category: str
+    amount: int
+
+def save(transactions: list[Transaction], path: Path) -> None:
+    rows = [asdict(t) | {"day": t.day.isoformat()} for t in transactions]
+    path.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+
+def load(path: Path) -> list[Transaction]:
+    if not path.exists():
+        return []
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    return [Transaction(date.fromisoformat(r["day"]), r["description"], r["category"], r["amount"]) for r in rows]
+
+data = [
+    Transaction(date(2026, 12, 1), "Salary", "income", 15_000_000),
+    Transaction(date(2026, 12, 2), "Groceries", "food", -1_250_000),
+]
+file = Path("budget.json")
+save(data, file)
+again = load(file)
+print(again == data)
+print(again[1])
+print(load(Path("missing.json")))
+```
+
+```text
+True
+Transaction(day=datetime.date(2026, 12, 2), description='Groceries', category='food', amount=-1250000)
+[]
+```
+
+`load` returns an empty list when the file does not exist yet, so the very first run works (files page). Comparing `again == data` is a quick check that nothing was lost in the round trip; dataclasses compare field by field.
+
+## Step 7: importing from CSV text (csv, error handling)
+
+Banks often export statements as CSV. A loader that skips bad rows instead of crashing makes the tool robust (exceptions page):
+
+```python
+import csv
+import io
+from datetime import date
+
+statement = """date,description,category,amount
+2026-12-07,Bus pass,transport,-1500
+2026-12-08,Freelance job,income,25000
+2026-12-09,Broken row,food,abc
+2026-12-10,Lunch,food,-650.50
+"""
+
+good, skipped = [], []
+for row in csv.DictReader(io.StringIO(statement)):
+    try:
+        good.append((date.fromisoformat(row["date"]), row["description"], row["category"], round(float(row["amount"]) * 100)))
+    except ValueError:
+        skipped.append(row["description"])
+print(len(good), "imported; skipped:", skipped)
+print(good[-1])
+```
+
+```text
+3 imported; skipped: ['Broken row']
+(datetime.date(2026, 12, 10), 'Lunch', 'food', -65050)
+```
+
+`io.StringIO` makes a string behave like a file, which is handy for testing; in a real program you would `open()` the downloaded file instead.
+
+## Step 8: test the important parts
+
+A few assertions protect the logic as you add features (raising exceptions page):
+
+```python
+def to_paisa(rupees: float) -> int:
+    return round(rupees * 100)
+
+def money(paisa: int) -> str:
+    sign = "-" if paisa < 0 else ""
+    return f"{sign}Rs {abs(paisa) / 100:,.2f}"
+
+assert to_paisa(0.1) + to_paisa(0.2) == to_paisa(0.3)
+assert money(123456) == "Rs 1,234.56"
+assert money(-5) == "-Rs 0.05"
+print("all checks passed")
+```
+
+```text
+all checks passed
+```
+
+The first check proves the point of storing paisa: with floats, `0.1 + 0.2 == 0.3` is false; with whole paisa it is true.
+
+## Ideas to extend the project
+
+Make it yours. Each idea practises a part of the course:
+
+- **Monthly reports**: group transactions by month with `t.day.strftime("%Y-%m")`.
+- **A command menu**: read commands with `input()` and dispatch them with `match`.
+- **Recurring bills**: a generator that yields a rent transaction on the first day of every month.
+- **Savings goals**: a class that tracks progress towards a target with a `@property` for the percentage.
+- **Charts**: after the NumPy and Pandas courses, load the JSON into a DataFrame and plot spending over time.
+
+## What you have learned
+
+Over 50 pages you have gone from `print("Hello, World!")` to a structured program with classes, validation, files, JSON, error handling and tests. You now know the core of Python that every library is built on. Good next steps:
+
+1. Solve the **practice problems** on this site; they are checked on our servers and earn XP.
+2. Continue with **NumPy**, then **Pandas**, to work with data at scale.
+3. Build something you care about, and show it in your portfolio.
+
+## Summary
+
+- Plan requirements before writing code.
+- Model records with dataclasses and validate them in `__post_init__`.
+- Store money as whole numbers of the smallest unit to avoid rounding errors.
+- Keep methods small; use `defaultdict`, comprehensions and `sorted` with keys for summaries.
+- Save and load with JSON and `pathlib`, handle bad input with `try`/`except`, and protect logic with tests.$sk$, 20, 50, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('80685367-5af2-5130-8219-637faf52df56', '44c0014e-63cb-5f7e-a2c7-ebc2f8c6eb5a', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('91e9883b-a914-5801-8551-1884d878d3c7', '80685367-5af2-5130-8219-637faf52df56', 1, 'Why does the project store amounts in whole paisa (or cents) as int?', 'single', '[{"id":"a","text":"ints are shorter to type"},{"id":"b","text":"To avoid floating-point rounding errors with money"},{"id":"c","text":"JSON cannot store floats"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('91e9883b-a914-5801-8551-1884d878d3c7', '{b}', 'Whole numbers add up exactly; floats like 0.1 + 0.2 do not.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('792b137c-46aa-5a7e-928f-e47bc7762bc3', '80685367-5af2-5130-8219-637faf52df56', 2, 'Which tool groups the spending totals by category in one pass?', 'single', '[{"id":"a","text":"sorted"},{"id":"b","text":"collections.defaultdict(int)"},{"id":"c","text":"re.findall"},{"id":"d","text":"random.choice"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('792b137c-46aa-5a7e-928f-e47bc7762bc3', '{b}', 'defaultdict(int) starts each new category at 0, so totals[category] += amount works immediately.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('215ac63f-4cdc-580c-b401-bf379a24d91e', '80685367-5af2-5130-8219-637faf52df56', 3, 'Why is validation done in __post_init__?', 'single', '[{"id":"a","text":"It runs faster"},{"id":"b","text":"So every Transaction, however it is created, is checked once"},{"id":"c","text":"Dataclasses cannot have methods"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('215ac63f-4cdc-580c-b401-bf379a24d91e', '{b}', 'Every new object goes through __post_init__, so invalid data cannot enter the tracker.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('40b069ad-3a0e-5939-a638-af727ce58f96', '80685367-5af2-5130-8219-637faf52df56', 4, 'What does saving to JSON allow?', 'single', '[{"id":"a","text":"Faster maths"},{"id":"b","text":"Keeping the data after the program ends and loading it again later"},{"id":"c","text":"Sorting the list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('40b069ad-3a0e-5939-a638-af727ce58f96', '{b}', 'Files make data persistent; JSON is a readable, standard format.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('caf1d89b-ffae-560e-aa02-c1390eb62efb', '80685367-5af2-5130-8219-637faf52df56', 5, 'What is a good next step after finishing this course?', 'multiple', '[{"id":"a","text":"Solve the practice problems on this site"},{"id":"b","text":"Start the NumPy and Pandas courses"},{"id":"c","text":"Extend this project with new features"},{"id":"d","text":"Never write code again"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('caf1d89b-ffae-560e-aa02-c1390eb62efb', '{a,b,c}', 'Practice, the data courses and your own projects all build on what you learned.') on conflict do nothing;
 
 -- NumPy tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('32b5f196-ef37-5976-a3e5-4daa3a3e66c5', 'numpy', 'NumPy', 'Fast maths on whole arrays of numbers: the foundation of data science in Python.', 2, 'published', true) on conflict do nothing;
