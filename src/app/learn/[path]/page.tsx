@@ -40,13 +40,13 @@ export default async function PathPage({ params }: PageProps<"/learn/[path]">) {
       <header className="mb-10 grid gap-6 md:grid-cols-[1fr_20rem] md:items-end">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-semibold tracking-tight">{tree.title}</h1>
+            <h1 className="text-4xl font-bold">{tree.title}</h1>
             {tree.is_sample ? <Badge variant="sample">Sample</Badge> : null}
           </div>
           <p className="max-w-2xl text-lg text-muted-foreground">{tree.summary}</p>
         </div>
         {user ? (
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
             <ProgressBar done={overall.done} total={overall.total} label="Path progress" />
             {nextLesson ? (
               <Link
@@ -94,7 +94,7 @@ export default async function PathPage({ params }: PageProps<"/learn/[path]">) {
                   </h2>
                   <p className="text-muted-foreground">{course.summary}</p>
                   {user ? (
-                    <p className="font-mono text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {p.done}/{p.total} complete
                     </p>
                   ) : null}
@@ -109,10 +109,8 @@ export default async function PathPage({ params }: PageProps<"/learn/[path]">) {
                     .filter((m) => m.lessons.length > 0)
                     .map((m) => (
                       <div key={m.id} className="flex flex-col gap-2">
-                        <h3 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-                          {m.title}
-                        </h3>
-                        <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                        <h3 className="text-sm font-semibold text-muted-foreground">{m.title}</h3>
+                        <ol className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
                           {m.lessons.map((l) => {
                             const done = completed.has(l.id);
                             return (

@@ -24,7 +24,7 @@ export default async function TestCheckoutPage({
         title="Test checkout"
         description="The built-in test provider. No card details and no real money."
       />
-      <div className="flex max-w-md flex-col gap-5 rounded-xl border border-border bg-card p-6">
+      <div className="flex max-w-md flex-col gap-5 rounded-2xl border border-border bg-card p-6">
         <p className="flex items-center gap-2 rounded-lg bg-warning/15 px-3 py-2 text-sm text-warning-foreground">
           <FlaskConical className="size-4" aria-hidden="true" /> Test mode: nothing is charged.
         </p>
@@ -32,9 +32,7 @@ export default async function TestCheckoutPage({
           <dt className="text-muted-foreground">Plan</dt>
           <dd className="font-medium capitalize">Premium, {session.plan}</dd>
           <dt className="text-muted-foreground">Amount</dt>
-          <dd className="font-mono font-medium tabular-nums">
-            {formatPrice(session.amount_cents)}
-          </dd>
+          <dd className="font-medium tabular-nums">{formatPrice(session.amount_cents)}</dd>
         </dl>
         {session.status === "open" ? (
           <TestCheckoutButtons sessionId={session.provider_session_id} />

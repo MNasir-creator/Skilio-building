@@ -51,7 +51,7 @@ export function ReviewForm({
       {rubric.map((c, i) => (
         <fieldset
           key={c.id}
-          className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+          className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
         >
           <legend className="sr-only">{c.title}: score from 0 to 4</legend>
           <div className="flex items-start justify-between gap-3">
@@ -62,7 +62,7 @@ export function ReviewForm({
               <p className="text-sm text-muted-foreground">{c.description}</p>
             </div>
             {c.weight > 1 ? (
-              <span className="shrink-0 font-mono text-xs text-muted-foreground">×{c.weight}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">×{c.weight}</span>
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={`${c.title} score`}>

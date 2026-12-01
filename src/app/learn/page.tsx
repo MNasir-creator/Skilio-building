@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { CourseCover } from "@/components/learn/course-cover";
 import { ProgressBar } from "@/components/learn/progress-bar";
 import { EmptyState } from "@/components/states/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,7 @@ export default async function LearnPage() {
   return (
     <>
       <header className="mb-10 flex max-w-2xl flex-col gap-3">
-        <h1 className="text-4xl font-semibold tracking-tight text-balance">Learning paths</h1>
+        <h1 className="text-4xl font-bold text-balance sm:text-5xl">Learning paths</h1>
         <p className="text-lg text-muted-foreground">
           Each path is a set of courses in order. Read a lesson, pass its quiz, and your progress is
           saved.
@@ -33,14 +34,17 @@ export default async function LearnPage() {
               <li key={p.id}>
                 <Link
                   href={`/learn/${p.slug}`}
-                  className="m-lift group flex h-full flex-col gap-5 rounded-xl border border-border bg-card p-6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="m-lift group flex h-full flex-col gap-5 overflow-hidden rounded-2xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <h2 className="text-2xl font-semibold tracking-tight">{p.title}</h2>
+                  <span className="block aspect-[21/9] overflow-hidden border-b border-border">
+                    <CourseCover slug={p.slug} />
+                  </span>
+                  <div className="flex items-start justify-between gap-3 px-6">
+                    <h2 className="text-2xl font-bold">{p.title}</h2>
                     {p.is_sample ? <Badge variant="sample">Sample</Badge> : null}
                   </div>
-                  <p className="text-muted-foreground">{p.summary}</p>
-                  <div className="mt-auto flex flex-col gap-4">
+                  <p className="px-6 text-muted-foreground">{p.summary}</p>
+                  <div className="mt-auto flex flex-col gap-4 px-6 pb-6">
                     {user ? (
                       <ProgressBar
                         done={progress.done}
@@ -48,7 +52,7 @@ export default async function LearnPage() {
                         label="Your progress"
                       />
                     ) : (
-                      <p className="font-mono text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground">
                         {progress.total} lessons published
                       </p>
                     )}

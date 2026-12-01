@@ -22,7 +22,7 @@ export default async function ReviewPage({ params }: PageProps<"/review/[id]">) 
             Review
           </Link>
         </nav>
-        <h1 className="text-3xl font-semibold tracking-tight">{target.project_title}</h1>
+        <h1 className="text-3xl font-bold">{target.project_title}</h1>
         <p className="text-muted-foreground">
           {target.team_name
             ? `Team ${target.team_name}`
@@ -35,7 +35,7 @@ export default async function ReviewPage({ params }: PageProps<"/review/[id]">) 
       </header>
       <section
         aria-labelledby="work-title"
-        className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5"
+        className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5"
       >
         <h2 id="work-title" className="font-semibold">
           The work

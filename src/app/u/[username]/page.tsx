@@ -15,6 +15,7 @@ import { MedalBadge } from "@/components/hackathons/hackathon-bits";
 import { HireRequestForm, ReportButton } from "@/components/portfolio/portfolio-forms";
 import { Stars } from "@/components/portfolio/stars";
 import { ActionButton } from "@/components/teams/action-button";
+import { CourseCover } from "@/components/learn/course-cover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { jobStatusLabel, ratingText } from "@/lib/validation/portfolio";
@@ -94,37 +95,42 @@ export default async function PortfolioPage({ params }: PageProps<"/u/[username]
         </div>
       ) : null}
 
-      <header className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {p.job_status ? (
-            <Badge variant={p.job_status === "unemployed_looking" ? "success" : "secondary"}>
-              <Briefcase className="size-3.5" aria-hidden="true" /> {jobStatusLabel[p.job_status]}
-            </Badge>
-          ) : null}
-          {p.location && (p.location.city || p.location.country) ? (
-            <Badge variant="outline">
-              <MapPin className="size-3.5" aria-hidden="true" />
-              {[p.location.city, p.location.country].filter(Boolean).join(", ")}
-            </Badge>
-          ) : null}
+      <header className="flex flex-col gap-4 overflow-hidden rounded-3xl border border-border bg-card pb-6">
+        <div className="h-28 sm:h-36">
+          <CourseCover slug={`person:${p.username}`} />
         </div>
-        <h1 className="text-4xl font-semibold tracking-tight text-balance">{p.display_name}</h1>
-        <p className="text-muted-foreground">@{p.username}</p>
-        {p.headline ? <p className="text-xl">{p.headline}</p> : null}
-        <p className="flex flex-wrap items-center gap-2 text-sm">
-          {p.rating.count ? <Stars value={p.rating.average ?? 0} /> : null}
-          <span className="text-muted-foreground">
-            {ratingText(p.rating.average, p.rating.count)}
-          </span>
-        </p>
-        {p.is_owner ? (
-          <Button asChild variant="outline" size="sm" className="w-fit">
-            <Link href="/settings/portfolio">
-              <Settings2 className="size-4" aria-hidden="true" /> Edit portfolio
-            </Link>
-          </Button>
-        ) : null}
-        {p.about ? <p className="max-w-prose whitespace-pre-line">{p.about}</p> : null}
+        <div className="flex flex-col gap-4 px-5 sm:px-8">
+          <div className="flex flex-wrap items-center gap-2">
+            {p.job_status ? (
+              <Badge variant={p.job_status === "unemployed_looking" ? "success" : "secondary"}>
+                <Briefcase className="size-3.5" aria-hidden="true" /> {jobStatusLabel[p.job_status]}
+              </Badge>
+            ) : null}
+            {p.location && (p.location.city || p.location.country) ? (
+              <Badge variant="outline">
+                <MapPin className="size-3.5" aria-hidden="true" />
+                {[p.location.city, p.location.country].filter(Boolean).join(", ")}
+              </Badge>
+            ) : null}
+          </div>
+          <h1 className="text-4xl font-bold text-balance">{p.display_name}</h1>
+          <p className="text-muted-foreground">@{p.username}</p>
+          {p.headline ? <p className="text-xl">{p.headline}</p> : null}
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            {p.rating.count ? <Stars value={p.rating.average ?? 0} /> : null}
+            <span className="text-muted-foreground">
+              {ratingText(p.rating.average, p.rating.count)}
+            </span>
+          </p>
+          {p.is_owner ? (
+            <Button asChild variant="outline" size="sm" className="w-fit">
+              <Link href="/settings/portfolio">
+                <Settings2 className="size-4" aria-hidden="true" /> Edit portfolio
+              </Link>
+            </Button>
+          ) : null}
+          {p.about ? <p className="max-w-prose whitespace-pre-line">{p.about}</p> : null}
+        </div>
       </header>
 
       {p.skills.length ? (
@@ -168,7 +174,7 @@ export default async function PortfolioPage({ params }: PageProps<"/u/[username]
             {p.event_medals.map((m) => (
               <li
                 key={m.slug}
-                className="flex items-start gap-3 rounded-xl border border-border bg-card p-4"
+                className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4"
               >
                 <MedalBadge medal={m.medal} />
                 <Link href={`/hackathons/${m.slug}#results`} className="m-link font-medium">
@@ -186,7 +192,7 @@ export default async function PortfolioPage({ params }: PageProps<"/u/[username]
             {p.items.map((i) => (
               <li
                 key={i.id}
-                className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5"
+                className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5"
               >
                 <h3 className="font-semibold">{i.title}</h3>
                 {i.description ? (
@@ -246,7 +252,7 @@ export default async function PortfolioPage({ params }: PageProps<"/u/[username]
             {p.reviews.map((r) => (
               <li
                 key={r.id}
-                className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5"
+                className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5"
               >
                 <p className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{r.client}</span>
@@ -280,7 +286,7 @@ export default async function PortfolioPage({ params }: PageProps<"/u/[username]
       {!p.is_owner ? (
         <section
           aria-labelledby="hire-title"
-          className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
         >
           <h2 id="hire-title" className="text-xl font-semibold">
             Hire {p.display_name}

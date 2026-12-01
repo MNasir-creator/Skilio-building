@@ -34,7 +34,7 @@ function Section({
   return (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
     >
       <div className="flex flex-col gap-1">
         <h2 id={id} className="text-lg font-semibold">

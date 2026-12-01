@@ -56,7 +56,7 @@ export default async function PremiumPage() {
         <Badge variant="warning" className="w-fit">
           <FlaskConical className="size-3.5" aria-hidden="true" /> Test mode: no real payments
         </Badge>
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+        <h1 className="text-4xl font-bold text-balance sm:text-5xl">
           Premium for learners who want a tutor and proof of their work
         </h1>
         <p className="text-lg text-muted-foreground">
@@ -111,7 +111,7 @@ export default async function PremiumPage() {
           ).map((p) => (
             <li
               key={p.plan}
-              className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6"
+              className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6"
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-lg font-semibold">{p.name}</h3>
@@ -120,9 +120,7 @@ export default async function PremiumPage() {
                 ) : null}
               </div>
               <p>
-                <span className="font-mono text-4xl font-semibold tabular-nums">
-                  {formatPrice(p.price)}
-                </span>{" "}
+                <span className="text-4xl font-semibold tabular-nums">{formatPrice(p.price)}</span>{" "}
                 <span className="text-muted-foreground">{p.per}</span>
               </p>
               <p className="text-sm text-muted-foreground">{p.note}</p>
@@ -169,7 +167,7 @@ export default async function PremiumPage() {
           {features.map((f) => (
             <li
               key={f.title}
-              className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5"
+              className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5"
             >
               <f.icon className="size-5 text-primary" aria-hidden="true" />
               <h3 className="font-semibold">{f.title}</h3>

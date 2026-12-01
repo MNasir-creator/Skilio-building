@@ -529,7 +529,7 @@ export function ReportButton({
       ) : (
         <form
           action={action}
-          className="mt-2 flex max-w-md flex-col gap-3 rounded-xl border border-border bg-card p-4"
+          className="mt-2 flex max-w-md flex-col gap-3 rounded-2xl border border-border bg-card p-4"
           noValidate
         >
           <input type="hidden" name="kind" value={kind} />

@@ -98,7 +98,7 @@ export default async function MessagesPage() {
               }
             />
           ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
               {connected.map((c) => (
                 <li key={c.id}>
                   <Link
@@ -137,7 +137,7 @@ export default async function MessagesPage() {
               {outgoing.map((c) => (
                 <li
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3"
                 >
                   <span className="flex items-center gap-2">
                     <UserPlus className="size-4 text-muted-foreground" aria-hidden="true" />

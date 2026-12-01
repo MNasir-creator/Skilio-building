@@ -171,7 +171,7 @@ export function AppNav({ items }: { items: NavItem[] }) {
         </nav>
       ) : null}
       {/* Small screens: one tidy button that opens the whole menu. */}
-      <details ref={menu} className="group rounded-xl border border-border bg-card md:hidden">
+      <details ref={menu} className="group rounded-2xl border border-border bg-card md:hidden">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
           <span>
             <span className="text-muted-foreground">Menu: </span>

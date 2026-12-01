@@ -26,7 +26,7 @@ export default async function JudgePage() {
           description="An organizer adds you as a judge by your username. You need the judge role from an admin first."
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {events.map((h) => (
             <li key={h.id}>
               <Link

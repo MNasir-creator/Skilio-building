@@ -39,7 +39,7 @@ export default async function NotificationsPage() {
           description="You will see updates here."
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {items.map((n) => {
             const body = (
               <>

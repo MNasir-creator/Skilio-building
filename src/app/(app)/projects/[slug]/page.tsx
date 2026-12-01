@@ -59,7 +59,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             </Badge>
           ) : null}
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">{project.title}</h1>
+        <h1 className="text-3xl font-bold text-balance">{project.title}</h1>
         <p className="text-lg text-muted-foreground">{project.summary}</p>
       </header>
 
@@ -95,7 +95,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           the {maxPoints} points and no part scored 0. Mentors never review their own or their
           team&apos;s work.
         </p>
-        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+        <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
           {project.rubric.map((c) => (
             <li key={c.id} className="flex items-start justify-between gap-4 px-4 py-3">
               <div>
@@ -103,9 +103,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 <p className="text-sm text-muted-foreground">{c.description}</p>
               </div>
               {c.weight > 1 ? (
-                <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                  ×{c.weight}
-                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">×{c.weight}</span>
               ) : null}
             </li>
           ))}
@@ -114,7 +112,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
       <section
         aria-labelledby="submit-title"
-        className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+        className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
       >
         <h2 id="submit-title" className="text-xl font-semibold tracking-tight">
           Submit

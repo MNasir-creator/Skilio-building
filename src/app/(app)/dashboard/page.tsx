@@ -164,7 +164,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               <li key={m.slug}>
                 <Link
                   href={`/hackathons/${m.slug}#results`}
-                  className="m-lift inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="m-lift inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <MedalBadge medal={m.medal} />
                   <span>{m.hackathon}</span>
@@ -205,7 +205,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               return (
                 <li
                   key={p.id}
-                  className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+                  className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
                 >
                   <h3 className="font-semibold">{p.title}</h3>
                   <ProgressBar

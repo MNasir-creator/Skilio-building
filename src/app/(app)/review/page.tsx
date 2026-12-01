@@ -34,7 +34,7 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/revi
           description="New submissions will appear here."
         />
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+        <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
           {queue.map((q) => (
             <li key={q.submission_id}>
               <Link

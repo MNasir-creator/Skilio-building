@@ -11,9 +11,7 @@ export default function RemoveMyDataPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-16 sm:px-6">
       <ShieldCheck className="size-8 text-primary" aria-hidden="true" />
-      <h1 className="text-4xl font-semibold tracking-tight text-balance">
-        Remove a business listing
-      </h1>
+      <h1 className="text-4xl font-bold text-balance">Remove a business listing</h1>
       <p className="text-muted-foreground">
         If your business appears in our business leads and you want it removed, tell us here. You do
         not need an account. A listing that matches your email or website is hidden straight away,

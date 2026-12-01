@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, Briefcase, MapPin, Search } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
+import { CourseCover } from "@/components/learn/course-cover";
 import { Field } from "@/components/forms/field";
 import { Stars } from "@/components/portfolio/stars";
 import { EmptyState } from "@/components/states/empty-state";
@@ -83,7 +84,7 @@ export default async function TalentPage({ searchParams }: PageProps<"/talent">)
       />
       <form
         method="get"
-        className="mb-8 grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-8 grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-4"
         role="search"
       >
         <div className="sm:col-span-2">
@@ -185,51 +186,56 @@ export default async function TalentPage({ searchParams }: PageProps<"/talent">)
               <li key={r.username}>
                 <Link
                   href={`/u/${r.username}`}
-                  className="m-lift flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="m-lift flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <span className="flex items-start justify-between gap-3">
-                    <span className="flex flex-col">
-                      <span className="text-lg font-semibold">{r.display_name}</span>
-                      <span className="text-sm text-muted-foreground">@{r.username}</span>
+                  <span className="block h-12">
+                    <CourseCover slug={`person:${r.username}`} />
+                  </span>
+                  <span className="flex flex-1 flex-col gap-3 p-5">
+                    <span className="flex items-start justify-between gap-3">
+                      <span className="flex flex-col">
+                        <span className="text-lg font-semibold">{r.display_name}</span>
+                        <span className="text-sm text-muted-foreground">@{r.username}</span>
+                      </span>
+                      {r.review_count ? (
+                        <span className="flex flex-col items-end gap-0.5 text-xs text-muted-foreground">
+                          <Stars value={r.rating ?? 0} />
+                          {r.review_count} {r.review_count === 1 ? "review" : "reviews"}
+                        </span>
+                      ) : null}
                     </span>
-                    {r.review_count ? (
-                      <span className="flex flex-col items-end gap-0.5 text-xs text-muted-foreground">
-                        <Stars value={r.rating ?? 0} />
-                        {r.review_count} {r.review_count === 1 ? "review" : "reviews"}
+                    {r.headline ? <span className="text-sm">{r.headline}</span> : null}
+                    <span className="flex flex-wrap gap-2">
+                      {r.job_status ? (
+                        <Badge
+                          variant={r.job_status === "unemployed_looking" ? "success" : "secondary"}
+                        >
+                          <Briefcase className="size-3.5" aria-hidden="true" />{" "}
+                          {jobStatusLabel[r.job_status]}
+                        </Badge>
+                      ) : null}
+                      {r.city || r.country ? (
+                        <Badge variant="outline">
+                          <MapPin className="size-3.5" aria-hidden="true" />
+                          {[r.city, r.country].filter(Boolean).join(", ")}
+                        </Badge>
+                      ) : null}
+                      {r.verified_count ? (
+                        <Badge variant="success">
+                          <BadgeCheck className="size-3.5" aria-hidden="true" /> {r.verified_count}{" "}
+                          verified
+                        </Badge>
+                      ) : null}
+                    </span>
+                    {r.top_skills.length ? (
+                      <span className="mt-auto text-xs text-muted-foreground">
+                        {r.top_skills
+                          .slice(0, 4)
+                          .map((s) => `${s.name} ${s.level}`)
+                          .join(" · ")}
                       </span>
                     ) : null}
                   </span>
-                  {r.headline ? <span className="text-sm">{r.headline}</span> : null}
-                  <span className="flex flex-wrap gap-2">
-                    {r.job_status ? (
-                      <Badge
-                        variant={r.job_status === "unemployed_looking" ? "success" : "secondary"}
-                      >
-                        <Briefcase className="size-3.5" aria-hidden="true" />{" "}
-                        {jobStatusLabel[r.job_status]}
-                      </Badge>
-                    ) : null}
-                    {r.city || r.country ? (
-                      <Badge variant="outline">
-                        <MapPin className="size-3.5" aria-hidden="true" />
-                        {[r.city, r.country].filter(Boolean).join(", ")}
-                      </Badge>
-                    ) : null}
-                    {r.verified_count ? (
-                      <Badge variant="success">
-                        <BadgeCheck className="size-3.5" aria-hidden="true" /> {r.verified_count}{" "}
-                        verified
-                      </Badge>
-                    ) : null}
-                  </span>
-                  {r.top_skills.length ? (
-                    <span className="mt-auto text-xs text-muted-foreground">
-                      {r.top_skills
-                        .slice(0, 4)
-                        .map((s) => `${s.name} ${s.level}`)
-                        .join(" · ")}
-                    </span>
-                  ) : null}
                 </Link>
               </li>
             ))}

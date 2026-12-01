@@ -29,7 +29,7 @@ export default async function ProjectsPage() {
             <li key={p.id}>
               <Link
                 href={`/projects/${p.slug}`}
-                className="m-lift flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="m-lift flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline">{p.kind === "guided" ? "Guided" : "Real-world"}</Badge>

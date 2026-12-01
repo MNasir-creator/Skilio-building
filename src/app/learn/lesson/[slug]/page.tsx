@@ -62,7 +62,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/lesson/[s
           {lesson.is_sample ? <Badge variant="sample">Sample</Badge> : null}
           {completed.has(lesson.id) ? <Badge>Completed</Badge> : null}
         </div>
-        <h1 className="text-4xl font-semibold tracking-tight text-balance">{lesson.title}</h1>
+        <h1 className="text-4xl font-bold text-balance">{lesson.title}</h1>
         {lesson.summary ? <p className="text-lg text-muted-foreground">{lesson.summary}</p> : null}
       </header>
 
@@ -93,7 +93,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/lesson/[s
               alreadyPassed={passed}
             />
           ) : (
-            <div className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-5">
+            <div className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-card p-5">
               <p>
                 {user
                   ? "Finish setting up your account to take the quiz."
