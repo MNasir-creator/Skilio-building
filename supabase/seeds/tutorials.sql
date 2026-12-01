@@ -8,9 +8,10 @@ insert into public.courses (id, path_id, slug, title, summary, position, status,
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'python' where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', c.id, 'Getting started', 1 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '15b70a15-eb51-5883-a41f-a20cca734e15', c.id, 'Basics', 2 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', c.id, 'Collections', 3 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', c.id, 'Control flow', 4 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 5 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '31e66a05-3bd1-5a37-884f-d8d29dd1db77', c.id, 'Strings', 3 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', c.id, 'Collections', 4 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', c.id, 'Control flow', 5 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 6 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what people build with it, and how a Python program runs, line by line.', $sk$**Python** is a programming language: a way to give a computer exact instructions in words that people can read. It was created by Guido van Rossum and first released in 1991, and today it is one of the most used languages in the world. Schools teach it as a first language, scientists use it to analyse experiments, and companies use it to run websites, process data and train machine-learning models.
 
 Python is popular for a simple reason: it is **easy to read**. A Python program often looks close to plain English, so you can spend your energy on the problem you are solving instead of on punctuation. At the same time it is **powerful enough for professional work**: the same language you learn in this course runs systems at large companies.
@@ -1828,69 +1829,862 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f764f850-c4bd-5533-a7e2-f7dd4b338d52', '{a,b,c,e}', 'Zero, empty collections, empty strings and None are falsy. "0" is a non-empty string, so it is truthy.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('77b31d54-a3ce-5729-8981-5efb29faeaaf', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 5, 'How do you join the text "Age: " with the number 30?', 'single', '[{"id":"a","text":"\"Age: \" + 30"},{"id":"b","text":"\"Age: \" + str(30)"},{"id":"c","text":"\"Age: \" - 30"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('77b31d54-a3ce-5729-8981-5efb29faeaaf', '{b}', '+ only joins text with text, so convert the number with str() first (or use an f-string).') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('1c965ed3-573c-5498-88ee-1e022faaf298', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-strings', 'Python strings', 'Create, slice, format and change text.', $sk$A **string** is text inside single or double quotes. Both work the same way.
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('1c965ed3-573c-5498-88ee-1e022faaf298', '31e66a05-3bd1-5a37-884f-d8d29dd1db77', 'python-strings', 'Python strings', 'Create text values, join and repeat them, pick out characters with indexing and slicing, and loop over text.', $sk$Text is everywhere in programs: names, messages, file contents, web pages and data from spreadsheets. In Python, text is stored as a **string** (type `str`): a sequence of characters such as letters, digits, spaces and symbols. Strings are one of the types you will use most, so this page and the next two cover them in depth. Here you will learn to create strings, combine them, measure them and pick out the parts you need.
+
+## Creating strings
+
+Put text inside single quotes or double quotes. Both create exactly the same kind of value:
 
 ```python
-a = "Hello"
-b = 'Hello'
-print(a == b)  # True
-```
-
-## Length and indexing
-
-```python
-s = "Python"
-print(len(s))   # 6
-print(s[0])     # P   (first character)
-print(s[-1])    # n   (last character)
-```
-
-## Slicing
-
-`s[start:end]` returns the characters from `start` up to, but **not including**, `end`.
-
-```python
-s = "Python"
-print(s[1:4])  # yth
-print(s[:2])   # Py
-print(s[2:])   # thon
-```
-
-## Useful methods
-
-```python
-s = "  Hello, World  "
-print(s.strip())          # "Hello, World"
-print(s.lower())          # "  hello, world  "
-print(s.upper())          # "  HELLO, WORLD  "
-print(s.replace("H", "J"))# "  Jello, World  "
-print("a,b,c".split(",")) # ['a', 'b', 'c']
-```
-
-Strings are **immutable**: methods return a new string and leave the original unchanged.
-
-## Joining and f-strings
-
-```python
-first = "Ada"
-last = "Lovelace"
-print(first + " " + last)
-print(f"{first} {last} was born in {1815}.")
+first = "Ayesha"
+last = 'Khan'
+print(first, last)
 ```
 
 ```text
-Ada Lovelace
-Ada Lovelace was born in 1815.
+Ayesha Khan
 ```
 
-f-strings (with an `f` before the quote) are the clearest way to put values into text.$sk$, 8, 9, 'published', true) on conflict do nothing;
+Having two kinds of quotes is useful when the text contains one of them:
+
+```python
+print("It's a sunny day.")
+print('She said "well done".')
+```
+
+```text
+It's a sunny day.
+She said "well done".
+```
+
+You can also escape a quote with a backslash: `'It\'s'`.
+
+## Multi-line strings
+
+Triple quotes (`"""` or `'''`) let a string span several lines. The line breaks are kept:
+
+```python
+address = """Skilio Learning
+12 Garden Road
+Lahore"""
+print(address)
+```
+
+```text
+Skilio Learning
+12 Garden Road
+Lahore
+```
+
+## Joining and repeating
+
+`+` joins (concatenates) strings and `*` repeats them:
+
+```python
+greeting = "Hello" + ", " + "world"
+line = "-" * 20
+print(greeting)
+print(line)
+print("ha" * 3)
+```
+
+```text
+Hello, world
+--------------------
+hahaha
+```
+
+`+` only works between strings. To include a number, convert it with `str()` or use an f-string.
+
+## Length with len()
+
+`len()` counts the characters in a string, including spaces and punctuation:
+
+```python
+print(len("Python"))
+print(len("data science"))
+print(len(""))
+```
+
+```text
+6
+12
+0
+```
+
+An empty string `""` has length 0. `len()` is often used to check input, for example that a password is long enough.
+
+## Indexing: one character at a time
+
+Each character has a position called an **index**. Indexes start at **0**, not 1:
+
+```text
+ P   y   t   h   o   n
+ 0   1   2   3   4   5
+-6  -5  -4  -3  -2  -1
+```
+
+Use square brackets to get the character at an index. Negative indexes count from the end, so `-1` is always the last character:
+
+```python
+word = "Python"
+print(word[0])
+print(word[3])
+print(word[-1])
+print(word[-2])
+```
+
+```text
+P
+h
+n
+o
+```
+
+Asking for an index that does not exist is an error:
+
+```python-error
+word = "Python"
+print(word[6])
+# IndexError: string index out of range
+```
+
+The last valid index is always `len(word) - 1`.
+
+## Slicing: several characters at once
+
+A **slice** takes a part of a string with `[start:stop]`. It includes `start` and stops **just before** `stop`:
+
+```python
+word = "Python"
+print(word[0:2])
+print(word[2:5])
+print(word[:3])     # from the start
+print(word[3:])     # to the end
+print(word[-3:])    # the last three
+```
+
+```text
+Py
+tho
+Pyt
+hon
+hon
+```
+
+A helpful way to remember: `word[:n]` is the first `n` characters, and `word[n:]` is everything after them. Together they always make the whole string.
+
+Slices never cause an index error; out-of-range positions are simply trimmed:
+
+```python
+print("Python"[2:100])
+print("Python"[10:])
+```
+
+```text
+thon
+
+```
+
+## Steps in slices
+
+A third number sets the **step**. A step of 2 takes every second character; a step of `-1` goes backwards, which reverses a string:
+
+```python
+letters = "abcdefgh"
+print(letters[::2])
+print(letters[1::2])
+print(letters[::-1])
+```
+
+```text
+aceg
+bdfh
+hgfedcba
+```
+
+Reversing makes a quick palindrome check:
+
+```python
+word = "level"
+print(word == word[::-1])
+```
+
+```text
+True
+```
+
+## Strings cannot be changed
+
+Strings are **immutable**: once created, their characters cannot be changed. Trying to assign to an index is an error:
+
+```python-error
+name = "cat"
+name[0] = "b"
+# TypeError: 'str' object does not support item assignment
+```
+
+Instead, build a **new** string and assign it to the name:
+
+```python
+name = "cat"
+name = "b" + name[1:]
+print(name)
+```
+
+```text
+bat
+```
+
+All string methods (next page) follow this rule too: they return a new string and leave the original unchanged.
+
+## Checking what a string contains
+
+The `in` operator checks whether one string appears inside another:
+
+```python
+email = "learner@skilio.example"
+print("@" in email)
+print("gmail" in email)
+print("#" not in email)
+```
+
+```text
+True
+False
+True
+```
+
+## Looping over a string
+
+A `for` loop visits each character in turn. Here it counts the vowels in a sentence:
+
+```python
+sentence = "Practice makes progress"
+vowels = 0
+for ch in sentence.lower():
+    if ch in "aeiou":
+        vowels += 1
+print("Vowels:", vowels)
+```
+
+```text
+Vowels: 7
+```
+
+## Comparing strings
+
+`==` checks whether two strings are exactly equal, including capital letters and spaces. `<` and `>` compare alphabetically (by character codes):
+
+```python
+print("apple" == "apple")
+print("Apple" == "apple")
+print("apple" < "banana")
+print("Zebra" < "apple")
+```
+
+```text
+True
+False
+True
+True
+```
+
+The last result is surprising: all capital letters come before all lower-case letters. To compare without caring about case, convert both sides with `.lower()` first.
+
+## Common mistakes
+
+- **Starting to count at 1.** The first character is index `0`; the last is `-1` or `len(s) - 1`.
+- **Forgetting that the stop index is excluded.** `s[0:3]` has three characters: indexes 0, 1 and 2.
+- **Trying to change a character** with `s[0] = "x"`. Create a new string instead.
+- **Joining a string and a number with `+`.** Use `str()` or an f-string.
+
+## Summary
+
+- Strings are text in single, double or triple quotes.
+- `+` joins strings, `*` repeats them and `len()` counts characters.
+- Index with `s[i]` (from 0; negative counts from the end).
+- Slice with `s[start:stop:step]`; the stop index is not included; `s[::-1]` reverses.
+- Strings are immutable: operations create new strings.
+- `in` checks for a substring, and `for ch in s` loops over characters.$sk$, 12, 9, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('351c2cee-b944-51c3-867f-315288ac1450', '1c965ed3-573c-5498-88ee-1e022faaf298', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '351c2cee-b944-51c3-867f-315288ac1450', 1, 'With `s = "Python"`, what is `s[0]`?', 'single', '[{"id":"a","text":"\"P\""},{"id":"b","text":"\"y\""},{"id":"c","text":"\"n\""},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '{a}', 'Indexes start at 0, so s[0] is the first character.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ab26a256-4740-5f55-866e-59cde5967835', '351c2cee-b944-51c3-867f-315288ac1450', 2, 'What is `"data".upper()`?', 'single', '[{"id":"a","text":"\"Data\""},{"id":"b","text":"\"DATA\""},{"id":"c","text":"\"data\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ab26a256-4740-5f55-866e-59cde5967835', '{b}', 'upper() returns a new string with every letter in capitals.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('be36dc56-ab2c-51bd-a324-08bc9e1d7403', '351c2cee-b944-51c3-867f-315288ac1450', 3, 'With `s = "Python"`, what is `s[1:4]`?', 'single', '[{"id":"a","text":"\"Pyt\""},{"id":"b","text":"\"yth\""},{"id":"c","text":"\"ytho\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('be36dc56-ab2c-51bd-a324-08bc9e1d7403', '{b}', 'A slice includes the start index and stops before the end index: characters 1, 2 and 3.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '351c2cee-b944-51c3-867f-315288ac1450', 1, 'With `word = "Python"`, what is `word[0]`?', 'single', '[{"id":"a","text":"\"P\""},{"id":"b","text":"\"y\""},{"id":"c","text":"\"n\""},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '{a}', 'Indexes start at 0, so word[0] is the first character.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ab26a256-4740-5f55-866e-59cde5967835', '351c2cee-b944-51c3-867f-315288ac1450', 2, 'With `word = "Python"`, what is `word[-1]`?', 'single', '[{"id":"a","text":"\"P\""},{"id":"b","text":"\"o\""},{"id":"c","text":"\"n\""},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ab26a256-4740-5f55-866e-59cde5967835', '{c}', 'Negative indexes count from the end; -1 is the last character.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('be36dc56-ab2c-51bd-a324-08bc9e1d7403', '351c2cee-b944-51c3-867f-315288ac1450', 3, 'What is `"Python"[1:4]`?', 'single', '[{"id":"a","text":"\"Pyt\""},{"id":"b","text":"\"yth\""},{"id":"c","text":"\"ytho\""},{"id":"d","text":"\"tho\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('be36dc56-ab2c-51bd-a324-08bc9e1d7403', '{b}', 'A slice includes the start index and stops before the end index: positions 1, 2 and 3.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0a146300-383d-5a90-bb54-13888aceec20', '351c2cee-b944-51c3-867f-315288ac1450', 4, 'What is `len("data science")`?', 'single', '[{"id":"a","text":"11"},{"id":"b","text":"12"},{"id":"c","text":"2"},{"id":"d","text":"13"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0a146300-383d-5a90-bb54-13888aceec20', '{b}', 'The space counts as a character: 4 + 1 + 7 = 12.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('70519e48-73dc-5c17-ab8c-82f98589f946', '351c2cee-b944-51c3-867f-315288ac1450', 5, 'What happens with `word = "cat"; word[0] = "b"`?', 'single', '[{"id":"a","text":"word becomes \"bat\""},{"id":"b","text":"TypeError: strings cannot be changed"},{"id":"c","text":"word becomes \"bcat\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('70519e48-73dc-5c17-ab8c-82f98589f946', '{b}', 'Strings are immutable. Build a new string instead: "b" + word[1:].') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('f00310e9-e5c5-5bab-a880-b7df47239664', '31e66a05-3bd1-5a37-884f-d8d29dd1db77', 'python-string-methods', 'Python string methods', 'Clean, search, split, join and replace text with the most useful built-in string methods.', $sk$A **method** is a function that belongs to a value. You call it with a dot: `text.upper()`. Strings come with dozens of methods for the jobs you meet every day: tidying up user input, searching for words, splitting lines of data into fields and building neat output. This page covers the methods professionals use most. Remember one rule throughout: strings are immutable, so every method **returns a new string** and leaves the original as it was.
+
+## Changing case
+
+```python
+title = "learn Python the practical way"
+print(title.upper())
+print(title.lower())
+print(title.title())
+print(title.capitalize())
+print("Hello World".swapcase())
+```
+
+```text
+LEARN PYTHON THE PRACTICAL WAY
+learn python the practical way
+Learn Python The Practical Way
+Learn python the practical way
+hELLO wORLD
+```
+
+`lower()` is the standard way to compare text without caring about capitals:
+
+```python
+answer = "YES"
+print(answer.lower() == "yes")
+```
+
+```text
+True
+```
+
+Because methods return new strings, you must assign the result if you want to keep it:
+
+```python
+name = "zara"
+name.upper()          # result thrown away
+print(name)
+name = name.upper()   # result kept
+print(name)
+```
+
+```text
+zara
+ZARA
+```
+
+## Removing spaces with strip()
+
+Text from forms and files often has extra spaces or line breaks at the ends. `strip()` removes whitespace from both ends; `lstrip()` and `rstrip()` remove it from the left or right only:
+
+```python
+raw = "   learner@example.com \n"
+print(repr(raw.strip()))
+print(repr(raw.lstrip()))
+print(repr(raw.rstrip()))
+```
+
+```text
+'learner@example.com'
+'learner@example.com \n'
+'   learner@example.com'
+```
+
+You can also pass the characters to remove:
+
+```python
+print("***SALE***".strip("*"))
+print("0042".lstrip("0"))
+```
+
+```text
+SALE
+42
+```
+
+## Searching
+
+```python
+text = "Python is fun and Python is useful"
+print(text.count("Python"))
+print(text.find("fun"))
+print(text.find("Java"))
+print(text.startswith("Python"))
+print(text.endswith("useful"))
+```
+
+```text
+2
+10
+-1
+True
+True
+```
+
+- `count()` counts non-overlapping occurrences.
+- `find()` returns the index of the first match, or `-1` if there is none.
+- `index()` is like `find()` but raises a `ValueError` when nothing is found.
+- `startswith()` and `endswith()` check the beginning and end; both accept a tuple of options.
+
+```python
+filename = "report.PDF"
+print(filename.lower().endswith((".pdf", ".docx")))
+```
+
+```text
+True
+```
+
+## Replacing text
+
+`replace(old, new)` swaps every occurrence. An optional third argument limits how many are replaced:
+
+```python
+sentence = "I like cats. Cats are great."
+print(sentence.replace("cats", "dogs"))
+print(sentence.replace("a", "@", 2))
+print("2026/12/01".replace("/", "-"))
+```
+
+```text
+I like dogs. Cats are great.
+I like c@ts. C@ts are great.
+2026-12-01
+```
+
+Note that `replace` is case-sensitive: `"Cats"` with a capital C was not replaced in the first line.
+
+## Splitting text into a list
+
+`split()` breaks a string into a **list** of pieces. With no argument it splits on any run of whitespace, which is perfect for words:
+
+```python
+sentence = "  practice   makes progress "
+words = sentence.split()
+print(words)
+print(len(words))
+```
+
+```text
+['practice', 'makes', 'progress']
+3
+```
+
+Give a separator to split data such as comma-separated values:
+
+```python
+row = "Ali,29,Lahore,Data analyst"
+fields = row.split(",")
+print(fields)
+name, age, city, job = fields
+print(name, "works as a", job)
+```
+
+```text
+['Ali', '29', 'Lahore', 'Data analyst']
+Ali works as a Data analyst
+```
+
+`splitlines()` splits text into lines, and `maxsplit` limits the number of splits:
+
+```python
+log = "INFO start\nWARN low disk\nINFO done"
+for line in log.splitlines():
+    level, message = line.split(" ", maxsplit=1)
+    print(level, "|", message)
+```
+
+```text
+INFO | start
+WARN | low disk
+INFO | done
+```
+
+## Joining a list into text
+
+`join()` is the opposite of `split()`. It is called on the **separator** and takes a list of strings:
+
+```python
+words = ["learn", "build", "get hired"]
+print(", ".join(words))
+print(" -> ".join(words))
+print("".join(["a", "b", "c"]))
+```
+
+```text
+learn, build, get hired
+learn -> build -> get hired
+abc
+```
+
+All items must be strings. To join numbers, convert them first: `", ".join(str(n) for n in numbers)`.
+
+## Checking what kind of characters a string has
+
+These methods return `True` or `False`:
+
+```python
+print("2026".isdigit())
+print("Python".isalpha())
+print("abc123".isalnum())
+print("   ".isspace())
+print("hello".islower(), "HELLO".isupper())
+```
+
+```text
+True
+True
+True
+True
+True True
+```
+
+They are handy for simple input checks, such as "is this postcode all digits?"
+
+## Padding and aligning
+
+```python
+print("7".zfill(3))
+print("Total".ljust(10, ".") + "42")
+print("Total".rjust(10))
+print("Menu".center(14, "="))
+```
+
+```text
+007
+Total.....42
+     Total
+=====Menu=====
+```
+
+`zfill` pads numbers with leading zeros, which is useful for IDs and file names such as `photo_007.jpg`.
+
+## Chaining methods
+
+Because each method returns a string, you can call another method on the result. Read the chain from left to right:
+
+```python
+raw = "  Data SCIENCE basics  "
+slug = raw.strip().lower().replace(" ", "-")
+print(slug)
+```
+
+```text
+data-science-basics
+```
+
+This one line cleans text into a "slug", the kind used in web addresses.
+
+## A worked example: cleaning a list of names
+
+```python
+raw_names = ["  amina khan", "BILAL AHMED ", "sara  ali"]
+clean = []
+for raw in raw_names:
+    parts = raw.split()               # also collapses double spaces
+    clean.append(" ".join(parts).title())
+print(clean)
+```
+
+```text
+['Amina Khan', 'Bilal Ahmed', 'Sara Ali']
+```
+
+## Common mistakes
+
+- **Not assigning the result.** `text.strip()` on its own changes nothing; write `text = text.strip()`.
+- **Calling join on the list.** It is `", ".join(items)`, not `items.join(", ")`.
+- **Joining non-strings.** `", ".join([1, 2])` is a `TypeError`; convert the items to text first.
+- **Using `index()` when the text might be missing.** Use `find()` and check for `-1`, or use `in`.
+
+## Summary
+
+- Case: `upper()`, `lower()`, `title()`, `capitalize()`.
+- Cleaning: `strip()`, `lstrip()`, `rstrip()`, `replace()`.
+- Searching: `in`, `find()`, `index()`, `count()`, `startswith()`, `endswith()`.
+- Splitting and joining: `split()`, `splitlines()`, `separator.join(list)`.
+- Checks: `isdigit()`, `isalpha()`, `isalnum()`, `isspace()`.
+- Methods return new strings; assign the result to keep it, and chain methods for multi-step cleaning.$sk$, 14, 10, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('94362e93-e4a4-5cc5-b6e3-936ea8527ace', 'f00310e9-e5c5-5bab-a880-b7df47239664', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4dbc81c3-07ec-5b55-bccf-b90798612940', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 1, 'What is `"  hello  ".strip()`?', 'single', '[{"id":"a","text":"\"hello\""},{"id":"b","text":"\"  hello\""},{"id":"c","text":"\"hello  \""},{"id":"d","text":"\"  hello  \""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4dbc81c3-07ec-5b55-bccf-b90798612940', '{a}', 'strip() removes spaces (and other whitespace) from both ends.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('597e5e58-9120-5b1e-b634-d01f19dfabf2', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 2, 'What is `"a,b,c".split(",")`?', 'single', '[{"id":"a","text":"\"abc\""},{"id":"b","text":"[\"a\", \"b\", \"c\"]"},{"id":"c","text":"(\"a\", \"b\", \"c\")"},{"id":"d","text":"[\"a,b,c\"]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('597e5e58-9120-5b1e-b634-d01f19dfabf2', '{b}', 'split() breaks the text at each separator and returns a list of the pieces.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('29b8e4ff-404b-51b1-960e-080c39f62ab0', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 3, 'What is `"-".join(["2026", "12", "01"])`?', 'single', '[{"id":"a","text":"\"2026-12-01\""},{"id":"b","text":"\"-2026-12-01\""},{"id":"c","text":"[\"2026\", \"12\", \"01\"]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('29b8e4ff-404b-51b1-960e-080c39f62ab0', '{a}', 'join() puts the separator between the items of the list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5916ad62-cbf2-5a12-b49a-e117d5ae2603', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 4, 'After `name = "ali"` and `name.upper()`, what is `name`?', 'single', '[{"id":"a","text":"\"ALI\""},{"id":"b","text":"\"ali\""},{"id":"c","text":"\"Ali\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5916ad62-cbf2-5a12-b49a-e117d5ae2603', '{b}', 'String methods return a new string. name is unchanged unless you assign: name = name.upper().') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9902459a-34f1-5081-93e6-50857152bcfd', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 5, 'What does `"banana".find("x")` return?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"None"},{"id":"c","text":"-1"},{"id":"d","text":"ValueError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9902459a-34f1-5081-93e6-50857152bcfd', '{c}', 'find() returns -1 when the text is not found (index() would raise an error instead).') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d27225dc-efe2-5d5c-8434-770559d3c005', '31e66a05-3bd1-5a37-884f-d8d29dd1db77', 'python-string-formatting', 'Python string formatting (f-strings)', 'Build clear messages and reports with f-strings - expressions, number formats, alignment, dates and multi-line output.', $sk$Most programs end by **telling someone something**: a total, a summary, a message or a report. **F-strings** (formatted string literals) are Python's modern, readable way to put values inside text. You met them briefly on the output page; here you will learn everything you need for everyday work, from simple messages to neatly aligned tables. Once you are used to f-strings you will rarely join strings with `+` again.
+
+## The basics
+
+Put an `f` (or `F`) right before the opening quote. Inside the string, write any expression in curly braces `{ }`. Python works it out and inserts the result as text:
+
+```python
+name = "Fatima"
+lessons = 12
+print(f"{name} has finished {lessons} lessons.")
+```
+
+```text
+Fatima has finished 12 lessons.
+```
+
+There is no need to call `str()`: f-strings convert values for you.
+
+## Expressions inside the braces
+
+The braces can hold calculations, function calls, method calls and indexing:
+
+```python
+price = 40
+qty = 3
+items = ["pen", "book", "bag"]
+print(f"Total: {price * qty}")
+print(f"Items: {len(items)}, first: {items[0].upper()}")
+print(f"Is it expensive? {price * qty > 100}")
+```
+
+```text
+Total: 120
+Items: 3, first: PEN
+Is it expensive? True
+```
+
+Keep the expressions short. If a calculation is long, do it in a variable first and put the variable in the f-string; the code stays easier to read.
+
+## Quotes inside f-strings
+
+If you need a string inside the braces, use a different kind of quote from the one around the f-string:
+
+```python
+person = {"name": "Omar", "city": "Multan"}
+print(f"{person['name']} lives in {person['city']}.")
+```
+
+```text
+Omar lives in Multan.
+```
+
+## Format specifications
+
+After the expression, add a colon and a **format specification** to control how the value looks. The general shape is `{value:[fill][align][width][,][.precision][type]}`. You never need all the parts at once. The most useful ones are below.
+
+### Decimal places
+
+`.2f` means "fixed-point with 2 decimal places". It rounds the value for display:
+
+```python
+pi = 3.14159265
+print(f"{pi:.2f}")
+print(f"{pi:.4f}")
+print(f"{2/3:.3f}")
+print(f"{7:.2f}")
+```
+
+```text
+3.14
+3.1416
+0.667
+7.00
+```
+
+### Thousands separators
+
+A comma adds separators; combine it with decimal places for money:
+
+```python
+revenue = 1234567.891
+print(f"{revenue:,}")
+print(f"{revenue:,.2f}")
+print(f"{revenue:_.0f}")
+```
+
+```text
+1,234,567.891
+1,234,567.89
+1_234_568
+```
+
+### Percentages
+
+The `%` type multiplies by 100 and adds a percent sign:
+
+```python
+passed = 37
+total = 45
+rate = passed / total
+print(f"Pass rate: {rate:.1%}")
+print(f"Growth: {0.25:.0%}")
+```
+
+```text
+Pass rate: 82.2%
+Growth: 25%
+```
+
+### Signs and scientific notation
+
+```python
+change = 4.2
+print(f"{change:+.1f}")
+print(f"{-change:+.1f}")
+print(f"{123456789:.2e}")
+```
+
+```text
++4.2
+-4.2
+1.23e+08
+```
+
+`+` always shows the sign, which is handy for gains and losses.
+
+## Width and alignment
+
+A number sets the minimum **width**. `<` aligns left, `>` right and `^` centre. A character before the alignment sign is used to fill the space:
+
+```python
+print(f"[{'left':<10}]")
+print(f"[{'right':>10}]")
+print(f"[{'mid':^10}]")
+print(f"[{'mid':*^10}]")
+print(f"[{42:05}]")
+```
+
+```text
+[left      ]
+[     right]
+[   mid    ]
+[***mid****]
+[00042]
+```
+
+Widths make tables line up. Here is a small report:
+
+```python
+rows = [("Python", 50, 0.62), ("Pandas", 30, 0.41), ("C++", 50, 0.08)]
+print(f"{'Course':<8}{'Pages':>6}{'Done':>7}")
+for course, pages, done in rows:
+    print(f"{course:<8}{pages:>6}{done:>7.0%}")
+```
+
+```text
+Course   Pages   Done
+Python      50    62%
+Pandas      30    41%
+C++         50     8%
+```
+
+## Formatting dates
+
+Dates have their own format codes, used after the colon:
+
+```python
+from datetime import date
+
+start = date(2026, 12, 1)
+print(f"{start}")
+print(f"{start:%d/%m/%Y}")
+print(f"{start:%A %d %B %Y}")
+```
+
+```text
+2026-12-01
+01/12/2026
+Tuesday 01 December 2026
+```
+
+You will learn more about dates on the datetime page.
+
+## Debugging with =
+
+Adding `=` after an expression prints the expression itself followed by its value. It is a fast way to inspect variables:
+
+```python
+total = 120
+count = 7
+print(f"{total=}, {count=}, {total / count=:.2f}")
+```
+
+```text
+total=120, count=7, total / count=17.14
+```
+
+## Literal braces
+
+To show a real `{` or `}`, double it:
+
+```python
+key = "name"
+print(f"{{ {key} }}")
+```
+
+```text
+{ name }
+```
+
+## Multi-line f-strings
+
+Triple-quoted f-strings are useful for longer messages:
+
+```python
+learner = "Hamza"
+course = "Python"
+pages = 50
+message = f"""Hello {learner},
+
+You have enrolled in {course}.
+The course has {pages} pages. Good luck!"""
+print(message)
+```
+
+```text
+Hello Hamza,
+
+You have enrolled in Python.
+The course has 50 pages. Good luck!
+```
+
+## Other ways you may see
+
+Older code uses the `format()` method or the `%` operator. They do the same job; f-strings are simply easier to read. It is worth recognising them:
+
+```python
+name = "Sana"
+score = 91.456
+print("{} scored {:.1f}".format(name, score))
+print("%s scored %.1f" % (name, score))
+print(f"{name} scored {score:.1f}")
+```
+
+```text
+Sana scored 91.5
+Sana scored 91.5
+Sana scored 91.5
+```
+
+Use f-strings in new code.
+
+## Common mistakes
+
+- **Forgetting the `f`.** Without it, `"{name}"` is printed literally with the braces.
+- **Using the same quotes inside and outside.** Switch to the other kind of quote inside the braces.
+- **Formatting text as a number.** `f"{'5':.2f}"` is an error; convert with `float()` first.
+- **Rounding the data instead of the display.** `:.2f` only changes how the value looks; the variable keeps its full value.
+
+## Summary
+
+- `f"...{expression}..."` inserts values into text and converts them automatically.
+- After a colon, format specifications control the look: `.2f`, `,`, `.1%`, `+`, `e`.
+- Width and alignment (`<`, `>`, `^`, fill characters) build tidy tables.
+- Dates accept codes such as `%d/%m/%Y`.
+- `{value=}` prints the expression and its value for debugging; `{{` and `}}` give literal braces.$sk$, 12, 11, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('37389cba-5cda-5649-93a2-b48f7dc2c855', 'd27225dc-efe2-5d5c-8434-770559d3c005', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0a4bea00-c9f6-55e1-ba47-3d329372ffdd', '37389cba-5cda-5649-93a2-b48f7dc2c855', 1, 'With `name = "Ali"`, what does `f"Hi {name}!"` give?', 'single', '[{"id":"a","text":"\"Hi {name}!\""},{"id":"b","text":"\"Hi Ali!\""},{"id":"c","text":"\"Hi name!\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0a4bea00-c9f6-55e1-ba47-3d329372ffdd', '{b}', 'In an f-string, {name} is replaced by the value of name.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('960b035e-31ac-54a6-93b2-b7ab9da26689', '37389cba-5cda-5649-93a2-b48f7dc2c855', 2, 'What does `f"{1234567.891:,.2f}"` give?', 'single', '[{"id":"a","text":"\"1234567.89\""},{"id":"b","text":"\"1,234,567.89\""},{"id":"c","text":"\"1.234.567,89\""},{"id":"d","text":"\"1,234,567.891\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('960b035e-31ac-54a6-93b2-b7ab9da26689', '{b}', ', adds thousands separators and .2f keeps two decimal places.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3d2781e0-91c5-55ea-a3b8-0bfb4768f418', '37389cba-5cda-5649-93a2-b48f7dc2c855', 3, 'What does `f"{''ok'':>5}"` give?', 'single', '[{"id":"a","text":"\"ok   \""},{"id":"b","text":"\"   ok\""},{"id":"c","text":"\" ok  \""},{"id":"d","text":"\"ok\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3d2781e0-91c5-55ea-a3b8-0bfb4768f418', '{b}', '> aligns to the right inside a width of 5 characters.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b3933661-bea6-5a27-a701-c2bd16814956', '37389cba-5cda-5649-93a2-b48f7dc2c855', 4, 'How do you show a literal curly brace in an f-string?', 'single', '[{"id":"a","text":"\\{"},{"id":"b","text":"{{"},{"id":"c","text":"''{''"},{"id":"d","text":"It is not possible"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b3933661-bea6-5a27-a701-c2bd16814956', '{b}', 'Double the brace: f"{{" shows {.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0cfd4643-3e78-59d5-b3cd-63eac9019b05', '37389cba-5cda-5649-93a2-b48f7dc2c855', 5, 'What does `f"{0.25:.0%}"` give?', 'single', '[{"id":"a","text":"\"0.25%\""},{"id":"b","text":"\"25%\""},{"id":"c","text":"\"0%\""},{"id":"d","text":"\"25.0%\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0cfd4643-3e78-59d5-b3cd-63eac9019b05', '{b}', '% multiplies by 100 and adds a percent sign; .0 means no decimals.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c46ab156-0cd9-5e5e-9f4a-7267139c53af', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-booleans-operators', 'Python booleans and operators', 'True and False, comparisons and logical operators.', $sk$A **boolean** has one of two values: `True` or `False`. Comparisons produce booleans:
 
 ```python
@@ -1934,7 +2728,7 @@ print(bool([0]))   # True: the list is not empty
 ```python
 print("a" in "data")      # True
 print(3 in [1, 2, 3])     # True
-```$sk$, 6, 10, 'published', true) on conflict do nothing;
+```$sk$, 6, 12, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 'c46ab156-0cd9-5e5e-9f4a-7267139c53af', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 1, 'What is `10 > 3 and 2 > 5`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '{b}', 'and is True only when both sides are True. 2 > 5 is False.') on conflict do nothing;
@@ -1995,7 +2789,7 @@ nums = [1, 2, 3, 4]
 squares = [n * n for n in nums]
 evens = [n for n in nums if n % 2 == 0]
 print(squares, evens)  # [1, 4, 9, 16] [2, 4]
-```$sk$, 8, 11, 'published', true) on conflict do nothing;
+```$sk$, 8, 13, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('6d80d3f2-6e2e-503a-ac39-50b43f7607c5', '753297cd-efa7-5ef0-b007-0f576d20ec57', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 1, 'After `nums = [3, 1, 2]` and `nums.append(5)`, what is `nums`?', 'single', '[{"id":"a","text":"[5, 3, 1, 2]"},{"id":"b","text":"[3, 1, 2, 5]"},{"id":"c","text":"[1, 2, 3, 5]"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '{b}', 'append() adds one item to the end of the list.') on conflict do nothing;
@@ -2048,7 +2842,7 @@ b = {3, 4}
 print(a | b)   # union: {1, 2, 3, 4}
 print(a & b)   # intersection: {3}
 print(a - b)   # difference: {1, 2}
-```$sk$, 6, 12, 'published', true) on conflict do nothing;
+```$sk$, 6, 14, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('cb9014a3-3b34-53fe-8d6e-29bab1024aa8', '74f869f1-6e7f-5896-a40a-9cada488a897', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 1, 'What is `len({1, 2, 2, 3})`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"3"},{"id":"c","text":"2"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', '{b}', 'A set keeps only unique values, so the duplicate 2 is stored once.') on conflict do nothing;
@@ -2111,7 +2905,7 @@ counts = {}
 for w in words:
     counts[w] = counts.get(w, 0) + 1
 print(counts)  # {'a': 3, 'b': 1, 'c': 1}
-```$sk$, 7, 13, 'published', true) on conflict do nothing;
+```$sk$, 7, 15, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('db3b4208-fa4a-52e4-8a10-723a37536700', 'ba9f8503-3275-58ee-bddb-f95188ab3f3e', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', 'db3b4208-fa4a-52e4-8a10-723a37536700', 1, 'With `p = {"name": "Ali", "age": 30}`, what is `p["age"]`?', 'single', '[{"id":"a","text":"\"age\""},{"id":"b","text":"30"},{"id":"c","text":"\"Ali\""}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', '{b}', 'You read a value by putting its key in square brackets.') on conflict do nothing;
@@ -2179,7 +2973,7 @@ An `if` block cannot be empty. Use `pass` as a placeholder while you write the r
 ```python
 if n > 100:
     pass
-```$sk$, 6, 14, 'published', true) on conflict do nothing;
+```$sk$, 6, 16, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c8e0447f-7f3a-58a7-a303-591cacbc8a7b', '31397b06-246a-54aa-b8c5-24484e360d16', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0b96389-d978-5007-b7ce-e912844ed147', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 1, 'With `marks = 65`, what does this print? `if marks >= 80: print("A")` / `elif marks >= 60: print("B")` / `else: print("C")`', 'single', '[{"id":"a","text":"A"},{"id":"b","text":"B"},{"id":"c","text":"C"},{"id":"d","text":"B and C"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0b96389-d978-5007-b7ce-e912844ed147', '{b}', 'Python runs only the first block whose condition is True: 65 >= 60.') on conflict do nothing;
@@ -2254,7 +3048,7 @@ total = 0
 for price in [120, 80, 300]:
     total += price
 print(total)  # 500
-```$sk$, 8, 15, 'published', true) on conflict do nothing;
+```$sk$, 8, 17, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c342b4ee-1022-5682-a962-1015174c0eac', 'c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', 'c342b4ee-1022-5682-a962-1015174c0eac', 1, 'What does `list(range(3))` give?', 'single', '[{"id":"a","text":"[1, 2, 3]"},{"id":"b","text":"[0, 1, 2]"},{"id":"c","text":"[0, 1, 2, 3]"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', '{b}', 'range(3) counts from 0 up to, but not including, 3.') on conflict do nothing;
@@ -2338,7 +3132,7 @@ def average(numbers):
     ...
 ```
 
-You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 16, 'published', true) on conflict do nothing;
+You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 18, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 'ff741f5b-7a78-527c-b85d-213470ef38c7', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 1, 'Which keyword defines a function?', 'single', '[{"id":"a","text":"function"},{"id":"b","text":"def"},{"id":"c","text":"fn"},{"id":"d","text":"define"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', '{b}', 'Functions are defined with def name(parameters):') on conflict do nothing;
