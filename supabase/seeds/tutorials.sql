@@ -5098,149 +5098,1517 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f121797b-2304-5397-852d-976815d7d7b5', '{a}', 'A dictionary comprehension builds a dict from key: value expressions.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f32e5cea-7298-5585-bb77-dc23ea1937e9', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 5, 'Which tool from the collections module counts items for you?', 'single', '[{"id":"a","text":"Counter"},{"id":"b","text":"Tally"},{"id":"c","text":"Count"},{"id":"d","text":"Histogram"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f32e5cea-7298-5585-bb77-dc23ea1937e9', '{a}', 'collections.Counter counts how many times each item appears.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('31397b06-246a-54aa-b8c5-24484e360d16', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-if-else', 'Python if, elif and else', 'Run different code depending on conditions.', $sk$`if` runs a block only when its condition is `True`.
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('31397b06-246a-54aa-b8c5-24484e360d16', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-if-else', 'Python if, elif and else', 'Make decisions in code - run blocks only when conditions are true, choose between many cases and write one-line conditions.', $sk$Up to now, every program ran every line from top to bottom. Real programs need to **decide**: show a discount only to members, warn when stock is low, give a grade based on a score. The `if` statement makes that possible. It runs a block of code only when a condition is true, and with `elif` and `else` it can choose between many possibilities. Together with loops, decisions are what turn a list of instructions into a program that reacts to its data.
+
+## The if statement
+
+An `if` statement has a condition followed by a colon, and an indented block underneath:
 
 ```python
-temperature = 34
-if temperature > 30:
-    print("It is hot today.")
-```
-
-## elif and else
-
-```python
-marks = 65
-
-if marks >= 80:
-    print("Grade A")
-elif marks >= 60:
-    print("Grade B")
-elif marks >= 40:
-    print("Grade C")
-else:
-    print("Fail")
+temperature = 36
+if temperature > 35:
+    print("Heat warning: stay in the shade.")
+print("Forecast done.")
 ```
 
 ```text
-Grade B
+Heat warning: stay in the shade.
+Forecast done.
 ```
 
-Python checks the conditions **in order** and runs only the **first** matching block.
+The indented line runs only when `temperature > 35` is `True`. The last line is not indented, so it always runs. Try changing the temperature to 25.
+
+The condition can be any expression; Python checks whether it is truthy or falsy (see the type conversion page).
+
+## else: the other case
+
+`else` gives a block to run when the condition is false:
+
+```python
+age = 16
+if age >= 18:
+    print("You can create a hiring profile.")
+else:
+    print("Hiring profiles are for adults. Keep learning!")
+```
+
+```text
+Hiring profiles are for adults. Keep learning!
+```
+
+Exactly one of the two blocks runs, never both and never neither.
+
+## elif: more than two cases
+
+`elif` (short for "else if") adds more conditions. Python checks them **in order** and runs the **first** block whose condition is true. Everything after it is skipped:
+
+```python
+score = 74
+if score >= 90:
+    grade = "A"
+elif score >= 80:
+    grade = "B"
+elif score >= 70:
+    grade = "C"
+elif score >= 50:
+    grade = "D"
+else:
+    grade = "F"
+print("Grade:", grade)
+```
+
+```text
+Grade: C
+```
+
+Order matters. A score of 74 is also `>= 50`, but the `>= 70` check came first, so the chain stopped there. If you wrote the conditions from lowest to highest, every passing score would get a D. Always put the most specific or highest condition first.
 
 ## Combining conditions
 
+Use `and`, `or` and `not` to build richer conditions:
+
 ```python
-age = 20
-has_id = True
-if age >= 18 and has_id:
-    print("Entry allowed")
+total = 64
+is_member = False
+coupon = "SAVE10"
+
+if is_member or total >= 50:
+    print("Free delivery")
+if coupon == "SAVE10" and total >= 30:
+    total = total * 0.9
+print(f"To pay: {total:.2f}")
 ```
 
-## Nested if
-
-```python
-n = 12
-if n > 0:
-    if n % 2 == 0:
-        print("positive and even")
+```text
+Free delivery
+To pay: 57.60
 ```
 
-## Short if
+Notice these are two **separate** `if` statements, not an `if`/`elif` chain: both checks run, because both offers can apply at once. Use `elif` only when the cases exclude each other.
+
+## Nested if statements
+
+An `if` block can contain another `if`. Each level is indented further:
 
 ```python
+logged_in = True
+role = "mentor"
+if logged_in:
+    if role == "mentor":
+        print("Show the review queue.")
+    else:
+        print("Show the learner dashboard.")
+else:
+    print("Please sign in.")
+```
+
+```text
+Show the review queue.
+```
+
+Deep nesting gets hard to read. Often you can flatten it with `and`, or with an early `return` inside a function (shown on the functions page).
+
+## Truthy and falsy conditions
+
+You do not have to compare with `True` or check a length explicitly. Empty strings, empty lists, zero and `None` are falsy; everything else is truthy:
+
+```python
+cart = []
+name = "Hina"
+if cart:
+    print("Items in cart:", len(cart))
+else:
+    print("Your cart is empty.")
+if name:
+    print("Hello,", name)
+```
+
+```text
+Your cart is empty.
+Hello, Hina
+```
+
+`if cart:` is the Pythonic way to say "if the cart is not empty". Writing `if cart == True:` would be wrong, because a non-empty list is not equal to `True`.
+
+## Checking several values with in
+
+When a value can match one of several options, `in` is cleaner than a chain of `or`:
+
+```python
+file_name = "report.csv"
+extension = file_name.split(".")[-1]
+if extension in ("csv", "xlsx", "json"):
+    print("This file can be imported.")
+else:
+    print("Unsupported file type.")
+```
+
+```text
+This file can be imported.
+```
+
+## The one-line conditional expression
+
+For simple "this or that" values, Python has a compact form: `value_if_true if condition else value_if_false`.
+
+```python
+stock = 3
+label = "Low stock" if stock < 5 else "In stock"
+print(label)
+
 n = 7
-label = "even" if n % 2 == 0 else "odd"
-print(label)  # odd
+print(f"{n} is {'even' if n % 2 == 0 else 'odd'}")
 ```
 
-## pass
+```text
+Low stock
+7 is odd
+```
 
-An `if` block cannot be empty. Use `pass` as a placeholder while you write the rest:
+Use it to choose a **value**. For anything with several steps, a normal `if` block is clearer.
+
+## pass: an empty block
+
+Python does not allow an empty block. If you want to leave one empty for now, write `pass`, which does nothing:
 
 ```python
-if n > 100:
-    pass
-```$sk$, 6, 21, 'published', true) on conflict do nothing;
+priority = "low"
+if priority == "high":
+    pass  # TODO: send an alert later
+else:
+    print("No alert needed.")
+```
+
+```text
+No alert needed.
+```
+
+## A worked example: shipping costs
+
+```python
+def shipping_cost(weight_kg, country, express=False):
+    if weight_kg <= 0:
+        return None
+    if country == "PK":
+        cost = 250 if weight_kg <= 2 else 250 + (weight_kg - 2) * 100
+    else:
+        cost = 1500 + weight_kg * 400
+    if express:
+        cost *= 1.5
+    return cost
+
+print(shipping_cost(1.5, "PK"))
+print(shipping_cost(4, "PK"))
+print(shipping_cost(2, "AE", express=True))
+print(shipping_cost(0, "PK"))
+```
+
+```text
+250
+450
+3450.0
+None
+```
+
+Each decision is small and readable, and together they describe a complete pricing rule.
+
+## Common mistakes
+
+- **Forgetting the colon** after the condition, or after `else`.
+- **Using `=` instead of `==`** in a condition: `if x = 5:` is a `SyntaxError`.
+- **Putting conditions in the wrong order** in an `elif` chain, so a broad condition hides a specific one.
+- **Writing `if x == "a" or "b":`**, which is always true. Write `if x in ("a", "b"):`.
+- **Comparing with `== True`.** Just write `if is_ready:`.
+
+## Summary
+
+- `if condition:` runs an indented block only when the condition is truthy.
+- `else:` handles every other case; `elif condition:` adds more cases.
+- In an `if`/`elif`/`else` chain, only the first true branch runs, so order matters.
+- Combine conditions with `and`, `or`, `not`, and test options with `in`.
+- `a if condition else b` chooses between two values in one line.
+- `pass` fills a block that should do nothing yet.$sk$, 12, 21, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c8e0447f-7f3a-58a7-a303-591cacbc8a7b', '31397b06-246a-54aa-b8c5-24484e360d16', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0b96389-d978-5007-b7ce-e912844ed147', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 1, 'With `marks = 65`, what does this print? `if marks >= 80: print("A")` / `elif marks >= 60: print("B")` / `else: print("C")`', 'single', '[{"id":"a","text":"A"},{"id":"b","text":"B"},{"id":"c","text":"C"},{"id":"d","text":"B and C"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0b96389-d978-5007-b7ce-e912844ed147', '{b}', 'Python runs only the first block whose condition is True: 65 >= 60.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('608584a9-26ae-5139-b559-e16a1226be15', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 2, 'What is the one-line form `x = "even" if n % 2 == 0 else "odd"` called?', 'single', '[{"id":"a","text":"A list comprehension"},{"id":"b","text":"A conditional (ternary) expression"},{"id":"c","text":"A lambda"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('608584a9-26ae-5139-b559-e16a1226be15', '{b}', 'value_if_true if condition else value_if_false is a conditional expression.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-loops', 'Python loops', 'Repeat code with for and while, break and continue.', $sk$## for loops
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0b96389-d978-5007-b7ce-e912844ed147', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 1, 'How many branches of an if / elif / else chain can run?', 'single', '[{"id":"a","text":"All the true ones"},{"id":"b","text":"At most one"},{"id":"c","text":"Exactly two"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0b96389-d978-5007-b7ce-e912844ed147', '{b}', 'Python checks the conditions in order and runs only the first one that is true (or else).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('608584a9-26ae-5139-b559-e16a1226be15', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 2, 'With `score = 75`, what does this print? `if score >= 90: print("A") elif score >= 70: print("B") else: print("C")`', 'single', '[{"id":"a","text":"A"},{"id":"b","text":"B"},{"id":"c","text":"C"},{"id":"d","text":"B and C"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('608584a9-26ae-5139-b559-e16a1226be15', '{b}', '75 is not >= 90, but it is >= 70, so the elif branch runs and the rest is skipped.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('40973dde-8a7b-5f9a-8d39-13cb454f91f8', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 3, 'What does `"even" if 7 % 2 == 0 else "odd"` evaluate to?', 'single', '[{"id":"a","text":"\"even\""},{"id":"b","text":"\"odd\""},{"id":"c","text":"True"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('40973dde-8a7b-5f9a-8d39-13cb454f91f8', '{b}', '7 % 2 is 1, so the condition is False and the else value is used.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7f1edb37-c7c8-5f8a-8e11-12f8f67c4aa5', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 4, 'What does `if items:` check when items is a list?', 'single', '[{"id":"a","text":"That the list exists"},{"id":"b","text":"That the list is not empty"},{"id":"c","text":"That the first item is True"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7f1edb37-c7c8-5f8a-8e11-12f8f67c4aa5', '{b}', 'An empty list is falsy, so if items: runs only when the list has at least one item.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d527895b-238a-523d-9348-2a54a005d98f', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 5, 'Which keyword lets you write an empty block that does nothing (for now)?', 'single', '[{"id":"a","text":"skip"},{"id":"b","text":"pass"},{"id":"c","text":"continue"},{"id":"d","text":"empty"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d527895b-238a-523d-9348-2a54a005d98f', '{b}', 'pass is a placeholder statement that does nothing.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('26b6ecef-c0ce-56da-9c89-81552a16eeb1', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-match', 'Python match statements', 'Choose between many cases by matching values, alternatives, sequences and dictionaries with match and case.', $sk$When a value can be one of many things, a long `if`/`elif` chain can get repetitive: `if command == "start" ... elif command == "stop" ... elif command == "help" ...`. Python 3.10 added the **match statement**, which compares one value against a list of **patterns** and runs the first case that fits. For simple values it reads like a neat menu; for structured data such as lists and dictionaries it can also pull out the parts you need in the same step. It is newer than most other Python features, so you will see it in modern code more than in older tutorials.
 
-A `for` loop runs once for each item in a sequence:
+## A first match
 
 ```python
-for city in ["Karachi", "Lahore", "Quetta"]:
-    print(city)
+command = "stop"
+
+match command:
+    case "start":
+        print("Starting the timer.")
+    case "stop":
+        print("Stopping the timer.")
+    case "reset":
+        print("Timer reset to zero.")
+    case _:
+        print("Unknown command.")
 ```
 
-## range()
+```text
+Stopping the timer.
+```
 
-`range()` produces a sequence of numbers:
+Python takes the value after `match` and tries each `case` from top to bottom. The first one that matches runs, and the rest are skipped. `case _:` is the **wildcard**: it matches anything, so it works like `else`. Without it, a value that matches nothing simply does nothing.
+
+## Several values in one case
+
+Use `|` to list alternatives:
+
+```python
+answer = "Y"
+
+match answer.lower():
+    case "y" | "yes":
+        print("Confirmed.")
+    case "n" | "no":
+        print("Cancelled.")
+    case _:
+        print("Please answer yes or no.")
+```
+
+```text
+Confirmed.
+```
+
+## Matching numbers
+
+Literal numbers work the same way:
+
+```python
+status = 404
+
+match status:
+    case 200:
+        message = "OK"
+    case 301 | 302:
+        message = "Moved"
+    case 404:
+        message = "Not found"
+    case 500:
+        message = "Server error"
+    case _:
+        message = "Other status"
+print(status, message)
+```
+
+```text
+404 Not found
+```
+
+## Guards: extra conditions
+
+A **guard** is an `if` after a pattern. The case matches only when the pattern fits **and** the condition is true. A bare name in a pattern captures the value:
+
+```python
+def describe(n):
+    match n:
+        case 0:
+            return "zero"
+        case x if x < 0:
+            return "negative"
+        case x if x % 2 == 0:
+            return "positive and even"
+        case _:
+            return "positive and odd"
+
+for value in [0, -3, 8, 5]:
+    print(value, describe(value))
+```
+
+```text
+0 zero
+-3 negative
+8 positive and even
+5 positive and odd
+```
+
+## Matching sequences
+
+Patterns can describe the **shape** of a list or tuple and capture its parts. This is where `match` becomes more powerful than `if`:
+
+```python
+def where(point):
+    match point:
+        case (0, 0):
+            return "at the origin"
+        case (0, y):
+            return f"on the y-axis at {y}"
+        case (x, 0):
+            return f"on the x-axis at {x}"
+        case (x, y):
+            return f"at ({x}, {y})"
+
+print(where((0, 0)))
+print(where((0, 5)))
+print(where((3, 0)))
+print(where((2, 7)))
+```
+
+```text
+at the origin
+on the y-axis at 5
+on the x-axis at 3
+at (2, 7)
+```
+
+`*` captures "the rest", just like in unpacking:
+
+```python
+def run(words):
+    match words:
+        case ["help"]:
+            return "Commands: add, list, help"
+        case ["add", item]:
+            return f"Added {item}"
+        case ["add", *items]:
+            return f"Added {len(items)} items"
+        case []:
+            return "Type a command"
+        case _:
+            return "Unknown command"
+
+print(run("help".split()))
+print(run("add milk".split()))
+print(run("add milk eggs bread".split()))
+print(run([]))
+```
+
+```text
+Commands: add, list, help
+Added milk
+Added 3 items
+Type a command
+```
+
+This is a tidy way to build small command-line tools and chat bots.
+
+## Matching dictionaries
+
+A dictionary pattern checks that certain keys exist (and optionally have certain values), and captures the values you name. Extra keys are allowed:
+
+```python
+def handle(event):
+    match event:
+        case {"type": "signup", "user": name}:
+            return f"Welcome, {name}!"
+        case {"type": "purchase", "amount": amount} if amount > 100:
+            return f"Big order: {amount}"
+        case {"type": "purchase", "amount": amount}:
+            return f"Order: {amount}"
+        case {"type": other}:
+            return f"Ignored event: {other}"
+
+print(handle({"type": "signup", "user": "Hina"}))
+print(handle({"type": "purchase", "amount": 250, "currency": "PKR"}))
+print(handle({"type": "purchase", "amount": 40}))
+print(handle({"type": "logout"}))
+```
+
+```text
+Welcome, Hina!
+Big order: 250
+Order: 40
+Ignored event: logout
+```
+
+Data from web services often arrives as dictionaries like these, so this pattern is genuinely useful.
+
+## Matching types
+
+You can match by type with `ClassName()` patterns:
+
+```python
+def kind(value):
+    match value:
+        case bool():
+            return "a boolean"
+        case int() | float():
+            return "a number"
+        case str():
+            return "some text"
+        case list():
+            return "a list"
+        case _:
+            return "something else"
+
+for v in [True, 3, 2.5, "hi", [1], None]:
+    print(repr(v), "is", kind(v))
+```
+
+```text
+True is a boolean
+3 is a number
+2.5 is a number
+'hi' is some text
+[1] is a list
+None is something else
+```
+
+`bool()` comes first because `True` is also an `int` in Python; the first matching case wins.
+
+## match or if?
+
+- Use `if`/`elif` for ranges and general conditions (`score >= 90`).
+- Use `match` when you compare **one value** against many **fixed options**, or when you want to check the **shape** of a list or dictionary and pull out its parts.
+
+Both are correct Python; choose whichever reads more clearly.
+
+## Common mistakes
+
+- **Using a variable name as if it were a constant.** `case limit:` does not compare with a variable called `limit`; it captures the value into a new name and always matches. Compare with a guard instead: `case x if x == limit:`.
+- **Forgetting `case _:`** when unknown values should be handled.
+- **Putting the wildcard first.** `case _:` matches everything, so later cases never run.
+- **Running on Python older than 3.10**, where `match` is a syntax error.
+
+## Summary
+
+- `match value:` compares a value with `case` patterns in order; the first match runs.
+- `case _:` is the catch-all, like `else`.
+- `|` lists alternatives; `case x if condition:` adds a guard.
+- Sequence patterns (`[first, *rest]`, `(x, y)`) and dictionary patterns (`{"type": t}`) check the shape of data and capture parts.
+- Type patterns such as `int()` and `str()` match by type.$sk$, 10, 22, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('1a48c480-f8b4-5671-bf65-07c1aef9a99b', '26b6ecef-c0ce-56da-9c89-81552a16eeb1', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7b135c34-fc9d-5027-ae96-dd21a4aed67c', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 1, 'What does `case _:` do in a match statement?', 'single', '[{"id":"a","text":"Matches only the underscore character"},{"id":"b","text":"Matches anything that no earlier case matched"},{"id":"c","text":"Is a syntax error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7b135c34-fc9d-5027-ae96-dd21a4aed67c', '{b}', '_ is the wildcard: it is the default case, like else.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('08155f17-fc5d-5a44-991a-7954459a1f60', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 2, 'How do you match either "y" or "yes" in one case?', 'single', '[{"id":"a","text":"case \"y\" and \"yes\":"},{"id":"b","text":"case \"y\" | \"yes\":"},{"id":"c","text":"case [\"y\", \"yes\"]:"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('08155f17-fc5d-5a44-991a-7954459a1f60', '{b}', '| separates alternatives inside a single case.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('de6d911e-378a-5516-9f5d-d66f68ea1bef', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 3, 'With `match (2, 5): case (x, y): print(x + y)`, what is printed?', 'single', '[{"id":"a","text":"(2, 5)"},{"id":"b","text":"7"},{"id":"c","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('de6d911e-378a-5516-9f5d-d66f68ea1bef', '{b}', 'The tuple pattern captures 2 into x and 5 into y.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fd956923-07a7-5634-a517-2013cf6c8013', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 4, 'What does `case n if n < 0:` add to a case?', 'single', '[{"id":"a","text":"A guard: the case only matches when the condition is true"},{"id":"b","text":"A loop"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fd956923-07a7-5634-a517-2013cf6c8013', '{a}', 'The if after a pattern is a guard condition.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5f4f5fd4-368d-521e-a7be-79d564ecb117', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 5, 'Which Python version introduced match?', 'single', '[{"id":"a","text":"3.6"},{"id":"b","text":"3.8"},{"id":"c","text":"3.10"},{"id":"d","text":"3.12"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5f4f5fd4-368d-521e-a7be-79d564ecb117', '{c}', 'Structural pattern matching arrived in Python 3.10.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-loops', 'Python for loops', 'Repeat code for every item in a list, string, dictionary or range, and build up totals and new lists as you go.', $sk$Computers are brilliant at doing the same thing many times without getting bored or making mistakes. A **loop** repeats a block of code. The `for` loop is the one you will use most: it goes through a collection, such as a list of prices or the lines of a file, and runs its block **once for each item**. With loops, a program that handles three items handles three million in exactly the same way.
+
+## Looping over a list
+
+```python
+courses = ["Python", "NumPy", "Pandas"]
+for course in courses:
+    print("I am learning", course)
+print("Done!")
+```
+
+```text
+I am learning Python
+I am learning NumPy
+I am learning Pandas
+Done!
+```
+
+Here is what happens:
+
+1. Python takes the first item, `"Python"`, and gives it the name `course`.
+2. It runs the indented block.
+3. It moves to the next item and repeats, until there are no items left.
+4. Then the program continues after the loop.
+
+The name after `for` (here `course`) is the **loop variable**. Choose a clear name: the singular of the list name is a good habit (`for price in prices`, `for student in students`).
+
+## Doing something with each item
+
+Loops are usually combined with variables that collect a result. This pattern of "start with an empty total, then add in the loop" is called an **accumulator**:
+
+```python
+prices = [12.5, 7.25, 30.0, 4.75]
+total = 0
+for price in prices:
+    total += price
+print("Total:", total)
+print("Average:", total / len(prices))
+```
+
+```text
+Total: 54.5
+Average: 13.625
+```
+
+The same idea finds the largest value, counts matches or builds a new list:
+
+```python
+marks = [56, 91, 73, 48, 88]
+highest = marks[0]
+passed = 0
+for mark in marks:
+    if mark > highest:
+        highest = mark
+    if mark >= 50:
+        passed += 1
+print("Highest:", highest)
+print("Passed:", passed, "of", len(marks))
+```
+
+```text
+Highest: 91
+Passed: 4 of 5
+```
+
+(Python's `max()` would find the highest mark directly, but writing it yourself shows how such functions work.)
+
+## Looping over a string
+
+A string is a sequence of characters, so a `for` loop visits each one:
+
+```python
+word = "level"
+for ch in word:
+    print(ch, end=" ")
+print()
+```
+
+```text
+l e v e l
+```
+
+## Looping a number of times with range()
+
+`range()` produces a sequence of numbers, which is the usual way to repeat something a fixed number of times:
 
 ```python
 for i in range(3):
-    print(i)         # 0 1 2
-
-for i in range(2, 10, 3):
-    print(i)         # 2 5 8
+    print("Round", i)
 ```
 
-## while loops
+```text
+Round 0
+Round 1
+Round 2
+```
 
-A `while` loop repeats as long as its condition is `True`:
+`range(3)` gives 0, 1 and 2: it starts at 0 and stops **before** 3. You can also give a start, a stop and a step:
+
+```python
+print(list(range(1, 6)))
+print(list(range(0, 20, 5)))
+print(list(range(10, 0, -3)))
+```
+
+```text
+[1, 2, 3, 4, 5]
+[0, 5, 10, 15]
+[10, 7, 4, 1]
+```
+
+The next pages cover `range`, `enumerate` and `zip` in more depth.
+
+## Looping over a dictionary
+
+Looping over a dictionary gives its keys. Most of the time you want keys and values together, so use `.items()`:
+
+```python
+stock = {"pens": 40, "notebooks": 12, "bags": 0}
+for item, count in stock.items():
+    status = "out of stock" if count == 0 else f"{count} left"
+    print(f"{item}: {status}")
+```
+
+```text
+pens: 40 left
+notebooks: 12 left
+bags: out of stock
+```
+
+## Nested loops
+
+A loop inside a loop runs the inner loop completely for every step of the outer loop. A multiplication table is the classic example:
+
+```python
+for row in range(1, 4):
+    for col in range(1, 5):
+        print(f"{row * col:3}", end="")
+    print()
+```
+
+```text
+  1  2  3  4
+  2  4  6  8
+  3  6  9 12
+```
+
+Nested loops multiply the work: 3 rows times 4 columns is 12 steps. With large data that adds up quickly, which is one reason NumPy and Pandas exist.
+
+## Looping over a list of records
+
+Real data is often a list of dictionaries or tuples. Loops make reports from it:
+
+```python
+orders = [
+    {"customer": "Amina", "items": 3, "total": 45.0},
+    {"customer": "Bilal", "items": 1, "total": 12.5},
+    {"customer": "Chen", "items": 5, "total": 80.0},
+]
+revenue = 0
+for order in orders:
+    revenue += order["total"]
+    if order["items"] >= 3:
+        print(order["customer"], "gets a free gift")
+print("Revenue:", revenue)
+```
+
+```text
+Amina gets a free gift
+Chen gets a free gift
+Revenue: 137.5
+```
+
+## The loop variable after the loop
+
+After the loop ends, the loop variable still holds the last value. This is rarely useful, but it explains some surprising bugs:
+
+```python
+for i in range(3):
+    pass
+print(i)
+```
+
+```text
+2
+```
+
+## Do not change a list while looping over it
+
+Removing items from a list while you loop over it skips items, because the positions shift under the loop:
+
+```python
+numbers = [1, 2, 2, 3]
+for n in numbers:
+    if n == 2:
+        numbers.remove(n)
+print(numbers)
+```
+
+```text
+[1, 2, 3]
+```
+
+One `2` survived. Build a new list instead (a comprehension is perfect for this):
+
+```python
+numbers = [1, 2, 2, 3]
+numbers = [n for n in numbers if n != 2]
+print(numbers)
+```
+
+```text
+[1, 3]
+```
+
+## for ... else
+
+A `for` loop can have an `else` block. It runs when the loop finishes **without** being stopped by `break` (explained on the break and continue page). It is handy for "search, and report if nothing was found":
+
+```python
+emails = ["ana@site.example", "ben@site.example"]
+for email in emails:
+    if email.startswith("admin"):
+        print("Found admin:", email)
+        break
+else:
+    print("No admin account found.")
+```
+
+```text
+No admin account found.
+```
+
+## Common mistakes
+
+- **Forgetting the colon** after the `for` line, or forgetting to indent the block.
+- **Putting the accumulator inside the loop.** `total = 0` must come **before** the loop, or it is reset on every step.
+- **Expecting `range(5)` to include 5.** It stops at 4.
+- **Changing a list while looping over it.** Loop over a copy or build a new list.
+- **Indenting code that should run once after the loop**, so it runs every time.
+
+## Summary
+
+- `for item in collection:` runs the block once for each item.
+- Loops work over lists, tuples, strings, sets, dictionaries (keys) and ranges.
+- Accumulators (totals, counters, new lists) start before the loop and update inside it.
+- `range(start, stop, step)` produces numbers up to, but not including, `stop`.
+- Use `.items()` to loop over a dictionary's keys and values.
+- Nested loops run the inner loop fully for each outer step; `for ... else` runs when no `break` happened.$sk$, 12, 23, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('c342b4ee-1022-5682-a962-1015174c0eac', 'c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', 'c342b4ee-1022-5682-a962-1015174c0eac', 1, 'How many times does `for i in range(5):` run its block?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"5"},{"id":"c","text":"6"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', '{b}', 'range(5) gives 0, 1, 2, 3, 4: five numbers.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4f3a622e-0736-59eb-9bb4-1c095232c83d', 'c342b4ee-1022-5682-a962-1015174c0eac', 2, 'What does this print? `total = 0` then `for n in [2, 4, 6]: total += n` then `print(total)`', 'single', '[{"id":"a","text":"6"},{"id":"b","text":"12"},{"id":"c","text":"246"},{"id":"d","text":"[2, 4, 6]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4f3a622e-0736-59eb-9bb4-1c095232c83d', '{b}', 'The loop adds each number to total: 2 + 4 + 6 = 12.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6ef3e4eb-83f5-5a92-b495-805acb15a871', 'c342b4ee-1022-5682-a962-1015174c0eac', 3, 'What do you get when you loop over a dictionary directly (`for x in d:`)?', 'single', '[{"id":"a","text":"Its values"},{"id":"b","text":"Its keys"},{"id":"c","text":"(key, value) pairs"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6ef3e4eb-83f5-5a92-b495-805acb15a871', '{b}', 'Looping over a dictionary gives its keys. Use .items() for pairs.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0b8376a7-e3cc-5315-aacb-0152563f1fe5', 'c342b4ee-1022-5682-a962-1015174c0eac', 4, 'What does `for ch in "abc": print(ch)` print?', 'single', '[{"id":"a","text":"abc on one line"},{"id":"b","text":"a, b and c on separate lines"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0b8376a7-e3cc-5315-aacb-0152563f1fe5', '{b}', 'A for loop visits each character of a string in turn.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c7a125c1-c5dc-5de8-a1bf-7b5205a608c2', 'c342b4ee-1022-5682-a962-1015174c0eac', 5, 'What is the value of the loop variable after `for i in range(3): pass` finishes?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"2"},{"id":"c","text":"3"},{"id":"d","text":"It no longer exists"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c7a125c1-c5dc-5de8-a1bf-7b5205a608c2', '{b}', 'The loop variable keeps its last value, which is 2.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('967c6890-cceb-5fbe-9f52-5d28305e6e76', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-while-loops', 'Python while loops', 'Repeat code while a condition stays true - counters, running until a goal is reached, and avoiding infinite loops.', $sk$A `for` loop goes through a collection that you already have. Sometimes you do not know in advance how many rounds you need: keep asking until the answer is valid, keep saving until you reach a goal, keep halving a number until it is small. For these "keep going **while** something is true" situations, Python has the `while` loop. It is simpler than `for` but needs a little more care, because you are responsible for making sure it eventually stops.
+
+## The basic while loop
+
+A `while` loop checks a condition; if it is true, it runs the block, then checks again. It stops as soon as the condition is false:
 
 ```python
 count = 1
-while count <= 3:
-    print(count)
-    count += 1       # without this, the loop never ends
+while count <= 5:
+    print("Count:", count)
+    count += 1
+print("Finished")
 ```
 
-## break and continue
+```text
+Count: 1
+Count: 2
+Count: 3
+Count: 4
+Count: 5
+Finished
+```
+
+Three things make this work:
+
+1. The variable `count` is set **before** the loop.
+2. The condition `count <= 5` is checked before **every** round.
+3. The block **changes** `count`, so the condition eventually becomes false.
+
+Forget the third step and the loop never ends.
+
+## Running until a goal is reached
+
+`while` is natural when you stop because a value reaches a target, not after a fixed number of rounds. How many months until savings reach a goal?
 
 ```python
-for n in range(10):
+savings = 0
+monthly = 15000
+goal = 100000
+months = 0
+while savings < goal:
+    savings += monthly
+    months += 1
+print(f"Goal reached after {months} months with {savings:,} saved.")
+```
+
+```text
+Goal reached after 7 months with 105,000 saved.
+```
+
+With interest, the calculation becomes impossible to do by hand but trivial with a loop:
+
+```python
+balance = 1000.0
+rate = 0.08          # 8% a year
+years = 0
+while balance < 2000:
+    balance *= 1 + rate
+    years += 1
+print(f"Your money doubles in {years} years ({balance:.2f}).")
+```
+
+```text
+Your money doubles in 10 years (2158.92).
+```
+
+## Processing until something runs out
+
+A `while` loop can keep taking items from a list until it is empty. Here a queue of tasks is worked through in order:
+
+```python
+tasks = ["read page", "take quiz", "solve problem"]
+while tasks:
+    current = tasks.pop(0)
+    print("Doing:", current)
+print("Queue empty")
+```
+
+```text
+Doing: read page
+Doing: take quiz
+Doing: solve problem
+Queue empty
+```
+
+`while tasks:` uses truthiness: the loop continues while the list is not empty.
+
+## Number puzzles
+
+Some calculations naturally repeat until a condition holds. Counting the digits of a number by dividing by 10:
+
+```python
+n = 2026
+digits = 0
+while n > 0:
+    n //= 10
+    digits += 1
+print("Digits:", digits)
+```
+
+```text
+Digits: 4
+```
+
+The famous Collatz sequence: halve even numbers, and turn odd numbers into `3n + 1`, until you reach 1:
+
+```python
+n = 6
+steps = [n]
+while n != 1:
+    n = n // 2 if n % 2 == 0 else 3 * n + 1
+    steps.append(n)
+print(steps)
+```
+
+```text
+[6, 3, 10, 5, 16, 8, 4, 2, 1]
+```
+
+## Infinite loops
+
+If the condition never becomes false, the loop runs forever and the program freezes. This is the most common `while` bug:
+
+```python-error
+n = 0
+while n < 5:
+    print(n)      # n never changes!
+# prints 0 forever
+```
+
+If this happens in a terminal, press **Ctrl+C** to stop the program. In the Try it yourself box, press **Stop**; the browser also stops code that runs for more than a few seconds. When you write a `while` loop, always ask: "what changes inside the loop that will make the condition false?"
+
+## while True with break
+
+Sometimes it is clearer to write a loop that runs "forever" and **break** out of it when you are done. `break` stops the loop immediately:
+
+```python
+attempts = ["12ab", "", "42"]   # pretend these were typed by a user
+while True:
+    answer = attempts.pop(0)
+    if answer.isdigit():
+        print("Thanks, you entered", answer)
+        break
+    print(f"{answer!r} is not a whole number, try again")
+```
+
+```text
+'12ab' is not a whole number, try again
+'' is not a whole number, try again
+Thanks, you entered 42
+```
+
+This is the standard shape for "keep asking until the input is valid". In a real program the answers would come from `input()`; here a list stands in, so the example can run on its own. (`!r` in an f-string shows the value with quotes, like `repr()`.)
+
+## A safety limit
+
+When a loop depends on something outside your control, add a limit so it cannot run forever:
+
+```python
+value = 1000.0
+rounds = 0
+MAX_ROUNDS = 100
+while value > 1 and rounds < MAX_ROUNDS:
+    value /= 3
+    rounds += 1
+print(rounds, round(value, 4))
+```
+
+```text
+7 0.4572
+```
+
+## while ... else
+
+Like `for`, a `while` loop can have an `else` block that runs when the loop ends normally (the condition became false), but not when it ends with `break`:
+
+```python
+numbers = [7, 11, 13, 17]
+i = 0
+while i < len(numbers):
+    if numbers[i] % 2 == 0:
+        print("Found an even number")
+        break
+    i += 1
+else:
+    print("All numbers are odd")
+```
+
+```text
+All numbers are odd
+```
+
+## for or while?
+
+- Use **for** when you are going through items you already have, or a known number of times (`range`).
+- Use **while** when you repeat **until** something happens and you do not know how many rounds that takes.
+
+If you find yourself writing `i = 0` and `while i < len(items)` with `i += 1`, a `for` loop is almost always simpler.
+
+## Common mistakes
+
+- **Not updating the loop variable**, which creates an infinite loop.
+- **Updating the wrong variable** or updating it in only one branch of an `if`.
+- **Off-by-one conditions**: `<` versus `<=` decides whether the last value is included.
+- **Using while to walk through a list by index** when a `for` loop would be clearer and safer.
+
+## Summary
+
+- `while condition:` repeats a block as long as the condition is true.
+- Set up variables before the loop and change them inside it so the loop can end.
+- `while items:` loops until a list is empty; `while True:` with `break` loops until you decide to stop.
+- Press Ctrl+C to stop a runaway program; add a maximum number of rounds when in doubt.
+- Prefer `for` for known collections and `while` for "until something happens".$sk$, 10, 24, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2a62b860-d51d-5647-adfe-185980ad6c21', '967c6890-cceb-5fbe-9f52-5d28305e6e76', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cfe4463c-f0c2-5751-b739-4cf70d68cd57', '2a62b860-d51d-5647-adfe-185980ad6c21', 1, 'When does a while loop stop?', 'single', '[{"id":"a","text":"After 10 rounds"},{"id":"b","text":"When its condition becomes false (or break runs)"},{"id":"c","text":"When the list ends"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cfe4463c-f0c2-5751-b739-4cf70d68cd57', '{b}', 'A while loop checks its condition before every round and stops as soon as it is false.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2067b2b3-44ac-5575-9c0a-dd7e7e0c240f', '2a62b860-d51d-5647-adfe-185980ad6c21', 2, 'What is wrong with `n = 0` then `while n < 5: print(n)`?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"n never changes, so the loop runs forever"},{"id":"c","text":"while needs a list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2067b2b3-44ac-5575-9c0a-dd7e7e0c240f', '{b}', 'The condition stays true forever because n is never increased.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9e622ea9-274d-5111-8d11-3883ef0032e1', '2a62b860-d51d-5647-adfe-185980ad6c21', 3, 'How many times does `while False:` run its block?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"1"},{"id":"c","text":"Forever"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9e622ea9-274d-5111-8d11-3883ef0032e1', '{a}', 'The condition is checked first; it is false, so the block never runs.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0ca28304-4b90-51ed-9067-a254926bfb45', '2a62b860-d51d-5647-adfe-185980ad6c21', 4, 'When should you choose while instead of for?', 'single', '[{"id":"a","text":"When you loop over a list"},{"id":"b","text":"When you do not know in advance how many rounds you need"},{"id":"c","text":"Never"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0ca28304-4b90-51ed-9067-a254926bfb45', '{b}', 'for is for going through a known collection; while is for ''keep going until something happens''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('52c8f59c-d479-57f7-83b2-c4a9b753ab1d', '2a62b860-d51d-5647-adfe-185980ad6c21', 5, 'What does `while True:` need so that it can end?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"A break statement inside it"},{"id":"c","text":"An else block"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('52c8f59c-d479-57f7-83b2-c4a9b753ab1d', '{b}', 'while True never becomes false on its own, so the loop must end with break (or return).') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('925cb13c-c004-5194-adec-bf78acb28b90', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-range-enumerate-zip', 'Python range, enumerate and zip', 'Three built-in helpers that make loops cleaner - counting with range, numbering items with enumerate and pairing lists with zip.', $sk$Three small built-in functions make `for` loops shorter, clearer and less error-prone. `range()` produces sequences of numbers, `enumerate()` numbers the items of a collection, and `zip()` walks through several collections side by side. Experienced Python programmers use them all the time; once you know them, you will rarely need to manage index variables by hand.
+
+## range(): sequences of numbers
+
+`range` takes up to three arguments: `range(stop)`, `range(start, stop)` or `range(start, stop, step)`. It always stops **before** `stop`:
+
+```python
+print(list(range(5)))
+print(list(range(3, 8)))
+print(list(range(0, 50, 10)))
+print(list(range(5, 0, -1)))
+print(list(range(3, 3)))
+```
+
+```text
+[0, 1, 2, 3, 4]
+[3, 4, 5, 6, 7]
+[0, 10, 20, 30, 40]
+[5, 4, 3, 2, 1]
+[]
+```
+
+A negative step counts down. If the start is already past the stop, the range is empty.
+
+A range is **lazy**: it does not store all its numbers, it calculates each one when the loop asks for it. That is why `range(1_000_000_000)` costs almost no memory. We wrap ranges in `list()` above only to show their contents.
+
+```python
+r = range(0, 100, 7)
+print(len(r))
+print(r[3])
+print(49 in r)
+```
+
+```text
+15
+21
+True
+```
+
+### Repeating something n times
+
+When you do not need the number itself, use `_` as the loop variable to show that it is unused:
+
+```python
+for _ in range(3):
+    print("Practice makes progress")
+```
+
+```text
+Practice makes progress
+Practice makes progress
+Practice makes progress
+```
+
+### Building tables
+
+`range` is ideal for generating rows of data:
+
+```python
+print("Week  Lessons")
+for week in range(1, 5):
+    print(f"{week:>4}  {week * 5:>7}")
+```
+
+```text
+Week  Lessons
+   1        5
+   2       10
+   3       15
+   4       20
+```
+
+## enumerate(): numbering items
+
+Often you need each item **and** its position. Beginners write this:
+
+```python
+fruits = ["apple", "banana", "cherry"]
+for i in range(len(fruits)):
+    print(i, fruits[i])
+```
+
+```text
+0 apple
+1 banana
+2 cherry
+```
+
+It works, but `enumerate` says the same thing more clearly and without indexing:
+
+```python
+fruits = ["apple", "banana", "cherry"]
+for i, fruit in enumerate(fruits):
+    print(i, fruit)
+```
+
+```text
+0 apple
+1 banana
+2 cherry
+```
+
+`enumerate` produces pairs `(index, item)`, which the loop unpacks. Use `start=1` for human-friendly numbering:
+
+```python
+steps = ["Read the lesson", "Try the examples", "Take the quiz"]
+for number, step in enumerate(steps, start=1):
+    print(f"{number}. {step}")
+```
+
+```text
+1. Read the lesson
+2. Try the examples
+3. Take the quiz
+```
+
+### Finding positions
+
+`enumerate` is handy when you need to remember **where** something happened:
+
+```python
+readings = [21.5, 22.0, 35.8, 22.4, 36.1]
+for minute, temp in enumerate(readings):
+    if temp > 30:
+        print(f"Spike at minute {minute}: {temp}")
+```
+
+```text
+Spike at minute 2: 35.8
+Spike at minute 4: 36.1
+```
+
+## zip(): walking through lists together
+
+`zip` combines several collections item by item, like the teeth of a zip:
+
+```python
+names = ["Amina", "Bilal", "Chen"]
+scores = [88, 72, 95]
+for name, score in zip(names, scores):
+    print(f"{name}: {score}")
+```
+
+```text
+Amina: 88
+Bilal: 72
+Chen: 95
+```
+
+It works with any number of collections:
+
+```python
+products = ["pen", "book", "bag"]
+prices = [1.5, 12.0, 25.0]
+quantities = [10, 2, 1]
+total = 0
+for product, price, qty in zip(products, prices, quantities):
+    line = price * qty
+    total += line
+    print(f"{product:<5} {qty:>2} x {price:>5.2f} = {line:>6.2f}")
+print(f"Total: {total:.2f}")
+```
+
+```text
+pen   10 x  1.50 =  15.00
+book   2 x 12.00 =  24.00
+bag    1 x 25.00 =  25.00
+Total: 64.00
+```
+
+### Uneven lengths
+
+`zip` stops at the **shortest** collection, silently dropping extra items:
+
+```python
+print(list(zip([1, 2, 3], ["a", "b"])))
+```
+
+```text
+[(1, 'a'), (2, 'b')]
+```
+
+If lengths must match, pass `strict=True` (Python 3.10+), and `zip` will raise an error instead of hiding the problem:
+
+```python-error
+list(zip([1, 2, 3], ["a", "b"], strict=True))
+# ValueError: zip() argument 2 is shorter than argument 1
+```
+
+### Useful zip tricks
+
+Build a dictionary from two lists:
+
+```python
+keys = ["name", "city", "level"]
+values = ["Hina", "Quetta", 4]
+print(dict(zip(keys, values)))
+```
+
+```text
+{'name': 'Hina', 'city': 'Quetta', 'level': 4}
+```
+
+Compare each item with the next one by zipping a list with itself shifted by one:
+
+```python
+prices = [100, 104, 101, 110]
+for today, tomorrow in zip(prices, prices[1:]):
+    change = tomorrow - today
+    print(f"{today} -> {tomorrow}: {change:+}")
+```
+
+```text
+100 -> 104: +4
+104 -> 101: -3
+101 -> 110: +9
+```
+
+"Unzip" a list of pairs back into separate tuples with `zip(*pairs)`:
+
+```python
+pairs = [("a", 1), ("b", 2), ("c", 3)]
+letters, numbers = zip(*pairs)
+print(letters)
+print(numbers)
+```
+
+```text
+('a', 'b', 'c')
+(1, 2, 3)
+```
+
+## Combining them
+
+`enumerate` and `zip` work together. Here we number rows that come from two lists:
+
+```python
+names = ["Amina", "Bilal", "Chen"]
+scores = [88, 72, 95]
+for rank, (name, score) in enumerate(zip(names, scores), start=1):
+    print(rank, name, score)
+```
+
+```text
+1 Amina 88
+2 Bilal 72
+3 Chen 95
+```
+
+Note the brackets around `(name, score)`: each item from `enumerate` is `(index, (name, score))`.
+
+## Common mistakes
+
+- **Expecting `range(1, 10)` to include 10.** Use `range(1, 11)`.
+- **Writing `for i in range(len(items))`** just to get items. Use `for item in items`, or `enumerate` if you also need the index.
+- **Forgetting that `zip` drops extra items.** Use `strict=True` when lengths must match.
+- **Printing a range or zip directly.** `print(zip(a, b))` shows an object, not the pairs; wrap it in `list()` to see them.
+
+## Summary
+
+- `range(start, stop, step)` produces numbers lazily; `stop` is excluded; negative steps count down.
+- `enumerate(items, start=1)` gives `(position, item)` pairs.
+- `zip(a, b, ...)` pairs up items from several collections and stops at the shortest; `strict=True` checks lengths.
+- `dict(zip(keys, values))` builds a dictionary; `zip(*pairs)` unzips.
+- These helpers replace manual index counting and make loops easier to read.$sk$, 10, 25, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('4615e685-3b72-5956-9ece-410d4303be4d', '925cb13c-c004-5194-adec-bf78acb28b90', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b5815fcc-2697-568e-800c-f76ba39ca140', '4615e685-3b72-5956-9ece-410d4303be4d', 1, 'What is `list(range(2, 10, 3))`?', 'single', '[{"id":"a","text":"[2, 5, 8]"},{"id":"b","text":"[2, 5, 8, 11]"},{"id":"c","text":"[3, 6, 9]"},{"id":"d","text":"[2, 3, 4]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b5815fcc-2697-568e-800c-f76ba39ca140', '{a}', 'Start at 2, step by 3, stop before 10: 2, 5, 8.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ecf9aef3-1f19-59da-85f4-87154eb21357', '4615e685-3b72-5956-9ece-410d4303be4d', 2, 'What does `enumerate(["a", "b"], start=1)` produce?', 'single', '[{"id":"a","text":"(0, \"a\"), (1, \"b\")"},{"id":"b","text":"(1, \"a\"), (2, \"b\")"},{"id":"c","text":"[\"a\", \"b\", 1]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ecf9aef3-1f19-59da-85f4-87154eb21357', '{b}', 'enumerate pairs a counter with each item; start sets the first number.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9b68a428-f52b-535f-815c-eee3c3e96722', '4615e685-3b72-5956-9ece-410d4303be4d', 3, 'What is `list(zip([1, 2, 3], ["a", "b"]))`?', 'single', '[{"id":"a","text":"[(1, \"a\"), (2, \"b\"), (3, None)]"},{"id":"b","text":"[(1, \"a\"), (2, \"b\")]"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9b68a428-f52b-535f-815c-eee3c3e96722', '{b}', 'zip stops at the shortest input, so the 3 is dropped.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('588b24f8-08a7-5541-a70f-cbebc2301b9e', '4615e685-3b72-5956-9ece-410d4303be4d', 4, 'Which is the most Pythonic way to loop with both index and item?', 'single', '[{"id":"a","text":"for i in range(len(items)): item = items[i]"},{"id":"b","text":"for i, item in enumerate(items):"},{"id":"c","text":"while i < len(items):"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('588b24f8-08a7-5541-a70f-cbebc2301b9e', '{b}', 'enumerate gives the index and the item together, without manual indexing.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c221f16a-b8cf-575a-a572-2b1176653d4a', '4615e685-3b72-5956-9ece-410d4303be4d', 5, 'Why does `range(1_000_000)` use almost no memory?', 'single', '[{"id":"a","text":"It is compressed"},{"id":"b","text":"It produces numbers one at a time instead of storing them all"},{"id":"c","text":"Python limits it to 1000 numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c221f16a-b8cf-575a-a572-2b1176653d4a', '{b}', 'A range is lazy: it calculates each number when asked.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('5fbaa9b2-3143-57f8-a81a-34a874a5b2a6', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-break-continue', 'Python break, continue and loop patterns', 'Stop a loop early with break, skip an item with continue, and use the classic search, filter and validation patterns.', $sk$Sometimes you do not want every round of a loop to run in full. When you have found what you were looking for, there is no point checking the rest: you want to **stop**. When an item is invalid, you want to **skip** it and carry on. Python has two small keywords for this: `break` and `continue`. This page explains both and then shows the loop patterns that experienced programmers reach for again and again.
+
+## break: stop the loop
+
+`break` ends the loop immediately. The program continues with the first line after the loop:
+
+```python
+for n in range(1, 10):
     if n == 5:
-        break        # stop the loop
+        break
+    print(n)
+print("Loop ended")
+```
+
+```text
+1
+2
+3
+4
+Loop ended
+```
+
+`break` is ideal for **searching**: once you find a match, stop looking.
+
+```python
+users = ["amina", "bilal", "chen", "dara"]
+target = "chen"
+for position, name in enumerate(users):
+    if name == target:
+        print(f"Found {target} at position {position}")
+        break
+```
+
+```text
+Found chen at position 2
+```
+
+In a list of millions of users, stopping early can save a lot of work.
+
+## continue: skip to the next item
+
+`continue` skips the **rest of the current round** and jumps to the next item. The loop itself keeps going:
+
+```python
+for n in range(1, 8):
     if n % 2 == 0:
-        continue     # skip even numbers
+        continue
     print(n)
 ```
 
 ```text
 1
 3
+5
+7
 ```
 
-## Looping with a counter
-
-`enumerate()` gives you the position and the item:
+`continue` is useful for ignoring invalid or irrelevant data without wrapping the rest of the loop in a big `if`:
 
 ```python
-for i, name in enumerate(["Sara", "Omar"], start=1):
-    print(i, name)
+rows = ["12", "", "  ", "7", "abc", "30"]
+total = 0
+for raw in rows:
+    raw = raw.strip()
+    if not raw:
+        continue                 # skip empty lines
+    if not raw.isdigit():
+        print("Skipping bad value:", raw)
+        continue
+    total += int(raw)
+print("Total:", total)
 ```
 
 ```text
-1 Sara
-2 Omar
+Skipping bad value: abc
+Total: 49
 ```
 
-## Adding up values
+Each "skip" rule is a short check at the top of the loop, which keeps the main logic flat and readable. This style is often called **guard clauses**.
+
+## break and continue in while loops
+
+Both keywords work the same way in `while` loops:
+
+```python
+balance = 100
+spending = [20, 35, 15, 50, 10]
+i = 0
+while i < len(spending):
+    amount = spending[i]
+    i += 1
+    if amount > balance:
+        print("Not enough money for", amount)
+        break
+    balance -= amount
+    print("Spent", amount, "left", balance)
+```
+
+```text
+Spent 20 left 80
+Spent 35 left 45
+Spent 15 left 30
+Not enough money for 50
+```
+
+Notice that `i += 1` comes **before** any `continue` or `break` that might follow; with `while` loops, forgetting to update the counter before `continue` creates an infinite loop.
+
+## break only leaves one loop
+
+In nested loops, `break` exits only the **innermost** loop that contains it:
+
+```python
+for row in range(1, 4):
+    for col in range(1, 4):
+        if col == 2:
+            break
+        print(row, col)
+```
+
+```text
+1 1
+2 1
+3 1
+```
+
+The outer loop kept running; only the inner loop was cut short each time. To stop **everything**, the cleanest way is to put the loops inside a function and `return` (shown on the functions page), or to use a flag variable:
+
+```python
+grid = [[1, 2], [3, 99], [5, 6]]
+found = False
+for row in grid:
+    for value in row:
+        if value == 99:
+            found = True
+            break
+    if found:
+        break
+print("Found 99:", found)
+```
+
+```text
+Found 99: True
+```
+
+## for ... else: did the loop finish?
+
+The `else` block of a loop runs only if the loop finished **without** `break`. It answers the question "did my search find nothing?" neatly:
+
+```python
+def first_negative(numbers):
+    for n in numbers:
+        if n < 0:
+            print("First negative:", n)
+            break
+    else:
+        print("No negative numbers")
+
+first_negative([4, 8, -2, 5])
+first_negative([1, 2, 3])
+```
+
+```text
+First negative: -2
+No negative numbers
+```
+
+A classic use is checking whether a number is prime:
+
+```python
+for n in range(2, 20):
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            break
+    else:
+        print(n, end=" ")
+print()
+```
+
+```text
+2 3 5 7 11 13 17 19
+```
+
+If any divisor is found, `break` skips the `else`; if none is found, the `else` prints the prime.
+
+## Common loop patterns
+
+Most loops you will write follow one of a handful of shapes. Recognising them helps you write loops faster and read other people's code.
+
+**Accumulate**: build a total, count or list.
 
 ```python
 total = 0
-for price in [120, 80, 300]:
+for price in [3, 5, 2]:
     total += price
-print(total)  # 500
-```$sk$, 8, 22, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('c342b4ee-1022-5682-a962-1015174c0eac', 'c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', 'c342b4ee-1022-5682-a962-1015174c0eac', 1, 'What does `list(range(3))` give?', 'single', '[{"id":"a","text":"[1, 2, 3]"},{"id":"b","text":"[0, 1, 2]"},{"id":"c","text":"[0, 1, 2, 3]"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', '{b}', 'range(3) counts from 0 up to, but not including, 3.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4f3a622e-0736-59eb-9bb4-1c095232c83d', 'c342b4ee-1022-5682-a962-1015174c0eac', 2, 'What does `break` do inside a loop?', 'single', '[{"id":"a","text":"Skips to the next round"},{"id":"b","text":"Stops the loop completely"},{"id":"c","text":"Restarts the loop"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4f3a622e-0736-59eb-9bb4-1c095232c83d', '{b}', 'break leaves the loop at once. continue skips to the next round.') on conflict do nothing;
+print(total)
+```
+
+```text
+10
+```
+
+**Filter**: keep the items that pass a test.
+
+```python
+long_words = []
+for word in ["a", "data", "is", "useful"]:
+    if len(word) > 2:
+        long_words.append(word)
+print(long_words)
+```
+
+```text
+['data', 'useful']
+```
+
+**Search**: find the first match and stop (`break`, with `else` for "not found").
+
+**Validate**: keep trying until something is valid (`while True` with `break`).
+
+**Best so far**: track the biggest, smallest or best item.
+
+```python
+best_name, best_score = None, -1
+for name, score in [("Ali", 71), ("Sara", 94), ("Omar", 88)]:
+    if score > best_score:
+        best_name, best_score = name, score
+print(best_name, best_score)
+```
+
+```text
+Sara 94
+```
+
+## Common mistakes
+
+- **Mixing up `break` and `continue`.** `break` leaves the loop; `continue` only skips this round.
+- **Expecting `break` to leave all nested loops.** It leaves one; use a function with `return` or a flag.
+- **Infinite `while` loops with `continue`**, when the counter update is placed after the `continue`.
+- **Using too many `break`s and `continue`s.** If a loop has several, consider splitting it or using a function.
+
+## Summary
+
+- `break` stops the loop immediately; `continue` skips to the next round.
+- Both work in `for` and `while` loops, and affect only the innermost loop.
+- `for ... else` / `while ... else` run the `else` block only when no `break` happened.
+- Guard clauses with `continue` keep loops flat and readable.
+- Common patterns: accumulate, filter, search, validate and best-so-far.$sk$, 10, 26, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('0bc6d5b8-462d-527c-996d-d83a163f278f', '5fbaa9b2-3143-57f8-a81a-34a874a5b2a6', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7c66a638-fbc5-5795-8a69-baaff1e986cc', '0bc6d5b8-462d-527c-996d-d83a163f278f', 1, 'What does `break` do inside a loop?', 'single', '[{"id":"a","text":"Skips the rest of this round and continues"},{"id":"b","text":"Stops the loop completely"},{"id":"c","text":"Pauses the program"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7c66a638-fbc5-5795-8a69-baaff1e986cc', '{b}', 'break exits the loop immediately; the program continues after the loop.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('432454ff-da66-5cf9-abf4-64c656fd19c5', '0bc6d5b8-462d-527c-996d-d83a163f278f', 2, 'What does `continue` do?', 'single', '[{"id":"a","text":"Stops the loop"},{"id":"b","text":"Skips the rest of this round and moves to the next item"},{"id":"c","text":"Restarts the loop from the first item"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('432454ff-da66-5cf9-abf4-64c656fd19c5', '{b}', 'continue jumps straight to the next round of the loop.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('183eecf8-76f0-5fbd-bc0b-36d090af1f51', '0bc6d5b8-462d-527c-996d-d83a163f278f', 3, 'What does this print? `for n in range(5): if n == 3: break; print(n)` (on separate lines)', 'single', '[{"id":"a","text":"0 1 2"},{"id":"b","text":"0 1 2 3"},{"id":"c","text":"0 1 2 4"},{"id":"d","text":"3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('183eecf8-76f0-5fbd-bc0b-36d090af1f51', '{a}', 'The loop stops when n is 3, before printing it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('53a55775-1db3-5b87-832f-1b939c034ca7', '0bc6d5b8-462d-527c-996d-d83a163f278f', 4, 'In nested loops, which loop does `break` stop?', 'single', '[{"id":"a","text":"All loops"},{"id":"b","text":"Only the innermost loop it is in"},{"id":"c","text":"Only the outer loop"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('53a55775-1db3-5b87-832f-1b939c034ca7', '{b}', 'break only exits the loop that directly contains it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e796ecfc-6177-5dce-8859-2fc01f3b06d8', '0bc6d5b8-462d-527c-996d-d83a163f278f', 5, 'When does the `else` block of a for loop run?', 'single', '[{"id":"a","text":"When the loop is empty only"},{"id":"b","text":"When the loop finished without break"},{"id":"c","text":"Always"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e796ecfc-6177-5dce-8859-2fc01f3b06d8', '{b}', 'for ... else runs the else block only if no break happened.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ff741f5b-7a78-527c-b85d-213470ef38c7', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-functions', 'Python functions', 'Define reusable code with parameters, defaults and return values.', $sk$A **function** is a named block of code you can run many times. Define it with `def`:
 
 ```python
@@ -5319,7 +6687,7 @@ def average(numbers):
     ...
 ```
 
-You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 23, 'published', true) on conflict do nothing;
+You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 27, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 'ff741f5b-7a78-527c-b85d-213470ef38c7', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 1, 'Which keyword defines a function?', 'single', '[{"id":"a","text":"function"},{"id":"b","text":"def"},{"id":"c","text":"fn"},{"id":"d","text":"define"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', '{b}', 'Functions are defined with def name(parameters):') on conflict do nothing;
