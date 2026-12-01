@@ -58,7 +58,7 @@
   --muted-foreground: #9dbbae;
   --accent: #163327;
   --accent-foreground: #dcf3e5;
-  --destructive: oklch(0.68 0.19 25);
+  --destructive: oklch(0.72 0.17 25);
   --destructive-foreground: oklch(0.2 0.05 25);
   --warning: oklch(0.8 0.14 80);
   --warning-foreground: oklch(0.86 0.12 85);

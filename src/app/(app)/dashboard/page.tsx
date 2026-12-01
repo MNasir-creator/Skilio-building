@@ -171,9 +171,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           className="group mt-4 flex items-center justify-between gap-4 rounded-xl border border-primary/30 bg-accent px-5 py-4 text-accent-foreground transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transform-none"
         >
           <span className="flex min-w-0 flex-col">
-            <span className="text-xs font-medium tracking-wide uppercase opacity-80">
-              Next lesson
-            </span>
+            <span className="text-sm font-medium">Next lesson</span>
             <span className="truncate font-semibold">{next.title}</span>
           </span>
           <ArrowRight

@@ -38,7 +38,7 @@ const steps = [
 const faq = [
   {
     q: "Can I sign up today?",
-    a: `Yes. ${siteConfig.name} is in early preview: courses, coding problems, projects, teams and hackathons are open now. Content that is still being written is marked Sample.`,
+    a: `Yes. ${siteConfig.name} is open as a preview: courses, coding problems, projects, teams and hackathons are open now. Content that is still being written is marked Sample.`,
   },
   {
     q: "Is it free?",
