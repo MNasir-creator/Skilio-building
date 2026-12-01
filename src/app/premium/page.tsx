@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Award, BadgeCheck, Check, FlaskConical, Sparkles } from "lucide-react";
 import { ChoosePlanButton } from "@/components/premium/premium-forms";
+import { CourseCover } from "@/components/learn/course-cover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/payments/webhook";
@@ -52,23 +53,28 @@ export default async function PremiumPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-12 sm:px-6 sm:py-16">
-      <header className="flex max-w-2xl flex-col gap-4">
-        <Badge variant="warning" className="w-fit">
-          <FlaskConical className="size-3.5" aria-hidden="true" /> Test mode: no real payments
-        </Badge>
-        <h1 className="text-4xl font-bold text-balance sm:text-5xl">
-          Premium for learners who want a tutor and proof of their work
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          {formatPrice(prices.monthly)} a month, or {formatPrice(prices.yearly)} a year. Cancel any
-          time; you keep Premium until the end of the period you paid for.
-        </p>
+      <header className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex max-w-2xl flex-col gap-4">
+          <Badge variant="warning" className="w-fit">
+            <FlaskConical className="size-3.5" aria-hidden="true" /> Test mode: no real payments
+          </Badge>
+          <h1 className="text-4xl font-bold text-balance sm:text-5xl">
+            Premium for learners who want a tutor and proof of their work
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            {formatPrice(prices.monthly)} a month, or {formatPrice(prices.yearly)} a year. Cancel
+            any time; you keep Premium until the end of the period you paid for.
+          </p>
+        </div>
+        <div className="hidden aspect-[4/3] overflow-hidden rounded-3xl border border-border lg:block">
+          <CourseCover slug="premium" />
+        </div>
       </header>
 
       {premium?.isPremium ? (
         <section
           aria-labelledby="yours-title"
-          className="flex flex-col gap-3 rounded-xl border border-success/40 bg-success/5 p-5"
+          className="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-secondary p-6 text-secondary-foreground"
         >
           <h2 id="yours-title" className="text-lg font-semibold">
             You have Premium
@@ -85,7 +91,7 @@ export default async function PremiumPage() {
       ) : null}
 
       <section aria-labelledby="plans-title" className="flex flex-col gap-6">
-        <h2 id="plans-title" className="text-2xl font-semibold">
+        <h2 id="plans-title" className="text-3xl font-bold">
           Plans
         </h2>
         <ul className="grid gap-4 md:grid-cols-2">
@@ -111,16 +117,22 @@ export default async function PremiumPage() {
           ).map((p) => (
             <li
               key={p.plan}
-              className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6"
+              className={
+                p.plan === "yearly"
+                  ? "flex flex-col gap-4 rounded-3xl border-2 border-primary bg-card p-7 shadow-[0_24px_48px_-28px_rgb(8_116_76/0.45)]"
+                  : "flex flex-col gap-4 rounded-3xl border border-border bg-card p-7"
+              }
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-lg font-semibold">{p.name}</h3>
+                <h3 className="text-xl font-bold">{p.name}</h3>
                 {p.plan === "yearly" && yearlySaving ? (
                   <Badge variant="success">Best value</Badge>
                 ) : null}
               </div>
               <p>
-                <span className="text-4xl font-semibold tabular-nums">{formatPrice(p.price)}</span>{" "}
+                <span className="font-display text-5xl font-bold tabular-nums">
+                  {formatPrice(p.price)}
+                </span>{" "}
                 <span className="text-muted-foreground">{p.per}</span>
               </p>
               <p className="text-sm text-muted-foreground">{p.note}</p>
@@ -160,7 +172,7 @@ export default async function PremiumPage() {
       </section>
 
       <section aria-labelledby="features-title" className="flex flex-col gap-6">
-        <h2 id="features-title" className="text-2xl font-semibold">
+        <h2 id="features-title" className="text-3xl font-bold">
           What Premium adds
         </h2>
         <ul className="grid gap-4 md:grid-cols-3">
@@ -169,8 +181,10 @@ export default async function PremiumPage() {
               key={f.title}
               className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5"
             >
-              <f.icon className="size-5 text-primary" aria-hidden="true" />
-              <h3 className="font-semibold">{f.title}</h3>
+              <span className="flex size-11 items-center justify-center rounded-full bg-secondary">
+                <f.icon className="size-5 text-primary" aria-hidden="true" />
+              </span>
+              <h3 className="text-lg font-bold">{f.title}</h3>
               <p className="text-sm text-muted-foreground">{f.text}</p>
             </li>
           ))}

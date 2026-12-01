@@ -65,3 +65,7 @@ Built without an import: no lead source with proof of permission yet. Admins add
 
 Needs a legal review of the data rules before building.
 **Acceptance:** only admin-approved listings with source, permission basis, checked date and expiry are visible; expired ones are hidden; view limits enforced on the server; every view is logged; the public removal form works without login and is rate-limited; no scraping or bulk import code exists.
+
+## Design phase — brand look (built 2026-12-01)
+
+- Steps 1–6: logo, white and light-green theme, fonts; home page with the "path of growth" particle field and real counts; dashboard, grouped menu and streak/level chip; W3Schools-style lessons with "Try it yourself"; LeetCode-style problem list and pages; generated course covers and profile banners; Premium, leads and admin polish. No database changes.
