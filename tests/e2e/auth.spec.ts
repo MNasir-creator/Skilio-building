@@ -379,21 +379,27 @@ test("courses: read a page, move with Next, copy an example, and pass its check"
   await expectNoA11yViolations(page);
 
   // Next goes to the following page in the sidebar order.
-  await page.getByRole("link", { name: "Next: Creating NumPy arrays" }).first().click();
+  await page.getByRole("link", { name: "Next: Arrays versus Python lists" }).first().click();
   await expect(
-    page.getByRole("heading", { name: "Creating NumPy arrays", level: 1 }),
+    page.getByRole("heading", { name: "Arrays versus Python lists", level: 1 }),
   ).toBeVisible();
 
   // Answer the check and complete the page.
   const q = (n: number) => page.locator("fieldset").nth(n);
-  await q(0).getByLabel("[0 2 4 6 8]", { exact: true }).check();
-  await q(1).getByLabel("[0. 0. 0.] as floats").check();
+  await q(0).getByLabel("Every element becomes a float").check();
+  await q(1).getByLabel("Lists are joined end to end; arrays are added element by element").check();
+  await q(2)
+    .getByLabel("Arrays have a fixed size, so np.append builds a new array every time")
+    .check();
+  await q(3)
+    .getByLabel("A small, changing collection of mixed items such as names and settings")
+    .check();
   await page.getByRole("button", { name: "Check my answers" }).click();
-  await expect(page.getByText(/Passed: 2 of 2 correct/)).toBeVisible();
+  await expect(page.getByText(/Passed: 4 of 4 correct/)).toBeVisible();
   await page.getByRole("button", { name: "Mark lesson as complete" }).click();
   await expect(page.getByText("Lesson complete", { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/^1\/8 pages completed in this course$/)).toBeVisible();
+  await expect(page.getByText(/^1\/25 pages completed in this course$/)).toBeVisible();
 });
 
 test("courses: pages from another course are not shown under the wrong course", async ({

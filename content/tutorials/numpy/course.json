@@ -1,6 +1,6 @@
 {
   "path": { "slug": "numpy", "title": "NumPy", "summary": "Fast maths on whole arrays of numbers: the foundation of data science in Python." },
-  "course": { "slug": "numpy-tutorial", "title": "NumPy tutorial", "summary": "Arrays, shapes, indexing, vectorised maths, broadcasting and aggregations.", "position": 1 },
+  "course": { "slug": "numpy-tutorial", "title": "NumPy tutorial", "summary": "Arrays, shapes, indexing, vectorised maths, broadcasting, statistics, images and dates, ending with a full project.", "position": 1 },
   "short": "NumPy",
   "accent": "teal"
 }

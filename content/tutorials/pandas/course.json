@@ -1,6 +1,6 @@
 {
   "path": { "slug": "pandas", "title": "Pandas", "summary": "Load, clean, join and summarise tables of data the way analysts do at work." },
-  "course": { "slug": "pandas-tutorial", "title": "Pandas tutorial", "summary": "Series, DataFrames, reading files, selecting, cleaning, grouping and merging.", "position": 1 },
+  "course": { "slug": "pandas-tutorial", "title": "Pandas tutorial", "summary": "Series, DataFrames, files, cleaning, grouping, merging, time series and charts, ending with a full sales project.", "position": 1 },
   "short": "Pandas",
   "accent": "amber"
 }
