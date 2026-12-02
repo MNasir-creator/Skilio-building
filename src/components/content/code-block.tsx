@@ -8,8 +8,17 @@ const LABELS: Record<string, string> = {
   python: "Python",
   "python-error": "Python",
   cpp: "C++",
+  "cpp-error": "C++",
   bash: "Terminal",
+  cmake: "CMake",
+  csv: "CSV",
   text: "Output",
+};
+
+/** Blocks that show what a program printed rather than code to copy. */
+const OUTPUT_LABELS: Record<string, string> = {
+  text: "Output",
+  console: "Example run (you type the input)",
 };
 
 /** A labelled code box with a Copy button. */
@@ -27,7 +36,8 @@ export function CodeBlock({
   const [tryCode, setTryCode] = useState<string | null>(null);
   const canTry = tryIt && (language === "python" || language === "python-error");
   const label = (language && LABELS[language]) ?? (language ? language : "Code");
-  const isOutput = language === "text";
+  const outputLabel = language ? OUTPUT_LABELS[language] : undefined;
+  const isOutput = outputLabel !== undefined;
 
   async function copy() {
     const text = ref.current?.innerText ?? "";
@@ -49,7 +59,7 @@ export function CodeBlock({
   return (
     <div className="code-box">
       <div className="code-box-head">
-        <span className="font-medium">{isOutput ? "Output" : `${label} example`}</span>
+        <span className="font-medium">{outputLabel ?? `${label} example`}</span>
         {isOutput ? null : (
           <span className="flex items-center gap-1">
           {canTry ? (
@@ -87,7 +97,7 @@ export function CodeBlock({
         ref={ref}
         hidden={tryCode !== null}
         tabIndex={0}
-        aria-label={isOutput ? "Output" : `${label} example code`}
+        aria-label={outputLabel ?? `${label} example code`}
         className="focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
       >
         {children}

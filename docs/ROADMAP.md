@@ -69,3 +69,9 @@ Needs a legal review of the data rules before building.
 ## Design phase — brand look (built 2026-12-01)
 
 - Steps 1–6: logo, white and light-green theme, fonts; home page with the "path of growth" particle field and real counts; dashboard, grouped menu and streak/level chip; W3Schools-style lessons with "Try it yourself"; LeetCode-style problem list and pages; generated course covers and profile banners; Premium, leads and admin polish. No database changes.
+
+## Content phase — pictures and longer courses (built 2026-12-02)
+
+- Licensed photos and course logos with a credits page.
+- Long courses: Python 50 pages, Pandas 30, NumPy 25, C++ 50, every example checked by `npm run content:check` (Python run, C++ compiled and run).
+- Safe course updates from content files: new pages are added, unedited pages are updated, edited pages are kept. No database changes.

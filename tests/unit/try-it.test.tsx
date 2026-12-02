@@ -50,3 +50,31 @@ describe("Try it yourself", () => {
     expect((box as HTMLTextAreaElement).value).toBe("x = 2\nprint(x + 3)");
   });
 });
+
+describe("Code block labels", () => {
+  it("labels C++ examples, outputs and sample runs, with Try it only for Python", async () => {
+    const { CodeBlock } = await import("@/components/content/code-block");
+    const { unmount } = render(
+      <>
+        <CodeBlock language="cpp" tryIt>
+          int main() {"{}"}
+        </CodeBlock>
+        <CodeBlock language="cpp-error">int x = ;</CodeBlock>
+        <CodeBlock language="text">42</CodeBlock>
+        <CodeBlock language="console">Age: 30</CodeBlock>
+        <CodeBlock language="cmake">project(App CXX)</CodeBlock>
+        <CodeBlock language="csv">name,score</CodeBlock>
+      </>,
+    );
+    expect(screen.getAllByText("C++ example")).toHaveLength(2);
+    expect(screen.getByText("Output")).toBeTruthy();
+    expect(screen.getByText("CMake example")).toBeTruthy();
+    expect(screen.getByText("CSV example")).toBeTruthy();
+    expect(screen.getByText("Example run (you type the input)")).toBeTruthy();
+    expect(screen.getByLabelText("Example run (you type the input)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Try it/ })).toBeNull();
+    // Output-style blocks have no Copy button.
+    expect(screen.getAllByRole("button", { name: /Copy C\+\+ example/ })).toHaveLength(2);
+    unmount();
+  });
+});
