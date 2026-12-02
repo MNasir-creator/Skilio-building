@@ -12693,425 +12693,6981 @@ insert into public.quiz_answer_keys (question_id, correct_option_ids, explanatio
 
 -- NumPy tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('32b5f196-ef37-5976-a3e5-4daa3a3e66c5', 'numpy', 'NumPy', 'Fast maths on whole arrays of numbers: the foundation of data science in Python.', 2, 'published', true) on conflict do nothing;
-insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select '6c19ff53-e9e1-54f6-b0c3-a1bdc73b51b1', p.id, 'numpy-tutorial', 'NumPy tutorial', 'Arrays, shapes, indexing, vectorised maths, broadcasting and aggregations.', 1, 'published', true from public.learning_paths p where p.slug = 'numpy' on conflict do nothing;
+insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select '6c19ff53-e9e1-54f6-b0c3-a1bdc73b51b1', p.id, 'numpy-tutorial', 'NumPy tutorial', 'Arrays, shapes, indexing, vectorised maths, broadcasting, statistics, images and dates, ending with a full project.', 1, 'published', true from public.learning_paths p where p.slug = 'numpy' on conflict do nothing;
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'numpy' where c.slug = 'numpy-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '55d7f56a-9a77-59d4-b053-ff5c248d5c56', c.id, 'Getting started', 1 from public.courses c where c.slug = 'numpy-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', c.id, 'Arrays', 2 from public.courses c where c.slug = 'numpy-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', c.id, 'Computing', 3 from public.courses c where c.slug = 'numpy-tutorial' on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c6969ca0-dc69-55ae-a772-471e2c352071', '55d7f56a-9a77-59d4-b053-ff5c248d5c56', 'numpy-intro', 'NumPy introduction', 'What NumPy is, why it is fast and how to import it.', $sk$**NumPy** (Numerical Python) is a library for working with **arrays**: grids of numbers. Pandas, scikit-learn and most data tools are built on it.
+insert into public.modules (id, course_id, title, position) select '33368461-54cb-546c-963a-589556ddec8f', c.id, 'Applied NumPy', 4 from public.courses c where c.slug = 'numpy-tutorial' on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c6969ca0-dc69-55ae-a772-471e2c352071', '55d7f56a-9a77-59d4-b053-ff5c248d5c56', 'numpy-intro', 'NumPy introduction', 'What NumPy is, why data science is built on it, how to install and import it, and your first arrays and calculations.', $sk$**NumPy** (short for Numerical Python) is the library that turned Python into a language for science and data. It adds one powerful new type, the **array**: a grid of numbers that you can do maths on all at once, very fast. Pandas tables, scikit-learn models, Matplotlib charts, image processing, simulations and deep-learning frameworks all build on NumPy arrays or copy their design. Learning NumPy means learning the foundation that the whole Python data world stands on.
 
-## Installing
+In this course you will learn to create arrays, change their shape, select data from them, calculate with whole arrays at once, and apply NumPy to real tasks such as statistics, images and simulations.
+
+## Why not just use lists?
+
+Python lists are flexible: they can hold anything, and grow and shrink freely. But that flexibility makes them slow for numbers, and they do not understand maths:
+
+```python
+prices = [10, 20, 30]
+print(prices * 2)
+print([p * 2 for p in prices])
+```
+
+```text
+[10, 20, 30, 10, 20, 30]
+[20, 40, 60]
+```
+
+Multiplying a list **repeats** it. To double each price you need a loop or comprehension. With NumPy, maths applies to every element automatically:
+
+```python
+import numpy as np
+
+prices = np.array([10, 20, 30])
+print(prices * 2)
+print(prices + 5)
+print(prices * np.array([1, 2, 3]))
+```
+
+```text
+[20 40 60]
+[15 25 35]
+[10 40 90]
+```
+
+This style, operating on whole arrays instead of writing loops, is called **vectorisation**. It is shorter to write, easier to read and, as the next page shows, often a hundred times faster.
+
+## What makes NumPy fast
+
+A Python list stores **references** to separate objects scattered around memory, and each one can be a different type. A NumPy array stores raw numbers of **one type** in **one continuous block** of memory. When you write `prices * 2`, NumPy runs a tight loop in compiled C code over that block, without checking types or creating Python objects for every element.
+
+The price is that an array holds only one type (all integers, or all floats) and has a fixed size. For numerical work that is exactly what you want.
+
+## Installing and importing
+
+NumPy comes with Anaconda and most data science environments. Otherwise install it with pip:
 
 ```bash
 pip install numpy
 ```
 
-## Importing
+The standard way to import it is with the short name `np`, which you will see in all documentation and examples:
 
 ```python
 import numpy as np
 
-print(np.__version__)
-```
-
-Everyone writes `np`, so you will see it in every example.
-
-## Why not just use lists?
-
-A Python list can hold anything, and maths on it needs a loop:
-
-```python
-prices = [100, 250, 80]
-with_tax = [p * 1.17 for p in prices]
-```
-
-With NumPy, you write the maths for the **whole array at once**:
-
-```python
-import numpy as np
-
-prices = np.array([100, 250, 80])
-with_tax = prices * 1.17
-print(with_tax)
+print(np.__version__ >= "1")
+print(np.pi)
 ```
 
 ```text
-[117.  292.5  93.6]
+True
+3.141592653589793
 ```
 
-This is called **vectorisation**. It is shorter to write, and much faster, because arrays store one type of value in one block of memory and the loop runs in optimised C code.$sk$, 5, 1, 'published', true) on conflict do nothing;
+The "Try it yourself" box on these pages already has NumPy available, so you can run every example in the browser.
+
+## Your first arrays
+
+`np.array` turns a list (or a list of lists) into an array:
+
+```python
+import numpy as np
+
+temps = np.array([21.5, 23.0, 19.8, 25.1])
+print(temps)
+print(type(temps).__name__)
+print(temps.dtype, temps.shape, temps.size)
+```
+
+```text
+[21.5 23.  19.8 25.1]
+ndarray
+float64 (4,) 4
+```
+
+Every array knows a few things about itself:
+
+- `dtype`: the type of its elements, here 64-bit floats.
+- `shape`: the size along each dimension, here 4 elements in one dimension.
+- `size`: the total number of elements.
+
+A list of lists becomes a **two-dimensional** array, like a table with rows and columns:
+
+```python
+import numpy as np
+
+scores = np.array([
+    [70, 85, 90],
+    [60, 75, 80],
+])
+print(scores)
+print(scores.shape, scores.ndim)
+print(scores[1, 2])
+```
+
+```text
+[[70 85 90]
+ [60 75 80]]
+(2, 3) 2
+80
+```
+
+`shape` is `(2, 3)`: 2 rows and 3 columns. `ndim` is the number of dimensions. `scores[1, 2]` reads row 1, column 2 (counting from 0), which is 80.
+
+## Calculating with arrays
+
+Arrays come with fast built-in calculations:
+
+```python
+import numpy as np
+
+temps = np.array([21.5, 23.0, 19.8, 25.1, 22.4])
+print("mean:", temps.mean().round(2))
+print("max:", temps.max(), "on day", temps.argmax())
+print("above 22:", temps[temps > 22])
+print("in Fahrenheit:", temps * 9 / 5 + 32)
+```
+
+```text
+mean: 22.36
+max: 25.1 on day 3
+above 22: [23.  25.1 22.4]
+in Fahrenheit: [70.7  73.4  67.64 77.18 72.32]
+```
+
+In four short lines you found the average, the hottest day, filtered the warm days and converted every value. Each of these is covered in depth later in the course.
+
+## A tiny real example
+
+A shop sells three products. Here are the prices and the units sold over two days:
+
+```python
+import numpy as np
+
+prices = np.array([1.5, 4.0, 25.0])
+units = np.array([
+    [10, 3, 1],
+    [12, 5, 2],
+])
+revenue = units * prices
+print(revenue)
+print("per day:", revenue.sum(axis=1))
+print("per product:", revenue.sum(axis=0))
+print("total:", revenue.sum())
+```
+
+```text
+[[15. 12. 25.]
+ [18. 20. 50.]]
+per day: [52. 88.]
+per product: [33. 32. 75.]
+total: 140.0
+```
+
+`units * prices` multiplied each row by the price list, a feature called **broadcasting**. `sum(axis=1)` adds across each row (per day), and `sum(axis=0)` adds down each column (per product). Axes and broadcasting are two of NumPy's central ideas, and each gets its own page.
+
+## NumPy and the rest of the data world
+
+You will meet NumPy arrays everywhere:
+
+- **Pandas** stores many columns as NumPy arrays; `df["price"].to_numpy()` gives you one.
+- **Matplotlib** draws charts from arrays.
+- **scikit-learn** expects arrays of features and labels.
+- **Images** are arrays of pixel values; a photo is a 3D array of height, width and colour.
+- **Deep learning** libraries such as PyTorch use "tensors" designed to work just like NumPy arrays.
+
+Knowing NumPy makes all of these easier to learn.
+
+## What you will learn
+
+1. **Arrays:** creating them, ranges, data types, shapes, stacking, indexing and the difference between views and copies.
+2. **Computing:** element-wise maths, broadcasting, aggregations, sorting, conditions, missing values and random numbers.
+3. **Applied NumPy:** linear algebra, statistics, saving files, writing fast vectorised code, images, dates and a final project.
+
+## Summary
+
+- NumPy adds the **array**: a fast grid of numbers of one type.
+- Import it as `import numpy as np`; create arrays with `np.array(...)`.
+- Maths on an array applies to every element (vectorisation), with no loops.
+- Arrays know their `dtype`, `shape`, `ndim` and `size`.
+- Pandas, Matplotlib, scikit-learn and image tools are all built on NumPy.$sk$, 9, 1, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('9612397a-8dff-5600-ac18-524ef8081227', 'c6969ca0-dc69-55ae-a772-471e2c352071', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('18725234-6674-544c-95c9-abb5167661e6', '9612397a-8dff-5600-ac18-524ef8081227', 1, 'How is NumPy usually imported?', 'single', '[{"id":"a","text":"import numpy"},{"id":"b","text":"import numpy as np"},{"id":"c","text":"from numpy import *"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('18725234-6674-544c-95c9-abb5167661e6', '{b}', 'The community convention is import numpy as np.') on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('18725234-6674-544c-95c9-abb5167661e6', '{b}', 'The community convention is import numpy as np, and almost all documentation uses it.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c21df18c-a350-5fc0-bfe5-cbc189174b6d', '9612397a-8dff-5600-ac18-524ef8081227', 2, 'Why are NumPy arrays faster than Python lists for maths?', 'single', '[{"id":"a","text":"They store items of one type in one block of memory and run loops in C"},{"id":"b","text":"They use less colourful syntax"},{"id":"c","text":"They skip calculations"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c21df18c-a350-5fc0-bfe5-cbc189174b6d', '{a}', 'Arrays store one type contiguously, so operations run in optimised C code instead of a Python loop.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a030aada-d952-57d2-9351-1e7bce9c1741', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-creating-arrays', 'Creating NumPy arrays', 'Build arrays from lists, ranges, zeros and ones.', $sk$## From a list
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('54482b5a-818b-5b1e-9c2a-09558b9ad906', '9612397a-8dff-5600-ac18-524ef8081227', 3, 'What does `np.array([1, 2, 3]) * 2` give?', 'single', '[{"id":"a","text":"[1, 2, 3, 1, 2, 3]"},{"id":"b","text":"[2 4 6]"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('54482b5a-818b-5b1e-9c2a-09558b9ad906', '{b}', 'Maths on an array applies to every element. A list would be repeated instead.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5e683a5e-760d-5a8d-80a1-7745918df439', '9612397a-8dff-5600-ac18-524ef8081227', 4, 'Which libraries are built on top of NumPy?', 'multiple', '[{"id":"a","text":"Pandas"},{"id":"b","text":"scikit-learn"},{"id":"c","text":"Matplotlib"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5e683a5e-760d-5a8d-80a1-7745918df439', '{a,b,c}', 'All three use NumPy arrays under the hood.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('302a22aa-fb3c-5bea-8611-d2a898b0dc80', '55d7f56a-9a77-59d4-b053-ff5c248d5c56', 'numpy-arrays-vs-lists', 'Arrays versus Python lists', 'How arrays differ from lists - one type, fixed size, element-wise maths, speed and memory - and when to use each, with a timing comparison.', $sk$NumPy arrays look a bit like Python lists: both hold a sequence of values, both use square brackets for indexing, and you can loop over both. But they are built for different jobs, and the differences explain almost everything about how NumPy behaves. This page compares them side by side so you know what to expect, and when to reach for each.
+
+## One type for every element
+
+A list can mix anything. An array holds **one** type, and NumPy converts everything to a type that fits all the values:
 
 ```python
 import numpy as np
 
-a = np.array([1, 2, 3])
-print(a)
-print(type(a))
+print(np.array([1, 2, 3]).dtype)
+print(np.array([1, 2.5, 3]))
+print(np.array([1, 2.5, 3]).dtype)
+print(np.array([1, "two", 3]))
 ```
 
 ```text
-[1 2 3]
-<class 'numpy.ndarray'>
+int64
+[1.  2.5 3. ]
+float64
+['1' 'two' '3']
 ```
 
-`ndarray` means **n-dimensional array**.
+- Whole numbers become `int64`.
+- One float turns them all into `float64` (`1.` is how NumPy prints the float 1.0).
+- One string turns everything into **text** (NumPy's Unicode string type, shown as `<U21` if you print the `dtype`), and maths no longer works. That is a common surprise when reading messy data.
 
-## Dimensions
+## Operators mean different things
 
-```python
-b = np.array([[1, 2, 3],
-              [4, 5, 6]])     # 2-D: 2 rows, 3 columns
-print(b.ndim)   # 2
-```
-
-- 0-D: a single value, e.g. `np.array(7)`
-- 1-D: a row of values
-- 2-D: a table (rows and columns)
-- 3-D and up: stacks of tables, e.g. images
-
-## Ready-made arrays
-
-```python
-print(np.zeros(3))          # [0. 0. 0.]
-print(np.ones((2, 2)))      # 2×2 of ones
-print(np.full(3, 7))        # [7 7 7]
-print(np.arange(0, 10, 2))  # [0 2 4 6 8]
-print(np.linspace(0, 1, 5)) # [0.   0.25 0.5  0.75 1.  ]
-```
-
-`arange` steps by a fixed amount; `linspace` gives a fixed **number** of evenly spaced values, including the end.$sk$, 6, 2, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('39731841-a320-5f80-b594-ae24fe1d3ba1', 'a030aada-d952-57d2-9351-1e7bce9c1741', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7bf28900-f22e-5c1a-b0b7-06d7b92985dc', '39731841-a320-5f80-b594-ae24fe1d3ba1', 1, 'What does `np.arange(0, 10, 2)` produce?', 'single', '[{"id":"a","text":"[0 2 4 6 8]"},{"id":"b","text":"[0 2 4 6 8 10]"},{"id":"c","text":"[2 4 6 8 10]"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7bf28900-f22e-5c1a-b0b7-06d7b92985dc', '{a}', 'arange stops before the end value, like range().') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ff7a80df-24fc-5774-b7b9-ac86deb79417', '39731841-a320-5f80-b594-ae24fe1d3ba1', 2, 'What is `np.zeros(3)`?', 'single', '[{"id":"a","text":"[0 0 0] as integers"},{"id":"b","text":"[0. 0. 0.] as floats"},{"id":"c","text":"An empty array"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ff7a80df-24fc-5774-b7b9-ac86deb79417', '{b}', 'zeros() returns floats by default: [0. 0. 0.].') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c35e3304-0428-5d5e-8ed7-5ac89a8a26a6', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-shape-reshape', 'NumPy shape and reshape', 'Read an array''s shape and change it without copying data.', $sk$## shape and size
-
-The **shape** is a tuple with the length of each dimension.
+The same operator can do completely different things:
 
 ```python
 import numpy as np
 
-a = np.array([[1, 2, 3],
-              [4, 5, 6]])
-print(a.shape)  # (2, 3)  → 2 rows, 3 columns
-print(a.size)   # 6       → total number of elements
+a_list = [1, 2, 3]
+b_list = [10, 20, 30]
+print(a_list + b_list)
+print(a_list * 2)
+
+a = np.array(a_list)
+b = np.array(b_list)
+print(a + b)
+print(a * 2)
+print(a * b)
+print(a ** 2)
+print(a > 1)
 ```
 
-## reshape()
+```text
+[1, 2, 3, 10, 20, 30]
+[1, 2, 3, 1, 2, 3]
+[11 22 33]
+[2 4 6]
+[10 40 90]
+[1 4 9]
+[False  True  True]
+```
 
-`reshape()` arranges the same values into a new shape. The number of elements must stay the same.
+With lists, `+` joins and `*` repeats. With arrays, every operator works **element by element**: matching positions are combined. Comparisons also work element by element and give an array of `True` and `False`, which is the basis of filtering.
+
+## Fixed size
+
+A list grows cheaply with `append`. An array has a fixed size; `np.append` does exist, but it builds a brand-new array every time:
 
 ```python
-a = np.arange(6)       # [0 1 2 3 4 5]
-b = a.reshape(2, 3)
-print(b)
+import numpy as np
+
+values = np.array([1, 2, 3])
+longer = np.append(values, 4)
+print(values, longer)
+print(values is longer)
+```
+
+```text
+[1 2 3] [1 2 3 4]
+False
+```
+
+The original array is unchanged and a new one was created. In a loop that is very slow, because everything is copied on every pass. The fast pattern is to collect values in a **list** and convert once at the end:
+
+```python
+import numpy as np
+
+readings = []
+for hour in range(5):
+    readings.append(hour * 1.5)
+readings = np.array(readings)
+print(readings, readings.dtype)
+```
+
+```text
+[0.  1.5 3.  4.5 6. ] float64
+```
+
+Even better is to avoid the loop entirely and create the array directly, for example `np.arange(5) * 1.5`, as the next pages show.
+
+## Speed
+
+Here is a timing test: square one million numbers with a list comprehension and with an array. The exact times depend on the computer, so the example prints only whether NumPy was faster and roughly by how much:
+
+```python
+import time
+import numpy as np
+
+numbers = list(range(1_000_000))
+arr = np.arange(1_000_000)
+
+def best_time(task):
+    times = []
+    for _ in range(3):
+        start = time.perf_counter()
+        task()
+        times.append(time.perf_counter() - start)
+    return min(times)
+
+list_time = best_time(lambda: [n * n for n in numbers])
+numpy_time = best_time(lambda: arr * arr)
+print("same result:", [n * n for n in numbers][-1] == (arr * arr)[-1])
+print("NumPy faster:", numpy_time < list_time)
+```
+
+```text
+same result: True
+NumPy faster: True
+```
+
+Each version runs three times and the fastest run counts, which smooths out noise from other programs. Print `list_time / numpy_time` to see the speed-up on your own machine.
+
+On a typical laptop NumPy is 20 to 100 times faster for simple maths like this, and the gap grows with more complex calculations. Ten minutes of list loops can become a few seconds of NumPy.
+
+## Memory
+
+Arrays also use far less memory. Each Python integer is a full object (28 bytes or more) plus an 8-byte reference in the list; in an `int64` array each number takes exactly 8 bytes:
+
+```python
+import sys
+import numpy as np
+
+numbers = list(range(1000))
+list_bytes = sys.getsizeof(numbers) + sum(sys.getsizeof(n) for n in numbers)
+arr = np.arange(1000)
+print("list: about", list_bytes // 1000, "KB")
+print("array:", arr.nbytes // 1000, "KB")
+print("int8 array:", arr.astype(np.int8).nbytes // 1000, "KB")
+```
+
+```text
+list: about 36 KB
+array: 8 KB
+int8 array: 1 KB
+```
+
+Smaller types such as `int8` or `float32` save even more, which matters for large datasets and images (data types page).
+
+## Several dimensions
+
+A list of lists is only a list containing other lists; nothing guarantees the rows have the same length, and selecting a column needs a loop. An array is a true grid:
+
+```python
+import numpy as np
+
+table = [[1, 2, 3], [4, 5, 6]]
+print([row[1] for row in table])
+
+grid = np.array(table)
+print(grid[:, 1])
+print(grid.T)
+print(grid.sum(axis=0))
+```
+
+```text
+[2, 5]
+[2 5]
+[[1 4]
+ [2 5]
+ [3 6]]
+[5 7 9]
+```
+
+`grid[:, 1]` selects column 1 in one step, `.T` swaps rows and columns, and `sum(axis=0)` adds down the columns. These operations are what make NumPy ideal for tables, matrices and images.
+
+## Converting between them
+
+Moving between lists and arrays is easy:
+
+```python
+import numpy as np
+
+arr = np.array([1.5, 2.5, 3.5])
+back = arr.tolist()
+print(back, type(back).__name__, type(back[0]).__name__)
+print(list(arr)[0], type(list(arr)[0]).__name__)
+```
+
+```text
+[1.5, 2.5, 3.5] list float
+1.5 float64
+```
+
+Use `tolist()` to get ordinary Python numbers, for example before saving to JSON. `list(arr)` gives a list of NumPy scalar objects instead, which is rarely what you want.
+
+## When to use which
+
+| Use a list when | Use an array when |
+|---|---|
+| The items are mixed (names, settings, objects) | The items are all numbers |
+| The collection changes size often | The size is known or changes rarely |
+| You have tens or hundreds of items | You have thousands to millions |
+| You mostly store and loop | You calculate: sums, averages, maths |
+
+Real programs use both: lists to collect and organise, arrays to calculate.
+
+## Common mistakes
+
+- **Expecting `+` to join arrays**: use `np.concatenate`.
+- **Mixing text into numeric data**, which turns the whole array into strings.
+- **Calling `np.append` in a loop**: collect in a list, then convert.
+- **Writing Python loops over arrays** for maths that a single vectorised expression can do.
+
+## Summary
+
+- Arrays hold one type; mixed values are converted to a type that fits all.
+- Operators work element by element on arrays, but join or repeat lists.
+- Arrays have a fixed size: build them in one go, or collect in a list first.
+- Arrays are much faster and smaller than lists for numeric data.
+- Use lists for flexible collections and arrays for numbers and calculations.$sk$, 9, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('07380400-e26a-55da-a206-ad77e46bca59', '302a22aa-fb3c-5bea-8611-d2a898b0dc80', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4a8ab3e2-0731-56c5-af93-4da19981a904', '07380400-e26a-55da-a206-ad77e46bca59', 1, 'What happens with `np.array([1, 2.5, 3])`?', 'single', '[{"id":"a","text":"An error"},{"id":"b","text":"Every element becomes a float"},{"id":"c","text":"Each element keeps its own type"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4a8ab3e2-0731-56c5-af93-4da19981a904', '{b}', 'An array has one type, so NumPy picks one that fits everything: float64.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ffd39a12-d52c-5f50-8b3e-8ba328d15362', '07380400-e26a-55da-a206-ad77e46bca59', 2, 'What does `+` do with two lists, and with two arrays?', 'single', '[{"id":"a","text":"Adds element by element in both cases"},{"id":"b","text":"Lists are joined end to end; arrays are added element by element"},{"id":"c","text":"Both join"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ffd39a12-d52c-5f50-8b3e-8ba328d15362', '{b}', '[1, 2] + [3, 4] is [1, 2, 3, 4]; with arrays it is [4 6].') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e0e0d72e-e0f4-5643-a240-c6d9471f7e07', '07380400-e26a-55da-a206-ad77e46bca59', 3, 'Why is appending to an array in a loop slow?', 'single', '[{"id":"a","text":"Arrays have a fixed size, so np.append builds a new array every time"},{"id":"b","text":"Arrays cannot be appended to at all"},{"id":"c","text":"It is not slow"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e0e0d72e-e0f4-5643-a240-c6d9471f7e07', '{a}', 'Collect values in a list, then convert once with np.array.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2b24d9c1-3824-5787-b1ec-8a7d5b229563', '07380400-e26a-55da-a206-ad77e46bca59', 4, 'When is a Python list the better choice?', 'single', '[{"id":"a","text":"Millions of numbers for maths"},{"id":"b","text":"A small, changing collection of mixed items such as names and settings"},{"id":"c","text":"Images"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2b24d9c1-3824-5787-b1ec-8a7d5b229563', '{b}', 'Lists are flexible and cheap to grow; arrays are for numeric data.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a030aada-d952-57d2-9351-1e7bce9c1741', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-creating-arrays', 'Creating NumPy arrays', 'Make arrays from lists, filled with zeros, ones or any value, identity matrices, arrays shaped like others, and from Pandas or text.', $sk$Before you can calculate with arrays, you need to create them. Real arrays come from many places: lists you type in, files you load, Pandas tables, or functions that build an array of a given shape filled with starting values. This page covers all the common ways, so you can pick the right one for each situation. The next page adds ranges and evenly spaced numbers.
+
+## From lists with np.array
+
+The most direct way is to pass a list. Nested lists give more dimensions:
+
+```python
+import numpy as np
+
+one_d = np.array([3, 1, 4, 1, 5])
+two_d = np.array([[1, 2, 3], [4, 5, 6]])
+three_d = np.array([[[1, 2], [3, 4]], [[5, 6], [7, 8]]])
+for arr in (one_d, two_d, three_d):
+    print(arr.ndim, arr.shape)
+print(three_d)
+```
+
+```text
+1 (5,)
+2 (2, 3)
+3 (2, 2, 2)
+[[[1 2]
+  [3 4]]
+
+ [[5 6]
+  [7 8]]]
+```
+
+A 3D array is like a stack of tables: here 2 tables of 2 rows and 2 columns. Images and video frames are stored this way.
+
+The nested lists must have matching lengths. Ragged rows cannot form a grid:
+
+```python
+import numpy as np
+
+try:
+    np.array([[1, 2, 3], [4, 5]])
+except ValueError as error:
+    print("ValueError:", str(error).split(".")[0])
+```
+
+```text
+ValueError: setting an array element with a sequence
+```
+
+### Choosing the type
+
+Pass `dtype` to control the element type instead of letting NumPy guess:
+
+```python
+import numpy as np
+
+print(np.array([1, 2, 3], dtype=float))
+print(np.array([1.7, 2.2, 3.9], dtype=int))
+print(np.array([0, 1, 2], dtype=bool))
+```
+
+```text
+[1. 2. 3.]
+[1 2 3]
+[False  True  True]
+```
+
+Converting floats to integers **cuts off** the decimals (1.7 becomes 1); it does not round. Data types have their own page.
+
+## Arrays filled with one value
+
+Often you know the shape you need and want to fill it in later, or start from a neutral value. The **shape** is given as a number for 1D or a tuple for more dimensions:
+
+```python
+import numpy as np
+
+print(np.zeros(4))
+print(np.ones((2, 3)))
+print(np.full((2, 2), 7))
+print(np.zeros((2, 3), dtype=int))
+```
+
+```text
+[0. 0. 0. 0.]
+[[1. 1. 1.]
+ [1. 1. 1.]]
+[[7 7]
+ [7 7]]
+[[0 0 0]
+ [0 0 0]]
+```
+
+- `np.zeros` is the usual starting point for totals and counters.
+- `np.ones` is useful as a starting weight or multiplier.
+- `np.full` fills with any value, such as `-1` for "not set yet" or `np.nan` for missing.
+
+These functions create **floats** by default; pass `dtype=int` for integers.
+
+### A common pattern: fill in a loop
+
+Creating the full array first and then filling it is much faster than growing it:
+
+```python
+import numpy as np
+
+squares = np.zeros(6, dtype=int)
+for i in range(6):
+    squares[i] = i * i
+print(squares)
+```
+
+```text
+[ 0  1  4  9 16 25]
+```
+
+(For this particular case `np.arange(6) ** 2` does it in one step without a loop, which is better still.)
+
+### np.empty
+
+`np.empty(shape)` creates an array **without** setting the values, so it contains whatever was in memory. It is slightly faster than `zeros`, but only safe when you will overwrite every element. When in doubt, use `zeros`.
+
+## Identity and diagonal matrices
+
+Linear algebra often needs an **identity matrix**: 1s on the diagonal, 0s elsewhere. `np.eye` builds one; `np.diag` puts any values on the diagonal or reads the diagonal back:
+
+```python
+import numpy as np
+
+print(np.eye(3))
+print(np.diag([2, 5, 9]))
+grid = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+print(np.diag(grid))
+```
+
+```text
+[[1. 0. 0.]
+ [0. 1. 0.]
+ [0. 0. 1.]]
+[[2 0 0]
+ [0 5 0]
+ [0 0 9]]
+[1 5 9]
+```
+
+## Arrays shaped like others
+
+The `_like` functions create a new array with the same **shape and dtype** as an existing one. They are handy for results that must line up with the input:
+
+```python
+import numpy as np
+
+scores = np.array([[70, 85], [60, 90]])
+bonus = np.zeros_like(scores)
+bonus[scores >= 85] = 5
+print(bonus)
+print(np.ones_like(scores, dtype=float))
+print(np.full_like(scores, -1))
+```
+
+```text
+[[0 5]
+ [0 5]]
+[[1. 1.]
+ [1. 1.]]
+[[-1 -1]
+ [-1 -1]]
+```
+
+Notice that `zeros_like` copied the shape and the integer type, but not the values.
+
+## From Pandas
+
+Every Pandas Series and DataFrame converts to an array with `to_numpy()`:
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"units": [10, 3, 5], "price": [1.5, 12.0, 4.0]})
+prices = df["price"].to_numpy()
+table = df.to_numpy()
+print(prices, prices.dtype)
+print(table)
+print(table.dtype)
+```
+
+```text
+[ 1.5 12.   4. ] float64
+[[10.   1.5]
+ [ 3.  12. ]
+ [ 5.   4. ]]
+float64
+```
+
+The whole table became `float64`, because an array needs one type for all columns. That is why Pandas, not NumPy, is the tool for tables with mixed column types.
+
+## From text
+
+Numbers often arrive as a line of text, for example from a form or a log. Split the text and convert:
+
+```python
+import numpy as np
+
+line = "12.5, 13.1, 11.8, 14.0"
+values = np.array(line.split(","), dtype=float)
+print(values, values.mean().round(2))
+```
+
+```text
+[12.5 13.1 11.8 14. ] 12.85
+```
+
+Reading whole files with `np.loadtxt` and `np.genfromtxt` is covered on the file input and output page.
+
+## Copying an array
+
+`np.array(existing)` and `existing.copy()` create an independent copy. Plain assignment does **not** copy; both names point to the same data:
+
+```python
+import numpy as np
+
+original = np.array([1, 2, 3])
+same = original
+copy = original.copy()
+original[0] = 99
+print(same, copy)
+```
+
+```text
+[99  2  3] [1 2 3]
+```
+
+Changing `original` changed `same` too, because they are the same array. The views and copies page explains this in detail.
+
+## Quick reference
+
+| Need | Function |
+|---|---|
+| From a list | `np.array(list)` |
+| All zeros / ones | `np.zeros(shape)`, `np.ones(shape)` |
+| One repeated value | `np.full(shape, value)` |
+| Same shape as another | `np.zeros_like(a)`, `np.ones_like(a)`, `np.full_like(a, v)` |
+| Identity / diagonal | `np.eye(n)`, `np.diag(values)` |
+| Uninitialised (overwrite all) | `np.empty(shape)` |
+| From Pandas | `series.to_numpy()`, `df.to_numpy()` |
+| Ranges | `np.arange`, `np.linspace` (next page) |
+
+## Common mistakes
+
+- **Passing the shape as separate numbers**: `np.zeros(3, 3)` fails; write `np.zeros((3, 3))`.
+- **Forgetting that `zeros` and `ones` give floats** when you need integers.
+- **Ragged nested lists**, which cannot form a grid.
+- **Assuming assignment copies**: use `.copy()`.
+- **Using `np.empty`** and reading values before setting them.
+
+## Summary
+
+- `np.array` creates arrays from (nested) lists; `dtype` sets the type.
+- `zeros`, `ones`, `full` and `empty` create arrays of a given shape.
+- `eye` and `diag` create identity and diagonal matrices.
+- The `_like` functions copy the shape and type of another array.
+- `to_numpy()` converts Pandas data; `.copy()` makes an independent copy.$sk$, 9, 3, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('39731841-a320-5f80-b594-ae24fe1d3ba1', 'a030aada-d952-57d2-9351-1e7bce9c1741', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7bf28900-f22e-5c1a-b0b7-06d7b92985dc', '39731841-a320-5f80-b594-ae24fe1d3ba1', 1, 'Which function makes a 3x3 array of zeros?', 'single', '[{"id":"a","text":"np.zeros(3, 3)"},{"id":"b","text":"np.zeros((3, 3))"},{"id":"c","text":"np.zero([3, 3])"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7bf28900-f22e-5c1a-b0b7-06d7b92985dc', '{b}', 'The shape is passed as one tuple: np.zeros((3, 3)).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ff7a80df-24fc-5774-b7b9-ac86deb79417', '39731841-a320-5f80-b594-ae24fe1d3ba1', 2, 'What dtype does np.zeros use by default?', 'single', '[{"id":"a","text":"int64"},{"id":"b","text":"float64"},{"id":"c","text":"bool"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ff7a80df-24fc-5774-b7b9-ac86deb79417', '{b}', 'zeros, ones and empty create floats unless you pass dtype.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('51e452e9-ae02-52d6-92e2-43650baea449', '39731841-a320-5f80-b594-ae24fe1d3ba1', 3, 'What does `np.full((2, 2), 7)` create?', 'single', '[{"id":"a","text":"A 2x2 array filled with 7"},{"id":"b","text":"An array [2, 2, 7]"},{"id":"c","text":"A 7x7 array"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('51e452e9-ae02-52d6-92e2-43650baea449', '{a}', 'full fills a shape with one value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2cd0ee87-522c-5b44-8b0e-40832a92cb0e', '39731841-a320-5f80-b594-ae24fe1d3ba1', 4, 'What does np.zeros_like(a) do?', 'single', '[{"id":"a","text":"Sets a to zero"},{"id":"b","text":"Creates a new array of zeros with the same shape and type as a"},{"id":"c","text":"Checks if a is zero"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2cd0ee87-522c-5b44-8b0e-40832a92cb0e', '{b}', 'The _like functions copy shape and dtype, not the values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('95085b21-1f43-59d9-827b-86a9de2d7331', '39731841-a320-5f80-b594-ae24fe1d3ba1', 5, 'What is np.eye(3)?', 'single', '[{"id":"a","text":"A 3x3 identity matrix (1s on the diagonal)"},{"id":"b","text":"Three random numbers"},{"id":"c","text":"An array of 3 ones"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('95085b21-1f43-59d9-827b-86a9de2d7331', '{a}', 'eye builds identity matrices, used in linear algebra.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('57aa833b-cf41-5db3-b284-dbef445500d5', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-ranges', 'Ranges and evenly spaced numbers', 'Create sequences with arange, linspace and logspace, build grids with meshgrid, and avoid the floating-point traps of non-integer steps.', $sk$Many calculations start from a sequence of numbers: the days 1 to 30, the hours of a day, 100 points between 0 and 10 for drawing a curve, or a grid of coordinates. Typing them by hand would be silly; NumPy has functions that generate them in one step. The two you will use constantly are `np.arange`, which works like Python's `range`, and `np.linspace`, which divides an interval into a chosen number of points.
+
+## arange: like range, but an array
+
+`np.arange(start, stop, step)` follows the same rules as Python's `range`: it starts at `start`, adds `step` each time, and stops **before** `stop`:
+
+```python
+import numpy as np
+
+print(np.arange(5))
+print(np.arange(1, 6))
+print(np.arange(2, 10, 3))
+print(np.arange(10, 0, -2))
+```
+
+```text
+[0 1 2 3 4]
+[1 2 3 4 5]
+[2 5 8]
+[10  8  6  4  2]
+```
+
+With one argument it counts from 0. A negative step counts down.
+
+### Doing maths on a range
+
+Because the result is an array, you can transform it right away. This replaces many small loops:
+
+```python
+import numpy as np
+
+days = np.arange(1, 8)
+print(days)
+print(days ** 2)
+print(100 * 1.05 ** days)
+print(np.arange(0, 24, 6))
+```
+
+```text
+[1 2 3 4 5 6 7]
+[ 1  4  9 16 25 36 49]
+[105.         110.25       115.7625     121.550625   127.62815625
+ 134.00956406 140.71004227]
+[ 0  6 12 18]
+```
+
+The third line is a savings balance growing 5% a day for a week, calculated in one expression.
+
+### Decimal steps: a trap
+
+`arange` also accepts decimal steps, but floating-point rounding can make the number of elements surprising:
+
+```python
+import numpy as np
+
+print(np.arange(0, 1, 0.25))
+print(len(np.arange(1, 1.3, 0.1)))
+print(np.arange(1, 1.3, 0.1))
+```
+
+```text
+[0.   0.25 0.5  0.75]
+4
+[1.  1.1 1.2 1.3]
+```
+
+You might expect `1, 1.1, 1.2`, but rounding makes the last step land just under 1.3, so an extra element appears. Decimal numbers like 0.1 cannot be stored exactly in binary (as on the Python numbers page). For decimal steps, use `linspace`.
+
+## linspace: a number of points between two ends
+
+`np.linspace(start, stop, num)` returns exactly `num` evenly spaced values, **including both ends** by default:
+
+```python
+import numpy as np
+
+print(np.linspace(0, 1, 5))
+print(np.linspace(1, 1.2, 3))
+print(np.linspace(0, 100, 3))
+print(np.linspace(0, 1, 4, endpoint=False))
+```
+
+```text
+[0.   0.25 0.5  0.75 1.  ]
+[1.  1.1 1.2]
+[  0.  50. 100.]
+[0.   0.25 0.5  0.75]
+```
+
+You choose the count, so there are no surprises. `endpoint=False` leaves out the stop value, which is useful for repeating cycles such as angles around a circle.
+
+### Getting the step back
+
+`retstep=True` also returns the gap between points:
+
+```python
+import numpy as np
+
+points, step = np.linspace(0, 10, 5, retstep=True)
+print(points, step)
+```
+
+```text
+[ 0.   2.5  5.   7.5 10. ] 2.5
+```
+
+### arange or linspace?
+
+| You know | Use |
+|---|---|
+| The step, with whole numbers (every 5 minutes) | `np.arange` |
+| How many points you want | `np.linspace` |
+| A decimal step | `np.linspace` (work out the count) |
+
+## Drawing a curve
+
+`linspace` is the standard way to get x values for plotting a function. Here are 9 points on the curve y = x², and a sine wave sampled at 5 angles:
+
+```python
+import numpy as np
+
+x = np.linspace(-2, 2, 9)
+y = x ** 2
+for xi, yi in zip(x, y):
+    print(f"x={xi:5.1f}  y={yi:4.2f}")
+angles = np.linspace(0, 2 * np.pi, 5)
+print(np.sin(angles).round(3))
+```
+
+```text
+x= -2.0  y=4.00
+x= -1.5  y=2.25
+x= -1.0  y=1.00
+x= -0.5  y=0.25
+x=  0.0  y=0.00
+x=  0.5  y=0.25
+x=  1.0  y=1.00
+x=  1.5  y=2.25
+x=  2.0  y=4.00
+[ 0.  1.  0. -1. -0.]
+```
+
+For a smooth chart you would use 200 or more points; the idea is the same. (The tiny `-0.` is just rounding of a value extremely close to zero.)
+
+## logspace and geomspace: multiplying steps
+
+Some quantities grow by **multiplying**: 1, 10, 100, 1000. `np.geomspace` gives evenly spaced numbers on a logarithmic scale between two values, and `np.logspace` does the same using powers of 10:
+
+```python
+import numpy as np
+
+print(np.geomspace(1, 1000, 4))
+print(np.logspace(0, 3, 4))
+print(np.geomspace(100, 1600, 5))
+```
+
+```text
+[   1.   10.  100. 1000.]
+[   1.   10.  100. 1000.]
+[ 100.  200.  400.  800. 1600.]
+```
+
+These are useful for testing settings across a wide range, such as a learning rate of 0.001, 0.01, 0.1 and 1 in machine learning.
+
+## Grids of coordinates: meshgrid
+
+To calculate a value at every point of a 2D grid (a heat map, a terrain, an image), you need the x and y coordinate of each point. `np.meshgrid` builds them from two 1D ranges:
+
+```python
+import numpy as np
+
+x = np.arange(3)
+y = np.arange(2)
+xx, yy = np.meshgrid(x, y)
+print(xx)
+print(yy)
+print(xx + 10 * yy)
+```
+
+```text
+[[0 1 2]
+ [0 1 2]]
+[[0 0 0]
+ [1 1 1]]
+[[ 0  1  2]
+ [10 11 12]]
+```
+
+`xx` holds the x coordinate of every point and `yy` the y coordinate, both with the grid's shape. Any formula of x and y then works on the whole grid at once. For example, the distance of every point from the centre:
+
+```python
+import numpy as np
+
+x = np.linspace(-1, 1, 5)
+xx, yy = np.meshgrid(x, x)
+distance = np.sqrt(xx ** 2 + yy ** 2)
+print(distance.round(2))
+```
+
+```text
+[[1.41 1.12 1.   1.12 1.41]
+ [1.12 0.71 0.5  0.71 1.12]
+ [1.   0.5  0.   0.5  1.  ]
+ [1.12 0.71 0.5  0.71 1.12]
+ [1.41 1.12 1.   1.12 1.41]]
+```
+
+## Repeating patterns: tile and repeat
+
+Two more helpers build arrays by repetition:
+
+```python
+import numpy as np
+
+pattern = np.array([1, 2, 3])
+print(np.tile(pattern, 3))
+print(np.repeat(pattern, 2))
+week = np.tile(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], 2)
+print(week[:9])
+```
+
+```text
+[1 2 3 1 2 3 1 2 3]
+[1 1 2 2 3 3]
+['Mon' 'Tue' 'Wed' 'Thu' 'Fri' 'Sat' 'Sun' 'Mon' 'Tue']
+```
+
+`tile` repeats the whole array; `repeat` repeats each element.
+
+## Common mistakes
+
+- **Expecting `arange` to include the stop value.** It never does.
+- **Using `arange` with decimal steps** and getting an extra or missing element. Use `linspace`.
+- **Confusing the third argument**: in `arange` it is the step, in `linspace` it is the number of points.
+- **Writing loops over coordinates** instead of using `meshgrid`.
+
+## Summary
+
+- `np.arange(start, stop, step)` works like `range` and returns an array; the stop is excluded.
+- `np.linspace(start, stop, num)` gives exactly `num` points, including both ends.
+- Prefer `linspace` for decimal steps; floating-point rounding makes `arange` unpredictable.
+- `geomspace` and `logspace` create multiplying sequences.
+- `meshgrid` builds coordinate grids; `tile` and `repeat` build repeating patterns.$sk$, 9, 4, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('99357d99-0e9f-56cc-8cfb-46583e2088d7', '57aa833b-cf41-5db3-b284-dbef445500d5', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9b870b46-d6b9-5dd2-88d9-1066087420e2', '99357d99-0e9f-56cc-8cfb-46583e2088d7', 1, 'What does `np.arange(2, 10, 3)` give?', 'single', '[{"id":"a","text":"[2 5 8]"},{"id":"b","text":"[2 5 8 11]"},{"id":"c","text":"[3 6 9]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9b870b46-d6b9-5dd2-88d9-1066087420e2', '{a}', 'Start at 2, step 3, stop before 10.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5e561318-97a2-50b5-85b6-f2c219e2967f', '99357d99-0e9f-56cc-8cfb-46583e2088d7', 2, 'How many numbers does `np.linspace(0, 1, 5)` return?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"5"},{"id":"c","text":"6"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5e561318-97a2-50b5-85b6-f2c219e2967f', '{b}', 'linspace takes the count, and includes both ends: 0, 0.25, 0.5, 0.75, 1.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7b325f79-934a-5b0b-9e22-80b260266ffd', '99357d99-0e9f-56cc-8cfb-46583e2088d7', 3, 'Why is linspace safer than arange for decimal steps?', 'single', '[{"id":"a","text":"It is faster"},{"id":"b","text":"You choose the exact count, so rounding errors cannot add or drop an element"},{"id":"c","text":"arange does not allow decimals"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7b325f79-934a-5b0b-9e22-80b260266ffd', '{b}', 'arange with a step like 0.1 can produce one element more or less than expected.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3dc1ffed-6359-5675-ad1f-8f058f245860', '99357d99-0e9f-56cc-8cfb-46583e2088d7', 4, 'Does `np.arange(5)` include 5?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No, it stops before the end value like range"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3dc1ffed-6359-5675-ad1f-8f058f245860', '{b}', 'It gives 0, 1, 2, 3, 4.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('264cf6ba-8c50-5983-bffb-d91110f0ba72', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-data-types', 'NumPy data types', 'Integer, float, boolean and text dtypes, choosing sizes to save memory, converting with astype, overflow, and checking types safely.', $sk$Every NumPy array has a **dtype** (data type) that says what kind of number each element is and how many bytes it takes. Python hides these details: a Python `int` can grow as large as you like. NumPy instead uses fixed-size types, like the C language, because that is what makes arrays compact and fast. Understanding dtypes helps you save memory, avoid silent errors such as overflow, and read data correctly.
+
+## The main types
+
+```python
+import numpy as np
+
+print(np.array([1, 2, 3]).dtype)
+print(np.array([1.5, 2.0]).dtype)
+print(np.array([True, False]).dtype)
+print(np.array(["red", "green"]).dtype)
+print(np.array([1 + 2j]).dtype)
+```
+
+```text
+int64
+float64
+bool
+<U5
+complex128
+```
+
+| Kind | Common dtypes | Used for |
+|---|---|---|
+| Signed integers | `int8`, `int16`, `int32`, `int64` | counts, IDs, whole numbers |
+| Unsigned integers | `uint8`, `uint16`, `uint32`, `uint64` | values that are never negative, such as pixels |
+| Floats | `float16`, `float32`, `float64` | measurements, money calculations, anything with decimals |
+| Boolean | `bool` | True / False masks |
+| Text | `<U10` (Unicode, up to 10 characters) | labels; Pandas is better for text |
+| Complex | `complex128` | engineering and signal processing |
+
+The number is the size in **bits**: `int64` uses 64 bits (8 bytes) per element. The defaults on most computers are `int64` and `float64`.
+
+## Size, range and memory
+
+Smaller types hold a smaller range of values but use less memory. `np.iinfo` and `np.finfo` show the limits:
+
+```python
+import numpy as np
+
+for t in (np.int8, np.uint8, np.int16, np.int32):
+    info = np.iinfo(t)
+    print(t.__name__, info.min, "to", info.max)
+print("float32 precision:", np.finfo(np.float32).precision, "digits")
+print("float64 precision:", np.finfo(np.float64).precision, "digits")
+```
+
+```text
+int8 -128 to 127
+uint8 0 to 255
+int16 -32768 to 32767
+int32 -2147483648 to 2147483647
+float32 precision: 6 digits
+float64 precision: 15 digits
+```
+
+`float32` keeps about 6 significant digits and `float64` about 15. For most data analysis `float64` is the safe choice; machine learning often uses `float32` to halve memory and speed up calculations.
+
+The saving adds up quickly:
+
+```python
+import numpy as np
+
+pixels = np.zeros((1000, 1000, 3))
+print(pixels.dtype, pixels.nbytes / 1_000_000, "MB")
+small = pixels.astype(np.uint8)
+print(small.dtype, small.nbytes / 1_000_000, "MB")
+print("itemsize:", pixels.itemsize, "vs", small.itemsize, "bytes")
+```
+
+```text
+float64 24.0 MB
+uint8 3.0 MB
+itemsize: 8 vs 1 bytes
+```
+
+A one-megapixel colour image takes 24 MB as `float64` but only 3 MB as `uint8`, which is why images use `uint8` (values 0 to 255).
+
+## Choosing a type when creating
+
+Pass `dtype` when you create the array:
+
+```python
+import numpy as np
+
+counts = np.zeros(5, dtype=np.int32)
+ratios = np.array([1, 2, 3], dtype=np.float32)
+flags = np.ones(3, dtype=bool)
+print(counts.dtype, ratios.dtype, flags.dtype)
+print(ratios)
+```
+
+```text
+int32 float32 bool
+[1. 2. 3.]
+```
+
+You can write the type as a NumPy object (`np.int32`), a string (`"int32"`) or a Python type (`int`, `float`, `bool`, which mean the defaults).
+
+## Converting with astype
+
+`astype` returns a **new** array with a different type. The original is unchanged:
+
+```python
+import numpy as np
+
+prices = np.array([1.99, 2.50, -1.70])
+print(prices.astype(int))
+print(np.round(prices).astype(int))
+print(np.floor(prices).astype(int))
+print(prices.dtype)
+```
+
+```text
+[ 1  2 -1]
+[ 2  2 -2]
+[ 1  2 -2]
+float64
+```
+
+Converting floats to integers **truncates** toward zero: 1.99 becomes 1 and -1.70 becomes -1. To round properly, call `np.round` first. Note that `np.round` rounds exact halves to the nearest **even** number, so 2.50 becomes 2 (and 3.50 would become 4); this "banker's rounding" avoids a bias toward larger numbers. `np.floor` always rounds down, so -1.70 becomes -2.
+
+### Text to numbers
+
+Numbers read from text files or forms arrive as strings. `astype` converts them, as long as every value is a valid number:
+
+```python
+import numpy as np
+
+raw = np.array(["12", "7", "30"])
+print(raw.dtype, raw + raw)
+numbers = raw.astype(int)
+print(numbers.dtype, numbers + numbers)
+try:
+    np.array(["12", "seven"]).astype(int)
+except ValueError:
+    print("ValueError: 'seven' is not a number")
+```
+
+```text
+<U2 ['1212' '77' '3030']
+int64 [24 14 60]
+ValueError: 'seven' is not a number
+```
+
+Adding the strings joined them ("12" + "12" is "1212"). After converting, the maths is right. One invalid value stops the whole conversion, so clean text first (Pandas' `pd.to_numeric(errors="coerce")` is gentler for messy data).
+
+## Overflow: when numbers do not fit
+
+Because integer types have a fixed size, a result that is too large **wraps around** without any error in array maths:
+
+```python
+import numpy as np
+
+small = np.array([120, 127], dtype=np.int8)
+print(small + 10)
+pixels = np.array([250, 200], dtype=np.uint8)
+print(pixels + 10)
+print(pixels.astype(np.int16) + 10)
+```
+
+```text
+[-126 -119]
+[  4 210]
+[260 210]
+```
+
+127 + 10 became -119, and the pixel value 250 + 10 became 4. These are silent bugs. The fix is to convert to a larger type **before** the calculation, as in the last line, or to clip the result (conditions page).
+
+`int64` has a huge range (about ±9.2 × 10¹⁸), so overflow is rare with the default type, but it does happen with large products and factorials:
+
+```python
+import numpy as np
+
+numbers = np.arange(1, 25, dtype=np.int64)
+print(np.prod(numbers[:20]))
+print(np.prod(numbers) > 0)
+print(np.prod(numbers.astype(float)))
+```
+
+```text
+2432902008176640000
+False
+6.204484017332394e+23
+```
+
+20! fits in `int64`, but 24! does not, and the integer result is nonsense (it is not even positive). As a float, the answer is approximately right.
+
+## Type promotion: mixing types
+
+When you combine arrays of different types, NumPy picks a result type that can hold both:
+
+```python
+import numpy as np
+
+ints = np.array([1, 2, 3])
+floats = np.array([0.5, 0.5, 0.5])
+print((ints + floats).dtype)
+print((ints / 2).dtype, ints / 2)
+print((ints // 2).dtype, ints // 2)
+print((np.array([True, False]) + 1).dtype)
+```
+
+```text
+float64
+float64 [0.5 1.  1.5]
+int64 [0 1 1]
+int64
+```
+
+- int + float gives float.
+- Division `/` always gives float, even for integers.
+- Floor division `//` keeps integers.
+- Booleans count as 0 and 1, so `True + 1` is 2. Summing a boolean array counts the `True` values, a trick used constantly.
+
+## Checking the type in code
+
+To test what kind of numbers an array holds, use `np.issubdtype` rather than comparing names, because there are many sizes of each kind:
+
+```python
+import numpy as np
+
+for arr in (np.array([1, 2]), np.array([1.5]), np.array([1, 2], dtype=np.uint8), np.array(["a"])):
+    print(arr.dtype, np.issubdtype(arr.dtype, np.integer), np.issubdtype(arr.dtype, np.floating))
+```
+
+```text
+int64 True False
+float64 False True
+uint8 True False
+<U1 False False
+```
+
+## Common mistakes
+
+- **Expecting `astype(int)` to round.** It truncates; use `np.round` first.
+- **Doing maths on `uint8` images** and getting wrapped values. Convert to a larger type first.
+- **Numbers stored as text**, so `+` joins strings. Convert with `astype`.
+- **Comparing floats with `==`** after calculations. Use `np.isclose` (next pages).
+- **Choosing `float16`** to save memory and losing precision; `float32` is the usual compromise.
+
+## Summary
+
+- Every array has one `dtype` with a fixed size in bits, such as `int64`, `float64`, `uint8` or `bool`.
+- Smaller types save memory but hold a smaller range; check limits with `np.iinfo` and `np.finfo`.
+- `astype` converts and returns a new array; float to int truncates toward zero.
+- Fixed-size integers overflow silently; convert to a larger type before risky calculations.
+- Mixed types are promoted; `/` always gives floats; booleans count as 0 and 1.$sk$, 10, 5, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('7d8432f0-73e9-542f-9676-8af312bfa8d0', '264cf6ba-8c50-5983-bffb-d91110f0ba72', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e8e9cd51-1485-553d-a19a-c82db83eb2be', '7d8432f0-73e9-542f-9676-8af312bfa8d0', 1, 'How do you convert an array to 32-bit floats?', 'single', '[{"id":"a","text":"arr.dtype = float32"},{"id":"b","text":"arr.astype(np.float32)"},{"id":"c","text":"np.float(arr)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e8e9cd51-1485-553d-a19a-c82db83eb2be', '{b}', 'astype returns a new array with the requested type.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('61e31069-ced7-5117-80dd-49f0eed4a595', '7d8432f0-73e9-542f-9676-8af312bfa8d0', 2, 'What range of values can int8 hold?', 'single', '[{"id":"a","text":"0 to 255"},{"id":"b","text":"-128 to 127"},{"id":"c","text":"Any integer"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('61e31069-ced7-5117-80dd-49f0eed4a595', '{b}', '8 bits signed: -128 to 127. uint8 holds 0 to 255.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('52094067-60f0-5071-acd5-26a2ce87ea57', '7d8432f0-73e9-542f-9676-8af312bfa8d0', 3, 'What happens when you add 1 to an int8 array holding 127?', 'single', '[{"id":"a","text":"It becomes 128"},{"id":"b","text":"It wraps around to -128 (overflow)"},{"id":"c","text":"An error is always raised"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('52094067-60f0-5071-acd5-26a2ce87ea57', '{b}', 'Fixed-size integers wrap around silently in array maths.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('45ca9979-2841-5804-becd-f5d85ff8383f', '7d8432f0-73e9-542f-9676-8af312bfa8d0', 4, 'What does `np.array([1.9, -1.9]).astype(int)` give?', 'single', '[{"id":"a","text":"[2 -2]"},{"id":"b","text":"[1 -1]"},{"id":"c","text":"[1 -2]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('45ca9979-2841-5804-becd-f5d85ff8383f', '{b}', 'astype(int) truncates toward zero; use np.round first to round.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d61bdfa8-64ca-5a6a-aff3-9ad73139acc1', '7d8432f0-73e9-542f-9676-8af312bfa8d0', 5, 'Which dtype uses the least memory per element?', 'single', '[{"id":"a","text":"float64"},{"id":"b","text":"int32"},{"id":"c","text":"uint8"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d61bdfa8-64ca-5a6a-aff3-9ad73139acc1', '{c}', 'uint8 uses 1 byte; int32 uses 4; float64 uses 8.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c35e3304-0428-5d5e-8ed7-5ac89a8a26a6', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-shape-reshape', 'NumPy shape and reshape', 'Understand shape, dimensions and axes, change shape with reshape and -1, flatten arrays, transpose them and add or remove dimensions.', $sk$The **shape** of an array describes how its elements are arranged: a single row of numbers, a table of rows and columns, a stack of tables. The same 12 numbers can be a row of 12, a 3 × 4 table or a 2 × 2 × 3 block. Changing the shape without changing the data is one of the most common steps in NumPy work: preparing data for a model, turning a list of readings into a week-by-day table, or lining up arrays so they combine correctly.
+
+## Shape, ndim and size
+
+```python
+import numpy as np
+
+readings = np.arange(12)
+print(readings.shape, readings.ndim, readings.size)
+table = readings.reshape(3, 4)
+print(table)
+print(table.shape, table.ndim, table.size)
+```
+
+```text
+(12,) 1 12
+[[ 0  1  2  3]
+ [ 4  5  6  7]
+ [ 8  9 10 11]]
+(3, 4) 2 12
+```
+
+- `shape` is a tuple with the length of each dimension: `(3, 4)` means 3 rows and 4 columns.
+- `ndim` is the number of dimensions, the length of `shape`.
+- `size` is the total number of elements, the product of the shape.
+
+## Axes
+
+Each dimension is called an **axis** and is numbered from 0. In a 2D table, **axis 0** runs down the rows and **axis 1** runs across the columns. Many functions take an `axis` argument that says which direction to work along:
+
+```python
+import numpy as np
+
+sales = np.array([
+    [10, 20, 30],
+    [ 5, 15, 25],
+])
+print(sales.sum(axis=0))
+print(sales.sum(axis=1))
+print(sales.sum())
+```
+
+```text
+[15 35 55]
+[60 45]
+105
+```
+
+A helpful way to remember: the axis you name is the one that **disappears**. Summing along axis 0 collapses the rows, leaving one total per column; summing along axis 1 collapses the columns, leaving one total per row.
+
+## reshape
+
+`reshape` gives the same data a new shape. The total number of elements must stay the same:
+
+```python
+import numpy as np
+
+days = np.arange(1, 15)
+print(days.reshape(2, 7))
+print(days.reshape(7, 2))
+try:
+    days.reshape(3, 5)
+except ValueError as error:
+    print("ValueError:", error)
+```
+
+```text
+[[ 1  2  3  4  5  6  7]
+ [ 8  9 10 11 12 13 14]]
+[[ 1  2]
+ [ 3  4]
+ [ 5  6]
+ [ 7  8]
+ [ 9 10]
+ [11 12]
+ [13 14]]
+ValueError: cannot reshape array of size 14 into shape (3,5)
+```
+
+Fourteen days fit into 2 weeks of 7, or 7 pairs, but not a 3 × 5 grid of 15 cells.
+
+### Letting NumPy work out one size: -1
+
+Pass `-1` for one dimension and NumPy calculates it from the others. This is very common when you know the number of columns but not the number of rows:
+
+```python
+import numpy as np
+
+hourly = np.arange(48)
+by_day = hourly.reshape(-1, 24)
+print(by_day.shape)
+print(hourly.reshape(4, -1).shape)
+print(hourly.reshape(-1).shape)
+```
+
+```text
+(2, 24)
+(4, 12)
+(48,)
+```
+
+Two days of hourly readings become a 2 × 24 table, one row per day. Only one dimension can be `-1`.
+
+### Order of the elements
+
+`reshape` fills the new shape **row by row**: the last axis changes fastest. Seeing the numbers makes this clear:
+
+```python
+import numpy as np
+
+arr = np.arange(6)
+print(arr.reshape(2, 3))
+print(arr.reshape(3, 2))
+print(arr.reshape(2, 3, order="F"))
 ```
 
 ```text
 [[0 1 2]
  [3 4 5]]
+[[0 1]
+ [2 3]
+ [4 5]]
+[[0 2 4]
+ [1 3 5]]
 ```
 
-Use `-1` to let NumPy work out one dimension for you:
+`order="F"` (Fortran order) fills column by column instead. You rarely need it, but it explains surprising results when data was saved column-first by another program.
+
+## A practical example: weekly patterns
+
+Four weeks of daily visits arrive as one long array. Reshaping it into weeks makes weekly and weekday analysis easy:
 
 ```python
-c = a.reshape(3, -1)   # 3 rows, NumPy computes 2 columns
-print(c.shape)         # (3, 2)
+import numpy as np
+
+visits = np.array([
+    120, 132, 128, 140, 150, 210, 230,
+    125, 130, 135, 145, 155, 220, 240,
+    118, 128, 131, 139, 152, 205, 225,
+    130, 138, 142, 150, 160, 230, 250,
+])
+weeks = visits.reshape(4, 7)
+print("per week:", weeks.sum(axis=1))
+print("avg per weekday:", weeks.mean(axis=0).round(1))
+days = np.array(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+print("busiest day:", days[weeks.mean(axis=0).argmax()])
+```
+
+```text
+per week: [1110 1150 1098 1200]
+avg per weekday: [123.2 132.  134.  143.5 154.2 216.2 236.2]
+busiest day: Sun
 ```
 
 ## Flattening
 
+To go back to one dimension, use `ravel` or `flatten`:
+
 ```python
-print(b.flatten())     # [0 1 2 3 4 5]
+import numpy as np
+
+grid = np.array([[1, 2, 3], [4, 5, 6]])
+flat = grid.ravel()
+copy = grid.flatten()
+print(flat, copy)
+flat[0] = 99
+print(grid[0, 0])
+copy[1] = 77
+print(grid[0, 1])
 ```
 
-## Transposing
+```text
+[1 2 3 4 5 6] [1 2 3 4 5 6]
+99
+2
+```
+
+Both give the same values, but `ravel` returns a **view** when it can (changing it changes the original), while `flatten` always returns a **copy**. The views and copies page explains why this matters.
+
+## Transposing: swapping axes
 
 `.T` swaps rows and columns:
 
 ```python
-print(b.T.shape)       # (3, 2)
-```$sk$, 6, 3, 'published', true) on conflict do nothing;
+import numpy as np
+
+table = np.array([[1, 2, 3], [4, 5, 6]])
+print(table.T)
+print(table.shape, "->", table.T.shape)
+cube = np.zeros((2, 3, 4))
+print(cube.transpose(2, 0, 1).shape)
+```
+
+```text
+[[1 4]
+ [2 5]
+ [3 6]]
+(2, 3) -> (3, 2)
+(4, 2, 3)
+```
+
+For more dimensions, `transpose` takes the new order of the axes. This is common with images, where one library expects (height, width, colour) and another (colour, height, width).
+
+## Adding and removing dimensions
+
+Some operations need a specific number of dimensions; for example, a model may expect a 2D table even for a single feature. `np.newaxis` (or `None`) inserts a dimension of size 1, and `np.expand_dims` does the same by axis number:
+
+```python
+import numpy as np
+
+heights = np.array([150, 162, 175])
+print(heights.shape)
+print(heights[:, np.newaxis].shape)
+print(heights[np.newaxis, :].shape)
+print(np.expand_dims(heights, axis=1))
+```
+
+```text
+(3,)
+(3, 1)
+(1, 3)
+[[150]
+ [162]
+ [175]]
+```
+
+`(3, 1)` is a **column** (3 rows, 1 column) and `(1, 3)` is a **row**. The difference matters for broadcasting, covered on its own page.
+
+`squeeze` removes dimensions of size 1:
+
+```python
+import numpy as np
+
+result = np.array([[[42]], [[7]]])
+print(result.shape, "->", result.squeeze().shape)
+print(result.squeeze())
+```
+
+```text
+(2, 1, 1) -> (2,)
+[42  7]
+```
+
+## Quick reference
+
+| Task | Code |
+|---|---|
+| See the shape | `a.shape`, `a.ndim`, `a.size` |
+| New shape, same data | `a.reshape(rows, cols)`, with one `-1` allowed |
+| Back to 1D | `a.ravel()` (view) or `a.flatten()` (copy) |
+| Swap rows and columns | `a.T` |
+| Reorder axes | `a.transpose(...)` |
+| Add a dimension | `a[:, np.newaxis]`, `np.expand_dims(a, axis)` |
+| Remove size-1 dimensions | `a.squeeze()` |
+
+## Common mistakes
+
+- **Reshaping to a size that does not match** the number of elements.
+- **Mixing up axis 0 and axis 1.** Remember: the named axis disappears.
+- **Expecting a 1D array to be a column.** Shape `(3,)` is neither a row nor a column; use `reshape(-1, 1)` for a column.
+- **Assuming `ravel` copies.** Use `flatten` when you need an independent copy.
+
+## Summary
+
+- `shape`, `ndim` and `size` describe the arrangement of an array.
+- Axes are numbered from 0; the axis you name in a calculation is the one that collapses.
+- `reshape` changes the shape without changing the data; `-1` lets NumPy work out one size.
+- `ravel` and `flatten` go back to 1D; `.T` and `transpose` swap axes.
+- `np.newaxis` adds a dimension and `squeeze` removes size-1 dimensions.$sk$, 11, 6, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('11fa7088-f796-5143-b42b-22e4bab3ab10', 'c35e3304-0428-5d5e-8ed7-5ac89a8a26a6', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8ca1fcd2-1f66-5bae-bf9f-f60cbe85ae74', '11fa7088-f796-5143-b42b-22e4bab3ab10', 1, 'What is the shape of `np.array([[1, 2, 3], [4, 5, 6]])`?', 'single', '[{"id":"a","text":"(3, 2)"},{"id":"b","text":"(2, 3)"},{"id":"c","text":"(6,)"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8ca1fcd2-1f66-5bae-bf9f-f60cbe85ae74', '{b}', 'Shape is (rows, columns): 2 rows of 3.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6c00a754-bc2f-5d6f-ab3f-9b17c671c64e', '11fa7088-f796-5143-b42b-22e4bab3ab10', 2, 'Can you reshape an array of 6 values into shape (4, 2)?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No: 4 × 2 = 8, not 6"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6c00a754-bc2f-5d6f-ab3f-9b17c671c64e', '{b}', 'The new shape must hold exactly the same number of elements.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('685017c6-e3b8-5fbb-ac29-3d362da11ad4', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-indexing-slicing', 'NumPy indexing and slicing', 'Pick single values, rows, columns and filtered values.', $sk$## 1-D indexing
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8ca1fcd2-1f66-5bae-bf9f-f60cbe85ae74', '11fa7088-f796-5143-b42b-22e4bab3ab10', 1, 'An array has shape (3, 4). How many elements does it have?', 'single', '[{"id":"a","text":"7"},{"id":"b","text":"12"},{"id":"c","text":"34"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8ca1fcd2-1f66-5bae-bf9f-f60cbe85ae74', '{b}', '3 rows x 4 columns = 12 elements.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6c00a754-bc2f-5d6f-ab3f-9b17c671c64e', '11fa7088-f796-5143-b42b-22e4bab3ab10', 2, 'What does -1 mean in `arr.reshape(2, -1)`?', 'single', '[{"id":"a","text":"Reverse the array"},{"id":"b","text":"Let NumPy work out that dimension"},{"id":"c","text":"Remove the last element"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6c00a754-bc2f-5d6f-ab3f-9b17c671c64e', '{b}', 'NumPy calculates the missing size from the total number of elements.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cf60763a-34fa-51e6-a28a-07df1576f5d0', '11fa7088-f796-5143-b42b-22e4bab3ab10', 3, 'Can a 10-element array be reshaped to (3, 3)?', 'single', '[{"id":"a","text":"Yes, extra values are dropped"},{"id":"b","text":"No, the total number of elements must stay the same"},{"id":"c","text":"Yes, missing values become 0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cf60763a-34fa-51e6-a28a-07df1576f5d0', '{b}', '3 x 3 = 9, not 10, so reshape raises an error.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('52c3a5a9-db1a-5735-8d72-c679d2d1cd72', '11fa7088-f796-5143-b42b-22e4bab3ab10', 4, 'In a 2D array, which direction does `axis=0` run?', 'single', '[{"id":"a","text":"Across each row (along the columns)"},{"id":"b","text":"Down the rows (along each column)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('52c3a5a9-db1a-5735-8d72-c679d2d1cd72', '{b}', 'axis 0 is the row index; summing along it adds down each column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3a6034fa-19ab-5a1e-a27e-0b8bc67155a4', '11fa7088-f796-5143-b42b-22e4bab3ab10', 5, 'What does `arr[:, np.newaxis]` do to a 1D array of 5 elements?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"Turns it into a column of shape (5, 1)"},{"id":"c","text":"Turns it into shape (1, 5)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3a6034fa-19ab-5a1e-a27e-0b8bc67155a4', '{b}', 'newaxis inserts a dimension of size 1 at that position.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('eeb3fb34-bd80-5da7-8b1b-ffa0190fdd22', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-stacking-splitting', 'Joining and splitting arrays', 'Combine arrays with concatenate, stack, vstack, hstack and column_stack, split them into pieces, and insert or delete elements.', $sk$Data often arrives in pieces that you need to combine: readings from several sensors, results from several months, features computed one by one. And sometimes you need the opposite: split a dataset into training and test parts, or a long signal into chunks. NumPy has a family of functions for joining and splitting. They differ mainly in **which axis** they work along and whether they create a new one.
+
+## concatenate: join along an existing axis
+
+`np.concatenate` takes a **list** of arrays and joins them end to end:
+
+```python
+import numpy as np
+
+jan = np.array([120, 135, 128])
+feb = np.array([140, 150])
+print(np.concatenate([jan, feb]))
+```
+
+```text
+[120 135 128 140 150]
+```
+
+For 2D arrays, `axis` decides the direction. `axis=0` (the default) adds rows; `axis=1` adds columns:
+
+```python
+import numpy as np
+
+week1 = np.array([[1, 2, 3], [4, 5, 6]])
+week2 = np.array([[7, 8, 9]])
+print(np.concatenate([week1, week2], axis=0))
+extra = np.array([[10], [20]])
+print(np.concatenate([week1, extra], axis=1))
+```
+
+```text
+[[1 2 3]
+ [4 5 6]
+ [7 8 9]]
+[[ 1  2  3 10]
+ [ 4  5  6 20]]
+```
+
+The sizes must match on every axis **except** the one you join along: to add rows, the number of columns must agree; to add columns, the number of rows must agree:
+
+```python
+import numpy as np
+
+a = np.zeros((2, 3))
+b = np.zeros((2, 2))
+try:
+    np.concatenate([a, b], axis=0)
+except ValueError as error:
+    print("ValueError:", str(error).split(",")[0])
+print(np.concatenate([a, b], axis=1).shape)
+```
+
+```text
+ValueError: all the input array dimensions except for the concatenation axis must match exactly
+(2, 5)
+```
+
+## stack: create a new axis
+
+`np.stack` puts arrays of the **same shape** on top of each other along a **new** axis. Three 1D arrays of 4 values become a 3 × 4 table:
+
+```python
+import numpy as np
+
+mon = np.array([12, 15, 11, 14])
+tue = np.array([13, 16, 12, 15])
+wed = np.array([11, 14, 10, 13])
+by_day = np.stack([mon, tue, wed])
+print(by_day)
+print(by_day.shape)
+by_sensor = np.stack([mon, tue, wed], axis=1)
+print(by_sensor.shape)
+```
+
+```text
+[[12 15 11 14]
+ [13 16 12 15]
+ [11 14 10 13]]
+(3, 4)
+(4, 3)
+```
+
+With `axis=0` each input becomes a row; with `axis=1` each becomes a column. Compare this with concatenate, which would make one long array of 12.
+
+## vstack, hstack and column_stack
+
+These shortcuts read more naturally for the most common cases:
+
+```python
+import numpy as np
+
+a = np.array([1, 2, 3])
+b = np.array([4, 5, 6])
+print(np.vstack([a, b]))
+print(np.hstack([a, b]))
+print(np.column_stack([a, b]))
+```
+
+```text
+[[1 2 3]
+ [4 5 6]]
+[1 2 3 4 5 6]
+[[1 4]
+ [2 5]
+ [3 6]]
+```
+
+| Function | 1D inputs become | 2D inputs |
+|---|---|---|
+| `vstack` | rows of a table | adds rows (like `concatenate` axis 0) |
+| `hstack` | one long 1D array | adds columns (like `concatenate` axis 1) |
+| `column_stack` | columns of a table | adds columns |
+
+`column_stack` is the natural way to build a feature table from separate measurements:
+
+```python
+import numpy as np
+
+height = np.array([150, 162, 175, 181])
+weight = np.array([50, 58, 72, 80])
+age = np.array([14, 16, 25, 31])
+features = np.column_stack([height, weight, age])
+print(features)
+print(features.shape)
+```
+
+```text
+[[150  50  14]
+ [162  58  16]
+ [175  72  25]
+ [181  80  31]]
+(4, 3)
+```
+
+Each row is now one person and each column one measurement: the layout that machine-learning libraries expect.
+
+## Splitting arrays
+
+`np.split` divides an array into pieces and returns a **list**. Give either a number of equal parts or the positions to cut at:
+
+```python
+import numpy as np
+
+data = np.arange(10, 100, 10)
+print(data)
+print(np.split(data, 3))
+print(np.split(data, [2, 5]))
+```
+
+```text
+[10 20 30 40 50 60 70 80 90]
+[array([10, 20, 30]), array([40, 50, 60]), array([70, 80, 90])]
+[array([10, 20]), array([30, 40, 50]), array([60, 70, 80, 90])]
+```
+
+`[2, 5]` cuts before index 2 and before index 5, giving three pieces. An equal split must divide evenly; `np.array_split` allows unequal parts:
+
+```python
+import numpy as np
+
+data = np.arange(10)
+try:
+    np.split(data, 3)
+except ValueError as error:
+    print("ValueError:", error)
+for part in np.array_split(data, 3):
+    print(part)
+```
+
+```text
+ValueError: array split does not result in an equal division
+[0 1 2 3]
+[4 5 6]
+[7 8 9]
+```
+
+### Splitting tables
+
+`vsplit` and `hsplit` split 2D arrays into groups of rows or columns:
+
+```python
+import numpy as np
+
+table = np.arange(12).reshape(4, 3)
+top, bottom = np.vsplit(table, 2)
+print(top)
+print(bottom)
+features, target = np.hsplit(table, [2])
+print(features.shape, target.ravel())
+```
+
+```text
+[[0 1 2]
+ [3 4 5]]
+[[ 6  7  8]
+ [ 9 10 11]]
+(4, 2) [ 2  5  8 11]
+```
+
+The last split separates the first two columns (the inputs) from the last column (the value to predict), a very common step before training a model.
+
+### A train and test split
+
+Here is the classic use of splitting: shuffle the rows, then keep 80% for training and 20% for testing:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=1)
+data = np.arange(20).reshape(10, 2)
+shuffled = rng.permutation(data)
+cut = int(len(shuffled) * 0.8)
+train, test = shuffled[:cut], shuffled[cut:]
+print(train.shape, test.shape)
+print(test)
+```
+
+```text
+(8, 2) (2, 2)
+[[12 13]
+ [ 6  7]]
+```
+
+The random numbers page explains `default_rng` and seeds.
+
+## Inserting, deleting and appending
+
+`np.insert`, `np.delete` and `np.append` exist for small edits. Like every array function that changes size, they return a **new** array:
+
+```python
+import numpy as np
+
+scores = np.array([70, 85, 90])
+print(np.insert(scores, 1, 60))
+print(np.delete(scores, 0))
+print(np.append(scores, [95, 100]))
+table = np.array([[1, 2], [3, 4]])
+print(np.delete(table, 0, axis=1))
+print(scores)
+```
+
+```text
+[70 60 85 90]
+[85 90]
+[ 70  85  90  95 100]
+[[2]
+ [4]]
+[70 85 90]
+```
+
+They are fine for a handful of edits but slow inside loops, because each call copies the whole array. To delete many elements, filter with a boolean mask instead (boolean indexing page).
+
+## Common mistakes
+
+- **Passing arrays without a list**: `np.concatenate(a, b)` treats `b` as the axis. Write `np.concatenate([a, b])`.
+- **Using `concatenate` when you want a new axis**, or `stack` when you want one long array.
+- **Mismatched sizes** on the axes you are not joining along.
+- **`np.split` with parts that do not divide evenly**: use `np.array_split`.
+- **Building an array with `np.append` in a loop**: collect in a list, then stack once.
+
+## Summary
+
+- `np.concatenate([a, b], axis=...)` joins along an existing axis.
+- `np.stack` joins same-shaped arrays along a new axis.
+- `vstack` adds rows, `hstack` joins side by side, `column_stack` turns 1D arrays into columns.
+- `split`, `array_split`, `vsplit` and `hsplit` cut arrays into a list of pieces.
+- `insert`, `delete` and `append` return new arrays; avoid them in loops.$sk$, 10, 7, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('307b9160-604b-538f-b574-509e75171b3c', 'eeb3fb34-bd80-5da7-8b1b-ffa0190fdd22', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f4d8abd9-fddb-5ee3-8b0c-316f8b4cdd15', '307b9160-604b-538f-b574-509e75171b3c', 1, 'What is the difference between concatenate and stack?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"concatenate joins along an existing axis; stack creates a new axis"},{"id":"c","text":"stack only works on 1D arrays"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f4d8abd9-fddb-5ee3-8b0c-316f8b4cdd15', '{b}', 'Stacking three (4,) arrays gives (3, 4); concatenating them gives (12,).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('db2d4776-63b9-5143-aded-f7e82aef1775', '307b9160-604b-538f-b574-509e75171b3c', 2, 'What does `np.vstack([a, b])` do with two 1D arrays of length 3?', 'single', '[{"id":"a","text":"Makes one array of 6"},{"id":"b","text":"Puts them as two rows: shape (2, 3)"},{"id":"c","text":"Puts them as two columns: shape (3, 2)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('db2d4776-63b9-5143-aded-f7e82aef1775', '{b}', 'vstack stacks vertically, as rows.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6c139a35-042a-5ba1-b1b4-3e35ea99c18d', '307b9160-604b-538f-b574-509e75171b3c', 3, 'Which function turns several 1D arrays into the columns of a table?', 'single', '[{"id":"a","text":"np.column_stack"},{"id":"b","text":"np.split"},{"id":"c","text":"np.ravel"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6c139a35-042a-5ba1-b1b4-3e35ea99c18d', '{a}', 'column_stack puts each 1D array in as a column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('07d90338-78f9-59e2-b6d8-e04494def543', '307b9160-604b-538f-b574-509e75171b3c', 4, 'What does `np.split(np.arange(9), 3)` return?', 'single', '[{"id":"a","text":"One array of 3"},{"id":"b","text":"A list of three arrays of 3 elements"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('07d90338-78f9-59e2-b6d8-e04494def543', '{b}', 'split divides the array into equal parts and returns a list.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('685017c6-e3b8-5fbb-ac29-3d362da11ad4', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-indexing-slicing', 'NumPy indexing and slicing', 'Read and change single elements, rows, columns and blocks in 1D, 2D and 3D arrays with indexes, negative indexes, slices and steps.', $sk$Once data is in an array, you need ways to get at parts of it: the value for one day, a whole row of measurements, one column of a table, or a rectangular block of an image. **Indexing** picks single elements and **slicing** picks ranges. The rules start out exactly like Python lists and then extend naturally to more dimensions, with one index per axis separated by commas.
+
+## 1D arrays: like lists
 
 Indexes start at 0, and negative indexes count from the end:
 
 ```python
 import numpy as np
 
-a = np.array([10, 20, 30, 40])
-print(a[0])    # 10
-print(a[-1])   # 40
-print(a[1:3])  # [20 30]
+temps = np.array([21, 23, 19, 25, 22, 24, 20])
+print(temps[0], temps[3], temps[-1], temps[-2])
 ```
 
-## 2-D indexing
-
-Use `[row, column]`:
-
-```python
-m = np.array([[1, 2, 3],
-              [4, 5, 6]])
-print(m[0, 1])   # 2
-print(m[1, -1])  # 6
-print(m[:, 0])   # first column: [1 4]
-print(m[1, :])   # second row:   [4 5 6]
+```text
+21 25 20 24
 ```
 
-## Slicing with steps
+A **slice** `start:stop` takes elements from `start` up to, but not including, `stop`. Either end can be left out:
 
 ```python
-a = np.arange(10)
-print(a[::2])   # [0 2 4 6 8]
-print(a[::-1])  # reversed
+import numpy as np
+
+temps = np.array([21, 23, 19, 25, 22, 24, 20])
+print(temps[1:4])
+print(temps[:3])
+print(temps[4:])
+print(temps[-3:])
 ```
 
-## Boolean masks
-
-A condition on an array returns an array of `True`/`False`. Use it to filter:
-
-```python
-scores = np.array([45, 82, 67, 91])
-passed = scores >= 60
-print(passed)          # [False  True  True  True]
-print(scores[passed])  # [82 67 91]
-print(scores[scores > 80])  # [82 91]
+```text
+[23 19 25]
+[21 23 19]
+[22 24 20]
+[22 24 20]
 ```
 
-Combine conditions with `&` (and) and `|` (or), each in brackets:
+### Steps
+
+A third number sets the **step**: `start:stop:step`:
 
 ```python
-print(scores[(scores > 50) & (scores < 90)])  # [82 67]
+import numpy as np
+
+temps = np.array([21, 23, 19, 25, 22, 24, 20])
+print(temps[::2])
+print(temps[1::2])
+print(temps[::-1])
+print(temps[5:1:-1])
+```
+
+```text
+[21 19 22 20]
+[23 25 24]
+[20 24 22 25 19 23 21]
+[24 22 25 19]
+```
+
+`::2` takes every second element, starting at 0; `1::2` starts at 1. A step of `-1` walks backwards, so `[::-1]` reverses the array.
+
+## 2D arrays: one index per axis
+
+For a table, give the row and the column separated by a comma: `a[row, column]`:
+
+```python
+import numpy as np
+
+scores = np.array([
+    [70, 85, 90, 65],
+    [60, 75, 80, 95],
+    [88, 92, 79, 84],
+])
+print(scores[0, 1])
+print(scores[2, -1])
+print(scores[1])
+print(scores[:, 2])
+```
+
+```text
+85
+84
+[60 75 80 95]
+[90 80 79]
+```
+
+- `scores[0, 1]` is row 0, column 1.
+- `scores[1]` (or `scores[1, :]`) is the whole of row 1.
+- `scores[:, 2]` is the whole of column 2: `:` means "every row".
+
+You may see `scores[0][1]` in older code. It works, but it first builds row 0 and then indexes it, so `scores[0, 1]` is faster and clearer.
+
+### Blocks with slices on both axes
+
+Slices on both axes select a rectangular block:
+
+```python
+import numpy as np
+
+grid = np.arange(1, 26).reshape(5, 5)
+print(grid)
+print(grid[1:3, 2:5])
+print(grid[:2, :2])
+print(grid[::2, ::2])
+print(grid[:, -1])
+```
+
+```text
+[[ 1  2  3  4  5]
+ [ 6  7  8  9 10]
+ [11 12 13 14 15]
+ [16 17 18 19 20]
+ [21 22 23 24 25]]
+[[ 8  9 10]
+ [13 14 15]]
+[[1 2]
+ [6 7]]
+[[ 1  3  5]
+ [11 13 15]
+ [21 23 25]]
+[ 5 10 15 20 25]
+```
+
+`grid[::2, ::2]` takes every second row and every second column, a quick way to shrink an image to a quarter of its size.
+
+### Keeping dimensions
+
+Picking a single row with an integer drops that dimension; picking it with a slice keeps it:
+
+```python
+import numpy as np
+
+grid = np.arange(12).reshape(3, 4)
+print(grid[1].shape)
+print(grid[1:2].shape)
+print(grid[:, 0].shape, grid[:, :1].shape)
+```
+
+```text
+(4,)
+(1, 4)
+(3,) (3, 1)
+```
+
+`grid[:, 0]` is a plain 1D array of 3 values, while `grid[:, :1]` is a 3 × 1 column. Which one you need depends on what comes next, for example broadcasting.
+
+## 3D arrays
+
+The same idea extends to any number of dimensions. A colour image is often stored as (height, width, colour channel):
+
+```python
+import numpy as np
+
+image = np.arange(2 * 3 * 3).reshape(2, 3, 3)
+print(image.shape)
+print(image[0])
+print(image[0, 1])
+print(image[0, 1, 2])
+print(image[:, :, 0])
+```
+
+```text
+(2, 3, 3)
+[[0 1 2]
+ [3 4 5]
+ [6 7 8]]
+[3 4 5]
+5
+[[ 0  3  6]
+ [ 9 12 15]]
+```
+
+- `image[0]` is the first row of pixels.
+- `image[0, 1]` is the pixel at row 0, column 1: its three colour values.
+- `image[:, :, 0]` is channel 0 (red) for every pixel.
+
+The `...` (ellipsis) stands for "all the remaining axes", so `image[..., 0]` means the same as `image[:, :, 0]`.
+
+## Changing values
+
+Indexing and slicing also work on the left of `=`, to change parts of an array:
+
+```python
+import numpy as np
+
+readings = np.array([12, 15, -999, 14, -999, 13])
+readings[2] = 14
+readings[-2] = 13
+print(readings)
+
+grid = np.zeros((4, 4), dtype=int)
+grid[1:3, 1:3] = 1
+grid[0, :] = 9
+grid[:, -1] = [5, 6, 7, 8]
+print(grid)
+```
+
+```text
+[12 15 14 14 13 13]
+[[9 9 9 5]
+ [0 1 1 6]
+ [0 1 1 7]
+ [0 0 0 8]]
+```
+
+Assigning one value to a slice fills the whole slice. Assigning an array works as long as the shapes match (or can be broadcast).
+
+## Slices are views
+
+A slice does **not** copy the data; it is a **view** into the same memory. Changing the slice changes the original:
+
+```python
+import numpy as np
+
+prices = np.array([10, 20, 30, 40])
+first_two = prices[:2]
+first_two[0] = 99
+print(prices)
+safe = prices[:2].copy()
+safe[0] = 1
+print(prices)
+```
+
+```text
+[99 20 30 40]
+[99 20 30 40]
+```
+
+This makes slicing very fast, even for huge arrays, but it can surprise you. Call `.copy()` when you need an independent piece. The views and copies page goes into detail.
+
+## A practical example: a seating chart
+
+```python
+import numpy as np
+
+seats = np.zeros((5, 8), dtype=int)
+seats[0, :] = 1
+seats[2, 3:5] = 1
+seats[:, 0] = 1
+print(seats)
+print("booked:", seats.sum(), "of", seats.size)
+print("free in row 3:", (seats[3] == 0).sum())
+print("front row full:", seats[0].all())
+```
+
+```text
+[[1 1 1 1 1 1 1 1]
+ [1 0 0 0 0 0 0 0]
+ [1 0 0 1 1 0 0 0]
+ [1 0 0 0 0 0 0 0]
+ [1 0 0 0 0 0 0 0]]
+booked: 14 of 40
+free in row 3: 7
+front row full: True
+```
+
+## Common mistakes
+
+- **Forgetting that indexes start at 0.** The first row is `a[0]`.
+- **Expecting `stop` to be included** in a slice. `a[1:3]` is two elements.
+- **Using `a[1][2]` style** in hot code: use `a[1, 2]`.
+- **Changing a slice and accidentally changing the original.** Use `.copy()`.
+- **Indexing past the end**: `a[10]` on a 5-element array raises `IndexError` (slices past the end are fine).
+
+## Summary
+
+- 1D indexing and slicing work like lists: `a[i]`, `a[start:stop:step]`, negative indexes from the end.
+- In more dimensions, give one index or slice per axis: `a[row, col]`, `a[:, col]`, `a[r1:r2, c1:c2]`.
+- An integer index drops a dimension; a slice keeps it.
+- Assigning to an index or slice changes those elements.
+- Slices are views of the original data; use `.copy()` for independence.$sk$, 11, 8, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('95adc0d1-4b6b-5e29-aff0-ecf52965af51', '685017c6-e3b8-5fbb-ac29-3d362da11ad4', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a77cafc7-e54e-5a7b-bd24-ba07011d87f0', '95adc0d1-4b6b-5e29-aff0-ecf52965af51', 1, 'How do you get the second column of a 2D array `a`?', 'single', '[{"id":"a","text":"a[1]"},{"id":"b","text":"a[:, 1]"},{"id":"c","text":"a[1, :]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a77cafc7-e54e-5a7b-bd24-ba07011d87f0', '{b}', ': means all rows; 1 picks column 1.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('838f511c-2706-50af-9859-928c856b6f9a', '95adc0d1-4b6b-5e29-aff0-ecf52965af51', 2, 'What does `a[-1]` give for a 1D array?', 'single', '[{"id":"a","text":"The first element"},{"id":"b","text":"The last element"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('838f511c-2706-50af-9859-928c856b6f9a', '{b}', 'Negative indexes count from the end.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('85c5ce13-39ab-5ab4-8506-8bac2dd9ae3d', '95adc0d1-4b6b-5e29-aff0-ecf52965af51', 3, 'What does `a[::2]` select?', 'single', '[{"id":"a","text":"The first two elements"},{"id":"b","text":"Every second element"},{"id":"c","text":"The last two elements"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('85c5ce13-39ab-5ab4-8506-8bac2dd9ae3d', '{b}', 'start:stop:step with a step of 2 picks every other element.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eee1fab0-5439-58f8-88cd-9d0b92e8ed8b', '95adc0d1-4b6b-5e29-aff0-ecf52965af51', 4, 'What is the shape of `m[1:3, 0:2]` when m has shape (4, 4)?', 'single', '[{"id":"a","text":"(2, 2)"},{"id":"b","text":"(3, 2)"},{"id":"c","text":"(1, 3)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eee1fab0-5439-58f8-88cd-9d0b92e8ed8b', '{a}', 'Rows 1 and 2, columns 0 and 1.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7807c20e-89d9-550f-8e6e-ed8bf3869d3b', '95adc0d1-4b6b-5e29-aff0-ecf52965af51', 5, 'What does `a[1:4] = 0` do?', 'single', '[{"id":"a","text":"Raises an error"},{"id":"b","text":"Sets elements 1, 2 and 3 to 0"},{"id":"c","text":"Deletes three elements"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7807c20e-89d9-550f-8e6e-ed8bf3869d3b', '{b}', 'Assigning to a slice changes all those elements at once.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('6a7213be-4852-5982-8223-72721dc63ce7', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-boolean-indexing', 'Filtering with boolean masks', 'Select elements by condition with boolean masks, combine conditions with &, | and ~, count and test with any and all, and change matching values.', $sk$Slicing picks data by **position**. Most real questions are about **values** instead: which days were hotter than 30 degrees, which students scored below 50, which pixels are almost white? NumPy answers these with **boolean masks**: arrays of `True` and `False` made by comparing an array with a value. A mask can select, count or change exactly the elements that match, without a single loop. This is the same idea Pandas uses for filtering rows.
+
+## Making a mask
+
+Any comparison on an array gives a boolean array of the same shape:
+
+```python
+import numpy as np
+
+temps = np.array([28, 31, 25, 33, 30, 35, 27])
+hot = temps > 30
+print(hot)
+print(hot.dtype, hot.shape)
+```
+
+```text
+[False  True False  True False  True False]
+bool (7,)
+```
+
+Each element of `hot` says whether that day was over 30. All the usual comparisons work: `==`, `!=`, `<`, `<=`, `>`, `>=`.
+
+## Selecting with a mask
+
+Put the mask in square brackets to keep only the `True` positions:
+
+```python
+import numpy as np
+
+temps = np.array([28, 31, 25, 33, 30, 35, 27])
+print(temps[temps > 30])
+print(temps[temps <= 27])
+days = np.array(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+print(days[temps > 30])
+```
+
+```text
+[31 33 35]
+[25 27]
+['Tue' 'Thu' 'Sat']
+```
+
+The last line is a powerful pattern: a mask built from one array selects from **another** array of the same length. Here the temperatures choose which day names to show.
+
+## Counting and testing
+
+Because `True` counts as 1 and `False` as 0, summing a mask counts the matches and its mean gives the share:
+
+```python
+import numpy as np
+
+scores = np.array([45, 78, 92, 61, 38, 85, 70, 55])
+passed = scores >= 50
+print("passed:", passed.sum(), "of", passed.size)
+print("pass rate:", passed.mean())
+print("anyone above 90?", (scores > 90).any())
+print("everyone above 30?", (scores > 30).all())
+```
+
+```text
+passed: 6 of 8
+pass rate: 0.75
+anyone above 90? True
+everyone above 30? True
+```
+
+- `.sum()` counts the matches.
+- `.mean()` is the fraction that match.
+- `.any()` is `True` if at least one matches; `.all()` if every element matches.
+
+## Combining conditions
+
+Use `&` (and), `|` (or) and `~` (not). Each condition **must** be in parentheses, because `&` and `|` bind more tightly than comparisons:
+
+```python
+import numpy as np
+
+ages = np.array([12, 17, 25, 34, 45, 61, 70])
+print(ages[(ages >= 18) & (ages < 65)])
+print(ages[(ages < 18) | (ages >= 65)])
+adults = ages >= 18
+print(ages[~adults])
+```
+
+```text
+[25 34 45 61]
+[12 17 70]
+[12 17]
+```
+
+Python's `and`, `or` and `not` do **not** work on arrays, because they need a single `True` or `False`:
+
+```python
+import numpy as np
+
+ages = np.array([12, 17, 25])
+try:
+    ages[(ages > 10) and (ages < 20)]
+except ValueError as error:
+    print("ValueError:", "ambiguous" in str(error))
+```
+
+```text
+ValueError: True
+```
+
+The full message, "The truth value of an array with more than one element is ambiguous", is one of the most common NumPy errors. The fix is always `&`, `|` or `~`.
+
+### Several allowed values: isin
+
+To match any of a list of values, use `np.isin` instead of a long chain of `|`:
+
+```python
+import numpy as np
+
+products = np.array(["pen", "book", "bag", "pen", "ruler", "book"])
+mask = np.isin(products, ["pen", "ruler"])
+print(mask)
+print(products[mask])
+print(products[~np.isin(products, ["pen"])])
+```
+
+```text
+[ True False False  True  True False]
+['pen' 'pen' 'ruler']
+['book' 'bag' 'ruler' 'book']
+```
+
+## Masks on 2D arrays
+
+On a 2D array, a mask of the same shape picks individual elements, and the result is flattened to 1D, because the selected elements no longer form a rectangle:
+
+```python
+import numpy as np
+
+grid = np.array([[3, 8, 1], [9, 2, 7], [4, 6, 5]])
+print(grid > 5)
+print(grid[grid > 5])
+```
+
+```text
+[[False  True False]
+ [ True False  True]
+ [False  True False]]
+[8 9 7 6]
+```
+
+More often you want to select whole **rows** that meet a condition, like filtering a table. Build a 1D mask from one column and use it for the rows:
+
+```python
+import numpy as np
+
+# columns: student id, maths, english
+results = np.array([
+    [1, 72, 65],
+    [2, 45, 80],
+    [3, 88, 91],
+    [4, 39, 42],
+])
+strong_maths = results[:, 1] >= 70
+print(results[strong_maths])
+both_failed = (results[:, 1] < 50) & (results[:, 2] < 50)
+print("failed both:", results[both_failed, 0])
+```
+
+```text
+[[ 1 72 65]
+ [ 3 88 91]]
+failed both: [4]
+```
+
+`results[both_failed, 0]` combines a mask for the rows with a normal index for the column: the IDs of students who failed both subjects.
+
+## Changing values with a mask
+
+Assigning through a mask changes only the matching elements, in place. This is the standard way to clean data:
+
+```python
+import numpy as np
+
+readings = np.array([12.1, -999.0, 13.4, 250.0, 12.8, -999.0])
+readings[readings == -999.0] = np.nan
+readings[readings > 100] = np.nan
+print(readings)
+print("valid mean:", np.nanmean(readings).round(2))
+
+scores = np.array([95, 104, 88, -3])
+scores[scores > 100] = 100
+scores[scores < 0] = 0
+print(scores)
+```
+
+```text
+[12.1  nan 13.4  nan 12.8  nan]
+valid mean: 12.77
+[ 95 100  88   0]
+```
+
+The first example replaces the code `-999` and an impossible value with `NaN` (missing), then averages the rest; the missing values page covers `np.nanmean`. The second caps scores to the range 0 to 100, which `np.clip` can also do in one call.
+
+## Finding positions: nonzero and argwhere
+
+Sometimes you need **where** the matches are, not their values:
+
+```python
+import numpy as np
+
+temps = np.array([28, 31, 25, 33, 30, 35, 27])
+print(np.nonzero(temps > 30)[0])
+print(np.flatnonzero(temps > 30))
+grid = np.array([[0, 7], [9, 0]])
+print(np.argwhere(grid > 0))
+```
+
+```text
+[1 3 5]
+[1 3 5]
+[[0 1]
+ [1 0]]
+```
+
+`np.argwhere` returns one row of coordinates per match, which is convenient for 2D data such as finding bright spots in an image.
+
+## A worked example: sensor quality check
+
+```python
+import numpy as np
+
+sensor = np.array([20.1, 20.4, 85.0, 20.9, -5.0, 21.3, 21.0, 21.6])
+valid = (sensor > -10) & (sensor < 50) & (sensor != -5.0)
+print("valid readings:", valid.sum(), "of", sensor.size)
+print("bad at positions:", np.flatnonzero(~valid))
+clean = sensor[valid]
+print("average of valid:", clean.mean().round(2))
+print("share above 21:", (clean > 21).mean().round(2))
+```
+
+```text
+valid readings: 6 of 8
+bad at positions: [2 4]
+average of valid: 20.88
+share above 21: 0.33
+```
+
+## Common mistakes
+
+- **Using `and` / `or`** instead of `&` / `|`, which raises "truth value is ambiguous".
+- **Forgetting parentheses**: `a > 1 & a < 5` is read as `a > (1 & a) < 5`.
+- **Expecting a 2D mask to keep the shape**: the result is 1D. Filter rows with a 1D mask instead.
+- **Comparing with `np.nan` using `==`**: it is never equal to anything. Use `np.isnan`.
+
+## Summary
+
+- A comparison makes a boolean mask; `a[mask]` keeps the `True` elements.
+- A mask from one array can select from another array of the same length.
+- `mask.sum()` counts, `mask.mean()` gives the share, `any()` and `all()` test.
+- Combine conditions with `&`, `|` and `~`, each in parentheses; use `np.isin` for lists of values.
+- `a[mask] = value` changes matching elements; `np.flatnonzero` and `np.argwhere` give positions.$sk$, 10, 9, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f35c2000-4a3a-55a2-bc32-76d351a701af', '6a7213be-4852-5982-8223-72721dc63ce7', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('73d74f87-60f3-5863-9a03-5a5710c9a0a2', 'f35c2000-4a3a-55a2-bc32-76d351a701af', 1, 'What does `a[a > 10]` return?', 'single', '[{"id":"a","text":"True or False"},{"id":"b","text":"A 1D array of the elements greater than 10"},{"id":"c","text":"The positions of those elements"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('73d74f87-60f3-5863-9a03-5a5710c9a0a2', '{b}', 'The comparison makes a boolean mask; indexing with it keeps the True elements.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('565896d5-1660-50a0-bff1-4fe31dc84120', 'f35c2000-4a3a-55a2-bc32-76d351a701af', 2, 'How do you combine two conditions with AND?', 'single', '[{"id":"a","text":"(a > 1) and (a < 5)"},{"id":"b","text":"(a > 1) & (a < 5)"},{"id":"c","text":"a > 1 & a < 5"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('565896d5-1660-50a0-bff1-4fe31dc84120', '{b}', 'Use & with parentheses around each condition. Python''s and does not work element by element.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f9f2d06f-a008-5db3-a9f1-97d23f96cb94', 'f35c2000-4a3a-55a2-bc32-76d351a701af', 3, 'How do you count the values above 50?', 'single', '[{"id":"a","text":"len(a > 50)"},{"id":"b","text":"(a > 50).sum()"},{"id":"c","text":"a.count(50)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f9f2d06f-a008-5db3-a9f1-97d23f96cb94', '{b}', 'True counts as 1, so summing the mask counts matches.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5f73500b-f920-556a-a8f0-943779631103', 'f35c2000-4a3a-55a2-bc32-76d351a701af', 4, 'What does `a[a < 0] = 0` do?', 'single', '[{"id":"a","text":"Deletes negative values"},{"id":"b","text":"Sets every negative value to 0"},{"id":"c","text":"Raises an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5f73500b-f920-556a-a8f0-943779631103', '{b}', 'Assigning through a mask changes the matching elements in place.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6c8b99dc-63e2-5714-b914-9875ee0f2de4', 'f35c2000-4a3a-55a2-bc32-76d351a701af', 5, 'What does `~mask` do?', 'single', '[{"id":"a","text":"Inverts the mask: True becomes False and vice versa"},{"id":"b","text":"Counts the mask"},{"id":"c","text":"Sorts the mask"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6c8b99dc-63e2-5714-b914-9875ee0f2de4', '{a}', '~ is element-wise NOT.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('404f6439-fe0f-5662-b9c1-4ab2104e524d', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-fancy-indexing', 'Fancy indexing with lists of positions', 'Pick elements, rows and columns in any order with arrays of indexes, reorder and repeat data, look up values, and update several positions at once.', $sk$Slices select regular ranges and masks select by condition. The third way to pick data is **fancy indexing**: pass an array (or list) of index positions, and NumPy returns the elements at those positions, in that order. It lets you reorder data, repeat elements, pick an arbitrary set of rows, and translate codes into values with a lookup table. It is also what `argsort` results are designed for, as you will see on the sorting page.
+
+## Picking elements by position
+
+```python
+import numpy as np
+
+letters = np.array(["a", "b", "c", "d", "e", "f"])
+print(letters[[0, 2, 4]])
+print(letters[[5, 0, 3]])
+print(letters[[1, 1, 1, 0]])
+idx = np.array([-1, -2])
+print(letters[idx])
+```
+
+```text
+['a' 'c' 'e']
+['f' 'a' 'd']
+['b' 'b' 'b' 'a']
+['f' 'e']
+```
+
+Notice three things:
+
+- The result follows the **order** of the indexes, not the original order.
+- An index can appear **more than once**, repeating that element.
+- Negative indexes work as usual.
+
+The result always has the shape of the index array. A 2D index array gives a 2D result:
+
+```python
+import numpy as np
+
+values = np.array([10, 20, 30, 40])
+print(values[np.array([[0, 1], [3, 3]])])
+```
+
+```text
+[[10 20]
+ [40 40]]
+```
+
+## Reordering data
+
+Fancy indexing is the natural way to put data in a new order. Here a ranking array orders the names from best to worst score:
+
+```python
+import numpy as np
+
+names = np.array(["Amina", "Bilal", "Chen", "Dara"])
+scores = np.array([72, 95, 64, 88])
+ranking = np.argsort(scores)[::-1]
+print(ranking)
+print(names[ranking])
+print(scores[ranking])
+```
+
+```text
+[1 3 0 2]
+['Bilal' 'Dara' 'Amina' 'Chen']
+[95 88 72 64]
+```
+
+`np.argsort` returns the positions that would sort the array; reversing them gives highest first. Because the same index array is applied to `names` and `scores`, the two stay aligned.
+
+## Lookup tables
+
+A small array can act as a lookup table: use codes as indexes to translate them into values. This is fast even for millions of codes:
+
+```python
+import numpy as np
+
+grade_names = np.array(["F", "D", "C", "B", "A"])
+grade_codes = np.array([4, 2, 0, 3, 4, 1])
+print(grade_names[grade_codes])
+
+prices = np.array([1.5, 4.0, 25.0])
+product_ids = np.array([0, 2, 1, 0, 0, 2])
+print(prices[product_ids])
+print("revenue:", prices[product_ids].sum())
+```
+
+```text
+['A' 'C' 'F' 'B' 'A' 'D']
+[ 1.5 25.   4.   1.5  1.5 25. ]
+revenue: 58.5
+```
+
+The second example looks up the price of each sold item and adds them up, without a dictionary or a loop.
+
+## Rows and columns of 2D arrays
+
+With one index array, fancy indexing selects **rows**:
+
+```python
+import numpy as np
+
+table = np.arange(20).reshape(5, 4)
+print(table[[0, 3, 4]])
+print(table[:, [3, 0]])
+```
+
+```text
+[[ 0  1  2  3]
+ [12 13 14 15]
+ [16 17 18 19]]
+[[ 3  0]
+ [ 7  4]
+ [11  8]
+ [15 12]
+ [19 16]]
+```
+
+The second line keeps every row but picks columns 3 and 0, in that order: a quick way to reorder or select columns.
+
+### Pairs of indexes
+
+With **two** index arrays, NumPy pairs them up element by element: the first gives row numbers and the second column numbers:
+
+```python
+import numpy as np
+
+table = np.arange(20).reshape(5, 4)
+rows = np.array([0, 2, 4])
+cols = np.array([1, 3, 0])
+print(table[rows, cols])
+print(table[np.arange(4), np.arange(4)])
+```
+
+```text
+[ 1 11 16]
+[ 0  5 10 15]
+```
+
+This picks the elements at (0, 1), (2, 3) and (4, 0). The second line picks the diagonal (0, 0), (1, 1), (2, 2), (3, 3).
+
+A typical use is picking one value per row, such as each student's score in the subject they chose:
+
+```python
+import numpy as np
+
+scores = np.array([
+    [70, 85, 90],
+    [60, 75, 80],
+    [88, 92, 79],
+])
+chosen_subject = np.array([2, 0, 1])
+print(scores[np.arange(3), chosen_subject])
+best_subject = scores.argmax(axis=1)
+print(best_subject, scores[np.arange(3), best_subject])
+```
+
+```text
+[90 60 92]
+[2 2 1] [90 80 92]
+```
+
+### A block of chosen rows and columns: np.ix_
+
+If you want **every combination** of some rows and some columns (a block), pairing is not what you want. `np.ix_` builds the combinations:
+
+```python
+import numpy as np
+
+table = np.arange(20).reshape(5, 4)
+print(table[[0, 2], [1, 3]])
+print(table[np.ix_([0, 2], [1, 3])])
+```
+
+```text
+[ 1 11]
+[[ 1  3]
+ [ 9 11]]
+```
+
+The first gives 2 elements (pairs); the second gives a 2 × 2 block of rows 0 and 2 and columns 1 and 3.
+
+## Changing values
+
+Fancy indexes work on the left of `=` too:
+
+```python
+import numpy as np
+
+seats = np.zeros(10, dtype=int)
+seats[[1, 4, 7]] = 1
+print(seats)
+grid = np.zeros((3, 3), dtype=int)
+grid[[0, 1, 2], [2, 1, 0]] = 5
+print(grid)
+```
+
+```text
+[0 1 0 0 1 0 0 1 0 0]
+[[0 0 5]
+ [0 5 0]
+ [5 0 0]]
+```
+
+### Repeated indexes when adding
+
+There is one trap. With a repeated index, `+=` adds only **once**, because the assignment happens once per unique position. To count every occurrence, use `np.add.at`:
+
+```python
+import numpy as np
+
+counts = np.zeros(4, dtype=int)
+votes = np.array([0, 2, 2, 3, 2])
+counts[votes] += 1
+print(counts)
+counts = np.zeros(4, dtype=int)
+np.add.at(counts, votes, 1)
+print(counts)
+print(np.bincount(votes, minlength=4))
+```
+
+```text
+[1 0 1 1]
+[1 0 3 1]
+[1 0 3 1]
+```
+
+Option 2 got three votes, but the first version recorded only one. `np.add.at` counts correctly, and for simple counting `np.bincount` does it in one step.
+
+## Copies, not views
+
+Unlike slices, fancy indexing always returns a **copy**:
+
+```python
+import numpy as np
+
+data = np.array([1, 2, 3, 4])
+picked = data[[0, 1]]
+picked[0] = 99
+print(data)
+sliced = data[0:2]
+sliced[0] = 99
+print(data)
+```
+
+```text
+[1 2 3 4]
+[99  2  3  4]
+```
+
+Changing `picked` did not touch `data`, but changing the slice did.
+
+## Common mistakes
+
+- **Expecting `m[[0, 2], [1, 3]]` to give a block**: it pairs indexes. Use `np.ix_`.
+- **Using `+=` with repeated indexes** to count: use `np.add.at` or `np.bincount`.
+- **Indexes out of range** raise `IndexError`; check codes before using them as lookups.
+- **Assuming the result is a view** and expecting changes to reach the original.
+
+## Summary
+
+- `a[[i, j, k]]` picks elements at those positions, in that order, with repeats allowed.
+- Index arrays reorder data (with `argsort`) and act as lookup tables for codes.
+- On 2D arrays, one index array selects rows; two arrays are paired into (row, column) positions.
+- `np.ix_` selects a block of chosen rows and columns.
+- Fancy indexing returns a copy; use `np.add.at` when indexes repeat.$sk$, 9, 10, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2206285d-b712-5699-bdc0-730812cf34a7', '404f6439-fe0f-5662-b9c1-4ab2104e524d', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('452092b6-e418-574e-9cb4-d1a1a94b0061', '2206285d-b712-5699-bdc0-730812cf34a7', 1, 'What does `a[[0, 2, 4]]` return?', 'single', '[{"id":"a","text":"Elements 0 to 4"},{"id":"b","text":"The elements at positions 0, 2 and 4"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('452092b6-e418-574e-9cb4-d1a1a94b0061', '{b}', 'An index array picks exactly those positions, in that order.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('40f0248e-0134-559f-a934-315691eb7bdb', '2206285d-b712-5699-bdc0-730812cf34a7', 2, 'Does fancy indexing return a view or a copy?', 'single', '[{"id":"a","text":"A view, like slicing"},{"id":"b","text":"A copy"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('40f0248e-0134-559f-a934-315691eb7bdb', '{b}', 'Changing the result does not change the original array.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('131a1b52-97b7-5490-b4b0-2f4faa075def', '2206285d-b712-5699-bdc0-730812cf34a7', 3, 'What does `m[[0, 1], [2, 3]]` pick from a 2D array?', 'single', '[{"id":"a","text":"A 2x2 block"},{"id":"b","text":"Two elements: (0, 2) and (1, 3)"},{"id":"c","text":"Rows 0-1 and columns 2-3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('131a1b52-97b7-5490-b4b0-2f4faa075def', '{b}', 'The index arrays are paired up element by element.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d8fda167-cd0d-58ca-893d-737bc555ebd7', '2206285d-b712-5699-bdc0-730812cf34a7', 4, 'How do you select rows 0 and 2 and columns 1 and 3 as a 2x2 block?', 'single', '[{"id":"a","text":"m[[0, 2], [1, 3]]"},{"id":"b","text":"m[np.ix_([0, 2], [1, 3])]"},{"id":"c","text":"m[0:2, 1:3]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d8fda167-cd0d-58ca-893d-737bc555ebd7', '{b}', 'np.ix_ builds the combinations of rows and columns.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('3869415f-073e-5758-9118-aefb955eef0b', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-views-copies', 'Views and copies', 'Understand when NumPy shares memory (views) and when it copies data, how to tell the difference, and how to avoid accidental changes.', $sk$NumPy is fast partly because it avoids copying data whenever it can. Many operations return a **view**: a new array object that looks at the **same memory** as the original, perhaps with a different shape or a subset of the elements. Views are cheap, even for gigabytes of data, but they have a side effect that surprises almost everyone at first: changing a view changes the original. This page explains which operations make views and which make copies, and how to stay in control.
+
+## Assignment is not a copy
+
+First, plain assignment does not create anything new. Both names refer to the **same** array:
+
+```python
+import numpy as np
+
+a = np.array([1, 2, 3])
+b = a
+b[0] = 100
+print(a)
+print(b is a)
+```
+
+```text
+[100   2   3]
+True
+```
+
+This is the same as with Python lists. Use `.copy()` to get an independent array:
+
+```python
+import numpy as np
+
+a = np.array([1, 2, 3])
+c = a.copy()
+c[0] = 100
+print(a, c)
+```
+
+```text
+[1 2 3] [100   2   3]
 ```
 
 ## Slices are views
 
-A slice shares memory with the original. Changing it changes the original, so use `.copy()` when you need an independent array.$sk$, 8, 4, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('95adc0d1-4b6b-5e29-aff0-ecf52965af51', '685017c6-e3b8-5fbb-ac29-3d362da11ad4', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a77cafc7-e54e-5a7b-bd24-ba07011d87f0', '95adc0d1-4b6b-5e29-aff0-ecf52965af51', 1, 'With `a = np.array([[1, 2, 3], [4, 5, 6]])`, what is `a[1, 2]`?', 'single', '[{"id":"a","text":"2"},{"id":"b","text":"6"},{"id":"c","text":"5"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a77cafc7-e54e-5a7b-bd24-ba07011d87f0', '{b}', 'Row 1 (the second row), column 2 (the third column) holds 6.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('838f511c-2706-50af-9859-928c856b6f9a', '95adc0d1-4b6b-5e29-aff0-ecf52965af51', 2, 'With `a = np.array([5, 12, 3, 20])`, what is `a[a > 10]`?', 'single', '[{"id":"a","text":"[12 20]"},{"id":"b","text":"[True False]"},{"id":"c","text":"[False True False True]"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('838f511c-2706-50af-9859-928c856b6f9a', '{a}', 'A boolean mask keeps only the elements where the condition is True.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('264cf6ba-8c50-5983-bffb-d91110f0ba72', '1f49b188-7d85-53a1-8f93-fdcf8a5cd4fa', 'numpy-data-types', 'NumPy data types', 'dtype, converting types with astype and why it matters.', $sk$Every NumPy array has **one** data type, stored in `.dtype`.
+A basic slice gives a view into the same data:
 
 ```python
 import numpy as np
 
-a = np.array([1, 2, 3])
-b = np.array([1.5, 2, 3])
-c = np.array(["a", "b"])
-print(a.dtype, b.dtype, c.dtype)
+prices = np.array([10, 20, 30, 40, 50])
+middle = prices[1:4]
+middle[:] = 0
+print(prices)
+print(middle.base is prices)
 ```
 
 ```text
-int64 float64 <U1
+[10  0  0  0 50]
+True
 ```
 
-Because `1.5` is a float, NumPy stores **all** of `b` as floats.
+Setting the slice to 0 changed `prices` itself. A view's `.base` attribute points to the array that owns the memory; for an array that owns its data, `base` is `None`.
 
-## Common types
-
-| Code      | Meaning                      |
-|-----------|------------------------------|
-| `int64`   | whole numbers                |
-| `float64` | decimal numbers              |
-| `bool`    | `True` / `False`             |
-| `<U`      | text (Unicode strings)       |
-
-## Choosing a type
-
-```python
-x = np.array([1, 2, 3], dtype=float)
-print(x)   # [1. 2. 3.]
-```
-
-## Converting with astype()
-
-```python
-prices = np.array([99.9, 150.2, 20.7])
-whole = prices.astype(int)
-print(whole)   # [ 99 150  20]  (decimals are cut off, not rounded)
-```
-
-To round first: `np.round(prices).astype(int)`.$sk$, 5, 5, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('7d8432f0-73e9-542f-9676-8af312bfa8d0', '264cf6ba-8c50-5983-bffb-d91110f0ba72', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e8e9cd51-1485-553d-a19a-c82db83eb2be', '7d8432f0-73e9-542f-9676-8af312bfa8d0', 1, 'What is the dtype of `np.array([1.5, 2, 3])`?', 'single', '[{"id":"a","text":"int64"},{"id":"b","text":"float64"},{"id":"c","text":"object"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e8e9cd51-1485-553d-a19a-c82db83eb2be', '{b}', 'All elements share one type. Because 1.5 is a float, the whole array becomes float64.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('61e31069-ced7-5117-80dd-49f0eed4a595', '7d8432f0-73e9-542f-9676-8af312bfa8d0', 2, 'Which method converts an array to another type?', 'single', '[{"id":"a","text":"convert()"},{"id":"b","text":"astype()"},{"id":"c","text":"to()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('61e31069-ced7-5117-80dd-49f0eed4a595', '{b}', 'astype() returns a copy with the new dtype.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ae7959de-2bab-567f-9a80-aef4b6824040', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-math-broadcasting', 'NumPy maths and broadcasting', 'Element-wise operations and how arrays of different shapes combine.', $sk$## Element-wise operations
-
-Maths between an array and a number applies to **every element**:
+This behaviour is different from Python lists, where a slice is always a copy:
 
 ```python
 import numpy as np
 
-a = np.array([1, 2, 3])
-print(a + 10)   # [11 12 13]
-print(a * 2)    # [2 4 6]
-print(a ** 2)   # [1 4 9]
-```
+numbers = [1, 2, 3, 4]
+part = numbers[:2]
+part[0] = 99
+print(numbers)
 
-Between two arrays of the same shape, NumPy pairs elements up:
-
-```python
-b = np.array([10, 20, 30])
-print(a + b)    # [11 22 33]
-print(b / a)    # [10. 10. 10.]
-```
-
-## Universal functions
-
-```python
-x = np.array([1, 4, 9])
-print(np.sqrt(x))    # [1. 2. 3.]
-print(np.exp([0, 1]))
-print(np.round(np.array([1.234, 5.678]), 1))  # [1.2 5.7]
-```
-
-## Broadcasting
-
-When shapes differ, NumPy **stretches** the smaller one if it can. A row is repeated for every row of a table:
-
-```python
-table = np.array([[1, 2, 3],
-                  [4, 5, 6]])
-row = np.array([10, 20, 30])
-print(table + row)
+arr = np.array([1, 2, 3, 4])
+part = arr[:2]
+part[0] = 99
+print(arr)
 ```
 
 ```text
-[[11 22 33]
- [14 25 36]]
+[1, 2, 3, 4]
+[99  2  3  4]
 ```
 
-The rule: compare shapes from the right. Two dimensions fit when they are **equal** or one of them is **1**. Otherwise you get an error.
+## What makes a view and what makes a copy
 
-## A real example: discounts per product
+| Operation | Result |
+|---|---|
+| Basic slice `a[1:4]`, `a[:, 0]`, `a[::2]` | view |
+| `reshape`, `.T`, `ravel` (when possible) | view |
+| `a.view()` | view |
+| Fancy indexing `a[[0, 2]]` | copy |
+| Boolean mask `a[a > 0]` | copy |
+| `a.copy()`, `flatten()`, `np.array(a)` | copy |
+| Arithmetic `a + 1`, `a * 2` | new array |
+
+You can check with `np.shares_memory`:
 
 ```python
-prices = np.array([[100, 200],     # shop A
-                   [110, 190]])    # shop B
-discount = np.array([0.9, 0.8])    # per product
-print(prices * discount)
-```$sk$, 8, 6, 'published', true) on conflict do nothing;
+import numpy as np
+
+a = np.arange(12)
+checks = {
+    "slice": a[2:6],
+    "reshape": a.reshape(3, 4),
+    "transpose": a.reshape(3, 4).T,
+    "fancy": a[[1, 2, 3]],
+    "mask": a[a > 5],
+    "copy": a.copy(),
+    "math": a + 0,
+}
+for name, result in checks.items():
+    print(f"{name:10} shares memory: {np.shares_memory(a, result)}")
+```
+
+```text
+slice      shares memory: True
+reshape    shares memory: True
+transpose  shares memory: True
+fancy      shares memory: False
+mask       shares memory: False
+copy       shares memory: False
+math       shares memory: False
+```
+
+## Reshape gives a view
+
+Because `reshape` usually returns a view, changing the reshaped array changes the original:
+
+```python
+import numpy as np
+
+flat = np.zeros(6, dtype=int)
+grid = flat.reshape(2, 3)
+grid[1, 2] = 7
+print(flat)
+```
+
+```text
+[0 0 0 0 0 7]
+```
+
+The element at row 1, column 2 of the grid is element 5 of the flat array, and both see the change.
+
+## Why views are useful
+
+Views are not just a trap; they are a feature. Because no data is copied, slicing and reshaping are instant, even on huge arrays, and you can update part of an array through a view:
+
+```python
+import numpy as np
+
+image = np.zeros((4, 6), dtype=int)
+top_left = image[:2, :3]
+top_left += 5
+right_column = image[:, -1]
+right_column[:] = 9
+print(image)
+```
+
+```text
+[[5 5 5 0 0 9]
+ [5 5 5 0 0 9]
+ [0 0 0 0 0 9]
+ [0 0 0 0 0 9]]
+```
+
+Naming a region with a view and then working on it keeps code readable without any copying.
+
+## Copies when you change a selection
+
+Fancy and boolean indexing make **copies**, which means that changing the result does not change the original:
+
+```python
+import numpy as np
+
+scores = np.array([40, 75, 30, 90])
+low = scores[scores < 50]
+low += 10
+print(scores, low)
+```
+
+```text
+[40 75 30 90] [50 40]
+```
+
+If you want to change the original, assign through the mask directly instead of through a variable:
+
+```python
+import numpy as np
+
+scores = np.array([40, 75, 30, 90])
+scores[scores < 50] += 10
+print(scores)
+```
+
+```text
+[50 75 40 90]
+```
+
+The rule of thumb: `a[mask] = ...` and `a[mask] += ...` change `a`; `b = a[mask]` gives you a separate copy.
+
+## Functions that change their input
+
+A function that receives an array gets the **same** array, not a copy. If it changes the array in place, the caller sees the change:
+
+```python
+import numpy as np
+
+def normalise_in_place(values):
+    values -= values.min()
+    values /= values.max()
+
+def normalised(values):
+    shifted = values - values.min()
+    return shifted / shifted.max()
+
+data = np.array([10.0, 20.0, 30.0])
+result = normalised(data)
+print(data, result)
+normalise_in_place(data)
+print(data)
+```
+
+```text
+[10. 20. 30.] [0.  0.5 1. ]
+[0.  0.5 1. ]
+```
+
+`normalised` builds new arrays with `-` and `/`, so the input is safe. `normalise_in_place` uses `-=` and `/=`, which change the array the caller passed. Both styles are useful; say which one a function uses in its name or docstring. When calling a function that might change its input, pass `data.copy()` to protect the original.
+
+## Memory: keeping a big array alive
+
+A view keeps the **whole** original array in memory, even if it only looks at a tiny part. If you keep a small slice of a huge array and throw the big array away, copy the slice so the big one can be freed:
+
+```python
+import numpy as np
+
+big = np.zeros(10_000_000)
+small_view = big[:10]
+small_copy = big[:10].copy()
+print(small_view.base is big, small_copy.base is None)
+print(small_copy.nbytes, "bytes kept by the copy")
+```
+
+```text
+True True
+80 bytes kept by the copy
+```
+
+## Common mistakes
+
+- **Assuming `b = a` copies.** It does not; use `a.copy()`.
+- **Changing a slice** and being surprised the original changed.
+- **Changing a masked copy** (`low = a[a < 50]; low += 10`) and expecting the original to change.
+- **Writing functions that silently change their input.** Return new arrays, or document in-place changes.
+- **Keeping tiny views of huge arrays**, which keeps the huge array in memory.
+
+## Summary
+
+- Assignment creates another name, not a copy.
+- Basic slices, `reshape`, `.T` and `ravel` usually return **views** sharing memory with the original.
+- Fancy indexing, boolean masks, `copy()` and `flatten()` return **copies**.
+- Check with `np.shares_memory(a, b)` or `b.base`.
+- Change data in place with `a[mask] = ...`; protect inputs with `.copy()`.$sk$, 9, 11, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('410005a1-d198-503e-a682-64906be1ccf1', '3869415f-073e-5758-9118-aefb955eef0b', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4967dcd3-1922-54e3-8370-24301860ed97', '410005a1-d198-503e-a682-64906be1ccf1', 1, 'Which of these returns a view of the original data?', 'single', '[{"id":"a","text":"a[1:4]"},{"id":"b","text":"a[[1, 2, 3]]"},{"id":"c","text":"a[a > 2]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4967dcd3-1922-54e3-8370-24301860ed97', '{a}', 'Basic slices are views; fancy and boolean indexing make copies.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('027604a2-648c-5afd-83af-7028ec31e03f', '410005a1-d198-503e-a682-64906be1ccf1', 2, 'What does `b = a` do?', 'single', '[{"id":"a","text":"Copies the array"},{"id":"b","text":"Makes b another name for the same array"},{"id":"c","text":"Creates a view with a new shape"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('027604a2-648c-5afd-83af-7028ec31e03f', '{b}', 'Assignment never copies; both names point to one array.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('80f2092d-4d1a-5783-bf54-2df8d1a14429', '410005a1-d198-503e-a682-64906be1ccf1', 3, 'How can you check whether two arrays share memory?', 'single', '[{"id":"a","text":"a == b"},{"id":"b","text":"np.shares_memory(a, b)"},{"id":"c","text":"a is b"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('80f2092d-4d1a-5783-bf54-2df8d1a14429', '{b}', 'shares_memory tells you if changing one could change the other.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7b991014-b7b6-5595-a251-d159d7c75065', '410005a1-d198-503e-a682-64906be1ccf1', 4, 'You pass an array to a function that changes it in place. How do you protect the original?', 'single', '[{"id":"a","text":"Pass a.copy()"},{"id":"b","text":"Pass a[:]"},{"id":"c","text":"Nothing can be done"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7b991014-b7b6-5595-a251-d159d7c75065', '{a}', 'a[:] is still a view; .copy() is independent.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ae7959de-2bab-567f-9a80-aef4b6824040', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-math-broadcasting', 'NumPy maths - element-wise operations and ufuncs', 'Arithmetic on whole arrays, universal functions such as sqrt, exp and log, rounding, comparing floats safely, in-place operations and a first look at broadcasting.', $sk$The heart of NumPy is doing maths on whole arrays at once. Instead of looping over each number, you write the formula once and NumPy applies it to every element, in fast compiled code. This page covers arithmetic operators, NumPy's large library of **universal functions** (ufuncs) such as square roots, exponentials and trigonometry, rounding, comparing decimals safely, and a first look at **broadcasting**, which lets arrays of different shapes work together. The next page explains broadcasting in depth.
+
+## Arithmetic operators
+
+Every Python arithmetic operator works element by element:
+
+```python
+import numpy as np
+
+a = np.array([10, 20, 30, 40])
+b = np.array([1, 2, 3, 4])
+print(a + b)
+print(a - b)
+print(a * b)
+print(a / b)
+print(a // 3)
+print(a % 3)
+print(b ** 2)
+```
+
+```text
+[11 22 33 44]
+[ 9 18 27 36]
+[ 10  40  90 160]
+[10. 10. 10. 10.]
+[ 3  6 10 13]
+[1 2 0 1]
+[ 1  4  9 16]
+```
+
+The arrays must have the same shape (or shapes that broadcast, below). Each result is a **new** array; `a` and `b` are unchanged.
+
+Operations with a single number apply that number to every element:
+
+```python
+import numpy as np
+
+celsius = np.array([-5.0, 0.0, 12.5, 30.0])
+print(celsius * 9 / 5 + 32)
+prices = np.array([19.99, 5.49, 102.0])
+print((prices * 1.17).round(2))
+```
+
+```text
+[23.  32.  54.5 86. ]
+[ 23.39   6.42 119.34]
+```
+
+The second line adds 17% tax to every price in one expression.
+
+## Universal functions (ufuncs)
+
+NumPy has fast element-wise versions of all the common maths functions. They are called **ufuncs**:
+
+```python
+import numpy as np
+
+x = np.array([1.0, 4.0, 9.0, 16.0])
+print(np.sqrt(x))
+print(np.square(x))
+print(np.abs(np.array([-3, 2, -1])))
+print(np.exp(np.array([0, 1, 2])).round(3))
+print(np.log(np.array([1, np.e, 100])).round(3))
+print(np.log10(np.array([1, 10, 1000])))
+```
+
+```text
+[1. 2. 3. 4.]
+[  1.  16.  81. 256.]
+[3 2 1]
+[1.    2.718 7.389]
+[0.    1.    4.605]
+[0. 1. 3.]
+```
+
+| Group | Functions |
+|---|---|
+| Powers and roots | `np.sqrt`, `np.square`, `np.power`, `np.cbrt` |
+| Exponentials and logs | `np.exp`, `np.log` (natural), `np.log10`, `np.log2`, `np.log1p` |
+| Trigonometry | `np.sin`, `np.cos`, `np.tan`, `np.arcsin`, `np.deg2rad`, `np.rad2deg` |
+| Rounding | `np.round`, `np.floor`, `np.ceil`, `np.trunc` |
+| Signs | `np.abs`, `np.sign` |
+| Two arrays | `np.maximum`, `np.minimum`, `np.add`, `np.multiply` |
+
+Use the NumPy versions, not the `math` module, on arrays: `math.sqrt` only accepts a single number.
+
+### Trigonometry
+
+Trigonometric functions use **radians**. Convert from degrees with `np.deg2rad` (or multiply by `np.pi / 180`):
+
+```python
+import numpy as np
+
+degrees = np.array([0, 30, 45, 60, 90])
+radians = np.deg2rad(degrees)
+print(np.sin(radians).round(3))
+print(np.cos(radians).round(3))
+```
+
+```text
+[0.    0.5   0.707 0.866 1.   ]
+[1.    0.866 0.707 0.5   0.   ]
+```
+
+### Element-wise maximum and minimum
+
+`np.maximum` and `np.minimum` compare two arrays (or an array and a number) element by element. They are different from `max()`, which finds the single largest value:
+
+```python
+import numpy as np
+
+week1 = np.array([5, 8, 2, 9])
+week2 = np.array([7, 3, 4, 9])
+print(np.maximum(week1, week2))
+print(np.maximum(np.array([-2, 5, -1]), 0))
+print(week1.max())
+```
+
+```text
+[7 8 4 9]
+[0 5 0]
+9
+```
+
+`np.maximum(values, 0)` replaces negatives with 0, a common step called **ReLU** in neural networks.
+
+## Rounding
+
+```python
+import numpy as np
+
+values = np.array([1.234, 2.5, -1.5, 3.789])
+print(np.round(values, 1))
+print(np.round(values))
+print(np.floor(values))
+print(np.ceil(values))
+print(np.trunc(values))
+```
+
+```text
+[ 1.2  2.5 -1.5  3.8]
+[ 1.  2. -2.  4.]
+[ 1.  2. -2.  3.]
+[ 2.  3. -1.  4.]
+[ 1.  2. -1.  3.]
+```
+
+`np.round` rounds exact halves to the nearest **even** number (2.5 becomes 2, -1.5 becomes -2). `floor` always goes down, `ceil` always up and `trunc` toward zero.
+
+## Comparing floats safely
+
+Decimal numbers are stored in binary with tiny rounding errors, so results that should be equal may differ in the last digit:
+
+```python
+import numpy as np
+
+a = np.array([0.1 + 0.2, 1 / 3 * 3])
+b = np.array([0.3, 1.0])
+print(a == b)
+print(np.isclose(a, b))
+print(np.allclose(a, b))
+```
+
+```text
+[False  True]
+[ True  True]
+True
+```
+
+`0.1 + 0.2` is not exactly `0.3`, so `==` says `False` (the second pair happens to round back exactly). `np.isclose` checks equality within a small tolerance, element by element, and `np.allclose` checks that all pairs are close. Use them whenever you compare calculated floats, especially in tests.
+
+## Invalid operations: inf and nan
+
+Instead of stopping your program, NumPy returns special values and prints a warning:
+
+```python
+import numpy as np
+
+with np.errstate(divide="ignore", invalid="ignore"):
+    print(np.array([1.0, -1.0, 0.0]) / 0)
+    print(np.log(np.array([0.0, -1.0])))
+    print(np.sqrt(np.array([-4.0])))
+```
+
+```text
+[ inf -inf  nan]
+[-inf  nan]
+[nan]
+```
+
+- `inf` and `-inf` are infinity (dividing a non-zero number by zero, the log of zero).
+- `nan` means "not a number" (0 / 0, the log or square root of a negative number).
+
+The `np.errstate` block silences the warnings here. In real code, warnings are useful: they tell you that bad values entered your data. The missing values page shows how to find and handle `nan`.
+
+## In-place operations
+
+`+=`, `-=`, `*=` and friends change the array **in place** instead of creating a new one. That saves memory for big arrays:
+
+```python
+import numpy as np
+
+balance = np.array([100.0, 250.0, 80.0])
+balance *= 1.05
+balance += 10
+print(balance)
+counts = np.array([1, 2, 3])
+try:
+    counts *= 1.5
+except TypeError:
+    print("TypeError: cannot store floats in an int array in place")
+```
+
+```text
+[115.  272.5  94. ]
+TypeError: cannot store floats in an int array in place
+```
+
+An in-place operation cannot change the dtype, so multiplying an integer array by 1.5 in place fails. Use `counts = counts * 1.5` to get a new float array instead.
+
+## A first look at broadcasting
+
+Arrays of **different shapes** can still be combined when their shapes are compatible. The simplest case is an array and a single number, which you have already used. The next case is a 2D table and a 1D row:
+
+```python
+import numpy as np
+
+units = np.array([
+    [10, 3, 1],
+    [12, 5, 2],
+    [ 8, 4, 0],
+])
+prices = np.array([1.5, 4.0, 25.0])
+revenue = units * prices
+print(revenue)
+print(revenue.sum(axis=1))
+```
+
+```text
+[[15. 12. 25.]
+ [18. 20. 50.]
+ [12. 16.  0.]]
+[52. 88. 28.]
+```
+
+`prices` has shape `(3,)` and `units` has shape `(3, 3)`. NumPy **stretches** the price row so it applies to every row of the table, without actually copying it. Each column is multiplied by its own price. That is broadcasting, and the next page explains the exact rules, including how to combine columns as well as rows.
+
+## Speed: why avoid loops
+
+The loop below and the one-line expression compute the same thing, but the vectorised version is far faster and shorter:
+
+```python
+import numpy as np
+
+x = np.linspace(0, 10, 100_000)
+loop_result = np.empty_like(x)
+for i in range(len(x)):
+    loop_result[i] = 3 * x[i] ** 2 + 2 * x[i] + 1
+vector_result = 3 * x ** 2 + 2 * x + 1
+print(np.allclose(loop_result, vector_result))
+```
+
+```text
+True
+```
+
+The vectorisation page shows how to measure the difference and rewrite loops step by step.
+
+## Common mistakes
+
+- **Using the `math` module on arrays**: use `np.sqrt`, `np.log` and friends.
+- **Degrees in trig functions**: convert to radians first.
+- **Comparing floats with `==`**: use `np.isclose`.
+- **In-place maths that needs a new dtype**: write `a = a * 1.5` instead of `a *= 1.5` on integers.
+- **Ignoring `inf` and `nan` warnings**, which often point to bad data.
+
+## Summary
+
+- Arithmetic operators work element by element; a single number applies to every element.
+- Ufuncs such as `np.sqrt`, `np.exp`, `np.log` and `np.sin` work on whole arrays.
+- `np.round` rounds halves to even; `floor`, `ceil` and `trunc` give the other rules.
+- Compare floats with `np.isclose` and `np.allclose`.
+- Invalid maths gives `inf` or `nan` with a warning; in-place operators save memory but keep the dtype.
+- Broadcasting lets a row combine with every row of a table, without loops.$sk$, 11, 12, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c857fb91-011a-566f-9af6-50887cef2629', 'ae7959de-2bab-567f-9a80-aef4b6824040', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e020540e-2af5-55b2-b67c-f799758b93e4', 'c857fb91-011a-566f-9af6-50887cef2629', 1, 'What is `np.array([1, 2, 3]) * 2`?', 'single', '[{"id":"a","text":"[1 2 3 1 2 3]"},{"id":"b","text":"[2 4 6]"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e020540e-2af5-55b2-b67c-f799758b93e4', '{b}', 'Operations apply to each element: every value is doubled.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d94cd836-fed8-5b86-9cc0-d39f175c3cd3', 'c857fb91-011a-566f-9af6-50887cef2629', 2, 'What is `np.array([1, 2, 3]) + np.array([10, 20, 30])`?', 'single', '[{"id":"a","text":"[11 22 33]"},{"id":"b","text":"[1 2 3 10 20 30]"},{"id":"c","text":"66"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d94cd836-fed8-5b86-9cc0-d39f175c3cd3', '{a}', 'Arrays of the same shape are added element by element.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('8488f221-3cdd-5c21-8220-8ff89f020194', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-aggregations', 'NumPy aggregations', 'sum, mean, min, max and statistics along rows or columns.', $sk$**Aggregations** reduce many values to one: a total, an average, a maximum.
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('255bfa22-eacb-57c8-9231-6a788882783f', 'c857fb91-011a-566f-9af6-50887cef2629', 3, 'What is a ufunc?', 'single', '[{"id":"a","text":"A user-defined class"},{"id":"b","text":"A universal function that works element by element on arrays, such as np.sqrt"},{"id":"c","text":"A unit test"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('255bfa22-eacb-57c8-9231-6a788882783f', '{b}', 'ufuncs run fast compiled loops over every element.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6cbc6fe5-4ccc-55cb-8e17-c76bcce04fe3', 'c857fb91-011a-566f-9af6-50887cef2629', 4, 'Why use `np.isclose(a, b)` instead of `a == b` for floats?', 'single', '[{"id":"a","text":"It is faster"},{"id":"b","text":"Tiny rounding errors make exact equality fail"},{"id":"c","text":"== does not work on arrays"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6cbc6fe5-4ccc-55cb-8e17-c76bcce04fe3', '{b}', '0.1 + 0.2 is not exactly 0.3 in binary floating point.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2c0301d7-6f80-5e8e-b978-1d25441e8203', 'c857fb91-011a-566f-9af6-50887cef2629', 5, 'What does `np.log(0)` give?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"-inf, with a warning"},{"id":"c","text":"An exception that stops the program"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2c0301d7-6f80-5e8e-b978-1d25441e8203', '{b}', 'NumPy returns -inf (or nan for invalid input) and warns instead of raising.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('411f505f-f5b5-5f83-aefa-483c1cc9794f', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-broadcasting', 'Broadcasting rules in depth', 'How NumPy combines arrays of different shapes - the two broadcasting rules, rows versus columns, centring and scaling data, distance tables and common shape errors.', $sk$On the previous page, a row of prices multiplied every row of a sales table: an example of **broadcasting**, NumPy's way of combining arrays with different shapes. Broadcasting is what lets you subtract an average from every row, scale each column by its own factor, or build a whole table of distances from two lists, all without loops and without copying data. It follows two simple rules. Once you know them, shape errors stop being mysterious.
+
+## The idea
+
+When two arrays have different shapes, NumPy tries to **stretch** the smaller one to match the larger one, as if it had been repeated, without actually copying it in memory:
 
 ```python
 import numpy as np
 
-sales = np.array([120, 340, 90, 410])
-print(sales.sum())    # 960
-print(sales.mean())   # 240.0
-print(sales.min(), sales.max())  # 90 410
-print(sales.std())    # standard deviation
+table = np.array([[1, 2, 3], [4, 5, 6]])
+print(table + 10)
+print(table + np.array([100, 200, 300]))
+print(table + np.array([[1000], [2000]]))
 ```
 
-## Position of the extreme values
+```text
+[[11 12 13]
+ [14 15 16]]
+[[101 202 303]
+ [104 205 306]]
+[[1001 1002 1003]
+ [2004 2005 2006]]
+```
+
+- A single number is stretched to every element.
+- A row of 3 is stretched down both rows.
+- A **column** of 2 (shape `(2, 1)`) is stretched across all three columns.
+
+## The two rules
+
+NumPy compares the shapes **from the right** (the last dimension first):
+
+1. If one array has fewer dimensions, its shape is padded with 1s **on the left**.
+2. Two dimensions are compatible if they are **equal**, or if one of them is **1**. A size-1 dimension is stretched to match.
+
+If any pair of dimensions is incompatible, NumPy raises an error.
+
+Let us apply the rules to some shapes:
+
+| Shape A | Shape B | Padded B | Result |
+|---|---|---|---|
+| (2, 3) | (3,) | (1, 3) | (2, 3) |
+| (2, 3) | (2, 1) | (2, 1) | (2, 3) |
+| (3, 1) | (1, 4) | (1, 4) | (3, 4) |
+| (5, 4, 3) | (3,) | (1, 1, 3) | (5, 4, 3) |
+| (2, 3) | (2,) | (1, 2) | error: 3 versus 2 |
+
+`np.broadcast_shapes` checks shapes without doing any maths:
 
 ```python
-print(sales.argmax())  # 3  (index of the largest value)
-print(sales.argmin())  # 2
+import numpy as np
+
+print(np.broadcast_shapes((2, 3), (3,)))
+print(np.broadcast_shapes((3, 1), (1, 4)))
+print(np.broadcast_shapes((5, 4, 3), (3,)))
+try:
+    np.broadcast_shapes((2, 3), (2,))
+except ValueError:
+    print("ValueError: (2, 3) and (2,) do not broadcast")
 ```
+
+```text
+(2, 3)
+(3, 4)
+(5, 4, 3)
+ValueError: (2, 3) and (2,) do not broadcast
+```
+
+## Rows versus columns
+
+The most common confusion is wanting to apply a 1D array **per row** instead of per column. A 1D array of length n lines up with the **last** axis (the columns). To line up with the rows, turn it into a column of shape `(n, 1)`:
+
+```python
+import numpy as np
+
+sales = np.array([
+    [10, 20, 30],
+    [40, 50, 60],
+])
+row_totals = sales.sum(axis=1)
+print(row_totals, row_totals.shape)
+try:
+    sales / row_totals
+except ValueError:
+    print("shapes (2, 3) and (2,) do not broadcast")
+shares = sales / row_totals[:, np.newaxis]
+print(shares.round(3))
+```
+
+```text
+[ 60 150] (2,)
+shapes (2, 3) and (2,) do not broadcast
+[[0.167 0.333 0.5  ]
+ [0.267 0.333 0.4  ]]
+```
+
+`row_totals[:, np.newaxis]` has shape `(2, 1)`, so each row is divided by its own total, giving each value's share of its row. `reshape(-1, 1)` does the same.
+
+### keepdims
+
+Aggregations accept `keepdims=True`, which keeps the collapsed axis with size 1, so the result broadcasts back correctly without reshaping:
+
+```python
+import numpy as np
+
+sales = np.array([[10, 20, 30], [40, 50, 60]])
+totals = sales.sum(axis=1, keepdims=True)
+print(totals.shape)
+print((sales / totals).round(3))
+```
+
+```text
+(2, 1)
+[[0.167 0.333 0.5  ]
+ [0.267 0.333 0.4  ]]
+```
+
+## Centring and scaling data
+
+Broadcasting makes a standard data-science step, **standardising** each column, a one-liner. Subtract each column's mean and divide by its standard deviation:
+
+```python
+import numpy as np
+
+# columns: height (cm), weight (kg), age (years)
+people = np.array([
+    [150.0, 50.0, 14.0],
+    [162.0, 58.0, 16.0],
+    [175.0, 72.0, 25.0],
+    [181.0, 80.0, 31.0],
+])
+means = people.mean(axis=0)
+stds = people.std(axis=0)
+print(means.round(2), means.shape)
+z = (people - means) / stds
+print(z.round(2))
+print(np.allclose(z.mean(axis=0), 0), np.allclose(z.std(axis=0), 1))
+```
+
+```text
+[167.   65.   21.5] (3,)
+[[-1.42 -1.28 -1.09]
+ [-0.42 -0.6  -0.8 ]
+ [ 0.67  0.6   0.51]
+ [ 1.17  1.28  1.38]]
+True True
+```
+
+`means` has shape `(3,)`, so it broadcasts down the 4 rows. After standardising, each column has mean 0 and standard deviation 1, so height in centimetres and age in years become comparable. Many machine-learning models need exactly this step.
+
+Scaling to the range 0 to 1 (min-max scaling) works the same way:
+
+```python
+import numpy as np
+
+people = np.array([[150.0, 50.0], [162.0, 58.0], [175.0, 72.0], [181.0, 80.0]])
+low, high = people.min(axis=0), people.max(axis=0)
+print(((people - low) / (high - low)).round(2))
+```
+
+```text
+[[0.   0.  ]
+ [0.39 0.27]
+ [0.81 0.73]
+ [1.   1.  ]]
+```
+
+## Outer operations: every combination
+
+Combining a column `(n, 1)` with a row `(1, m)` gives an `(n, m)` table of **every combination**. This builds multiplication tables, price lists and distance tables:
+
+```python
+import numpy as np
+
+rows = np.arange(1, 6)[:, np.newaxis]
+cols = np.arange(1, 6)
+print(rows * cols)
+```
+
+```text
+[[ 1  2  3  4  5]
+ [ 2  4  6  8 10]
+ [ 3  6  9 12 15]
+ [ 4  8 12 16 20]
+ [ 5 10 15 20 25]]
+```
+
+A practical version: the price of each product at several discount levels:
+
+```python
+import numpy as np
+
+prices = np.array([20.0, 45.0, 120.0])
+discounts = np.array([0.0, 0.1, 0.25])
+table = prices[:, np.newaxis] * (1 - discounts)
+print(table)
+```
+
+```text
+[[ 20.    18.    15.  ]
+ [ 45.    40.5   33.75]
+ [120.   108.    90.  ]]
+```
+
+### A distance table
+
+Given points as (x, y) coordinates, broadcasting computes the distance between **every pair** in one expression:
+
+```python
+import numpy as np
+
+points = np.array([[0, 0], [3, 4], [6, 8], [0, 5]])
+diff = points[:, np.newaxis, :] - points[np.newaxis, :, :]
+print(diff.shape)
+distances = np.sqrt((diff ** 2).sum(axis=2))
+print(distances.round(1))
+```
+
+```text
+(4, 4, 2)
+[[ 0.   5.  10.   5. ]
+ [ 5.   0.   5.   3.2]
+ [10.   5.   0.   6.7]
+ [ 5.   3.2  6.7  0. ]]
+```
+
+The shapes are `(4, 1, 2)` and `(1, 4, 2)`, which broadcast to `(4, 4, 2)`: every point minus every other point. Summing the squared differences along the last axis gives a 4 × 4 table of distances. This pattern is the core of nearest-neighbour search and clustering.
+
+## Memory: broadcasting does not copy
+
+The stretching is virtual. `np.broadcast_to` shows the stretched array without using extra memory:
+
+```python
+import numpy as np
+
+row = np.array([1, 2, 3])
+stretched = np.broadcast_to(row, (1000, 3))
+print(stretched.shape, np.shares_memory(row, stretched))
+```
+
+```text
+(1000, 3) True
+```
+
+The result of a calculation is a full new array, though: an `(n, 1)` by `(1, m)` operation creates `n × m` values. With huge inputs, check the result size before running it.
+
+## Common mistakes
+
+- **Applying a 1D array per row** when it lines up with columns: reshape it to `(n, 1)` or use `keepdims=True`.
+- **Square tables hide bugs**: with a 3 × 3 table, a per-column operation and a per-row one both run without error but give different answers. Check shapes deliberately.
+- **Accidentally creating a huge outer table**, for example `(1_000_000, 1)` combined with `(1, 1_000_000)`.
+- **Reading the shapes from the left**: the rules compare from the right.
+
+## Summary
+
+- Broadcasting stretches size-1 (or missing) dimensions so arrays of different shapes combine.
+- Compare shapes from the right: dimensions must be equal or one of them must be 1.
+- A 1D array lines up with the last axis; use `[:, np.newaxis]` or `keepdims=True` to work per row.
+- Column statistics broadcast back for centring and scaling: `(x - x.mean(axis=0)) / x.std(axis=0)`.
+- A column combined with a row gives every combination: outer tables and distance matrices.$sk$, 11, 13, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('aaabcee8-03e1-584c-b4b0-8e05958881d1', '411f505f-f5b5-5f83-aefa-483c1cc9794f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('929a3709-56a0-5517-8366-a36c50ba8e52', 'aaabcee8-03e1-584c-b4b0-8e05958881d1', 1, 'Can shapes (4, 3) and (3,) be broadcast together?', 'single', '[{"id":"a","text":"Yes, the row of 3 is applied to each of the 4 rows"},{"id":"b","text":"No, the shapes differ"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('929a3709-56a0-5517-8366-a36c50ba8e52', '{a}', 'Trailing dimensions match (3 and 3), and the missing dimension is treated as 1.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3127a351-1532-564f-9bba-d8c902553b4c', 'aaabcee8-03e1-584c-b4b0-8e05958881d1', 2, 'Can shapes (4, 3) and (4,) be broadcast together?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No, the last dimensions 3 and 4 differ and neither is 1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3127a351-1532-564f-9bba-d8c902553b4c', '{b}', 'Reshape the (4,) array to (4, 1) to apply it per row.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bc26ea35-2752-5028-a82d-466684a7e1dc', 'aaabcee8-03e1-584c-b4b0-8e05958881d1', 3, 'What shape do (3, 1) and (1, 4) broadcast to?', 'single', '[{"id":"a","text":"(3, 4)"},{"id":"b","text":"(1, 1)"},{"id":"c","text":"They are incompatible"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bc26ea35-2752-5028-a82d-466684a7e1dc', '{a}', 'Each size-1 dimension stretches to match the other: a 3 x 4 table.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('df5eb939-256d-547b-9574-472daae58878', 'aaabcee8-03e1-584c-b4b0-8e05958881d1', 4, 'How do you subtract each column''s mean from a table `x`?', 'single', '[{"id":"a","text":"x - x.mean(axis=0)"},{"id":"b","text":"x - x.mean(axis=1)"},{"id":"c","text":"x - x.mean()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('df5eb939-256d-547b-9574-472daae58878', '{a}', 'mean(axis=0) gives one value per column, shape (cols,), which broadcasts across the rows.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('8488f221-3cdd-5c21-8220-8ff89f020194', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-aggregations', 'NumPy aggregations', 'Summarise arrays with sum, mean, min, max, std and friends, along an axis or for the whole array, find positions with argmin and argmax, and compute running totals.', $sk$An **aggregation** reduces many numbers to a few: the total sales, the average score, the highest temperature, the most common position of a peak. NumPy's aggregation functions are fast, work on whole arrays or along any axis, and are the building blocks behind Pandas' `groupby` and `describe`. This page covers the common ones, how the `axis` argument works with them, how to find *where* the extremes are, and running (cumulative) calculations.
+
+## Whole-array summaries
+
+Each aggregation is available both as a function (`np.sum(a)`) and as a method (`a.sum()`):
+
+```python
+import numpy as np
+
+scores = np.array([72, 85, 90, 64, 78, 95, 58])
+print("sum:", scores.sum())
+print("mean:", scores.mean().round(2))
+print("median:", np.median(scores))
+print("min, max:", scores.min(), scores.max())
+print("range:", np.ptp(scores))
+print("std:", scores.std().round(2))
+print("variance:", scores.var().round(2))
+```
+
+```text
+sum: 542
+mean: 77.43
+median: 78.0
+min, max: 58 95
+range: 37
+std: 12.6
+variance: 158.82
+```
+
+| Function | Meaning |
+|---|---|
+| `sum`, `prod` | total, product |
+| `mean`, `median` | average, middle value |
+| `min`, `max`, `np.ptp` | smallest, largest, range (max minus min) |
+| `std`, `var` | spread around the mean |
+| `np.percentile`, `np.quantile` | values below which a share of data lies |
+| `any`, `all` | for boolean arrays |
+
+`np.median` and `np.percentile` are functions only; there is no `a.median()` method.
 
 ## Along an axis
 
-For a table, `axis` says which direction to collapse:
+For 2D data, `axis` decides the direction. Remember the rule from the shape page: **the axis you name disappears**:
 
 ```python
-m = np.array([[1, 2, 3],
-              [4, 5, 6]])
-print(m.sum())          # 21        (everything)
-print(m.sum(axis=0))    # [5 7 9]   (one per column)
-print(m.sum(axis=1))    # [ 6 15]   (one per row)
+import numpy as np
+
+# rows: 3 students, columns: 4 tests
+scores = np.array([
+    [72, 85, 90, 64],
+    [60, 75, 80, 95],
+    [88, 92, 79, 84],
+])
+print("per test (axis=0):", scores.mean(axis=0).round(1))
+print("per student (axis=1):", scores.mean(axis=1).round(1))
+print("best per test:", scores.max(axis=0))
+print("overall:", scores.mean().round(2))
 ```
 
-Tip: `axis=0` goes **down** the rows; `axis=1` goes **across** the columns.
-
-## Counting with conditions
-
-`True` counts as 1, so `sum()` of a mask counts matches:
-
-```python
-scores = np.array([45, 82, 67, 91])
-print((scores >= 60).sum())   # 3 passed
-print((scores >= 60).mean())  # 0.75 → 75% passed
+```text
+per test (axis=0): [73.3 84.  83.  81. ]
+per student (axis=1): [77.8 77.5 85.8]
+best per test: [88 92 90 95]
+overall: 80.33
 ```
 
-## Cumulative totals
+`axis=0` collapses the students, giving one average per test; `axis=1` collapses the tests, giving one average per student. With no axis, everything is summarised into one number.
+
+For 3D data, you can name several axes at once:
 
 ```python
-print(np.cumsum([1, 2, 3, 4]))   # [ 1  3  6 10]
-```$sk$, 7, 7, 'published', true) on conflict do nothing;
+import numpy as np
+
+# 2 classes x 3 students x 4 tests
+data = np.arange(24).reshape(2, 3, 4)
+print(data.sum(axis=(1, 2)))
+print(data.mean(axis=(0, 1)))
+```
+
+```text
+[ 66 210]
+[10. 11. 12. 13.]
+```
+
+The first gives a total per class; the second an average per test across all classes and students.
+
+## Where is the minimum or maximum?
+
+`argmin` and `argmax` return the **position** of the smallest or largest value, which is often more useful than the value itself:
+
+```python
+import numpy as np
+
+days = np.array(["Mon", "Tue", "Wed", "Thu", "Fri"])
+visits = np.array([120, 145, 98, 160, 150])
+print("best day:", days[visits.argmax()], visits.max())
+print("worst day:", days[visits.argmin()], visits.min())
+
+scores = np.array([[72, 85, 90], [95, 75, 80]])
+print("best test per student:", scores.argmax(axis=1))
+row, col = np.unravel_index(scores.argmax(), scores.shape)
+print("flat position:", scores.argmax(), "-> row", row, "column", col)
+```
+
+```text
+best day: Thu 160
+worst day: Wed 98
+best test per student: [2 0]
+flat position: 3 -> row 1 column 0
+```
+
+Without an axis, `argmax` returns a position in the **flattened** array; `np.unravel_index` turns it back into (row, column). If several elements share the maximum, the first one wins.
+
+## Standard deviation: population or sample
+
+The standard deviation measures how spread out the values are. NumPy calculates the **population** version by default (`ddof=0`, dividing by n). When your data is a **sample** of a bigger group, statisticians divide by n − 1 instead (`ddof=1`). Pandas uses `ddof=1` by default, which is why the two libraries can disagree:
+
+```python
+import numpy as np
+import pandas as pd
+
+heights = np.array([150, 162, 175, 181])
+print(heights.std().round(3))
+print(heights.std(ddof=1).round(3))
+print(round(pd.Series(heights).std(), 3))
+```
+
+```text
+11.979
+13.832
+13.832
+```
+
+## Missing values: the nan functions
+
+A single `nan` makes most aggregations return `nan`. The `nan`-prefixed versions skip missing values:
+
+```python
+import numpy as np
+
+readings = np.array([12.0, np.nan, 14.0, 13.0])
+print(readings.sum(), readings.mean())
+print(np.nansum(readings), np.nanmean(readings))
+print(np.nanmax(readings), np.nanstd(readings).round(3))
+```
+
+```text
+nan nan
+39.0 13.0
+14.0 0.816
+```
+
+The missing values page covers `nan` in detail.
+
+## Running totals: cumulative functions
+
+Cumulative functions keep every intermediate result instead of reducing to one number:
+
+```python
+import numpy as np
+
+daily_sales = np.array([120, 80, 150, 90, 200])
+print(np.cumsum(daily_sales))
+print(np.cumprod(np.array([1.1, 1.05, 0.9, 1.2])).round(4))
+print(np.maximum.accumulate(np.array([3, 5, 4, 8, 6, 9])))
+```
+
+```text
+[120 200 350 440 640]
+[1.1    1.155  1.0395 1.2474]
+[3 5 5 8 8 9]
+```
+
+- `cumsum` gives a running total: sales so far this week.
+- `cumprod` compounds growth rates: an investment growing 10%, then 5%, then losing 10%, then gaining 20%.
+- `np.maximum.accumulate` gives the running maximum, the "best so far", used for records and drawdowns.
+
+`np.diff` does the opposite of `cumsum`: the change from each value to the next:
+
+```python
+import numpy as np
+
+total_users = np.array([100, 130, 175, 190, 260])
+print(np.diff(total_users))
+print((np.diff(total_users) / total_users[:-1] * 100).round(1))
+```
+
+```text
+[30 45 15 70]
+[30.  34.6  8.6 36.8]
+```
+
+The second line is the percentage growth from one period to the next.
+
+## Counting values
+
+```python
+import numpy as np
+
+ratings = np.array([5, 3, 4, 5, 2, 5, 4, 1, 5, 4])
+values, counts = np.unique(ratings, return_counts=True)
+print(values, counts)
+print("most common:", values[counts.argmax()])
+print(np.bincount(ratings))
+print("4 or more:", np.count_nonzero(ratings >= 4))
+```
+
+```text
+[1 2 3 4 5] [1 1 1 3 4]
+most common: 5
+[0 1 1 1 3 4]
+4 or more: 7
+```
+
+`np.unique` with `return_counts=True` gives a frequency table. `np.bincount` counts non-negative integers by value (index 0 counts zeros, index 1 counts ones and so on).
+
+## A worked example: monthly report
+
+```python
+import numpy as np
+
+# 4 weeks x 7 days of sales
+sales = np.array([
+    [120, 132, 128, 140, 150, 210, 230],
+    [125, 130, 135, 145, 155, 220, 240],
+    [118, 128, 131, 139, 152, 205, 225],
+    [130, 138, 142, 150, 160, 230, 250],
+])
+days = np.array(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+weekly = sales.sum(axis=1)
+print("weekly totals:", weekly)
+print("best week:", weekly.argmax() + 1)
+print("average by day:", dict(zip(days.tolist(), sales.mean(axis=0).round(1).tolist())))
+print("weekend share:", (sales[:, 5:].sum() / sales.sum()).round(3))
+print("running total:", np.cumsum(weekly))
+```
+
+```text
+weekly totals: [1110 1150 1098 1200]
+best week: 4
+average by day: {'Mon': 123.2, 'Tue': 132.0, 'Wed': 134.0, 'Thu': 143.5, 'Fri': 154.2, 'Sat': 216.2, 'Sun': 236.2}
+weekend share: 0.397
+running total: [1110 2260 3358 4558]
+```
+
+## Common mistakes
+
+- **Mixing up axis 0 and axis 1.** The named axis is the one that collapses.
+- **Confusing `max` and `argmax`**: the value versus its position.
+- **Comparing NumPy and Pandas standard deviations** without noticing `ddof`.
+- **Getting `nan` results** from one missing value: use `np.nansum`, `np.nanmean` and friends.
+- **Looking for `a.median()`**: use `np.median(a)`.
+
+## Summary
+
+- `sum`, `mean`, `median`, `min`, `max`, `std` and `var` summarise arrays; `axis` summarises along one direction.
+- `argmin` and `argmax` return positions; `np.unravel_index` converts flat positions.
+- `std` uses `ddof=0` by default; pass `ddof=1` for sample statistics.
+- `nan` functions skip missing values.
+- `cumsum`, `cumprod` and `maximum.accumulate` give running results; `np.diff` gives changes; `np.unique` counts values.$sk$, 10, 14, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c91b517f-38fb-5194-8731-f52f56536843', '8488f221-3cdd-5c21-8220-8ff89f020194', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2d7a78cd-1aab-5ff8-adee-f5802282e813', 'c91b517f-38fb-5194-8731-f52f56536843', 1, 'For a 2-D array, which `axis` gives one result per column?', 'single', '[{"id":"a","text":"axis=0"},{"id":"b","text":"axis=1"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2d7a78cd-1aab-5ff8-adee-f5802282e813', '{a}', 'axis=0 works down the rows, producing one value per column.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9fbf59af-b170-5e5d-814b-1c77e0a59305', 'c91b517f-38fb-5194-8731-f52f56536843', 2, 'What does `np.argmax([3, 9, 4])` return?', 'single', '[{"id":"a","text":"9"},{"id":"b","text":"1"},{"id":"c","text":"2"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9fbf59af-b170-5e5d-814b-1c77e0a59305', '{b}', 'argmax returns the index of the largest value, which is position 1.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ecb3c71d-d7a3-54ff-b506-2e6e4f5e9c43', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-random', 'NumPy random numbers', 'Generate repeatable random data for simulations and tests.', $sk$NumPy's random **Generator** creates random numbers for simulations, sampling and test data.
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2d7a78cd-1aab-5ff8-adee-f5802282e813', 'c91b517f-38fb-5194-8731-f52f56536843', 1, 'For a 2D array, what does `a.sum(axis=0)` return?', 'single', '[{"id":"a","text":"The total of everything"},{"id":"b","text":"The sum of each column"},{"id":"c","text":"The sum of each row"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2d7a78cd-1aab-5ff8-adee-f5802282e813', '{b}', 'axis=0 collapses the rows, leaving one total per column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9fbf59af-b170-5e5d-814b-1c77e0a59305', 'c91b517f-38fb-5194-8731-f52f56536843', 2, 'What does argmax return?', 'single', '[{"id":"a","text":"The largest value"},{"id":"b","text":"The position of the largest value"},{"id":"c","text":"The number of maximum values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9fbf59af-b170-5e5d-814b-1c77e0a59305', '{b}', 'argmax gives the index; max gives the value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6f724131-b462-5447-a746-8606f3202250', 'c91b517f-38fb-5194-8731-f52f56536843', 3, 'What does `np.cumsum([1, 2, 3, 4])` give?', 'single', '[{"id":"a","text":"10"},{"id":"b","text":"[1 3 6 10]"},{"id":"c","text":"[1 2 3 4]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6f724131-b462-5447-a746-8606f3202250', '{b}', 'A running total: each value adds all values up to that point.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1321ec56-5294-5a16-9e58-7b679a30a48a', 'c91b517f-38fb-5194-8731-f52f56536843', 4, 'What is the default ddof of `np.std`, and what does it mean?', 'single', '[{"id":"a","text":"0: population standard deviation"},{"id":"b","text":"1: sample standard deviation"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1321ec56-5294-5a16-9e58-7b679a30a48a', '{a}', 'NumPy uses ddof=0. Pandas uses ddof=1, so their results differ slightly; pass ddof=1 for a sample.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bf0d209d-c909-559d-b074-06cac6f26ada', 'c91b517f-38fb-5194-8731-f52f56536843', 5, 'What happens to `np.sum` when the array contains nan?', 'single', '[{"id":"a","text":"nan is skipped"},{"id":"b","text":"The result is nan"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bf0d209d-c909-559d-b074-06cac6f26ada', '{b}', 'One nan makes the result nan; use np.nansum to skip missing values.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('7b5bc869-c7bd-52c2-99a6-80f3b37aa3a3', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-sorting-searching', 'Sorting, ranking and searching', 'Sort arrays and tables, get sort order with argsort, find the top n values quickly, look up positions in sorted data with searchsorted, and work with unique values and sets.', $sk$Sorting answers questions such as "who scored highest?", "what are the five cheapest products?" and "what is the median?". NumPy sorts very fast, but the most useful tool is often not the sorted values themselves but the **sort order**: the list of positions that would sort the data. With it you can sort one array by another, sort the rows of a table by a column, or rank items. This page also covers searching sorted data and working with unique values.
+
+## Sorting values
+
+`np.sort` returns a **sorted copy**; the method `a.sort()` sorts **in place** and returns `None`:
+
+```python
+import numpy as np
+
+scores = np.array([72, 95, 64, 88, 79])
+print(np.sort(scores))
+print(scores)
+scores.sort()
+print(scores)
+```
+
+```text
+[64 72 79 88 95]
+[72 95 64 88 79]
+[64 72 79 88 95]
+```
+
+There is no `reverse` option. For descending order, reverse the result:
+
+```python
+import numpy as np
+
+scores = np.array([72, 95, 64, 88, 79])
+print(np.sort(scores)[::-1])
+print(-np.sort(-scores))
+```
+
+```text
+[95 88 79 72 64]
+[95 88 79 72 64]
+```
+
+Text sorts alphabetically, with capital letters before lowercase ones:
+
+```python
+import numpy as np
+
+names = np.array(["chen", "Amina", "bilal", "Dara"])
+print(np.sort(names))
+print(names[np.argsort(np.char.lower(names))])
+```
+
+```text
+['Amina' 'Dara' 'bilal' 'chen']
+['Amina' 'bilal' 'chen' 'Dara']
+```
+
+The second line sorts case-insensitively using the order of the lowercased names, the `argsort` technique explained next.
+
+## argsort: the order, not the values
+
+`np.argsort` returns the **positions** that would put the array in order:
+
+```python
+import numpy as np
+
+scores = np.array([72, 95, 64, 88])
+order = np.argsort(scores)
+print(order)
+print(scores[order])
+```
+
+```text
+[2 0 3 1]
+[64 72 88 95]
+```
+
+Position 2 (64) comes first, then 0 (72), then 3 (88), then 1 (95). Using `order` as a fancy index gives the sorted values. The real power is applying the same order to **other** arrays:
+
+```python
+import numpy as np
+
+names = np.array(["Amina", "Bilal", "Chen", "Dara"])
+scores = np.array([72, 95, 64, 88])
+order = np.argsort(scores)[::-1]
+for place, i in enumerate(order, start=1):
+    print(place, names[i], scores[i])
+```
+
+```text
+1 Bilal 95
+2 Dara 88
+3 Amina 72
+4 Chen 64
+```
+
+The names follow their scores, so the two arrays stay aligned.
+
+### Sorting a table by a column
+
+The same idea sorts the rows of a 2D table by one column:
+
+```python
+import numpy as np
+
+# columns: product id, units sold, price
+products = np.array([
+    [101, 30, 4.0],
+    [102, 120, 1.5],
+    [103, 7, 25.0],
+    [104, 45, 2.0],
+])
+by_units = products[products[:, 1].argsort()[::-1]]
+print(by_units)
+revenue = products[:, 1] * products[:, 2]
+print(products[revenue.argsort()[::-1], 0])
+```
+
+```text
+[[102.  120.    1.5]
+ [104.   45.    2. ]
+ [101.   30.    4. ]
+ [103.    7.   25. ]]
+[102. 103. 101. 104.]
+```
+
+The whole table is stored as floats because one column has decimals, so the IDs print as `102.` and so on. The last line ranks the product IDs by revenue, a value computed on the fly. Note that `np.sort(products, axis=0)` would sort each column **independently**, scrambling the rows; that is almost never what you want for a table.
+
+### Sorting by several keys
+
+`np.lexsort` sorts by several keys. The **last** key is the primary one:
+
+```python
+import numpy as np
+
+classes = np.array(["B", "A", "B", "A", "A"])
+scores = np.array([80, 90, 95, 70, 90])
+names = np.array(["Eman", "Bilal", "Chen", "Dara", "Amina"])
+order = np.lexsort((names, -scores, classes))
+for i in order:
+    print(classes[i], scores[i], names[i])
+```
+
+```text
+A 90 Amina
+A 90 Bilal
+A 70 Dara
+B 95 Chen
+B 80 Eman
+```
+
+Here rows are ordered by class, then by score (highest first, using `-scores`), then by name for ties.
+
+## Ranks
+
+A **rank** says each element's place in the order. Applying `argsort` twice gives ranks starting at 0:
+
+```python
+import numpy as np
+
+scores = np.array([72, 95, 64, 88])
+ranks = scores.argsort().argsort()
+print(ranks)
+print("place (1 = best):", len(scores) - ranks)
+```
+
+```text
+[1 3 0 2]
+place (1 = best): [3 1 4 2]
+```
+
+For ties and other ranking methods, `scipy.stats.rankdata` or Pandas' `rank()` give more control.
+
+## Top n quickly: partition
+
+To find the 3 largest values of a million, fully sorting is wasted work. `np.partition` only guarantees that the element at position k is in its sorted place, with smaller values before it and larger ones after (in any order):
+
+```python
+import numpy as np
+
+values = np.array([15, 3, 42, 8, 23, 4, 16, 31])
+top3 = np.partition(values, -3)[-3:]
+print(np.sort(top3)[::-1])
+idx = np.argpartition(values, -3)[-3:]
+print(idx[np.argsort(values[idx])[::-1]], values[idx].max())
+```
+
+```text
+[42 31 23]
+[2 7 4] 42
+```
+
+`np.argpartition` gives the positions instead. On large arrays this is much faster than a full sort.
+
+## Searching sorted data: searchsorted
+
+`np.searchsorted` finds where values would be **inserted** to keep a sorted array in order. It uses binary search, so it is very fast. A classic use is turning numbers into bands:
+
+```python
+import numpy as np
+
+boundaries = np.array([50, 65, 80])
+grades = np.array(["F", "C", "B", "A"])
+scores = np.array([45, 50, 72, 80, 99, 64])
+positions = np.searchsorted(boundaries, scores, side="right")
+print(positions)
+print(grades[positions])
+```
+
+```text
+[0 1 2 3 3 1]
+['F' 'C' 'B' 'A' 'A' 'C']
+```
+
+With `side="right"`, a score equal to a boundary goes into the higher band, so 50 is a C and 80 is an A. (`np.digitize` does the same job, and Pandas' `cut` is the table-friendly version.)
+
+## Unique values and sets
+
+```python
+import numpy as np
+
+tags = np.array(["python", "sql", "python", "excel", "sql", "python"])
+print(np.unique(tags))
+values, counts = np.unique(tags, return_counts=True)
+print(dict(zip(values.tolist(), counts.tolist())))
+a = np.array([1, 2, 3, 4])
+b = np.array([3, 4, 5])
+print(np.intersect1d(a, b), np.union1d(a, b), np.setdiff1d(a, b))
+print(np.isin(a, b))
+```
+
+```text
+['excel' 'python' 'sql']
+{'excel': 1, 'python': 3, 'sql': 2}
+[3 4] [1 2 3 4 5] [1 2]
+[False False  True  True]
+```
+
+`np.unique` returns sorted unique values; with `return_counts=True` it also counts them. The set functions work on whole arrays: values in both, in either, and in the first but not the second.
+
+## Common mistakes
+
+- **Writing `a = a.sort()`**, which sets `a` to `None`. Use `a = np.sort(a)` or call `a.sort()` alone.
+- **Sorting each column of a table separately** with `np.sort(t, axis=0)`, which breaks the rows apart.
+- **Looking for `reverse=True`**: reverse with `[::-1]`.
+- **Fully sorting to get the top few**: use `partition` or `argpartition` on big arrays.
+- **Calling `searchsorted` on unsorted data**: the input must be sorted.
+
+## Summary
+
+- `np.sort` returns a sorted copy; `a.sort()` sorts in place; reverse with `[::-1]`.
+- `argsort` gives the sort order, which sorts other arrays and table rows consistently.
+- `lexsort` sorts by several keys; `argsort().argsort()` gives ranks.
+- `partition` and `argpartition` find the top n without a full sort.
+- `searchsorted` finds positions in sorted data; `unique` and the set functions handle distinct values.$sk$, 10, 15, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('4cdf9a9a-99c4-50cf-8137-cb706745479c', '7b5bc869-c7bd-52c2-99a6-80f3b37aa3a3', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5bb06a4c-4c8b-5ec9-a5e3-82d6009e3ea2', '4cdf9a9a-99c4-50cf-8137-cb706745479c', 1, 'What is the difference between np.sort(a) and a.sort()?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"np.sort returns a sorted copy; a.sort() sorts a in place and returns None"},{"id":"c","text":"a.sort() sorts descending"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5bb06a4c-4c8b-5ec9-a5e3-82d6009e3ea2', '{b}', 'Use np.sort to keep the original order.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('47b3ed0f-e37b-55d5-9d67-af3ffde23c38', '4cdf9a9a-99c4-50cf-8137-cb706745479c', 2, 'What does argsort return?', 'single', '[{"id":"a","text":"The sorted values"},{"id":"b","text":"The positions that would sort the array"},{"id":"c","text":"The rank of each value"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('47b3ed0f-e37b-55d5-9d67-af3ffde23c38', '{b}', 'a[np.argsort(a)] gives the sorted array.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('648bbb6c-c54c-5519-9297-db5624ebb083', '4cdf9a9a-99c4-50cf-8137-cb706745479c', 3, 'How do you sort in descending order?', 'single', '[{"id":"a","text":"np.sort(a, reverse=True)"},{"id":"b","text":"np.sort(a)[::-1]"},{"id":"c","text":"np.sort(-a)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('648bbb6c-c54c-5519-9297-db5624ebb083', '{b}', 'NumPy has no reverse flag; reverse the sorted result (or sort -a for numbers).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b4f23232-3862-5e5f-a34a-66c1e4dc018f', '4cdf9a9a-99c4-50cf-8137-cb706745479c', 4, 'What does `np.searchsorted([10, 20, 30], 25)` return?', 'single', '[{"id":"a","text":"1"},{"id":"b","text":"2"},{"id":"c","text":"25"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b4f23232-3862-5e5f-a34a-66c1e4dc018f', '{b}', '25 would be inserted at position 2 to keep the array sorted.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('88a9e710-02a0-5d90-8a5d-020b93082713', '4cdf9a9a-99c4-50cf-8137-cb706745479c', 5, 'How do you sort the rows of a table by its second column?', 'single', '[{"id":"a","text":"np.sort(t, axis=1)"},{"id":"b","text":"t[t[:, 1].argsort()]"},{"id":"c","text":"t.sort(1)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('88a9e710-02a0-5d90-8a5d-020b93082713', '{b}', 'argsort the column and use the order to index the rows.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('00156506-4402-5718-8f82-3cd2d2d4d816', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-conditions', 'Conditional logic with where, select and clip', 'Replace if/else loops with np.where, choose between several cases with np.select, limit values with clip, and build labels and flags from conditions.', $sk$In plain Python, you would write `if`/`else` inside a loop to treat values differently: a discount if the order is large, a label of "pass" or "fail", a cap on a score. With arrays, loops are slow and wordy. NumPy has vectorised tools that apply conditions to every element at once: `np.where` for two-way choices, `np.select` for several cases, and `np.clip` for limits. Together with the boolean masks from earlier, they cover almost every kind of conditional logic.
+
+## np.where: if/else for arrays
+
+`np.where(condition, value_if_true, value_if_false)` builds a new array, choosing element by element:
+
+```python
+import numpy as np
+
+scores = np.array([45, 78, 92, 61, 38])
+print(np.where(scores >= 50, "pass", "fail"))
+print(np.where(scores >= 50, scores, 0))
+```
+
+```text
+['fail' 'pass' 'pass' 'pass' 'fail']
+[ 0 78 92 61  0]
+```
+
+Compare this with the loop it replaces:
+
+```python
+scores = [45, 78, 92, 61, 38]
+labels = []
+for s in scores:
+    if s >= 50:
+        labels.append("pass")
+    else:
+        labels.append("fail")
+print(labels)
+```
+
+```text
+['fail', 'pass', 'pass', 'pass', 'fail']
+```
+
+### Arrays as both choices
+
+Both choices can be arrays (or broadcast to the same shape), so each element can come from a different calculation:
+
+```python
+import numpy as np
+
+order_totals = np.array([40.0, 120.0, 75.0, 300.0])
+shipping = np.where(order_totals >= 100, 0.0, 5.0)
+discount = np.where(order_totals >= 200, order_totals * 0.10, 0.0)
+to_pay = order_totals + shipping - discount
+print(shipping)
+print(discount)
+print(to_pay)
+```
+
+```text
+[5. 0. 5. 0.]
+[ 0.  0.  0. 30.]
+[ 45. 120.  80. 270.]
+```
+
+Free shipping over 100 and a 10% discount over 200, applied to every order in three lines.
+
+### Nested where
+
+You can nest `np.where` for three outcomes, but it gets hard to read quickly:
+
+```python
+import numpy as np
+
+temps = np.array([5, 18, 27, 33, 12])
+print(np.where(temps < 10, "cold", np.where(temps < 25, "mild", "hot")))
+```
+
+```text
+['cold' 'mild' 'hot' 'hot' 'mild']
+```
+
+For more than two or three cases, `np.select` is clearer.
+
+### where with one argument
+
+With only a condition, `np.where` returns the **positions** where it is true (like `np.nonzero`):
+
+```python
+import numpy as np
+
+temps = np.array([5, 18, 27, 33, 12])
+print(np.where(temps > 20))
+print(np.where(temps > 20)[0])
+```
+
+```text
+(array([2, 3]),)
+[2 3]
+```
+
+The result is a tuple with one array per dimension, which is why `[0]` is needed for 1D data.
+
+## np.select: several cases
+
+`np.select(conditions, choices, default)` checks a list of conditions **in order**; for each element, the first condition that is true picks the matching choice:
+
+```python
+import numpy as np
+
+scores = np.array([95, 82, 67, 54, 38, 71])
+conditions = [scores >= 90, scores >= 80, scores >= 65, scores >= 50]
+choices = ["A", "B", "C", "D"]
+print(np.select(conditions, choices, default="F"))
+```
+
+```text
+['A' 'B' 'C' 'D' 'F' 'C']
+```
+
+Because the first match wins, 95 is an A even though it also satisfies `>= 80`. Order the conditions from most to least specific.
+
+The choices can be calculations too. Here a tax rate depends on the income band:
+
+```python
+import numpy as np
+
+income = np.array([8_000, 25_000, 60_000, 150_000])
+conditions = [income <= 10_000, income <= 50_000, income <= 100_000]
+rates = [0.0, 0.10, 0.20]
+tax = np.select(conditions, [income * r for r in rates], default=income * 0.30)
+print(tax)
+```
+
+```text
+[    0.  2500. 12000. 45000.]
+```
+
+(Real tax systems tax each band separately; this simplified version applies one rate to the whole income.)
+
+## np.clip: limits
+
+`np.clip(a, low, high)` replaces values below `low` with `low` and values above `high` with `high`:
+
+```python
+import numpy as np
+
+scores = np.array([-5, 45, 102, 88, 120])
+print(np.clip(scores, 0, 100))
+brightness = np.array([0.2, 1.4, -0.1, 0.9])
+print(np.clip(brightness, 0.0, 1.0))
+print(np.clip(scores, 0, None))
+```
+
+```text
+[  0  45 100  88 100]
+[0.2 1.  0.  0.9]
+[  0  45 102  88 120]
+```
+
+Pass `None` for a side with no limit. Clipping is common for sensor readings, image pixel values and probabilities.
+
+## Building flags and labels
+
+Conditions are often turned into numeric flags (0 or 1), which count, sum and feed into models easily:
+
+```python
+import numpy as np
+
+amounts = np.array([12.5, 950.0, 40.0, 3200.0, 75.0])
+countries = np.array(["PK", "PK", "AE", "US", "PK"])
+large = (amounts > 500).astype(int)
+foreign = (countries != "PK").astype(int)
+risk_score = large * 2 + foreign
+print(large, foreign, risk_score)
+print("review:", np.flatnonzero(risk_score >= 2))
+```
+
+```text
+[0 1 0 1 0] [0 0 1 1 0] [0 2 1 3 0]
+review: [1 3]
+```
+
+The risk score combines two rules; transactions 1 and 3 need review.
+
+## Conditions with missing values
+
+`nan` compares as `False` with everything, so check it explicitly with `np.isnan`:
+
+```python
+import numpy as np
+
+readings = np.array([12.0, np.nan, 31.0, 18.0])
+print(readings > 15)
+status = np.select(
+    [np.isnan(readings), readings > 25],
+    ["missing", "high"],
+    default="normal",
+)
+print(status)
+```
+
+```text
+[False False  True  True]
+['normal' 'missing' 'high' 'normal']
+```
+
+## A worked example: shipping costs
+
+A shop charges by weight band, adds a surcharge for remote areas, and caps the cost at 22:
+
+```python
+import numpy as np
+
+weights = np.array([0.4, 1.8, 4.5, 12.0, 25.0])
+remote = np.array([False, True, False, True, True])
+base = np.select(
+    [weights <= 1, weights <= 5, weights <= 15],
+    [3.0, 6.0, 12.0],
+    default=20.0,
+)
+cost = base + np.where(remote, 5.0, 0.0)
+cost = np.clip(cost, None, 22.0)
+for w, r, c in zip(weights, remote, cost):
+    print(f"{w:5.1f} kg remote={r!s:5} cost={c:5.1f}")
+```
+
+```text
+  0.4 kg remote=False cost=  3.0
+  1.8 kg remote=True  cost= 11.0
+  4.5 kg remote=False cost=  6.0
+ 12.0 kg remote=True  cost= 17.0
+ 25.0 kg remote=True  cost= 22.0
+```
+
+The heaviest parcel would cost 25 (20 plus the remote surcharge), but the cap brings it down to 22.
+
+## Which tool when
+
+| Task | Tool |
+|---|---|
+| Two outcomes | `np.where(cond, a, b)` |
+| Several outcomes | `np.select(conds, choices, default)` |
+| Limit to a range | `np.clip(a, low, high)` |
+| Change only matching elements in place | `a[mask] = value` |
+| Number ranges into bands | `np.searchsorted`, `np.digitize` or `pd.cut` |
+
+## Common mistakes
+
+- **Using Python `if` on an array**, which raises "truth value is ambiguous". Use `np.where`.
+- **Putting broad conditions first in `np.select`**, so specific cases never match.
+- **Forgetting the default in `np.select`**, which is 0 and gives odd results for text labels.
+- **Ignoring `nan`**, which fails every comparison silently.
+- **Nesting many `np.where` calls** instead of one readable `np.select`.
+
+## Summary
+
+- `np.where(cond, a, b)` chooses element by element; with one argument it returns positions.
+- `np.select` handles many cases; the first true condition wins and `default` covers the rest.
+- `np.clip` limits values to a range; `None` means no limit on that side.
+- Convert conditions to 0/1 flags with `astype(int)` to count and combine them.
+- Handle `nan` explicitly with `np.isnan`.$sk$, 10, 16, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('c5fd93be-a505-5f29-b9d4-fd6344568120', '00156506-4402-5718-8f82-3cd2d2d4d816', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6645ab35-1419-5861-934d-70eb93ecf86e', 'c5fd93be-a505-5f29-b9d4-fd6344568120', 1, 'What does `np.where(a > 0, a, 0)` do?', 'single', '[{"id":"a","text":"Returns the positions of positive values"},{"id":"b","text":"Keeps positive values and replaces the rest with 0"},{"id":"c","text":"Deletes negative values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6645ab35-1419-5861-934d-70eb93ecf86e', '{b}', 'With three arguments, where picks from the second where the condition is True, else from the third.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('53b138b3-a3f4-5082-999b-92b290de5e71', 'c5fd93be-a505-5f29-b9d4-fd6344568120', 2, 'What does `np.where(a > 0)` with one argument return?', 'single', '[{"id":"a","text":"The values above 0"},{"id":"b","text":"A tuple with the positions where the condition is True"},{"id":"c","text":"A boolean mask"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('53b138b3-a3f4-5082-999b-92b290de5e71', '{b}', 'With one argument it behaves like np.nonzero.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('57a5194b-a96b-555a-8a8b-d0d888c96d1e', 'c5fd93be-a505-5f29-b9d4-fd6344568120', 3, 'In np.select, if several conditions are True for an element, which choice is used?', 'single', '[{"id":"a","text":"The last matching one"},{"id":"b","text":"The first matching one"},{"id":"c","text":"The average"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('57a5194b-a96b-555a-8a8b-d0d888c96d1e', '{b}', 'Conditions are checked in order and the first match wins.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('24ecebc6-e72b-51cb-a2e6-a09aaf5f0360', 'c5fd93be-a505-5f29-b9d4-fd6344568120', 4, 'What does `np.clip(a, 0, 100)` do?', 'single', '[{"id":"a","text":"Removes values outside 0-100"},{"id":"b","text":"Sets values below 0 to 0 and above 100 to 100"},{"id":"c","text":"Scales values to 0-100"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('24ecebc6-e72b-51cb-a2e6-a09aaf5f0360', '{b}', 'clip limits values to a range without removing any.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e201baf7-fda0-5515-9d92-39a653e2db78', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-missing-values', 'Missing values - nan and inf', 'Represent missing data with nan, detect it with isnan and isfinite, summarise around it with nan functions, fill or remove it, and handle infinity and masked arrays.', $sk$Real measurements have gaps: a sensor that dropped out, a survey question left blank, a price that was never recorded. NumPy represents a missing number with **nan** ("not a number"), a special floating-point value. It also has **inf** for infinity, which appears after dividing by zero or when numbers overflow. Both behave in unusual ways in comparisons and calculations, so you need to know how to find them, summarise around them, and replace or remove them. Pandas builds its missing-data handling on top of these ideas.
+
+## nan is a float
+
+`np.nan` is a value of type float, so it can only live in **float** arrays:
+
+```python
+import numpy as np
+
+readings = np.array([12.5, np.nan, 13.1, 14.0])
+print(readings, readings.dtype)
+print(np.array([1, np.nan]).dtype)
+counts = np.array([1, 2, 3])
+try:
+    counts[0] = np.nan
+except ValueError as error:
+    print("ValueError:", error)
+```
+
+```text
+[12.5  nan 13.1 14. ] float64
+float64
+ValueError: cannot convert float NaN to integer
+```
+
+An integer array cannot store `nan`. If whole numbers might be missing, use a float array (or Pandas' nullable `Int64` type).
+
+## nan never equals anything
+
+`nan` is not equal to anything, **including itself**. Every comparison with `nan` is `False` except `!=`:
+
+```python
+import numpy as np
+
+print(np.nan == np.nan)
+print(np.nan > 1, np.nan < 1)
+readings = np.array([12.5, np.nan, 13.1])
+print(readings == np.nan)
+print(np.isnan(readings))
+```
+
+```text
+False
+False False
+[False False False]
+[False  True False]
+```
+
+So `a == np.nan` never finds missing values. Always use `np.isnan`.
+
+## Detecting nan and inf
+
+```python
+import numpy as np
+
+values = np.array([1.0, np.nan, np.inf, -np.inf, 5.0])
+print("isnan:   ", np.isnan(values))
+print("isinf:   ", np.isinf(values))
+print("isfinite:", np.isfinite(values))
+print("missing count:", np.isnan(values).sum())
+print("any missing?", np.isnan(values).any())
+```
+
+```text
+isnan:    [False  True False False False]
+isinf:    [False False  True  True False]
+isfinite: [ True False False False  True]
+missing count: 1
+any missing? True
+```
+
+`np.isfinite` is the most useful check before calculations: it is `True` only for ordinary numbers, rejecting `nan`, `inf` and `-inf` at once.
+
+## How nan spreads
+
+Any arithmetic with `nan` gives `nan`, so one missing value can spread through a calculation:
+
+```python
+import numpy as np
+
+prices = np.array([10.0, np.nan, 30.0])
+units = np.array([2, 5, 1])
+print(prices * units)
+print((prices * units).sum())
+print(prices.mean(), prices.max())
+```
+
+```text
+[20. nan 30.]
+nan
+nan nan
+```
+
+This is deliberate: it is better to get `nan` than a total that silently ignores missing data. But it means you must decide what to do about missing values.
+
+## Summarising around missing values
+
+The `nan` functions ignore missing values:
+
+```python
+import numpy as np
+
+readings = np.array([12.5, np.nan, 13.1, 14.0, np.nan, 12.8])
+print(np.nanmean(readings).round(3))
+print(np.nansum(readings).round(2), np.nanmin(readings), np.nanmax(readings))
+print(np.nanmedian(readings), np.nanstd(readings).round(3))
+print("valid:", np.count_nonzero(~np.isnan(readings)), "of", readings.size)
+```
+
+```text
+13.1
+52.4 12.5 14.0
+12.95 0.561
+valid: 4 of 6
+```
+
+Always report how many values were valid alongside a `nan`-ignoring average; an average of 2 readings out of 100 is not trustworthy.
+
+They also work along an axis:
+
+```python
+import numpy as np
+
+# rows: students, columns: 3 tests (nan = absent)
+scores = np.array([
+    [72.0, np.nan, 90.0],
+    [60.0, 75.0, 80.0],
+    [np.nan, np.nan, 85.0],
+])
+print(np.nanmean(scores, axis=1).round(1))
+print(np.nanmean(scores, axis=0).round(1))
+print(np.isnan(scores).sum(axis=0))
+```
+
+```text
+[81.  71.7 85. ]
+[66. 75. 85.]
+[1 2 0]
+```
+
+The last line counts the absences per test.
+
+## Removing missing values
+
+For 1D data, keep the valid values with a mask:
+
+```python
+import numpy as np
+
+readings = np.array([12.5, np.nan, 13.1, np.inf, 12.8])
+clean = readings[np.isfinite(readings)]
+print(clean)
+```
+
+```text
+[12.5 13.1 12.8]
+```
+
+For tables, drop **rows** that contain any missing value:
+
+```python
+import numpy as np
+
+table = np.array([
+    [1.0, 2.0, 3.0],
+    [4.0, np.nan, 6.0],
+    [7.0, 8.0, 9.0],
+])
+complete_rows = ~np.isnan(table).any(axis=1)
+print(complete_rows)
+print(table[complete_rows])
+```
+
+```text
+[ True False  True]
+[[1. 2. 3.]
+ [7. 8. 9.]]
+```
+
+Dropping is simple but throws away the other values in those rows, so check how much data you lose.
+
+## Filling missing values
+
+Replace `nan` with a chosen value using `np.where`, `np.nan_to_num` or a mask:
+
+```python
+import numpy as np
+
+readings = np.array([12.5, np.nan, 13.1, np.nan, 12.8])
+print(np.where(np.isnan(readings), 0.0, readings))
+print(np.nan_to_num(readings, nan=-1.0))
+filled = readings.copy()
+filled[np.isnan(filled)] = np.nanmean(readings)
+print(filled.round(2))
+```
+
+```text
+[12.5  0.  13.1  0.  12.8]
+[12.5 -1.  13.1 -1.  12.8]
+[12.5 12.8 13.1 12.8 12.8]
+```
+
+Filling with the mean keeps the average unchanged but makes the data look less varied than it really is. Choose the fill value by meaning: 0 for "nothing sold", the mean or median for measurements, or leave the gap when in doubt.
+
+### Filling column by column
+
+For tables, fill each column with its own mean using broadcasting:
+
+```python
+import numpy as np
+
+table = np.array([
+    [1.0, 20.0],
+    [np.nan, 22.0],
+    [3.0, np.nan],
+])
+col_means = np.nanmean(table, axis=0)
+filled = np.where(np.isnan(table), col_means, table)
+print(col_means)
+print(filled)
+```
+
+```text
+[ 2. 21.]
+[[ 1. 20.]
+ [ 2. 22.]
+ [ 3. 21.]]
+```
+
+### Filling gaps in a series: interpolation
+
+For values over time, a straight line between neighbours is often the best guess. `np.interp` does linear interpolation:
+
+```python
+import numpy as np
+
+temps = np.array([20.0, 21.0, np.nan, np.nan, 24.0, 23.0])
+positions = np.arange(len(temps))
+known = ~np.isnan(temps)
+filled = temps.copy()
+filled[~known] = np.interp(positions[~known], positions[known], temps[known])
+print(filled)
+```
+
+```text
+[20. 21. 22. 23. 24. 23.]
+```
+
+The two gaps between 21 and 24 become 22 and 23.
+
+## Infinity
+
+`inf` appears after dividing by zero or overflowing a float. It behaves like a very large number in comparisons, and in some calculations it produces `nan`:
+
+```python
+import numpy as np
+
+with np.errstate(divide="ignore", invalid="ignore"):
+    ratios = np.array([10.0, 5.0, 0.0]) / np.array([2.0, 0.0, 0.0])
+print(ratios)
+print(np.inf > 1e308, np.inf - np.inf)
+safe = np.where(np.isfinite(ratios), ratios, np.nan)
+print(safe, np.nanmean(safe))
+```
+
+```text
+[ 5. inf nan]
+True nan
+[ 5. nan nan] 5.0
+```
+
+A common step is to turn `inf` into `nan`, so the `nan` functions can skip both.
+
+## Masked arrays
+
+NumPy also offers **masked arrays** (`np.ma`), which attach a separate "hide this value" mask to any array, including integers:
+
+```python
+import numpy as np
+
+counts = np.array([5, -1, 7, -1, 3])
+masked = np.ma.masked_equal(counts, -1)
+print(masked)
+print(masked.mean(), masked.sum(), masked.count())
+print(masked.filled(0))
+```
+
+```text
+[5 -- 7 -- 3]
+5.0 15 3
+[5 0 7 0 3]
+```
+
+Here `-1` was the code for "not recorded". Masked arrays skip hidden values in every calculation automatically. They are handy for integer data and for data that uses a sentinel code, though most people use `nan` or Pandas instead.
+
+## Common mistakes
+
+- **Testing with `== np.nan`**, which is always `False`. Use `np.isnan`.
+- **Putting `nan` in an integer array**: convert to float first.
+- **Averaging with `mean`** and getting `nan`: use `np.nanmean`, and report the valid count.
+- **Filling every gap with 0** when 0 is a real, different value.
+- **Forgetting `inf`**: check with `np.isfinite`, not only `np.isnan`.
+
+## Summary
+
+- `np.nan` marks missing floats; `np.inf` is infinity. Neither works with `==`.
+- Detect them with `np.isnan`, `np.isinf` and `np.isfinite`.
+- `nan` spreads through arithmetic; `np.nanmean`, `np.nansum` and friends skip it.
+- Remove with masks (`a[np.isfinite(a)]`, rows with `.any(axis=1)`), or fill with `np.where`, `np.nan_to_num` or interpolation.
+- Masked arrays (`np.ma`) hide values in any dtype, including integers.$sk$, 10, 17, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('91882754-cdca-5e88-af8e-079e5d855ede', 'e201baf7-fda0-5515-9d92-39a653e2db78', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6dd1e278-e47a-5af0-bcd9-e77531331e58', '91882754-cdca-5e88-af8e-079e5d855ede', 1, 'What is `np.nan == np.nan`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6dd1e278-e47a-5af0-bcd9-e77531331e58', '{b}', 'nan is not equal to anything, not even itself. Use np.isnan.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1a9536e2-55e1-52d0-bfaa-56b206e8b297', '91882754-cdca-5e88-af8e-079e5d855ede', 2, 'Which dtype can hold np.nan?', 'single', '[{"id":"a","text":"int64"},{"id":"b","text":"float64"},{"id":"c","text":"bool"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1a9536e2-55e1-52d0-bfaa-56b206e8b297', '{b}', 'nan is a special float value; integer arrays cannot store it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('abfb688b-3b01-5204-8074-701a3b4a37c8', '91882754-cdca-5e88-af8e-079e5d855ede', 3, 'How do you average an array while ignoring nan?', 'single', '[{"id":"a","text":"a.mean(skipna=True)"},{"id":"b","text":"np.nanmean(a)"},{"id":"c","text":"np.mean(a, nan=False)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('abfb688b-3b01-5204-8074-701a3b4a37c8', '{b}', 'The nan-prefixed functions skip missing values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4e74fef6-0088-5278-b54c-5cd73ba5df75', '91882754-cdca-5e88-af8e-079e5d855ede', 4, 'What does np.isfinite return False for?', 'single', '[{"id":"a","text":"Only nan"},{"id":"b","text":"nan, inf and -inf"},{"id":"c","text":"Negative numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4e74fef6-0088-5278-b54c-5cd73ba5df75', '{b}', 'isfinite is True only for ordinary numbers.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b26d692f-7248-57f8-92ff-a489f9d4a667', '91882754-cdca-5e88-af8e-079e5d855ede', 5, 'How do you keep only the non-missing values?', 'single', '[{"id":"a","text":"a[~np.isnan(a)]"},{"id":"b","text":"a[a != np.nan]"},{"id":"c","text":"a.dropna()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b26d692f-7248-57f8-92ff-a489f9d4a667', '{a}', 'Invert the isnan mask; comparing with nan never works.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ecb3c71d-d7a3-54ff-b506-2e6e4f5e9c43', '53d651c1-3f47-5358-9da8-ed7b9d0b84a3', 'numpy-random', 'NumPy random numbers', 'Generate repeatable random data with a seeded Generator - integers, floats, normal and other distributions, random choices, shuffling and a Monte Carlo simulation.', $sk$Random numbers are surprisingly useful in data work. You use them to **simulate** situations that are hard to calculate exactly (how long will the queue be?), to create **test data** for your programs, to **sample** a subset of a large dataset, to **shuffle** data before splitting it for machine learning, and to estimate uncertainty. NumPy's random module generates millions of random values in a fraction of a second, from many different distributions.
+
+The numbers are **pseudo-random**: produced by a deterministic algorithm that looks random. That is a feature: with the same starting point (the **seed**) you get exactly the same numbers again, which makes results repeatable.
+
+## The Generator
+
+The modern way to make random numbers is to create a **Generator** with `np.random.default_rng`, then call its methods:
 
 ```python
 import numpy as np
 
 rng = np.random.default_rng(seed=42)
-print(rng.random(3))               # 3 floats between 0 and 1
-print(rng.integers(1, 7, size=5))  # 5 dice rolls (7 is excluded)
+print(rng.random(3))
+print(rng.integers(1, 7, size=5))
 ```
 
-## Why use a seed
+```text
+[0.77395605 0.43887844 0.85859792]
+[1 5 2 1 4]
+```
 
-With the same **seed**, you get the same numbers every time you run the program. That makes results repeatable for you and anyone checking your work.
+- `rng.random(n)` gives floats in the range 0 (included) to 1 (excluded).
+- `rng.integers(low, high, size)` gives whole numbers from `low` up to, but **not including**, `high`. For dice use `1, 7`.
+
+You will see older code using `np.random.rand()`, `np.random.randint()` and `np.random.seed()`. They still work, but the Generator is recommended: it has better statistical properties and keeps the state in an object you control instead of a hidden global.
+
+## Seeds and repeatability
+
+With the same seed, a Generator produces the same sequence every time:
+
+```python
+import numpy as np
+
+a = np.random.default_rng(seed=7).integers(0, 100, size=5)
+b = np.random.default_rng(seed=7).integers(0, 100, size=5)
+c = np.random.default_rng(seed=8).integers(0, 100, size=5)
+print(a, b, c)
+print((a == b).all(), (a == c).all())
+```
+
+```text
+[94 62 68 89 57] [94 62 68 89 57] [71 32 23 98 17]
+True False
+```
+
+Use a fixed seed in tutorials, tests and reports, so anyone rerunning the code gets the same results. Leave the seed out (`np.random.default_rng()`) when you genuinely want different numbers each run, for example in a game.
+
+Each call **advances** the generator, so the next numbers differ:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=1)
+print(rng.integers(0, 10, size=3))
+print(rng.integers(0, 10, size=3))
+```
+
+```text
+[4 5 7]
+[9 0 1]
+```
+
+## Shapes
+
+Every method accepts a `size` that can be a shape, producing arrays of any dimension:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=3)
+print(rng.integers(0, 10, size=(2, 4)))
+print(rng.random((2, 2)).round(3))
+print(rng.uniform(low=10, high=20, size=3).round(2))
+```
+
+```text
+[[8 0 1 2]
+ [1 8 8 5]]
+[[0.094 0.433]
+ [0.479 0.16 ]]
+[17.35 11.14 13.91]
+```
+
+`rng.uniform(low, high)` spreads floats evenly over any range.
 
 ## Distributions
 
-```python
-heights = rng.normal(loc=165, scale=8, size=1000)  # bell curve
-print(round(heights.mean(), 1))                     # close to 165
-```
-
-## Choosing and shuffling
+Real quantities are rarely spread evenly. Heights cluster around an average, waiting times are mostly short with occasional long ones. NumPy can draw from many **distributions**:
 
 ```python
-names = np.array(["Ali", "Sara", "Omar", "Hina"])
-print(rng.choice(names))             # one random name
-print(rng.choice(names, size=2, replace=False))  # two different names
-rng.shuffle(names)                   # shuffle in place
-print(names)
+import numpy as np
+
+rng = np.random.default_rng(seed=0)
+heights = rng.normal(loc=165, scale=8, size=10_000)
+print("mean:", heights.mean().round(1), "std:", heights.std().round(1))
+print("share within 1 std:", ((heights > 157) & (heights < 173)).mean().round(3))
 ```
 
-## A small simulation
+```text
+mean: 165.1 std: 8.0
+share within 1 std: 0.682
+```
 
-How often do two dice add up to 7?
+The **normal** (bell curve) distribution has `loc` as its mean and `scale` as its standard deviation. About 68% of values fall within one standard deviation of the mean, as the last line confirms.
+
+Other common distributions:
 
 ```python
-rolls = rng.integers(1, 7, size=(10_000, 2))
-sevens = (rolls.sum(axis=1) == 7).mean()
-print(round(sevens, 3))   # about 0.167
+import numpy as np
+
+rng = np.random.default_rng(seed=0)
+waits = rng.exponential(scale=5.0, size=10_000)
+print("average wait:", waits.mean().round(2), "minutes")
+arrivals = rng.poisson(lam=3.0, size=10_000)
+print("customers per minute:", arrivals.mean().round(2), "max:", arrivals.max())
+heads = rng.binomial(n=10, p=0.5, size=10_000)
+print("heads in 10 flips, most common:", np.bincount(heads).argmax())
 ```
 
-You have finished the NumPy tutorial. Continue with **Pandas** to work with tables of data.$sk$, 6, 8, 'published', true) on conflict do nothing;
+```text
+average wait: 4.96 minutes
+customers per minute: 3.0 max: 14
+heads in 10 flips, most common: 5
+```
+
+| Method | Models |
+|---|---|
+| `uniform(low, high)` | any value in a range equally likely |
+| `normal(mean, std)` | measurements: heights, errors, test scores |
+| `exponential(scale)` | waiting times between events |
+| `poisson(lam)` | counts per interval: customers per minute |
+| `binomial(n, p)` | successes in n tries: heads in 10 flips |
+
+## Random choices
+
+`rng.choice` picks items from an array, with or without replacement and with optional weights:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=5)
+names = np.array(["Amina", "Bilal", "Chen", "Dara", "Eman"])
+print(rng.choice(names))
+print(rng.choice(names, size=3, replace=False))
+colours = np.array(["red", "green", "blue"])
+picks = rng.choice(colours, size=1000, p=[0.6, 0.3, 0.1])
+values, counts = np.unique(picks, return_counts=True)
+print(dict(zip(values.tolist(), counts.tolist())))
+```
+
+```text
+Dara
+['Chen' 'Eman' 'Amina']
+{'blue': 100, 'green': 270, 'red': 630}
+```
+
+- `replace=False` never picks the same item twice, like drawing names from a hat.
+- `p` gives the probability of each item; the counts come out close to 60%, 30% and 10%.
+
+## Shuffling
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=2)
+cards = np.arange(1, 11)
+print(rng.permutation(cards))
+print(cards)
+rng.shuffle(cards)
+print(cards)
+```
+
+```text
+[ 3  1  8  7 10  6  4  5  9  2]
+[ 1  2  3  4  5  6  7  8  9 10]
+[ 4 10  5  6  7  9  8  2  3  1]
+```
+
+`permutation` returns a shuffled **copy**; `shuffle` shuffles **in place**. On a 2D array both shuffle the rows, keeping each row intact, which is what you want before a train/test split.
+
+### Sampling rows of a dataset
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=4)
+data = np.arange(30).reshape(10, 3)
+sample_idx = rng.choice(len(data), size=3, replace=False)
+print(sample_idx)
+print(data[sample_idx])
+```
+
+```text
+[5 9 8]
+[[15 16 17]
+ [27 28 29]
+ [24 25 26]]
+```
+
+Choosing random row **positions** and then indexing keeps all columns of each row together.
+
+## A Monte Carlo simulation
+
+**Monte Carlo** methods answer questions by simulating many random trials and counting outcomes. How often do two dice add up to 7?
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=10)
+rolls = rng.integers(1, 7, size=(100_000, 2))
+totals = rolls.sum(axis=1)
+print("share of sevens:", (totals == 7).mean().round(4))
+print("exact answer:", round(6 / 36, 4))
+values, counts = np.unique(totals, return_counts=True)
+print("most common total:", values[counts.argmax()])
+```
+
+```text
+share of sevens: 0.1659
+exact answer: 0.1667
+most common total: 7
+```
+
+The simulation gets very close to the exact answer of 1/6. The power of the method shows on questions that are hard to calculate. For example: a shop sees on average 3 customers a minute and can serve 4 a minute. How often is there a queue longer than 2 at the end of an hour-long rush?
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=11)
+trials, minutes = 2_000, 60
+long_queue = 0
+for _ in range(trials):
+    queue = 0
+    arrivals = rng.poisson(lam=3.0, size=minutes)
+    for arriving in arrivals:
+        queue = max(queue + arriving - 4, 0)
+    long_queue += queue > 2
+print("share of rushes ending with a queue over 2:", round(long_queue / trials, 3))
+```
+
+```text
+share of rushes ending with a queue over 2: 0.12
+```
+
+Even with spare capacity on average, random bursts of customers sometimes leave a queue. Simulations like this guide decisions about staffing, stock levels and server capacity.
+
+## Common mistakes
+
+- **Forgetting that `integers` excludes the high value**: dice need `integers(1, 7)`.
+- **No seed in a tutorial or test**, so results change on every run.
+- **Mixing the old global `np.random.seed` with a Generator** and expecting one to control the other.
+- **Shuffling columns separately** and breaking rows apart: shuffle row positions instead.
+- **Trusting a simulation with too few trials**: more trials give more stable answers.
+
+## Summary
+
+- Create a Generator with `np.random.default_rng(seed)`; the same seed gives the same numbers.
+- `random`, `integers` and `uniform` give basic random values; `size` sets the shape.
+- `normal`, `exponential`, `poisson` and `binomial` model real-world quantities.
+- `choice` samples with or without replacement and with weights; `permutation` and `shuffle` reorder.
+- Monte Carlo simulation estimates answers by running many random trials.$sk$, 11, 18, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('aa6cc480-ba82-5630-9291-02b806656a3f', 'ecb3c71d-d7a3-54ff-b506-2e6e4f5e9c43', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('13bcb1d3-c74c-54f2-b888-9d65cb823c20', 'aa6cc480-ba82-5630-9291-02b806656a3f', 1, 'Why pass a seed, as in `np.random.default_rng(42)`?', 'single', '[{"id":"a","text":"To make the numbers truly random"},{"id":"b","text":"To get the same random numbers every run"},{"id":"c","text":"To make the code faster"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('13bcb1d3-c74c-54f2-b888-9d65cb823c20', '{b}', 'A seed makes the sequence repeatable, which is essential for tests and reproducible analysis.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49ab868e-73f8-5632-ade6-e9494af258f0', 'aa6cc480-ba82-5630-9291-02b806656a3f', 2, 'Which call gives 5 whole numbers from 1 to 6 (like dice)?', 'single', '[{"id":"a","text":"rng.integers(1, 7, size=5)"},{"id":"b","text":"rng.integers(1, 6, size=5)"},{"id":"c","text":"rng.random(5)"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49ab868e-73f8-5632-ade6-e9494af258f0', '{a}', 'integers(low, high) excludes high, so use 7 to include 6.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('844b818d-b681-518f-a44a-aadd2f71ce58', 'aa6cc480-ba82-5630-9291-02b806656a3f', 3, 'What does `rng.normal(loc=165, scale=8, size=1000)` produce?', 'single', '[{"id":"a","text":"1000 values evenly spread from 157 to 173"},{"id":"b","text":"1000 values from a bell curve centred on 165 with standard deviation 8"},{"id":"c","text":"1000 copies of 165"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('844b818d-b681-518f-a44a-aadd2f71ce58', '{b}', 'loc is the mean and scale the standard deviation.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8e52f0eb-02f9-58c4-a88c-3cf0185413d4', 'aa6cc480-ba82-5630-9291-02b806656a3f', 4, 'What does `replace=False` mean in rng.choice?', 'single', '[{"id":"a","text":"The same item cannot be picked twice"},{"id":"b","text":"The array is not changed"},{"id":"c","text":"Items are replaced by new ones"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8e52f0eb-02f9-58c4-a88c-3cf0185413d4', '{a}', 'Sampling without replacement, like drawing names from a hat.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fb68552b-b31c-5ad7-a7ea-df01d77e9ba1', 'aa6cc480-ba82-5630-9291-02b806656a3f', 5, 'Which is the modern way to create random numbers?', 'single', '[{"id":"a","text":"np.random.rand()"},{"id":"b","text":"np.random.default_rng() and its methods"},{"id":"c","text":"random.random() on each element"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fb68552b-b31c-5ad7-a7ea-df01d77e9ba1', '{b}', 'The Generator API is recommended; the old np.random.* functions remain for older code.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('628cc75a-dfb6-5b67-bfda-92b09427cb1d', '33368461-54cb-546c-963a-589556ddec8f', 'numpy-linear-algebra', 'Linear algebra basics', 'Dot products and matrix multiplication with @, transposes, solving systems of equations, inverses and determinants, norms, and a least-squares line fit.', $sk$**Linear algebra** is the maths of vectors and matrices: lists and tables of numbers combined with special rules. It sounds abstract, but you use it constantly without noticing: a shopping bill is a dot product, a spreadsheet of prices times quantities is a matrix multiplication, a trend line is a least-squares fit, and every machine-learning model is mostly matrix multiplications. NumPy's `@` operator and the `np.linalg` module handle all of this efficiently. This page explains the essentials with practical examples; no prior linear algebra is assumed.
+
+## Vectors and the dot product
+
+A **vector** is a 1D array. The **dot product** of two vectors multiplies matching elements and adds the results:
+
+```python
+import numpy as np
+
+quantities = np.array([3, 1, 2])
+prices = np.array([1.5, 12.0, 4.0])
+print(quantities * prices)
+print((quantities * prices).sum())
+print(np.dot(quantities, prices))
+print(quantities @ prices)
+```
+
+```text
+[ 4.5 12.   8. ]
+24.5
+24.5
+24.5
+```
+
+Three ways to the same answer: the bill is 3 × 1.5 + 1 × 12 + 2 × 4 = 24.5. `@` is the modern operator for dot products and matrix multiplication.
+
+A weighted average is also a dot product:
+
+```python
+import numpy as np
+
+scores = np.array([72, 85, 90])
+weights = np.array([0.2, 0.3, 0.5])
+print("final grade:", (scores @ weights).round(2))
+```
+
+```text
+final grade: 84.9
+```
+
+## Matrix multiplication
+
+A **matrix** is a 2D array. Multiplying a matrix by a vector takes the dot product of **each row** with the vector:
+
+```python
+import numpy as np
+
+# rows: 3 customers, columns: quantities of 3 products
+orders = np.array([
+    [3, 1, 2],
+    [0, 2, 5],
+    [10, 0, 0],
+])
+prices = np.array([1.5, 12.0, 4.0])
+print(orders @ prices)
+```
+
+```text
+[24.5 44.  15. ]
+```
+
+One multiplication gives every customer's bill.
+
+Multiplying two matrices takes the dot product of each **row** of the first with each **column** of the second. Here, two price lists (normal and sale) are applied to all orders at once:
+
+```python
+import numpy as np
+
+orders = np.array([
+    [3, 1, 2],
+    [0, 2, 5],
+    [10, 0, 0],
+])
+price_lists = np.array([
+    [1.5, 1.2],
+    [12.0, 9.0],
+    [4.0, 3.5],
+])
+bills = orders @ price_lists
+print(bills)
+print(orders.shape, "@", price_lists.shape, "->", bills.shape)
+```
+
+```text
+[[24.5 19.6]
+ [44.  35.5]
+ [15.  12. ]]
+(3, 3) @ (3, 2) -> (3, 2)
+```
+
+### The shape rule
+
+For `A @ B`, the number of **columns of A** must equal the number of **rows of B**. The result has the rows of A and the columns of B:
+
+```python
+import numpy as np
+
+A = np.ones((2, 3))
+B = np.ones((3, 4))
+print((A @ B).shape)
+try:
+    B @ A
+except ValueError:
+    print("(3, 4) @ (2, 3): inner sizes 4 and 2 do not match")
+```
+
+```text
+(2, 4)
+(3, 4) @ (2, 3): inner sizes 4 and 2 do not match
+```
+
+So matrix multiplication is **not commutative**: `A @ B` and `B @ A` are generally different, and one may not even exist.
+
+### @ versus *
+
+`*` multiplies element by element; `@` does matrix multiplication. Mixing them up is a very common bug:
+
+```python
+import numpy as np
+
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+print(A * B)
+print(A @ B)
+```
+
+```text
+[[ 5 12]
+ [21 32]]
+[[19 22]
+ [43 50]]
+```
+
+## Transpose and identity
+
+The **transpose** `.T` turns rows into columns. The **identity** matrix `np.eye(n)` acts like the number 1: multiplying by it changes nothing:
+
+```python
+import numpy as np
+
+A = np.array([[1, 2, 3], [4, 5, 6]])
+print(A.T)
+print(A.T @ A)
+I = np.eye(2)
+print(np.allclose(I @ A, A))
+```
+
+```text
+[[1 4]
+ [2 5]
+ [3 6]]
+[[17 22 27]
+ [22 29 36]
+ [27 36 45]]
+True
+```
+
+`A.T @ A` is a square, symmetric matrix that appears in statistics and least-squares fitting.
+
+## Solving systems of equations
+
+Linear algebra solves several equations at once. Suppose 2 pens and 3 notebooks cost 17, and 4 pens and 1 notebook cost 9. What does each cost?
+
+- 2p + 3n = 17
+- 4p + 1n = 9
+
+Write the coefficients as a matrix and the totals as a vector, then call `np.linalg.solve`:
+
+```python
+import numpy as np
+
+A = np.array([[2, 3], [4, 1]])
+b = np.array([17, 9])
+x = np.linalg.solve(A, b)
+print(x)
+print(np.allclose(A @ x, b))
+```
+
+```text
+[1. 5.]
+True
+```
+
+A pen costs 1 and a notebook 5. The check `A @ x == b` confirms it.
+
+### Inverse and determinant
+
+The **inverse** of a matrix undoes it, and the **determinant** tells you whether an inverse exists (it must not be 0):
+
+```python
+import numpy as np
+
+A = np.array([[2.0, 3.0], [4.0, 1.0]])
+print(np.linalg.det(A).round(6))
+A_inv = np.linalg.inv(A)
+print(A_inv.round(3))
+print(np.allclose(A @ A_inv, np.eye(2)))
+singular = np.array([[1.0, 2.0], [2.0, 4.0]])
+print(np.linalg.det(singular).round(6))
+try:
+    np.linalg.solve(singular, [1, 2])
+except np.linalg.LinAlgError as error:
+    print("LinAlgError:", error)
+```
+
+```text
+-10.0
+[[-0.1  0.3]
+ [ 0.4 -0.2]]
+True
+0.0
+LinAlgError: Singular matrix
+```
+
+The second matrix has a determinant of 0: its second row is just twice the first, so the equations do not pin down a unique answer. Prefer `solve` over `inv(A) @ b`: it is faster and more accurate.
+
+## Length and distance: norms
+
+`np.linalg.norm` measures the **length** of a vector, and the distance between two points is the norm of their difference:
+
+```python
+import numpy as np
+
+v = np.array([3.0, 4.0])
+print(np.linalg.norm(v))
+home = np.array([1.0, 2.0])
+shop = np.array([4.0, 6.0])
+print("distance:", np.linalg.norm(shop - home))
+unit = v / np.linalg.norm(v)
+print("unit vector:", unit, np.linalg.norm(unit))
+```
+
+```text
+5.0
+distance: 5.0
+unit vector: [0.6 0.8] 1.0
+```
+
+Dividing by the norm gives a **unit vector** of length 1, which keeps only the direction. Normalising vectors is a key step in measuring how similar two texts or users are.
+
+### Cosine similarity
+
+The angle between two vectors measures how similar their **directions** are, ignoring size. It is widely used in recommendation systems and search:
+
+```python
+import numpy as np
+
+def cosine(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+# hours spent on: python, sql, design
+amina = np.array([10, 8, 0])
+bilal = np.array([5, 4, 1])
+chen = np.array([0, 1, 9])
+print("amina-bilal:", cosine(amina, bilal).round(3))
+print("amina-chen:", cosine(amina, chen).round(3))
+```
+
+```text
+amina-bilal: 0.988
+amina-chen: 0.069
+```
+
+Amina and Bilal have similar interests even though Amina spends more time overall; Chen's are quite different.
+
+## Fitting a line: least squares
+
+With more equations than unknowns (many data points, a line has only two parameters), there is usually no exact solution. **Least squares** finds the line that comes closest. Fit `score = a × hours + b`:
+
+```python
+import numpy as np
+
+hours = np.array([2, 4, 5, 7, 8, 10])
+score = np.array([50, 58, 61, 70, 72, 81])
+X = np.column_stack([hours, np.ones_like(hours)])
+(a, b), residuals, rank, _ = np.linalg.lstsq(X, score, rcond=None)
+print(f"score = {a:.2f} * hours + {b:.2f}")
+print("prediction for 6 hours:", round(a * 6 + b, 1))
+print(np.polyfit(hours, score, deg=1).round(2))
+```
+
+```text
+score = 3.83 * hours + 42.33
+prediction for 6 hours: 65.3
+[ 3.83 42.33]
+```
+
+Each extra hour of study adds about 3.8 points. The column of ones lets the model learn the intercept `b`. `np.polyfit` is a shortcut for fitting polynomials, and this exact calculation is what simple linear regression in scikit-learn does.
+
+## Common mistakes
+
+- **Using `*` when you mean `@`**, or the other way round.
+- **Shape errors**: the inner sizes must match. Check `A.shape` and `B.shape`.
+- **Computing `inv(A) @ b`** instead of `np.linalg.solve(A, b)`.
+- **Solving a singular system**: check the determinant or catch `LinAlgError`.
+- **Comparing results with `==`**: rounding errors are normal; use `np.allclose`.
+
+## Summary
+
+- The dot product (`a @ b`) multiplies matching elements and adds: bills, weighted averages.
+- Matrix multiplication `A @ B` takes dot products of rows with columns; inner sizes must match.
+- `np.linalg.solve` solves systems of equations; `det` and `inv` give the determinant and inverse.
+- `np.linalg.norm` gives lengths and distances; cosine similarity compares directions.
+- `np.linalg.lstsq` and `np.polyfit` fit lines and curves by least squares.$sk$, 12, 19, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('9ae28cad-6403-5477-9507-8b4193ede3aa', '628cc75a-dfb6-5b67-bfda-92b09427cb1d', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9dc1d4f5-7a80-5b21-89eb-d8ae73576f27', '9ae28cad-6403-5477-9507-8b4193ede3aa', 1, 'What does `A @ B` compute?', 'single', '[{"id":"a","text":"Element-wise product"},{"id":"b","text":"Matrix multiplication"},{"id":"c","text":"Concatenation"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9dc1d4f5-7a80-5b21-89eb-d8ae73576f27', '{b}', '@ is matrix multiplication; * is element-wise.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d76f0870-f8ed-50f0-99ca-d832565c8ba6', '9ae28cad-6403-5477-9507-8b4193ede3aa', 2, 'Shapes (2, 3) @ (3, 4) give which shape?', 'single', '[{"id":"a","text":"(2, 4)"},{"id":"b","text":"(3, 3)"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d76f0870-f8ed-50f0-99ca-d832565c8ba6', '{a}', 'The inner sizes (3 and 3) must match; the result takes the outer sizes.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1d496fdb-6f79-5cfc-aa40-0ada188a3d0d', '9ae28cad-6403-5477-9507-8b4193ede3aa', 3, 'What is the best way to solve Ax = b?', 'single', '[{"id":"a","text":"np.linalg.inv(A) @ b"},{"id":"b","text":"np.linalg.solve(A, b)"},{"id":"c","text":"b / A"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1d496fdb-6f79-5cfc-aa40-0ada188a3d0d', '{b}', 'solve is faster and more accurate than computing the inverse.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a10417a5-a79b-5f9b-a497-02a95cd78584', '9ae28cad-6403-5477-9507-8b4193ede3aa', 4, 'What does `np.dot([1, 2, 3], [4, 5, 6])` give?', 'single', '[{"id":"a","text":"[4 10 18]"},{"id":"b","text":"32"},{"id":"c","text":"21"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a10417a5-a79b-5f9b-a497-02a95cd78584', '{b}', '1*4 + 2*5 + 3*6 = 32.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4d7f9e09-ade4-51dc-a09e-bf5f884fae1f', '9ae28cad-6403-5477-9507-8b4193ede3aa', 5, 'What does np.linalg.norm(v) measure for a vector v?', 'single', '[{"id":"a","text":"Its length"},{"id":"b","text":"Its number of elements"},{"id":"c","text":"Its largest value"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4d7f9e09-ade4-51dc-a09e-bf5f884fae1f', '{a}', 'The default is the Euclidean length: the square root of the sum of squares.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e30d67e1-a131-525b-ab26-da2046519f46', '33368461-54cb-546c-963a-589556ddec8f', 'numpy-statistics', 'Statistics with NumPy', 'Describe data with percentiles and quartiles, find outliers with the IQR and z-scores, build histograms, measure correlation, and compute weighted and moving averages.', $sk$Before building models or charts, analysts describe their data: where is the middle, how spread out is it, are there unusual values, and do two measurements move together? NumPy has fast functions for all of these. This page goes beyond the basic aggregations to percentiles, outlier detection, histograms, correlation and weighted or moving averages: the statistical toolkit behind Pandas' `describe()` and most data reports.
+
+The examples use the monthly spending of 15 customers:
+
+```python
+import numpy as np
+
+spend = np.array([42, 55, 38, 61, 47, 52, 300, 49, 58, 44, 51, 39, 63, 46, 50])
+print("mean:", spend.mean().round(2))
+print("median:", np.median(spend))
+print("std:", spend.std(ddof=1).round(2))
+```
+
+```text
+mean: 66.33
+median: 50.0
+std: 65.07
+```
+
+One customer spent 300, far more than everyone else. That single value pulls the mean up to about 66, while the median stays at 50, which describes a typical customer much better. When data has extreme values, report the median.
+
+## Percentiles and quartiles
+
+A **percentile** is the value below which a given percentage of the data lies. The 50th percentile is the median; the 25th and 75th are the **quartiles** Q1 and Q3:
+
+```python
+import numpy as np
+
+spend = np.array([42, 55, 38, 61, 47, 52, 300, 49, 58, 44, 51, 39, 63, 46, 50])
+q1, median, q3 = np.percentile(spend, [25, 50, 75])
+print("Q1:", q1, "median:", median, "Q3:", q3)
+print("IQR:", q3 - q1)
+print("90th percentile:", np.percentile(spend, 90))
+print("same with quantile:", np.quantile(spend, 0.9))
+```
+
+```text
+Q1: 45.0 median: 50.0 Q3: 56.5
+IQR: 11.5
+90th percentile: 62.2
+same with quantile: 62.2
+```
+
+The middle half of customers spend between 45 and 56.5: the **interquartile range** (IQR) of 11.5. `np.quantile` does the same with fractions (0.9) instead of percentages (90).
+
+### A five-number summary
+
+```python
+import numpy as np
+
+def describe(values):
+    q = np.percentile(values, [0, 25, 50, 75, 100])
+    names = ["min", "Q1", "median", "Q3", "max"]
+    return dict(zip(names, q.round(2).tolist()))
+
+spend = np.array([42, 55, 38, 61, 47, 52, 300, 49, 58, 44, 51, 39, 63, 46, 50])
+print(describe(spend))
+```
+
+```text
+{'min': 38.0, 'Q1': 45.0, 'median': 50.0, 'Q3': 56.5, 'max': 300.0}
+```
+
+These five numbers are exactly what a box plot draws.
+
+## Finding outliers
+
+### The IQR rule
+
+A common rule flags values more than 1.5 IQRs below Q1 or above Q3:
+
+```python
+import numpy as np
+
+spend = np.array([42, 55, 38, 61, 47, 52, 300, 49, 58, 44, 51, 39, 63, 46, 50])
+q1, q3 = np.percentile(spend, [25, 75])
+iqr = q3 - q1
+low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+outliers = (spend < low) | (spend > high)
+print("fences:", low, high)
+print("outliers:", spend[outliers], "at", np.flatnonzero(outliers))
+print("mean without them:", spend[~outliers].mean().round(2))
+```
+
+```text
+fences: 27.75 73.75
+outliers: [300] at [6]
+mean without them: 49.64
+```
+
+### z-scores
+
+A **z-score** says how many standard deviations a value is from the mean. Values beyond about 3 (or 2 for small datasets) are unusual:
+
+```python
+import numpy as np
+
+spend = np.array([42, 55, 38, 61, 47, 52, 300, 49, 58, 44, 51, 39, 63, 46, 50])
+z = (spend - spend.mean()) / spend.std()
+print(z.round(2))
+print("unusual:", spend[np.abs(z) > 2])
+```
+
+```text
+[-0.39 -0.18 -0.45 -0.08 -0.31 -0.23  3.72 -0.28 -0.13 -0.36 -0.24 -0.43
+ -0.05 -0.32 -0.26]
+unusual: [300]
+```
+
+The 300 has a z-score of about 3.7. Note that the outlier itself inflates the mean and standard deviation, which makes z-scores less sensitive; the IQR rule, based on quartiles, is more robust.
+
+An outlier is not automatically an error. It might be a typo, or your best customer. Investigate before removing it.
+
+## Histograms: counting values in ranges
+
+`np.histogram` counts how many values fall into each range (bin). It returns the counts and the bin edges, ready for a chart or a text table:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=1)
+times = rng.normal(loc=30, scale=6, size=200).round(1)
+counts, edges = np.histogram(times, bins=[0, 20, 25, 30, 35, 40, 60])
+for count, lo, hi in zip(counts, edges[:-1], edges[1:]):
+    print(f"{lo:>4.0f}-{hi:<4.0f} {'#' * (count // 4)} {count}")
+```
+
+```text
+   0-20   # 6
+  20-25   ######## 35
+  25-30   ############## 57
+  30-35   ################# 71
+  35-40   ###### 25
+  40-60   # 6
+```
+
+With `bins` as a number, NumPy chooses equal-width bins between the minimum and maximum; with a list, you choose the edges. The text bars show the familiar bell shape of normally distributed lesson times.
+
+## Correlation: do two things move together?
+
+The **correlation coefficient** (Pearson's r) ranges from -1 to 1: near 1 means both rise together, near -1 means one falls as the other rises, near 0 means no linear relationship:
+
+```python
+import numpy as np
+
+hours = np.array([2, 4, 5, 7, 8, 10, 12])
+score = np.array([50, 58, 61, 70, 72, 81, 85])
+absences = np.array([9, 7, 8, 4, 3, 2, 1])
+shoe_size = np.array([40, 43, 38, 41, 44, 39, 42])
+print("hours-score:", np.corrcoef(hours, score)[0, 1].round(3))
+print("absences-score:", np.corrcoef(absences, score)[0, 1].round(3))
+print("shoe size-score:", np.corrcoef(shoe_size, score)[0, 1].round(3))
+```
+
+```text
+hours-score: 0.996
+absences-score: -0.972
+shoe size-score: 0.135
+```
+
+`np.corrcoef` returns a **matrix** of correlations between every pair of inputs; `[0, 1]` picks the pair you want. With several variables, look at the whole matrix:
+
+```python
+import numpy as np
+
+hours = np.array([2, 4, 5, 7, 8, 10, 12])
+score = np.array([50, 58, 61, 70, 72, 81, 85])
+absences = np.array([9, 7, 8, 4, 3, 2, 1])
+print(np.corrcoef([hours, score, absences]).round(2))
+```
+
+```text
+[[ 1.    1.   -0.96]
+ [ 1.    1.   -0.97]
+ [-0.96 -0.97  1.  ]]
+```
+
+Remember: correlation is not causation. A strong correlation shows that two things move together, not that one causes the other.
+
+## Weighted averages
+
+When some values count more than others, use `np.average` with weights:
+
+```python
+import numpy as np
+
+prices = np.array([2.0, 2.5, 3.0])
+units_sold = np.array([100, 50, 10])
+print("simple mean price:", prices.mean().round(3))
+print("average price paid:", np.average(prices, weights=units_sold).round(3))
+grades = np.array([72, 85, 90])
+print("course grade:", np.average(grades, weights=[0.2, 0.3, 0.5]).round(2))
+```
+
+```text
+simple mean price: 2.5
+average price paid: 2.219
+course grade: 84.9
+```
+
+The average price **paid** is lower than the simple mean because most units sold at the cheapest price.
+
+## Moving averages
+
+A moving average smooths a noisy series by averaging each value with its neighbours. `np.convolve` with a window of equal weights computes it:
+
+```python
+import numpy as np
+
+daily = np.array([120, 135, 98, 160, 150, 210, 230, 125, 140, 105, 165, 158])
+window = 3
+moving = np.convolve(daily, np.ones(window) / window, mode="valid")
+print(moving.round(1))
+print(len(daily), "->", len(moving), "values")
+```
+
+```text
+[117.7 131.  136.  173.3 196.7 188.3 165.  123.3 136.7 142.7]
+12 -> 10 values
+```
+
+`mode="valid"` keeps only positions where the full window fits, so the result is shorter by `window - 1`. For data in tables, Pandas' `rolling()` is more convenient (Pandas time series page).
+
+## Standardising and comparing groups
+
+Z-scores also let you compare values from different scales, such as a maths test out of 50 and an English test out of 100:
+
+```python
+import numpy as np
+
+maths = np.array([30, 42, 35, 48, 25])
+english = np.array([65, 70, 88, 72, 60])
+z_maths = (maths - maths.mean()) / maths.std()
+z_english = (english - english.mean()) / english.std()
+print("student 3, maths z:", z_maths[2].round(2), "english z:", z_english[2].round(2))
+print("best overall: index", np.argmax(z_maths + z_english))
+```
+
+```text
+student 3, maths z: -0.12 english z: 1.8
+best overall: index 2
+```
+
+Student 3 (index 2) is about average in maths but well above average in English, compared with classmates.
+
+## Common mistakes
+
+- **Reporting the mean of skewed data** without the median.
+- **Removing outliers automatically** without checking what they are.
+- **Reading correlation as causation.**
+- **Forgetting `ddof=1`** when your data is a sample.
+- **Treating `np.histogram` as a chart**: it only counts; plotting is separate.
+
+## Summary
+
+- `np.percentile` and `np.quantile` give quartiles and other cut points; the median is robust to outliers.
+- Find outliers with the IQR rule (robust) or z-scores (simple).
+- `np.histogram` counts values per bin; `np.corrcoef` measures linear relationships.
+- `np.average(values, weights=...)` computes weighted averages.
+- `np.convolve` with equal weights gives a moving average; z-scores compare values on different scales.$sk$, 12, 20, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f9af7559-643d-538b-9754-8d958511e03e', 'e30d67e1-a131-525b-ab26-da2046519f46', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('766db9ae-3986-56f2-8e3d-d6510b313d91', 'f9af7559-643d-538b-9754-8d958511e03e', 1, 'What is the 75th percentile?', 'single', '[{"id":"a","text":"75% of the maximum"},{"id":"b","text":"The value below which 75% of the data lies"},{"id":"c","text":"The mean of the top 75%"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('766db9ae-3986-56f2-8e3d-d6510b313d91', '{b}', 'Percentiles split sorted data: 75% of values are at or below the 75th percentile.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1d9b6405-32fa-568d-9caf-a960a2900d67', 'f9af7559-643d-538b-9754-8d958511e03e', 2, 'What does a correlation coefficient of -0.9 mean?', 'single', '[{"id":"a","text":"No relationship"},{"id":"b","text":"A strong relationship where one goes up as the other goes down"},{"id":"c","text":"A weak positive relationship"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1d9b6405-32fa-568d-9caf-a960a2900d67', '{b}', 'Values near -1 mean a strong negative linear relationship.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('303244e5-e464-5e49-a4c9-6733476fba4e', 'f9af7559-643d-538b-9754-8d958511e03e', 3, 'With the IQR rule, which values are outliers?', 'single', '[{"id":"a","text":"Values outside Q1 - 1.5*IQR to Q3 + 1.5*IQR"},{"id":"b","text":"The top and bottom 5%"},{"id":"c","text":"Values above the mean"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('303244e5-e464-5e49-a4c9-6733476fba4e', '{a}', 'IQR = Q3 - Q1; points beyond 1.5 IQR from the quartiles are flagged.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7eb2be3c-ecc8-54e0-becc-59310310b924', 'f9af7559-643d-538b-9754-8d958511e03e', 4, 'What does np.histogram return?', 'single', '[{"id":"a","text":"A chart"},{"id":"b","text":"The counts per bin and the bin edges"},{"id":"c","text":"The sorted data"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7eb2be3c-ecc8-54e0-becc-59310310b924', '{b}', 'It counts values per range; plotting is a separate step.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7588fb7c-be34-58b4-bc37-a71e6d41046d', 'f9af7559-643d-538b-9754-8d958511e03e', 5, 'Why might the median be better than the mean for incomes?', 'single', '[{"id":"a","text":"It is faster"},{"id":"b","text":"A few very large values pull the mean up but barely move the median"},{"id":"c","text":"The mean cannot be computed"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7588fb7c-be34-58b4-bc37-a71e6d41046d', '{b}', 'The median is robust to outliers.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('7d0da51d-3f01-5b26-aa7b-d31b92bd135d', '33368461-54cb-546c-963a-589556ddec8f', 'numpy-file-io', 'Saving and loading arrays', 'Read and write text files with loadtxt, savetxt and genfromtxt, store arrays exactly with .npy and .npz files, and choose the right format.', $sk$Arrays live in memory and disappear when your program ends. To keep results, share them, or load data someone else produced, you need files. NumPy supports two families of formats: **text** files such as CSV, which humans and other programs can read, and its own **binary** `.npy` and `.npz` files, which are fast and store arrays exactly. This page covers both, plus how to deal with headers, separators and missing values.
+
+All examples write files to the current folder first, so they run anywhere.
+
+## Writing text files: savetxt
+
+`np.savetxt` writes a 1D or 2D array as lines of text:
+
+```python
+import numpy as np
+
+scores = np.array([[72, 85, 90], [60, 75, 80], [88, 92, 79]])
+np.savetxt("scores.csv", scores, delimiter=",", fmt="%d", header="maths,english,science", comments="")
+print(open("scores.csv").read())
+```
+
+```text
+maths,english,science
+72,85,90
+60,75,80
+88,92,79
+```
+
+- `delimiter=","` makes a CSV file; the default is a space.
+- `fmt` sets the number format: `"%d"` for integers, `"%.2f"` for two decimal places.
+- `header` adds a first line; `comments=""` stops NumPy from putting `#` in front of it.
+
+```python
+import numpy as np
+
+prices = np.array([1.5, 12.0, 4.256])
+np.savetxt("prices.txt", prices, fmt="%.2f")
+print(open("prices.txt").read())
+```
+
+```text
+1.50
+12.00
+4.26
+```
+
+## Reading text files: loadtxt
+
+`np.loadtxt` reads a clean text file of numbers. Skip header lines with `skiprows` and choose columns with `usecols`:
+
+```python
+import numpy as np
+
+with open("scores.csv", "w") as f:
+    f.write("maths,english,science\n72,85,90\n60,75,80\n88,92,79\n")
+
+data = np.loadtxt("scores.csv", delimiter=",", skiprows=1)
+print(data)
+print(data.dtype, data.shape)
+english = np.loadtxt("scores.csv", delimiter=",", skiprows=1, usecols=1)
+print(english)
+```
+
+```text
+[[72. 85. 90.]
+ [60. 75. 80.]
+ [88. 92. 79.]]
+float64 (3, 3)
+[85. 75. 92.]
+```
+
+Numbers are read as floats unless you pass `dtype=int`. `loadtxt` is strict: a missing value or a stray word raises an error.
+
+### Columns as separate arrays
+
+`unpack=True` returns one array per column, ready to assign to names:
+
+```python
+import numpy as np
+
+with open("weather.csv", "w") as f:
+    f.write("day,temp,rain\n1,21.5,0.0\n2,23.0,1.2\n3,19.8,5.4\n")
+
+day, temp, rain = np.loadtxt("weather.csv", delimiter=",", skiprows=1, unpack=True)
+print(temp, rain.sum().round(2))
+```
+
+```text
+[21.5 23.  19.8] 6.6
+```
+
+## Messy files: genfromtxt
+
+Real files have gaps. `np.genfromtxt` handles missing fields, filling them with `nan` by default:
+
+```python
+import numpy as np
+
+with open("sensor.csv", "w") as f:
+    f.write("time,temp,humidity\n1,21.5,40\n2,,42\n3,22.1,\n4,22.4,45\n")
+
+data = np.genfromtxt("sensor.csv", delimiter=",", skip_header=1)
+print(data)
+print("missing per column:", np.isnan(data).sum(axis=0))
+print("mean temp:", np.nanmean(data[:, 1]).round(2))
+```
+
+```text
+[[ 1.  21.5 40. ]
+ [ 2.   nan 42. ]
+ [ 3.  22.1  nan]
+ [ 4.  22.4 45. ]]
+missing per column: [0 1 1]
+mean temp: 22.0
+```
+
+`filling_values` replaces the gaps with a value of your choice instead of `nan`.
+
+### Named columns
+
+With `names=True`, the header becomes field names and you can select columns by name:
+
+```python
+import numpy as np
+
+with open("sensor.csv", "w") as f:
+    f.write("time,temp,humidity\n1,21.5,40\n2,,42\n3,22.1,\n4,22.4,45\n")
+
+data = np.genfromtxt("sensor.csv", delimiter=",", names=True)
+print(data.dtype.names)
+print(data["temp"])
+print(np.nanmax(data["humidity"]))
+```
+
+```text
+('time', 'temp', 'humidity')
+[21.5  nan 22.1 22.4]
+45.0
+```
+
+The result is a **structured array**, where each row is a record with named fields. For anything beyond simple files, Pandas' `read_csv` is easier and more powerful, and `df.to_numpy()` gives you an array afterwards.
+
+## NumPy's own format: .npy
+
+`np.save` writes one array to a `.npy` file; `np.load` reads it back **exactly**, with the same dtype and shape:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=0)
+image = rng.integers(0, 256, size=(4, 5, 3), dtype=np.uint8)
+np.save("image.npy", image)
+loaded = np.load("image.npy")
+print(loaded.shape, loaded.dtype)
+print(np.array_equal(image, loaded))
+```
+
+```text
+(4, 5, 3) uint8
+True
+```
+
+Text files lose information: everything becomes text, floats may be rounded, and a 3D array cannot be stored as a simple CSV at all. `.npy` keeps everything and is much faster for large arrays.
+
+## Several arrays: .npz
+
+`np.savez` stores several named arrays in one `.npz` file. `np.savez_compressed` does the same with compression:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=0)
+features = rng.normal(size=(100, 3))
+labels = rng.integers(0, 2, size=100)
+np.savez_compressed("dataset.npz", features=features, labels=labels)
+
+with np.load("dataset.npz") as archive:
+    print(sorted(archive.files))
+    X = archive["features"]
+    y = archive["labels"]
+print(X.shape, y.shape, y[:10])
+```
+
+```text
+['features', 'labels']
+(100, 3) (100,) [0 1 1 1 0 1 1 1 0 0]
+```
+
+Opening the archive with `with` closes the file afterwards. A `.npz` file is a convenient way to keep a whole prepared dataset, or the results of a long calculation, in one place.
+
+### File sizes compared
+
+```python
+import os
+import numpy as np
+
+data = np.arange(100_000, dtype=np.float64)
+np.savetxt("data.txt", data)
+np.save("data.npy", data)
+np.savez_compressed("data.npz", data=data)
+for name in ("data.txt", "data.npy"):
+    print(f"{name:9} {os.path.getsize(name) / 1000:8.0f} KB")
+print("npz under a quarter of npy:", os.path.getsize("data.npz") < os.path.getsize("data.npy") / 4)
+```
+
+```text
+data.txt      2500 KB
+data.npy       800 KB
+npz under a quarter of npy: True
+```
+
+The text file is three times larger than the binary one, and compression shrinks regular data like this to a small fraction (the exact size depends on the compression library).
+
+## Security note: pickles
+
+`np.load` refuses to load files containing Python objects (**pickles**) unless you pass `allow_pickle=True`, because loading a pickle can run arbitrary code. Only enable it for files you created yourself or fully trust.
+
+## Which format to choose
+
+| Need | Format |
+|---|---|
+| Share with Excel, other languages or people | CSV via `savetxt` (or Pandas `to_csv`) |
+| Keep an array exactly, fast | `.npy` via `np.save` |
+| Several arrays together | `.npz` via `np.savez` / `savez_compressed` |
+| Messy CSV with gaps and text columns | Pandas `read_csv`, then `to_numpy()` |
+| Huge datasets for analytics | Parquet with Pandas |
+
+## Common mistakes
+
+- **Forgetting `skiprows` / `skip_header`** for a header line, which causes a conversion error.
+- **Using `loadtxt` on files with gaps**: use `genfromtxt` or Pandas.
+- **Saving with the default `fmt`**, which writes long scientific numbers such as `1.500000000000000000e+00`.
+- **Saving 3D arrays as text**: use `.npy`.
+- **Loading untrusted files with `allow_pickle=True`.**
+
+## Summary
+
+- `np.savetxt` and `np.loadtxt` write and read clean text files; use `delimiter`, `fmt`, `header`, `skiprows` and `usecols`.
+- `np.genfromtxt` handles missing values and named columns.
+- `np.save` / `np.load` store a single array exactly in `.npy`.
+- `np.savez` and `np.savez_compressed` store several named arrays in `.npz`.
+- Use text for sharing, `.npy` / `.npz` for speed and exactness, and Pandas for messy tables.$sk$, 10, 21, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2660f51c-b658-5603-8d10-5860e6dd09f8', '7d0da51d-3f01-5b26-aa7b-d31b92bd135d', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('848dbc6f-aa3e-58fd-95c0-d950627357af', '2660f51c-b658-5603-8d10-5860e6dd09f8', 1, 'Which format saves an array exactly, with its dtype and shape, in one file?', 'single', '[{"id":"a","text":".csv with savetxt"},{"id":"b","text":".npy with np.save"},{"id":"c","text":".txt with print"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('848dbc6f-aa3e-58fd-95c0-d950627357af', '{b}', '.npy is NumPy''s binary format: fast, exact and keeps dtype and shape.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7031f958-6078-5d5b-9854-4513a86b1db6', '2660f51c-b658-5603-8d10-5860e6dd09f8', 2, 'How do you save several arrays into one file?', 'single', '[{"id":"a","text":"np.save with a list"},{"id":"b","text":"np.savez (or savez_compressed) with names"},{"id":"c","text":"It is not possible"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7031f958-6078-5d5b-9854-4513a86b1db6', '{b}', 'np.savez(''data.npz'', x=x, y=y) stores named arrays together.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('73704c99-e97f-51ab-b0ae-2574664f5f1d', '2660f51c-b658-5603-8d10-5860e6dd09f8', 3, 'Which function handles missing values when reading a CSV?', 'single', '[{"id":"a","text":"np.loadtxt"},{"id":"b","text":"np.genfromtxt"},{"id":"c","text":"np.load"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('73704c99-e97f-51ab-b0ae-2574664f5f1d', '{b}', 'genfromtxt fills missing fields with nan (or a value you choose).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('15d8ced3-2d6a-558d-bea9-6c4e526d3893', '2660f51c-b658-5603-8d10-5860e6dd09f8', 4, 'What does `skiprows=1` do in np.loadtxt?', 'single', '[{"id":"a","text":"Skips every other row"},{"id":"b","text":"Skips the first line, such as a header"},{"id":"c","text":"Reads only one row"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('15d8ced3-2d6a-558d-bea9-6c4e526d3893', '{b}', 'Headers are text, so they must be skipped when reading numbers.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b3c4a8ce-d933-5875-bd2b-c069522e65b6', '33368461-54cb-546c-963a-589556ddec8f', 'numpy-vectorization', 'Writing fast code - vectorisation', 'Measure speed, replace Python loops with array operations step by step, vectorise conditions and running calculations, avoid hidden copies, and know when a loop is fine.', $sk$NumPy is fast only when you let it be. If you loop over an array element by element in Python, you lose almost all of its speed; if you express the calculation as operations on whole arrays, NumPy runs it in compiled code, often 10 to 100 times faster. Writing code this way is called **vectorisation**. This page shows how to measure speed, then rewrites typical loops step by step, so you can recognise and fix slow code in your own projects.
+
+## Measuring speed
+
+Before optimising, measure. `time.perf_counter` gives precise timings; running the code a few times and taking the fastest run reduces noise:
+
+```python
+import time
+import numpy as np
+
+def best_time(task, repeats=3):
+    times = []
+    for _ in range(repeats):
+        start = time.perf_counter()
+        task()
+        times.append(time.perf_counter() - start)
+    return min(times)
+
+values = np.arange(200_000, dtype=float)
+loop = best_time(lambda: [v * 2 + 1 for v in values])
+vector = best_time(lambda: values * 2 + 1)
+print("vectorised is faster:", vector < loop)
+print("at least 3x faster:", loop / vector > 3)
+```
+
+```text
+vectorised is faster: True
+at least 3x faster: True
+```
+
+On a typical laptop the vectorised version is 30 to 100 times faster. The exact numbers depend on the machine, so these examples print comparisons rather than times. In Jupyter, `%timeit expression` does the measuring for you.
+
+## Why loops are slow
+
+In a Python loop, every single step goes through the interpreter: fetch the element, create a Python number object, check its type, look up the `*` operation, create another object for the result, and so on. A vectorised operation does that bookkeeping **once** for the whole array, then runs a tight compiled loop over raw numbers in memory.
+
+## Step by step: rewriting loops
+
+### 1. A formula applied to each element
+
+```python
+import numpy as np
+
+celsius = np.array([12.0, 18.5, 25.0, 31.2])
+
+# loop version
+fahrenheit = np.empty_like(celsius)
+for i in range(len(celsius)):
+    fahrenheit[i] = celsius[i] * 9 / 5 + 32
+
+# vectorised version
+fahrenheit_v = celsius * 9 / 5 + 32
+print(np.allclose(fahrenheit, fahrenheit_v), fahrenheit_v)
+```
+
+```text
+True [53.6  65.3  77.   88.16]
+```
+
+The rule: if the loop body only does maths on `x[i]`, write the same maths on `x`.
+
+### 2. An if/else inside the loop
+
+Compute the outcome for every element and choose with `np.where` (or a mask):
+
+```python
+import numpy as np
+
+orders = np.array([40.0, 120.0, 75.0, 300.0, 99.0])
+
+# loop version
+shipping = []
+for total in orders:
+    if total >= 100:
+        shipping.append(0.0)
+    else:
+        shipping.append(5.0)
+
+# vectorised version
+shipping_v = np.where(orders >= 100, 0.0, 5.0)
+print(shipping, shipping_v)
+```
+
+```text
+[5.0, 0.0, 5.0, 0.0, 5.0] [5. 0. 5. 0. 5.]
+```
+
+### 3. Accumulating a total with a condition
+
+```python
+import numpy as np
+
+scores = np.array([45, 78, 92, 61, 38, 85])
+
+# loop version
+total = 0
+count = 0
+for s in scores:
+    if s >= 50:
+        total += s
+        count += 1
+average_loop = total / count
+
+# vectorised version
+passed = scores[scores >= 50]
+print(average_loop, passed.mean())
+```
+
+```text
+79.0 79.0
+```
+
+Filter with a mask, then aggregate.
+
+### 4. Values that depend on the previous one
+
+Running totals look inherently sequential, but many have built-in vectorised versions:
+
+```python
+import numpy as np
+
+deposits = np.array([100, -20, 50, -30, 80])
+
+# loop version
+balance = []
+running = 0
+for d in deposits:
+    running += int(d)
+    balance.append(running)
+
+# vectorised version
+print(balance, np.cumsum(deposits))
+growth = np.array([1.10, 1.05, 0.90])
+print((1000 * np.cumprod(growth)).round(2))
+```
+
+```text
+[100, 80, 130, 100, 180] [100  80 130 100 180]
+[1100.  1155.  1039.5]
+```
+
+`cumsum`, `cumprod`, `np.maximum.accumulate` and `np.diff` cover most running calculations.
+
+### 5. Nested loops over pairs
+
+Double loops over all pairs usually become **broadcasting**:
+
+```python
+import numpy as np
+
+points = np.array([[0.0, 0.0], [3.0, 4.0], [6.0, 8.0]])
+n = len(points)
+
+# loop version
+dist = np.zeros((n, n))
+for i in range(n):
+    for j in range(n):
+        dist[i, j] = np.sqrt(((points[i] - points[j]) ** 2).sum())
+
+# vectorised version
+diff = points[:, None, :] - points[None, :, :]
+dist_v = np.sqrt((diff ** 2).sum(axis=-1))
+print(np.allclose(dist, dist_v))
+print(dist_v)
+```
+
+```text
+True
+[[ 0.  5. 10.]
+ [ 5.  0.  5.]
+ [10.  5.  0.]]
+```
+
+### 6. Counting by category
+
+Counting or summing per category in a loop becomes `np.bincount` (or `np.unique`):
+
+```python
+import numpy as np
+
+product_ids = np.array([0, 2, 1, 0, 2, 2, 1])
+revenue = np.array([10.0, 25.0, 4.0, 12.0, 25.0, 30.0, 6.0])
+
+# loop version
+totals = {}
+for pid, r in zip(product_ids, revenue):
+    totals[int(pid)] = totals.get(int(pid), 0) + float(r)
+
+# vectorised version
+print(totals)
+print(np.bincount(product_ids, weights=revenue))
+```
+
+```text
+{0: 22.0, 2: 80.0, 1: 10.0}
+[22. 10. 80.]
+```
+
+`bincount` with `weights` sums the revenue for each product ID in one call; for text categories, Pandas' `groupby` is the tool.
+
+## np.vectorize is not magic
+
+`np.vectorize` wraps an ordinary Python function so it accepts arrays. It is convenient, but it still calls your function once per element, so it is about as slow as a loop:
+
+```python
+import numpy as np
+
+def grade(score):
+    if score >= 80:
+        return "A"
+    if score >= 60:
+        return "B"
+    return "C"
+
+scores = np.array([85, 62, 40, 91])
+print(np.vectorize(grade)(scores))
+print(np.select([scores >= 80, scores >= 60], ["A", "B"], default="C"))
+```
+
+```text
+['A' 'B' 'C' 'A']
+['A' 'B' 'C' 'A']
+```
+
+Both give the same result, but on large arrays `np.select` is far faster. Use `np.vectorize` for tidy code on small data, not for speed.
+
+## Hidden costs: temporary arrays
+
+Each operation in an expression creates a temporary array. For huge arrays, in-place operations avoid extra memory:
+
+```python
+import numpy as np
+
+x = np.arange(5, dtype=float)
+result = x * 2
+result += 1
+result **= 2
+print(result, np.allclose(result, (x * 2 + 1) ** 2))
+```
+
+```text
+[ 1.  9. 25. 49. 81.] True
+```
+
+`(x * 2 + 1) ** 2` creates three temporary arrays; the in-place version reuses one. This matters only for very large arrays; prefer readable code otherwise.
+
+Also avoid growing arrays in a loop (`np.append`, `np.concatenate` each time), because every call copies everything. Collect pieces in a list and join once.
+
+## When a loop is fine
+
+Vectorisation is not always possible or worth it:
+
+- **Tiny arrays** (a few dozen elements): the difference is microseconds.
+- **Genuinely sequential logic** where each step depends on complex earlier results, such as the queue simulation on the random numbers page. Loop over time steps, but vectorise inside each step where you can.
+- **Readability**: a clear loop that runs once is better than a clever, unreadable one-liner.
+
+For heavy sequential loops, tools such as Numba compile Python loops to fast machine code, but they are beyond this course.
+
+## A checklist for slow code
+
+1. Is there a Python `for` loop over array elements? Replace maths with whole-array expressions.
+2. An `if` inside the loop? Use `np.where`, `np.select` or masks.
+3. A running total? Use `cumsum`, `cumprod` or `accumulate`.
+4. Nested loops over pairs? Use broadcasting.
+5. Totals per category? Use `bincount`, `unique` or Pandas `groupby`.
+6. Growing an array? Collect in a list, join once.
+
+## Summary
+
+- Vectorised operations run in compiled code and are often 10 to 100 times faster than Python loops.
+- Measure with `time.perf_counter` (or `%timeit`) before and after changes.
+- Replace formulas, conditions, running totals, pair loops and category totals with array operations.
+- `np.vectorize` is for convenience, not speed.
+- Loops are fine for small data and truly sequential logic.$sk$, 11, 22, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f00b624e-73d6-5894-9875-691f61a1c7d3', 'b3c4a8ce-d933-5875-bd2b-c069522e65b6', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('72df62b9-eee8-5e3b-bc92-6fe81b75e151', 'f00b624e-73d6-5894-9875-691f61a1c7d3', 1, 'What does vectorising code mean?', 'single', '[{"id":"a","text":"Using more variables"},{"id":"b","text":"Replacing loops over elements with operations on whole arrays"},{"id":"c","text":"Drawing vectors"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('72df62b9-eee8-5e3b-bc92-6fe81b75e151', '{b}', 'Whole-array operations run in compiled code instead of the Python interpreter.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('029b6f0e-fb4e-5cf6-bc2f-8b7ae9437f9c', 'f00b624e-73d6-5894-9875-691f61a1c7d3', 2, 'Which is usually fastest for applying a formula to a million values?', 'single', '[{"id":"a","text":"A for loop"},{"id":"b","text":"A list comprehension"},{"id":"c","text":"A NumPy expression on the array"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('029b6f0e-fb4e-5cf6-bc2f-8b7ae9437f9c', '{c}', 'The NumPy expression runs one compiled loop.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('994b26e0-09f3-5d6d-8728-20b3793017c5', 'f00b624e-73d6-5894-9875-691f61a1c7d3', 3, 'Does np.vectorize make a Python function fast?', 'single', '[{"id":"a","text":"Yes, as fast as real ufuncs"},{"id":"b","text":"No, it is a convenience wrapper that still calls the function once per element"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('994b26e0-09f3-5d6d-8728-20b3793017c5', '{b}', 'It makes code tidier, not faster.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3bb44a0c-89f3-53d5-a31d-196373b13704', 'f00b624e-73d6-5894-9875-691f61a1c7d3', 4, 'How do you vectorise an if/else inside a loop?', 'single', '[{"id":"a","text":"np.where or a boolean mask"},{"id":"b","text":"A while loop"},{"id":"c","text":"It cannot be done"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3bb44a0c-89f3-53d5-a31d-196373b13704', '{a}', 'Compute both outcomes as arrays and choose with np.where.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('8cbbd188-3360-5d2c-a8bc-550542680c87', '33368461-54cb-546c-963a-589556ddec8f', 'numpy-images', 'Images as arrays', 'Treat pictures as arrays of pixels - shapes and channels, cropping, flipping, rotating, brightness and contrast, greyscale conversion, masks and simple filters.', $sk$To a computer, a picture is just a grid of numbers. Each **pixel** stores how bright it is, and a colour image stores three numbers per pixel: red, green and blue. That makes an image a perfect NumPy array, and everything you have learned (slicing, broadcasting, masks, aggregations) becomes an image-editing tool. Libraries such as Pillow, OpenCV, scikit-image and every deep-learning framework load images into NumPy arrays. This page builds small images from scratch, so you can see every number, and shows the operations that photo editors perform.
+
+## Shape and channels
+
+A **greyscale** image is a 2D array (height × width). A **colour** image is a 3D array (height × width × 3). Pixel values are usually `uint8`, from 0 (dark) to 255 (bright):
+
+```python
+import numpy as np
+
+grey = np.array([
+    [0, 64, 128, 192, 255],
+    [0, 64, 128, 192, 255],
+], dtype=np.uint8)
+print(grey.shape, grey.dtype)
+
+colour = np.zeros((2, 3, 3), dtype=np.uint8)
+colour[0, 0] = [255, 0, 0]
+colour[0, 1] = [0, 255, 0]
+colour[0, 2] = [0, 0, 255]
+colour[1, :] = [255, 255, 255]
+print(colour.shape)
+print(colour[0])
+```
+
+```text
+(2, 5) uint8
+(2, 3, 3)
+[[255   0   0]
+ [  0 255   0]
+ [  0   0 255]]
+```
+
+The first image is a gradient from black to white. In the colour image, the top row holds pure red, green and blue pixels and the bottom row is white (all three channels at full strength).
+
+To work with real photos, load them with a library, for example `np.asarray(Image.open("photo.jpg"))` with Pillow. The examples here create images in code so they run anywhere.
+
+## A test image
+
+Let us build a 6 × 8 colour image: a blue sky above green grass, with a yellow sun:
+
+```python
+import numpy as np
+
+def make_scene():
+    img = np.zeros((6, 8, 3), dtype=np.uint8)
+    img[:3] = [100, 160, 255]
+    img[3:] = [40, 170, 60]
+    img[0:2, 5:7] = [255, 220, 0]
+    return img
+
+img = make_scene()
+print(img.shape, img.size, "values")
+print("pixel at row 0, col 5:", img[0, 5])
+print("mean colour:", img.reshape(-1, 3).mean(axis=0).round(1))
+```
+
+```text
+(6, 8, 3) 144 values
+pixel at row 0, col 5: [255 220   0]
+mean colour: [ 82.9 170.  136.2]
+```
+
+`img.reshape(-1, 3)` turns the image into a list of pixels (one row per pixel), so `mean(axis=0)` gives the average red, green and blue.
+
+## Cropping, flipping and rotating
+
+These are all slicing or reordering, with no maths:
+
+```python
+import numpy as np
+
+img = np.arange(12).reshape(3, 4)
+print(img)
+print("crop:\n", img[0:2, 1:3])
+print("mirror:\n", img[:, ::-1])
+print("upside down:\n", img[::-1])
+print("rotate 90:\n", np.rot90(img))
+```
+
+```text
+[[ 0  1  2  3]
+ [ 4  5  6  7]
+ [ 8  9 10 11]]
+crop:
+ [[1 2]
+ [5 6]]
+mirror:
+ [[ 3  2  1  0]
+ [ 7  6  5  4]
+ [11 10  9  8]]
+upside down:
+ [[ 8  9 10 11]
+ [ 4  5  6  7]
+ [ 0  1  2  3]]
+rotate 90:
+ [[ 3  7 11]
+ [ 2  6 10]
+ [ 1  5  9]
+ [ 0  4  8]]
+```
+
+A small numeric "image" makes the movements easy to follow. For a colour image the same code works, because slicing only the first two axes leaves the colour channels untouched.
+
+Shrinking by taking every second pixel is also slicing:
+
+```python
+import numpy as np
+
+photo = np.zeros((480, 640, 3), dtype=np.uint8)
+print(photo[::2, ::2].shape)
+print(photo[100:300, 200:500].shape)
+```
+
+```text
+(240, 320, 3)
+(200, 300, 3)
+```
+
+## Brightness and contrast
+
+Brightening means adding to every value. With `uint8`, values above 255 **wrap around**, turning bright pixels dark. Convert to a larger type, calculate, **clip** to 0–255 and convert back:
+
+```python
+import numpy as np
+
+pixels = np.array([100, 200, 250], dtype=np.uint8)
+print("wrong:", pixels + 50)
+brighter = np.clip(pixels.astype(np.int16) + 50, 0, 255).astype(np.uint8)
+print("right:", brighter)
+```
+
+```text
+wrong: [150 250  44]
+right: [150 250 255]
+```
+
+Contrast stretches values away from the middle grey (128):
+
+```python
+import numpy as np
+
+pixels = np.array([60, 110, 128, 150, 200], dtype=np.uint8)
+factor = 1.5
+stretched = (pixels.astype(float) - 128) * factor + 128
+print(np.clip(stretched, 0, 255).astype(np.uint8))
+```
+
+```text
+[ 26 101 128 161 236]
+```
+
+Dark values get darker and bright ones brighter; the middle grey stays the same.
+
+## Greyscale conversion
+
+Converting colour to grey is a weighted average of the channels. Human eyes are most sensitive to green, so it gets the largest weight:
+
+```python
+import numpy as np
+
+img = np.zeros((6, 8, 3), dtype=np.uint8)
+img[:3] = [100, 160, 255]
+img[3:] = [40, 170, 60]
+img[0:2, 5:7] = [255, 220, 0]
+weights = np.array([0.299, 0.587, 0.114])
+grey = (img @ weights).round().astype(np.uint8)
+print(grey.shape)
+print(grey)
+```
+
+```text
+(6, 8)
+[[153 153 153 153 153 205 205 153]
+ [153 153 153 153 153 205 205 153]
+ [153 153 153 153 153 153 153 153]
+ [119 119 119 119 119 119 119 119]
+ [119 119 119 119 119 119 119 119]
+ [119 119 119 119 119 119 119 119]]
+```
+
+`img @ weights` multiplies the last axis (the 3 channels) by the weights and adds them: a matrix product applied to every pixel at once. The sun is now the brightest area.
+
+## Masks: selecting regions by colour
+
+Boolean masks select pixels by colour, the basis of "magic wand" tools and green-screen effects:
+
+```python
+import numpy as np
+
+img = np.zeros((6, 8, 3), dtype=np.uint8)
+img[:3] = [100, 160, 255]
+img[3:] = [40, 170, 60]
+img[0:2, 5:7] = [255, 220, 0]
+r, g, b = img[..., 0].astype(int), img[..., 1].astype(int), img[..., 2].astype(int)
+is_grass = (g > 150) & (r < 100) & (b < 100)
+print(is_grass.astype(int))
+print("grass share:", is_grass.mean())
+img[is_grass] = [200, 120, 40]
+print("new ground colour:", img[5, 0])
+```
+
+```text
+[[0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0]
+ [1 1 1 1 1 1 1 1]
+ [1 1 1 1 1 1 1 1]
+ [1 1 1 1 1 1 1 1]]
+grass share: 0.5
+new ground colour: [200 120  40]
+```
+
+The mask is 2D (one value per pixel). Using it on the 3D image selects whole pixels, so assigning a colour repaints the grass brown.
+
+## Channels and colour adjustments
+
+Each channel is a 2D slice. Scaling channels with broadcasting changes the colour balance:
+
+```python
+import numpy as np
+
+img = np.full((2, 2, 3), [120, 120, 120], dtype=np.uint8)
+warm = np.clip(img * np.array([1.2, 1.0, 0.8]), 0, 255).astype(np.uint8)
+print(warm[0, 0])
+negative = 255 - img
+print(negative[0, 0])
+print("channel means:", warm.mean(axis=(0, 1)))
+```
+
+```text
+[144 120  96]
+[135 135 135]
+channel means: [144. 120.  96.]
+```
+
+Multiplying by `[1.2, 1.0, 0.8]` boosts red and reduces blue for a warmer look. `255 - img` produces a photographic negative.
+
+## A simple blur filter
+
+A **box blur** replaces each pixel with the average of its neighbourhood. Shifting slices of a padded image adds the neighbours up without loops:
+
+```python
+import numpy as np
+
+img = np.zeros((5, 5))
+img[2, 2] = 90
+padded = np.pad(img, 1, mode="edge")
+blurred = np.zeros_like(img)
+for dy in (-1, 0, 1):
+    for dx in (-1, 0, 1):
+        blurred += padded[1 + dy:6 + dy, 1 + dx:6 + dx]
+blurred /= 9
+print(blurred)
+```
+
+```text
+[[ 0.  0.  0.  0.  0.]
+ [ 0. 10. 10. 10.  0.]
+ [ 0. 10. 10. 10.  0.]
+ [ 0. 10. 10. 10.  0.]
+ [ 0.  0.  0.  0.  0.]]
+```
+
+The single bright pixel spreads into a soft 3 × 3 patch. The loops run only 9 times (once per neighbour position), not once per pixel; each step adds a whole shifted image. Image libraries use the same idea, called **convolution**, with many kinds of filters for sharpening, edge detection and more.
+
+## Histograms of brightness
+
+Counting pixel values shows whether an image is too dark or too bright:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=3)
+dark_photo = rng.normal(loc=60, scale=20, size=(100, 100)).clip(0, 255).astype(np.uint8)
+counts, edges = np.histogram(dark_photo, bins=[0, 64, 128, 192, 256])
+for count, lo, hi in zip(counts, edges[:-1], edges[1:]):
+    print(f"{lo:3d}-{hi - 1:3d}: {count / dark_photo.size:.0%}")
+```
+
+```text
+  0- 63: 57%
+ 64-127: 42%
+128-191: 0%
+192-255: 0%
+```
+
+Nearly every pixel is in the darker half of the range, and most are in the darkest quarter: this photo needs brightening.
+
+## Common mistakes
+
+- **Mixing up width and height**: shapes are (rows, columns) = (height, width).
+- **Doing maths on `uint8`** and getting wrapped values: convert, clip and convert back.
+- **Forgetting the channel axis**: a mask for pixels is 2D; colours are the last axis.
+- **Channel order**: OpenCV stores colours as BGR, not RGB. Reverse with `img[..., ::-1]`.
+- **Saving float images** with values 0–1 when the library expects 0–255 (or the other way round).
+
+## Summary
+
+- Images are arrays: (height, width) for grey, (height, width, 3) for colour, usually `uint8`.
+- Cropping, flipping and resizing are slicing; `np.rot90` rotates.
+- Brightness and contrast are arithmetic; convert to a larger type and clip to 0–255.
+- Greyscale is a weighted sum of channels (`img @ weights`); masks select regions by colour.
+- Filters such as blur combine shifted copies of the image; histograms reveal exposure.$sk$, 11, 23, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('3032d71e-784b-58d0-8a28-47a7cdf5de78', '8cbbd188-3360-5d2c-a8bc-550542680c87', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c1f90c6a-9b72-55f0-85ab-7370c693c5e3', '3032d71e-784b-58d0-8a28-47a7cdf5de78', 1, 'What shape does a 480 x 640 colour image usually have?', 'single', '[{"id":"a","text":"(640, 480)"},{"id":"b","text":"(480, 640, 3)"},{"id":"c","text":"(3, 480)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c1f90c6a-9b72-55f0-85ab-7370c693c5e3', '{b}', '(height, width, channels): rows first, then columns, then red, green and blue.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c154cb2a-c72d-5b46-8439-2538a4854bb2', '3032d71e-784b-58d0-8a28-47a7cdf5de78', 2, 'Why must you be careful when brightening a uint8 image by adding 50?', 'single', '[{"id":"a","text":"It is slow"},{"id":"b","text":"Values above 255 wrap around to small numbers"},{"id":"c","text":"uint8 cannot be added to"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c154cb2a-c72d-5b46-8439-2538a4854bb2', '{b}', 'Convert to a larger type, add, clip to 0-255, then convert back.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('70297d04-ff60-5bb0-a9ba-361ec7ef3d63', '3032d71e-784b-58d0-8a28-47a7cdf5de78', 3, 'How do you flip an image left to right?', 'single', '[{"id":"a","text":"img[::-1]"},{"id":"b","text":"img[:, ::-1]"},{"id":"c","text":"img.T"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('70297d04-ff60-5bb0-a9ba-361ec7ef3d63', '{b}', 'Reversing the column axis mirrors the image horizontally.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('640572ae-db7b-5d73-87bf-14f5aff808f9', '3032d71e-784b-58d0-8a28-47a7cdf5de78', 4, 'How do you crop rows 10-49 and columns 20-79?', 'single', '[{"id":"a","text":"img[10:50, 20:80]"},{"id":"b","text":"img[20:80, 10:50]"},{"id":"c","text":"img.crop(10, 20)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('640572ae-db7b-5d73-87bf-14f5aff808f9', '{a}', 'Slice rows first, then columns.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a8d7715e-72a5-56f9-9d30-e4457647cf34', '33368461-54cb-546c-963a-589556ddec8f', 'numpy-dates', 'Dates and times in NumPy', 'Store dates with datetime64, do date arithmetic with timedelta64, build date ranges, pick units, extract weekdays, and count business days.', $sk$Dates appear in almost every dataset: order dates, sign-up dates, sensor timestamps. NumPy has a built-in date type, **datetime64**, that stores dates and times as numbers, so you can sort them, compare them and do arithmetic on whole arrays at once: "how many days since each customer's last order?" in one line. Pandas' date handling is built on the same type. This page covers the essentials; the Pandas dates and time series pages build on them.
+
+## Creating dates
+
+`np.datetime64` parses ISO-format strings (`YYYY-MM-DD`, optionally with a time):
+
+```python
+import numpy as np
+
+d = np.datetime64("2026-03-15")
+t = np.datetime64("2026-03-15T14:30")
+print(d, d.dtype)
+print(t, t.dtype)
+dates = np.array(["2026-01-10", "2026-02-03", "2026-03-15"], dtype="datetime64[D]")
+print(dates, dates.dtype)
+```
+
+```text
+2026-03-15 datetime64[D]
+2026-03-15T14:30 datetime64[m]
+['2026-01-10' '2026-02-03' '2026-03-15'] datetime64[D]
+```
+
+The part in square brackets is the **unit**: `D` for days, `m` for minutes, `s` for seconds. NumPy picks the unit from the string, or you can set it with the dtype.
+
+| Unit code | Meaning |
+|---|---|
+| `Y`, `M`, `W`, `D` | year, month, week, day |
+| `h`, `m`, `s` | hour, minute, second |
+| `ms`, `us`, `ns` | milli-, micro-, nanosecond |
+
+Only use the ISO format `YYYY-MM-DD`. Formats such as `03/15/2026` are ambiguous and not accepted; parse them with Python's `datetime` or Pandas first.
+
+## Durations: timedelta64
+
+Subtracting two dates gives a **duration**, a `timedelta64`. Adding a duration to a date gives a new date:
+
+```python
+import numpy as np
+
+start = np.datetime64("2026-03-01")
+end = np.datetime64("2026-04-15")
+gap = end - start
+print(gap, gap.dtype)
+print(gap.astype(int), "days")
+print(start + np.timedelta64(30, "D"))
+print(start + np.timedelta64(2, "W"))
+print(np.datetime64("2026-03-01T09:00") + np.timedelta64(90, "m"))
+```
+
+```text
+45 days timedelta64[D]
+45 days
+2026-03-31
+2026-03-15
+2026-03-01T10:30
+```
+
+Everything works on arrays, which is where NumPy dates shine:
+
+```python
+import numpy as np
+
+last_order = np.array(["2026-02-20", "2026-03-28", "2026-01-05", "2026-03-30"], dtype="datetime64[D]")
+today = np.datetime64("2026-04-01")
+days_since = (today - last_order).astype(int)
+print(days_since)
+print("inactive for over 30 days:", np.flatnonzero(days_since > 30))
+```
+
+```text
+[40  4 86  2]
+inactive for over 30 days: [0 2]
+```
+
+Converting a `timedelta64[D]` to `int` gives the number of days; dividing by `np.timedelta64(1, "h")` gives hours, and so on:
+
+```python
+import numpy as np
+
+shift = np.datetime64("2026-03-02T17:45") - np.datetime64("2026-03-02T09:15")
+print(shift)
+print(shift / np.timedelta64(1, "h"), "hours")
+```
+
+```text
+510 minutes
+8.5 hours
+```
+
+## Comparing and sorting
+
+Dates compare and sort like numbers:
+
+```python
+import numpy as np
+
+dates = np.array(["2026-03-15", "2026-01-10", "2026-02-03"], dtype="datetime64[D]")
+print(np.sort(dates))
+print(dates.min(), dates.max())
+print(dates[dates >= np.datetime64("2026-02-01")])
+```
+
+```text
+['2026-01-10' '2026-02-03' '2026-03-15']
+2026-01-10 2026-03-15
+['2026-03-15' '2026-02-03']
+```
+
+## Date ranges
+
+`np.arange` builds evenly spaced dates. The end is excluded, as usual:
+
+```python
+import numpy as np
+
+march = np.arange("2026-03-01", "2026-04-01", dtype="datetime64[D]")
+print(len(march), march[:3], march[-1])
+weeks = np.arange("2026-03-02", "2026-04-01", 7, dtype="datetime64[D]")
+print(weeks)
+months = np.arange("2026-01", "2026-07", dtype="datetime64[M]")
+print(months)
+```
+
+```text
+31 ['2026-03-01' '2026-03-02' '2026-03-03'] 2026-03-31
+['2026-03-02' '2026-03-09' '2026-03-16' '2026-03-23' '2026-03-30']
+['2026-01' '2026-02' '2026-03' '2026-04' '2026-05' '2026-06']
+```
+
+The last line uses the month unit, so each step is one calendar month regardless of its length.
+
+## Changing the unit
+
+Converting to a coarser unit **truncates**: a date becomes its month, a timestamp becomes its day. This is a quick way to group by month or day:
+
+```python
+import numpy as np
+
+orders = np.array(["2026-01-03", "2026-01-28", "2026-02-14", "2026-03-02", "2026-03-30"], dtype="datetime64[D]")
+revenue = np.array([15.0, 36.0, 60.0, 12.0, 25.0])
+month = orders.astype("datetime64[M]")
+print(month)
+months, idx = np.unique(month, return_inverse=True)
+print(months, np.bincount(idx, weights=revenue))
+```
+
+```text
+['2026-01' '2026-01' '2026-02' '2026-03' '2026-03']
+['2026-01' '2026-02' '2026-03'] [51. 60. 37.]
+```
+
+`np.unique` with `return_inverse=True` gives each order's month number, and `bincount` sums the revenue per month: a small "group by month" with pure NumPy.
+
+Years, months and days can be extracted with arithmetic on the units:
+
+```python
+import numpy as np
+
+dates = np.array(["2025-12-31", "2026-03-15"], dtype="datetime64[D]")
+years = dates.astype("datetime64[Y]").astype(int) + 1970
+months = dates.astype("datetime64[M]").astype(int) % 12 + 1
+days = (dates - dates.astype("datetime64[M]")).astype(int) + 1
+print(years, months, days)
+```
+
+```text
+[2025 2026] [12  3] [31 15]
+```
+
+Internally, dates are counted from 1 January 1970, which explains the `+ 1970`. This is fiddly, which is one reason Pandas' `.dt.year` and `.dt.month` are popular.
+
+## Weekdays and business days
+
+NumPy has functions for working days (Monday to Friday by default):
+
+```python
+import numpy as np
+
+dates = np.arange("2026-03-02", "2026-03-09", dtype="datetime64[D]")
+weekday = (dates.astype("datetime64[D]").astype(int) - 4) % 7
+names = np.array(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+print(dates)
+print(names[weekday])
+print(np.is_busday(dates))
+```
+
+```text
+['2026-03-02' '2026-03-03' '2026-03-04' '2026-03-05' '2026-03-06'
+ '2026-03-07' '2026-03-08']
+['Mon' 'Tue' 'Wed' 'Thu' 'Fri' 'Sat' 'Sun']
+[ True  True  True  True  True False False]
+```
+
+1 January 1970 was a Thursday, so shifting the day count by 4 and taking the remainder after dividing by 7 gives 0 for Monday up to 6 for Sunday.
+
+Count and step through business days, optionally skipping holidays:
+
+```python
+import numpy as np
+
+holidays = ["2026-03-23"]
+print(np.busday_count("2026-03-01", "2026-04-01"))
+print(np.busday_count("2026-03-01", "2026-04-01", holidays=holidays))
+print(np.busday_offset("2026-03-20", 1, roll="forward"))
+print(np.busday_offset("2026-03-20", 1, roll="forward", holidays=holidays))
+```
+
+```text
+22
+21
+2026-03-23
+2026-03-24
+```
+
+March 2026 has 22 working days, or 21 with the holiday. One business day after Friday 20 March is Monday 23 March, or Tuesday 24 March if the Monday is a holiday: useful for due dates and delivery estimates.
+
+## Missing dates: NaT
+
+The date equivalent of `nan` is **NaT** ("not a time"). Like `nan`, it spreads through calculations and must be checked with `np.isnat`:
+
+```python
+import numpy as np
+
+shipped = np.array(["2026-03-02", "NaT", "2026-03-05"], dtype="datetime64[D]")
+ordered = np.array(["2026-03-01", "2026-03-01", "2026-03-01"], dtype="datetime64[D]")
+delay = shipped - ordered
+print(delay)
+print("not shipped:", np.isnat(shipped).sum())
+print("mean delay:", delay[~np.isnat(delay)].astype(int).mean(), "days")
+```
+
+```text
+[    1 'NaT'     4]
+not shipped: 1
+mean delay: 2.5 days
+```
+
+## Common mistakes
+
+- **Non-ISO date strings** such as `15/03/2026`: convert with Pandas or `datetime` first.
+- **Mixing units without noticing**, for example days and seconds, which can change precision.
+- **Forgetting that `arange` excludes the end date.**
+- **Expecting `.year` or `.month` attributes**: NumPy arrays do not have them; use unit conversion or Pandas.
+- **Ignoring `NaT`** in calculations.
+
+## Summary
+
+- `datetime64` stores dates and times with a unit such as `D` or `s`; use ISO strings.
+- Subtracting dates gives `timedelta64` durations; adding durations gives new dates.
+- Dates compare, sort and filter like numbers; `np.arange` builds date ranges.
+- Converting to a coarser unit (`datetime64[M]`) truncates, which helps grouping.
+- `np.is_busday`, `np.busday_count` and `np.busday_offset` handle working days; `NaT` marks missing dates.$sk$, 10, 24, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('c94c7e53-d659-5ff9-a095-4aa200959490', 'a8d7715e-72a5-56f9-9d30-e4457647cf34', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b0253222-21ae-5536-8077-7f44dcd9c00b', 'c94c7e53-d659-5ff9-a095-4aa200959490', 1, 'What does `np.datetime64("2026-03-01") + np.timedelta64(30, "D")` give?', 'single', '[{"id":"a","text":"2026-03-31"},{"id":"b","text":"2026-04-01"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b0253222-21ae-5536-8077-7f44dcd9c00b', '{a}', 'March 1 plus 30 days is March 31.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e3aa92ad-3e3c-500a-a481-c59aa8820c9e', 'c94c7e53-d659-5ff9-a095-4aa200959490', 2, 'What is the result of subtracting two datetime64 values?', 'single', '[{"id":"a","text":"A datetime64"},{"id":"b","text":"A timedelta64 (a duration)"},{"id":"c","text":"An integer only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e3aa92ad-3e3c-500a-a481-c59aa8820c9e', '{b}', 'The difference between two moments is a duration.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9b4f1e7a-69ea-5fc0-a703-363ee9fbb180', 'c94c7e53-d659-5ff9-a095-4aa200959490', 3, 'Which call counts working days between two dates?', 'single', '[{"id":"a","text":"np.busday_count(start, end)"},{"id":"b","text":"np.workdays(start, end)"},{"id":"c","text":"(end - start).days"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9b4f1e7a-69ea-5fc0-a703-363ee9fbb180', '{a}', 'busday_count skips weekends (and optional holidays).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('775796d6-f53c-5dc3-88fa-f2462d3960c5', 'c94c7e53-d659-5ff9-a095-4aa200959490', 4, 'How do you build daily dates for March 2026?', 'single', '[{"id":"a","text":"np.arange(\"2026-03-01\", \"2026-04-01\", dtype=\"datetime64[D]\")"},{"id":"b","text":"np.dates(2026, 3)"},{"id":"c","text":"np.linspace(\"2026-03-01\", \"2026-03-31\")"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('775796d6-f53c-5dc3-88fa-f2462d3960c5', '{a}', 'arange works with dates when you give a datetime64 dtype; the end is excluded.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('9896da56-1e92-5f37-a578-13ae6c124475', '33368461-54cb-546c-963a-589556ddec8f', 'numpy-project', 'Project: analyse exam results', 'Use the whole course on one realistic task - load and check exam data, clean errors and gaps, summarise subjects and students, grade, rank, compare and save a report.', $sk$This final page puts the whole NumPy course to work on one realistic task. You are helping a school analyse end-of-term exam results for one class: 12 students, 5 subjects. The head teacher wants to know:
+
+1. How did each subject go? Which was hardest?
+2. Who are the top students, and who needs support?
+3. What grade does each student get?
+4. Do results in different subjects go together?
+
+As in any real project, the data has problems. You will follow the usual workflow: **load → check → clean → analyse → report**, naming the earlier pages as you use their tools. Each example starts by loading the data with a small function, so it can run on its own.
+
+## Step 1: Load the data
+
+The scores come from the school system as a CSV export. Here the text is built into the code; with a real file you would use `np.genfromtxt("results.csv", ...)` (saving and loading page).
+
+```python
+import io
+import numpy as np
+
+RESULTS_CSV = """student,maths,english,science,history,art
+1,72,65,80,58,90
+2,45,80,52,70,85
+3,88,91,94,85,70
+4,39,42,,50,65
+5,95,78,99,82,60
+6,60,75,68,-1,88
+7,81,69,77,74,92
+8,55,58,61,49,73
+9,67,250,70,66,81
+10,92,88,90,91,55
+11,48,52,45,40,78
+12,76,83,79,80,84
+"""
+
+def load():
+    data = np.genfromtxt(io.StringIO(RESULTS_CSV), delimiter=",", skip_header=1)
+    return data[:, 0].astype(int), data[:, 1:]
+
+ids, scores = load()
+subjects = np.array(["maths", "english", "science", "history", "art"])
+print(scores.shape, scores.dtype)
+print(scores[:4])
+```
+
+```text
+(12, 5) float64
+[[72. 65. 80. 58. 90.]
+ [45. 80. 52. 70. 85.]
+ [88. 91. 94. 85. 70.]
+ [39. 42. nan 50. 65.]]
+```
+
+Rows are students and columns are subjects: a 12 × 5 table of floats. The first column (student ID) was split off into its own integer array.
+
+## Step 2: Check before touching anything
+
+Look for missing values and impossible scores (missing values and boolean masks pages):
+
+```python
+import io
+import numpy as np
+
+RESULTS_CSV = """student,maths,english,science,history,art
+1,72,65,80,58,90
+2,45,80,52,70,85
+3,88,91,94,85,70
+4,39,42,,50,65
+5,95,78,99,82,60
+6,60,75,68,-1,88
+7,81,69,77,74,92
+8,55,58,61,49,73
+9,67,250,70,66,81
+10,92,88,90,91,55
+11,48,52,45,40,78
+12,76,83,79,80,84
+"""
+
+def load():
+    data = np.genfromtxt(io.StringIO(RESULTS_CSV), delimiter=",", skip_header=1)
+    return data[:, 0].astype(int), data[:, 1:]
+
+ids, scores = load()
+subjects = np.array(["maths", "english", "science", "history", "art"])
+missing = np.isnan(scores)
+invalid = (scores < 0) | (scores > 100)
+print("missing:", missing.sum(), "at", np.argwhere(missing).tolist())
+print("invalid:", invalid.sum(), "at", np.argwhere(invalid).tolist())
+for row, col in np.argwhere(missing | invalid):
+    print(f"  student {ids[row]}, {subjects[col]}: {scores[row, col]}")
+```
+
+```text
+missing: 1 at [[3, 2]]
+invalid: 2 at [[5, 3], [8, 1]]
+  student 4, science: nan
+  student 6, history: -1.0
+  student 9, english: 250.0
+```
+
+Three problems:
+
+- Student 4 has no science score (absent).
+- Student 6 has `-1` in history, the system's code for "not entered".
+- Student 9 has 250 in English, almost certainly a typing error (25? 50?).
+
+We cannot guess the right values, so all three become `nan` (missing). That keeps the table rectangular, and the `nan` functions will skip them. The report will list them so the teachers can fix the source data.
+
+## Step 3: Clean
+
+```python
+import io
+import numpy as np
+
+RESULTS_CSV = """student,maths,english,science,history,art
+1,72,65,80,58,90
+2,45,80,52,70,85
+3,88,91,94,85,70
+4,39,42,,50,65
+5,95,78,99,82,60
+6,60,75,68,-1,88
+7,81,69,77,74,92
+8,55,58,61,49,73
+9,67,250,70,66,81
+10,92,88,90,91,55
+11,48,52,45,40,78
+12,76,83,79,80,84
+"""
+
+def load_clean():
+    data = np.genfromtxt(io.StringIO(RESULTS_CSV), delimiter=",", skip_header=1)
+    ids, scores = data[:, 0].astype(int), data[:, 1:].copy()
+    scores[(scores < 0) | (scores > 100)] = np.nan
+    return ids, scores
+
+ids, scores = load_clean()
+print("missing after cleaning:", np.isnan(scores).sum())
+print("valid range:", np.nanmin(scores), "to", np.nanmax(scores))
+print("scores per subject:", (~np.isnan(scores)).sum(axis=0))
+```
+
+```text
+missing after cleaning: 3
+valid range: 39.0 to 99.0
+scores per subject: [12 11 11 11 12]
+```
+
+The cleaning is one line, thanks to a boolean mask, and it lives in a function so the same steps can run on next term's file.
+
+## Step 4: How did each subject go?
+
+Summarise each column with the `nan` aggregations (aggregations and statistics pages):
+
+```python
+import io
+import numpy as np
+
+RESULTS_CSV = """student,maths,english,science,history,art
+1,72,65,80,58,90
+2,45,80,52,70,85
+3,88,91,94,85,70
+4,39,42,,50,65
+5,95,78,99,82,60
+6,60,75,68,-1,88
+7,81,69,77,74,92
+8,55,58,61,49,73
+9,67,250,70,66,81
+10,92,88,90,91,55
+11,48,52,45,40,78
+12,76,83,79,80,84
+"""
+
+def load_clean():
+    data = np.genfromtxt(io.StringIO(RESULTS_CSV), delimiter=",", skip_header=1)
+    ids, scores = data[:, 0].astype(int), data[:, 1:].copy()
+    scores[(scores < 0) | (scores > 100)] = np.nan
+    return ids, scores
+
+ids, scores = load_clean()
+subjects = np.array(["maths", "english", "science", "history", "art"])
+mean = np.nanmean(scores, axis=0)
+median = np.nanmedian(scores, axis=0)
+spread = np.nanstd(scores, axis=0)
+pass_rate = np.nansum(scores >= 50, axis=0) / (~np.isnan(scores)).sum(axis=0)
+print(f"{'subject':9}{'mean':>7}{'median':>8}{'std':>7}{'pass':>7}")
+for i, name in enumerate(subjects):
+    print(f"{name:9}{mean[i]:7.1f}{median[i]:8.1f}{spread[i]:7.1f}{pass_rate[i]:7.0%}")
+print("hardest:", subjects[mean.argmin()], "| easiest:", subjects[mean.argmax()])
+```
+
+```text
+subject     mean  median    std   pass
+maths       68.2    69.5   18.2    75%
+english     71.0    75.0   14.7    91%
+science     74.1    77.0   16.2    91%
+history     67.7    70.0   15.9    82%
+art         76.8    79.5   11.6   100%
+hardest: history | easiest: art
+```
+
+The pass rate divides the number of passes by the number of **valid** scores in each subject, so missing values do not count as failures.
+
+## Step 5: Students: averages, ranking and grades
+
+Average each row, rank the students and turn averages into grades (sorting and conditions pages):
+
+```python
+import io
+import numpy as np
+
+RESULTS_CSV = """student,maths,english,science,history,art
+1,72,65,80,58,90
+2,45,80,52,70,85
+3,88,91,94,85,70
+4,39,42,,50,65
+5,95,78,99,82,60
+6,60,75,68,-1,88
+7,81,69,77,74,92
+8,55,58,61,49,73
+9,67,250,70,66,81
+10,92,88,90,91,55
+11,48,52,45,40,78
+12,76,83,79,80,84
+"""
+
+def load_clean():
+    data = np.genfromtxt(io.StringIO(RESULTS_CSV), delimiter=",", skip_header=1)
+    ids, scores = data[:, 0].astype(int), data[:, 1:].copy()
+    scores[(scores < 0) | (scores > 100)] = np.nan
+    return ids, scores
+
+ids, scores = load_clean()
+average = np.nanmean(scores, axis=1)
+grade = np.select(
+    [average >= 85, average >= 70, average >= 55],
+    ["A", "B", "C"],
+    default="D",
+)
+fails = np.nansum(scores < 50, axis=1)
+order = np.argsort(average)[::-1]
+print("rank student  avg grade fails")
+for rank, i in enumerate(order, start=1):
+    print(f"{rank:4} {ids[i]:7} {average[i]:5.1f}   {grade[i]}     {fails[i]}")
+values, counts = np.unique(grade, return_counts=True)
+print(dict(zip(values.tolist(), counts.tolist())))
+```
+
+```text
+rank student  avg grade fails
+   1       3  85.6   A     0
+   2      10  83.2   B     0
+   3       5  82.8   B     0
+   4      12  80.4   B     0
+   5       7  78.6   B     0
+   6       1  73.0   B     0
+   7       6  72.8   B     0
+   8       9  71.0   B     0
+   9       2  66.4   C     1
+  10       8  59.2   C     1
+  11      11  52.6   D     3
+  12       4  49.0   D     2
+{'A': 1, 'B': 7, 'C': 2, 'D': 2}
+```
+
+Students 3 and 10 lead the class. Students 4 and 11 average under 55 and have failed two and three subjects: they need support. History is the hardest subject, only just below maths.
+
+## Step 6: Fair comparisons with z-scores
+
+A raw average treats every subject the same, but a 70 in a hard subject is a stronger result than a 70 in an easy one. Standardising each subject (broadcasting page) puts them on the same scale:
+
+```python
+import io
+import numpy as np
+
+RESULTS_CSV = """student,maths,english,science,history,art
+1,72,65,80,58,90
+2,45,80,52,70,85
+3,88,91,94,85,70
+4,39,42,,50,65
+5,95,78,99,82,60
+6,60,75,68,-1,88
+7,81,69,77,74,92
+8,55,58,61,49,73
+9,67,250,70,66,81
+10,92,88,90,91,55
+11,48,52,45,40,78
+12,76,83,79,80,84
+"""
+
+def load_clean():
+    data = np.genfromtxt(io.StringIO(RESULTS_CSV), delimiter=",", skip_header=1)
+    ids, scores = data[:, 0].astype(int), data[:, 1:].copy()
+    scores[(scores < 0) | (scores > 100)] = np.nan
+    return ids, scores
+
+ids, scores = load_clean()
+subjects = np.array(["maths", "english", "science", "history", "art"])
+z = (scores - np.nanmean(scores, axis=0)) / np.nanstd(scores, axis=0)
+overall = np.nanmean(z, axis=1)
+print("top 3 by z-score:", ids[np.argsort(overall)[::-1][:3]])
+best_subject = subjects[np.nanargmax(z, axis=1)]
+for student, subject in zip(ids, best_subject):
+    print(f"student {student:2}: strongest relative subject is {subject}")
+```
+
+```text
+top 3 by z-score: [ 3 10  5]
+student  1: strongest relative subject is art
+student  2: strongest relative subject is art
+student  3: strongest relative subject is english
+student  4: strongest relative subject is art
+student  5: strongest relative subject is science
+student  6: strongest relative subject is art
+student  7: strongest relative subject is art
+student  8: strongest relative subject is art
+student  9: strongest relative subject is art
+student 10: strongest relative subject is history
+student 11: strongest relative subject is art
+student 12: strongest relative subject is english
+```
+
+`np.nanargmax` finds each student's **relatively** strongest subject, ignoring missing scores. Student 11, for example, struggles in most subjects but does relatively well in art: useful for a conversation about strengths, not just weaknesses.
+
+## Step 7: Do subjects go together?
+
+Correlation between subjects (statistics page) shows whether students who do well in one tend to do well in another. `np.corrcoef` cannot handle `nan`, so use only students with complete results:
+
+```python
+import io
+import numpy as np
+
+RESULTS_CSV = """student,maths,english,science,history,art
+1,72,65,80,58,90
+2,45,80,52,70,85
+3,88,91,94,85,70
+4,39,42,,50,65
+5,95,78,99,82,60
+6,60,75,68,-1,88
+7,81,69,77,74,92
+8,55,58,61,49,73
+9,67,250,70,66,81
+10,92,88,90,91,55
+11,48,52,45,40,78
+12,76,83,79,80,84
+"""
+
+def load_clean():
+    data = np.genfromtxt(io.StringIO(RESULTS_CSV), delimiter=",", skip_header=1)
+    ids, scores = data[:, 0].astype(int), data[:, 1:].copy()
+    scores[(scores < 0) | (scores > 100)] = np.nan
+    return ids, scores
+
+ids, scores = load_clean()
+subjects = np.array(["maths", "english", "science", "history", "art"])
+complete = ~np.isnan(scores).any(axis=1)
+corr = np.corrcoef(scores[complete].T)
+print("students with complete results:", complete.sum())
+print("        " + " ".join(f"{s[:5]:>6}" for s in subjects))
+for name, row in zip(subjects, corr):
+    print(f"{name:8}" + " ".join(f"{v:6.2f}" for v in row))
+print("maths-science:", corr[0, 2].round(2), "| maths-art:", corr[0, 4].round(2))
+```
+
+```text
+students with complete results: 9
+         maths  engli  scien  histo    art
+maths     1.00   0.62   0.97   0.79  -0.48
+english   0.62   1.00   0.67   0.94  -0.38
+science   0.97   0.67   1.00   0.79  -0.46
+history   0.79   0.94   0.79   1.00  -0.41
+art      -0.48  -0.38  -0.46  -0.41   1.00
+maths-science: 0.97 | maths-art: -0.48
+```
+
+`scores[complete].T` puts subjects in rows, because `corrcoef` treats each row as one variable. Maths and science move together very strongly, while art goes the other way: students strong in the academic subjects are not the strongest artists in this class. With only 9 complete students, treat these as hints, not proof.
+
+## Step 8: Report and save
+
+Bring the key findings together and save the results for the school's spreadsheet (saving and loading page):
+
+```python
+import io
+import numpy as np
+
+RESULTS_CSV = """student,maths,english,science,history,art
+1,72,65,80,58,90
+2,45,80,52,70,85
+3,88,91,94,85,70
+4,39,42,,50,65
+5,95,78,99,82,60
+6,60,75,68,-1,88
+7,81,69,77,74,92
+8,55,58,61,49,73
+9,67,250,70,66,81
+10,92,88,90,91,55
+11,48,52,45,40,78
+12,76,83,79,80,84
+"""
+
+def load_clean():
+    data = np.genfromtxt(io.StringIO(RESULTS_CSV), delimiter=",", skip_header=1)
+    ids, scores = data[:, 0].astype(int), data[:, 1:].copy()
+    problems = np.argwhere(np.isnan(data[:, 1:]) | (data[:, 1:] < 0) | (data[:, 1:] > 100))
+    scores[(scores < 0) | (scores > 100)] = np.nan
+    return ids, scores, problems
+
+ids, scores, problems = load_clean()
+subjects = np.array(["maths", "english", "science", "history", "art"])
+average = np.nanmean(scores, axis=1)
+subject_mean = np.nanmean(scores, axis=0)
+
+print("TERM REPORT - CLASS SUMMARY")
+print(f"- {len(ids)} students, {len(subjects)} subjects, class average {np.nanmean(scores):.1f}.")
+print(f"- Hardest subject: {subjects[subject_mean.argmin()]} ({subject_mean.min():.1f}); "
+      f"easiest: {subjects[subject_mean.argmax()]} ({subject_mean.max():.1f}).")
+print(f"- Top student: {ids[average.argmax()]} ({average.max():.1f}).")
+print(f"- Students needing support (average under 55): {ids[average < 55].tolist()}.")
+print("- Data to check: " + "; ".join(f"student {ids[r]} {subjects[c]}" for r, c in problems) + ".")
+
+table = np.column_stack([ids, average.round(1)])
+np.savetxt("student_averages.csv", table, delimiter=",", fmt=["%d", "%.1f"], header="student,average", comments="")
+print(open("student_averages.csv").read().splitlines()[:3])
+```
+
+```text
+TERM REPORT - CLASS SUMMARY
+- 12 students, 5 subjects, class average 71.6.
+- Hardest subject: history (67.7); easiest: art (76.8).
+- Top student: 3 (85.6).
+- Students needing support (average under 55): [4, 11].
+- Data to check: student 4 science; student 6 history; student 9 english.
+['student,average', '1,73.0', '2,66.4']
+```
+
+The report states the findings, the numbers behind them and the data problems that need checking at the source.
+
+## What you used
+
+| Step | Tools |
+|---|---|
+| Load | `np.genfromtxt`, slicing, `astype` |
+| Check and clean | `np.isnan`, boolean masks, `np.argwhere` |
+| Summaries | `np.nanmean`, `np.nanmedian`, `np.nanstd`, `axis` |
+| Grades and ranks | `np.select`, `np.argsort`, `np.unique` |
+| Fair comparison | broadcasting, z-scores, `np.nanargmax` |
+| Relationships | `np.corrcoef`, transposing |
+| Report | `np.column_stack`, `np.savetxt` |
+
+## Extend the project
+
+- Weight the subjects (maths and English count double) with `np.average` and see if the ranking changes.
+- Find students whose best and worst subjects differ by more than 40 points.
+- Load the scores into Pandas (`pd.DataFrame(scores, columns=subjects)`) and compare how much shorter each step becomes.
+- Simulate next term: add random changes with `rng.normal(0, 5, size=scores.shape)` and see how many grades change.
+
+## Summary
+
+- Real analysis follows a workflow: **load → check → clean → analyse → report**.
+- Mark bad values as `nan` to keep the table's shape, and list them for correction.
+- Use `axis` to switch between per-subject and per-student views.
+- `np.select`, `argsort` and z-scores turn numbers into grades, rankings and fair comparisons.
+- Report findings with the supporting numbers and the data problems you found.
+
+Congratulations on finishing the NumPy course! You can now create, reshape, select, calculate, clean and analyse arrays: the foundation for Pandas, machine learning and scientific Python.$sk$, 16, 25, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('52d51705-945d-56fc-b04a-3dbeb3c566dd', '9896da56-1e92-5f37-a578-13ae6c124475', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d977f916-56b1-5ec3-b95d-2caa063b8199', '52d51705-945d-56fc-b04a-3dbeb3c566dd', 1, 'Why are impossible scores (above 100) turned into nan instead of deleted?', 'single', '[{"id":"a","text":"To keep the table rectangular, with every student and subject in place"},{"id":"b","text":"nan is faster"},{"id":"c","text":"Deleting is not possible"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d977f916-56b1-5ec3-b95d-2caa063b8199', '{a}', 'Deleting single cells would break the grid; nan marks them as missing.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('667bf1b7-2da2-53db-a046-a4774eecd2d3', '52d51705-945d-56fc-b04a-3dbeb3c566dd', 2, 'Which axis gives one average per subject when rows are students?', 'single', '[{"id":"a","text":"axis=0"},{"id":"b","text":"axis=1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('667bf1b7-2da2-53db-a046-a4774eecd2d3', '{a}', 'axis=0 collapses the students, leaving one value per subject column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('69dfe14b-aea8-5c3f-b476-b4476998cbda', '52d51705-945d-56fc-b04a-3dbeb3c566dd', 3, 'Why compare students with z-scores per subject?', 'single', '[{"id":"a","text":"They are smaller numbers"},{"id":"b","text":"They put subjects with different difficulty on the same scale"},{"id":"c","text":"They remove missing values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('69dfe14b-aea8-5c3f-b476-b4476998cbda', '{b}', 'A 70 in a hard subject can be better than an 80 in an easy one.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('03f78655-9b6e-5044-be9f-7a269aacdaec', '52d51705-945d-56fc-b04a-3dbeb3c566dd', 4, 'Which tool turned averages into letter grades?', 'single', '[{"id":"a","text":"np.select with conditions"},{"id":"b","text":"np.sort"},{"id":"c","text":"np.histogram"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('03f78655-9b6e-5044-be9f-7a269aacdaec', '{a}', 'np.select checks the grade boundaries in order.') on conflict do nothing;
 
 -- Pandas tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('38de7108-6b19-594e-9f3f-e3ec5d4b3efd', 'pandas', 'Pandas', 'Load, clean, join and summarise tables of data the way analysts do at work.', 3, 'published', true) on conflict do nothing;
