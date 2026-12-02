@@ -28347,623 +28347,10457 @@ insert into public.modules (id, course_id, title, position) select 'b2907be1-516
 insert into public.modules (id, course_id, title, position) select 'e00e02df-55e9-5134-945c-18cbfb7aeb5f', c.id, 'Control flow', 3 from public.courses c where c.slug = 'cpp-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '140d2b70-91a1-5bc0-a09d-720c9f85ecd0', c.id, 'Data structures', 4 from public.courses c where c.slug = 'cpp-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select 'cff2263a-b22b-5514-ad69-837fea652294', c.id, 'Functions', 5 from public.courses c where c.slug = 'cpp-tutorial' on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('023fc8df-cfdf-5a7d-866d-eb976da36c02', '78c56622-0eb1-5afb-9d24-620a40b5f8c6', 'cpp-intro', 'C++ introduction', 'What C++ is, how it is compiled and your first program.', $sk$**C++** is a fast, **compiled** language used for games, browsers, databases, embedded devices and high-performance computing.
+insert into public.modules (id, course_id, title, position) select '5dc2846c-c40d-541a-bf9d-7b20b94a0587', c.id, 'Memory and pointers', 6 from public.courses c where c.slug = 'cpp-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'b6b9eaea-d7f4-5d2d-8754-0e44b264377f', c.id, 'Object-oriented programming', 7 from public.courses c where c.slug = 'cpp-tutorial' on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('023fc8df-cfdf-5a7d-866d-eb976da36c02', '78c56622-0eb1-5afb-9d24-620a40b5f8c6', 'cpp-intro', 'C++ introduction', 'What C++ is, where it is used, how it differs from Python, what a C++ program looks like and what this course covers.', $sk$**C++** is one of the most powerful and widely used programming languages in the world. It was created by Bjarne Stroustrup in the 1980s as an extension of the C language, adding classes and many other features, and it has been updated regularly ever since (C++11, 14, 17, 20 and 23). Today C++ runs inside web browsers, game engines, databases, operating systems, cars, medical devices, trading systems and the libraries that make Python's NumPy and machine-learning tools fast.
+
+## Why learn C++?
+
+- **Speed.** C++ compiles to machine code that runs directly on the processor, with very little overhead. Programs are often 10 to 100 times faster than the same logic in Python.
+- **Control.** You decide how memory is used, which matters for games, embedded devices and large systems.
+- **Wide use.** Unreal Engine, Chrome, Firefox, MySQL, Adobe software, robotics and much of the financial industry are built with C++.
+- **A foundation.** Learning C++ teaches you how computers really work: memory, types, compilation. Java, C#, Rust and Go all borrow ideas from it, so they become easier afterwards.
+- **Interviews and competitions.** C++ is the most popular language in competitive programming and is common in technical interviews.
+
+The trade-off is that C++ asks more of you than Python: you declare types, manage some memory yourself, and compile before running. This course takes it step by step.
+
+## Your first program
+
+Here is a complete C++ program:
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Hello, world!\n";
+    return 0;
+}
+```
+
+```text
+Hello, world!
+```
+
+Line by line:
+
+- `#include <iostream>` brings in the **input/output library**, which provides `std::cout` for printing.
+- `int main() { ... }` defines the **main function**. Every C++ program starts running here.
+- `std::cout << "Hello, world!\n";` sends text to the screen. `\n` starts a new line.
+- `return 0;` tells the operating system the program finished successfully.
+- Every **statement** ends with a semicolon `;`, and the body of a function sits between braces `{ }`.
 
 ## Compiled, not interpreted
 
-You write source code in a `.cpp` file. A **compiler** (such as `g++` or `clang++`) turns it into a program, which you then run:
+Python reads and runs your code line by line. C++ works in two separate steps:
+
+1. **Compile:** a **compiler** (such as g++, clang++ or Microsoft Visual C++) reads your source file, checks it for errors, and translates it into a program file of machine code.
+2. **Run:** you run the program file. The compiler is no longer involved.
+
+This has consequences you will notice quickly:
+
+- Many mistakes (a misspelled name, the wrong type) are caught **before** the program runs, as **compile errors**.
+- After compiling, the program runs very fast.
+- You must compile again after every change.
+
+The next page shows how to install a compiler and run your programs.
+
+## C++ compared with Python
+
+The same small program in both languages makes the differences clear:
+
+```python
+total = 0
+for i in range(1, 6):
+    total += i
+print("Total:", total)
+```
+
+```text
+Total: 15
+```
+
+```cpp
+#include <iostream>
+
+int main() {
+    int total = 0;
+    for (int i = 1; i <= 5; i++) {
+        total += i;
+    }
+    std::cout << "Total: " << total << "\n";
+    return 0;
+}
+```
+
+```text
+Total: 15
+```
+
+| Python | C++ |
+|---|---|
+| Types are decided while running | Every variable has a declared type (`int total`) |
+| Indentation defines blocks | Braces `{ }` define blocks |
+| Lines end at the line break | Statements end with `;` |
+| Runs in an interpreter | Compiled to a program first |
+| Memory is managed automatically | Mostly automatic, but you can and sometimes must control it |
+
+The C++ version is longer, but every line is explicit, and the compiler checks types before anything runs.
+
+## A slightly bigger example
+
+Programs combine variables, decisions and loops. This one prints a small multiplication table and marks even results:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int number = 7;
+    for (int i = 1; i <= 5; i++) {
+        int result = number * i;
+        std::cout << number << " x " << i << " = " << result;
+        if (result % 2 == 0) {
+            std::cout << " (even)";
+        }
+        std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+7 x 1 = 7
+7 x 2 = 14 (even)
+7 x 3 = 21
+7 x 4 = 28 (even)
+7 x 5 = 35
+```
+
+Do not worry if some parts are new; each one gets its own page.
+
+## Running the examples on this site
+
+The examples in this course are complete programs that were compiled and run, and the **Output** box below each one shows exactly what they print. Copy an example with the **Copy** button and run it on your own computer, or paste it into an online compiler such as Compiler Explorer (godbolt.org) or an online C++ runner. Changing the examples and seeing what happens is the fastest way to learn.
+
+Some short snippets show only a few lines; they need to go inside `int main() { ... }` (with the right `#include`) to run.
+
+## What you will learn
+
+1. **Getting started:** setting up a compiler, program structure, output.
+2. **Basics:** variables, data types, constants, input, operators, maths and strings.
+3. **Control flow:** decisions and loops.
+4. **Data structures:** arrays and vectors.
+5. **Functions:** parameters, overloading, recursion and lambdas.
+6. **Memory and pointers:** references, pointers and smart pointers.
+7. **Object-oriented programming:** structs, classes, inheritance and polymorphism.
+8. **The standard library:** maps, sets, iterators, algorithms and files.
+9. **Advanced topics:** exceptions, templates, modern C++ features and organising code.
+10. **Projects** that bring everything together.
+
+## Summary
+
+- C++ is a fast, compiled language used for games, browsers, systems and high-performance software.
+- A program starts in `int main()`; statements end with `;` and blocks use `{ }`.
+- `#include <iostream>` and `std::cout << ...` print to the screen.
+- Code is compiled into a program before it runs, so many errors are caught early.
+- Compared with Python, C++ is more explicit and much faster.$sk$, 8, 1, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('7792ae4f-4d38-5e04-b98a-72e2d939e549', '023fc8df-cfdf-5a7d-866d-eb976da36c02', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('249af62c-5846-5f89-bf18-918b379514ab', '7792ae4f-4d38-5e04-b98a-72e2d939e549', 1, 'Is C++ compiled or interpreted?', 'single', '[{"id":"a","text":"Interpreted line by line"},{"id":"b","text":"Compiled to machine code before it runs"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('249af62c-5846-5f89-bf18-918b379514ab', '{b}', 'A compiler turns the source code into a program the processor runs directly.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('153b7827-56c4-51ee-8a0c-ac8a1422d60d', '7792ae4f-4d38-5e04-b98a-72e2d939e549', 2, 'Where does every C++ program start running?', 'single', '[{"id":"a","text":"At the first line of the file"},{"id":"b","text":"In the main function"},{"id":"c","text":"In a function called start"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('153b7827-56c4-51ee-8a0c-ac8a1422d60d', '{b}', 'Execution begins in int main().') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ca1d3f46-ac96-58b2-9468-19a38868da12', '7792ae4f-4d38-5e04-b98a-72e2d939e549', 3, 'Which of these is a typical use of C++?', 'multiple', '[{"id":"a","text":"Game engines"},{"id":"b","text":"Web browsers"},{"id":"c","text":"Operating systems and embedded devices"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ca1d3f46-ac96-58b2-9468-19a38868da12', '{a,b,c}', 'C++ is used wherever speed and control over hardware matter.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3cf20f09-5f4e-586b-b1cd-2162acf77a50', '7792ae4f-4d38-5e04-b98a-72e2d939e549', 4, 'What does a C++ statement end with?', 'single', '[{"id":"a","text":"A full stop"},{"id":"b","text":"A semicolon ;"},{"id":"c","text":"A new line"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3cf20f09-5f4e-586b-b1cd-2162acf77a50', '{b}', 'Statements end with ; - forgetting it is the most common beginner error.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('07e9d1a6-a262-55a0-bde8-23be61de7028', '78c56622-0eb1-5afb-9d24-620a40b5f8c6', 'cpp-compiling', 'Setting up and compiling C++', 'Install a compiler on Windows, macOS or Linux, compile and run programs from the terminal, use compiler flags, read error messages and choose an editor.', $sk$Before you can run C++ programs on your own computer, you need a **compiler**: the tool that turns your source code into a program. This page explains how to install one on each operating system, how to compile and run from a terminal, which options (flags) to use, and how to read the error messages you will inevitably meet. You only need to do the setup once.
+
+## Installing a compiler
+
+The three main compilers are **g++** (part of GCC), **clang++** (part of LLVM) and **MSVC** (Microsoft Visual C++). They all follow the same C++ standard, so the code in this course works with any of them.
+
+**Windows**
+
+- The easiest option is **Visual Studio Community** (free). Choose the "Desktop development with C++" workload. It includes the MSVC compiler and an editor with a debugger.
+- Alternatively install **MSYS2** and then GCC (`pacman -S mingw-w64-ucrt-x86_64-gcc`), which gives you `g++` in a terminal.
+
+**macOS**
+
+- Run `xcode-select --install` in the Terminal. It installs Apple's clang compiler, available as `clang++` (and as `g++`, which is really clang).
+
+**Linux**
+
+- Ubuntu or Debian: `sudo apt install g++`. Fedora: `sudo dnf install gcc-c++`.
+
+Check it worked by asking for the version:
+
+```bash
+g++ --version
+```
+
+Any version from the last few years supports the C++20 features used in this course (GCC 11+, clang 14+, Visual Studio 2022).
+
+## Compiling and running
+
+Save this program as `hello.cpp`:
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Hello from a compiled program!\n";
+    return 0;
+}
+```
+
+```text
+Hello from a compiled program!
+```
+
+In a terminal, in the same folder, compile it and run the result:
 
 ```bash
 g++ hello.cpp -o hello
 ./hello
 ```
 
-## Your first program
+- `g++ hello.cpp` compiles the source file.
+- `-o hello` names the output program `hello` (on Windows it becomes `hello.exe`, run as `hello` or `.\hello.exe`).
+- `./hello` runs it. The `./` means "in this folder".
+
+If you leave out `-o`, the program is called `a.out` (or `a.exe` on Windows).
+
+## Recommended flags
+
+Compiler **flags** change how the compiler works. Use these for every program while learning:
+
+```bash
+g++ -std=c++20 -Wall -Wextra -g hello.cpp -o hello
+```
+
+| Flag | Meaning |
+|---|---|
+| `-std=c++20` | use the C++20 language standard |
+| `-Wall -Wextra` | turn on warnings about suspicious code |
+| `-g` | include debugging information |
+| `-O2` | optimise for speed (for finished programs) |
+| `-Werror` | treat warnings as errors |
+
+**Warnings** are messages about code that compiles but is probably wrong. For example, this program compiles, but with `-Wall` the compiler warns that `count` is used before it has a value:
+
+```cpp-error
+int main() {
+    int count;
+    count = count + 1;
+    return count;
+}
+```
+
+Reading and fixing warnings catches many bugs before they happen. The examples in this course all compile with no warnings at all, using `-Wall -Wextra -Werror`.
+
+## Reading compile errors
+
+When the compiler finds a mistake, it stops and prints a message with the **file, line and column**. Here is a program with two classic mistakes:
+
+```cpp-error
+#include <iostream>
+
+int main() {
+    int score = 10
+    std::cout << "Score: " << scor << "\n";
+    return 0;
+}
+```
+
+The compiler reports something like:
+
+```text
+hello.cpp: In function 'int main()':
+hello.cpp:4:19: error: expected ',' or ';' before 'std'
+    4 |     int score = 10
+      |                   ^
+hello.cpp:5:31: error: 'scor' was not declared in this scope; did you mean 'score'?
+```
+
+How to read it:
+
+- `hello.cpp:4:19` means file `hello.cpp`, line 4, column 19.
+- The first error is a missing `;` at the end of line 4. The compiler only notices when it reaches `std` on the next line, so **look at the line before** when the message mentions "expected".
+- The second error is a misspelled name; the compiler even suggests the right one.
+
+Tips:
+
+- **Fix the first error first.** One mistake can cause a cascade of confusing follow-on errors.
+- Read the message slowly; modern compilers give helpful hints.
+- Recompile after each fix.
+
+## Compile errors, runtime errors and logic errors
+
+| Kind | When | Example |
+|---|---|---|
+| Compile error | while compiling; no program is produced | missing `;`, wrong type, unknown name |
+| Runtime error | while the program runs; it crashes | dividing an integer by zero, reading past the end of an array |
+| Logic error | the program runs but gives wrong results | using `<` instead of `<=` in a loop |
+
+The compiler catches only the first kind. Testing your program with different inputs catches the others.
+
+## Several source files
+
+Larger programs are split into several `.cpp` files, compiled together:
+
+```bash
+g++ -std=c++20 -Wall main.cpp shapes.cpp -o app
+```
+
+The "organising code" page later in the course explains headers and how files fit together. Real projects use a **build system** such as **CMake** to manage this automatically.
+
+## Editors and IDEs
+
+You can write C++ in any text editor, but a good editor helps with colours, completion and showing errors as you type:
+
+- **Visual Studio Code** with the C/C++ extension: free, all platforms, popular.
+- **Visual Studio** (Windows): a complete IDE with an excellent debugger.
+- **CLion** (paid, free for students): a powerful cross-platform IDE.
+- **Xcode** (macOS).
+
+Online compilers such as Compiler Explorer (godbolt.org) are handy for quick experiments without installing anything.
+
+## Common mistakes
+
+- **Running the source file** instead of the compiled program: run `./hello`, not `hello.cpp`.
+- **Forgetting to recompile** after editing, so the old program runs.
+- **Ignoring warnings.** Turn on `-Wall -Wextra` and fix every warning.
+- **Fixing errors from the bottom up.** Start with the first error.
+- **Using `gcc` instead of `g++`** for C++ files, which leads to strange "undefined reference" errors.
+
+## Summary
+
+- Install g++, clang++ or Visual Studio to get a C++ compiler.
+- Compile with `g++ -std=c++20 -Wall -Wextra file.cpp -o program`, then run `./program`.
+- Warnings point at probably-wrong code; treat them seriously.
+- Error messages give the file, line and column; start with the first error and check the line before.
+- Use an editor such as VS Code or Visual Studio to make writing C++ easier.$sk$, 9, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('82a9122c-bf84-5420-a2db-f1628c176474', '07e9d1a6-a262-55a0-bde8-23be61de7028', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c7f77e84-dc84-50d3-8200-f842c29053f7', '82a9122c-bf84-5420-a2db-f1628c176474', 1, 'What does `g++ hello.cpp -o hello` do?', 'single', '[{"id":"a","text":"Runs hello.cpp"},{"id":"b","text":"Compiles hello.cpp into a program called hello"},{"id":"c","text":"Deletes hello"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c7f77e84-dc84-50d3-8200-f842c29053f7', '{b}', '-o names the output program.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7160054e-781d-594c-a309-a106309f9943', '82a9122c-bf84-5420-a2db-f1628c176474', 2, 'What does the -Wall flag do?', 'single', '[{"id":"a","text":"Makes the program faster"},{"id":"b","text":"Turns on most warnings"},{"id":"c","text":"Builds for Windows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7160054e-781d-594c-a309-a106309f9943', '{b}', 'Warnings point at code that is legal but probably wrong. Always turn them on.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('19b5dc95-6d65-5d0d-8c2b-30803a837e94', '82a9122c-bf84-5420-a2db-f1628c176474', 3, 'Which flag selects the C++20 standard?', 'single', '[{"id":"a","text":"-std=c++20"},{"id":"b","text":"--cpp20"},{"id":"c","text":"-v20"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('19b5dc95-6d65-5d0d-8c2b-30803a837e94', '{a}', '-std picks the language version.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d7293912-b4d6-5788-a173-64ef94fccc1a', '82a9122c-bf84-5420-a2db-f1628c176474', 4, 'A compile error says `expected '';'' before ''return''`. Where is the mistake usually?', 'single', '[{"id":"a","text":"On the line before the one named"},{"id":"b","text":"In a different file"},{"id":"c","text":"In the compiler"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d7293912-b4d6-5788-a173-64ef94fccc1a', '{a}', 'The compiler notices the missing ; when it reaches the next token.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('7831b5e4-955f-5b9e-bf66-65fd3153b646', '78c56622-0eb1-5afb-9d24-620a40b5f8c6', 'cpp-syntax-output', 'C++ syntax and output', 'The structure of a C++ program, statements and blocks, printing with cout, new lines with \n and endl, escape sequences, and the std namespace.', $sk$Every C++ program follows the same basic shape, and almost every program prints something. This page looks closely at the structure you saw on the introduction page, then explores printing in detail: combining text and numbers, line breaks, special characters, and what the `std::` in front of `cout` means.
+
+## The structure of a program
 
 ```cpp
 #include <iostream>
 
 int main() {
-    std::cout << "Hello, World!";
+    std::cout << "Line one\n";
+    std::cout << "Line two\n";
     return 0;
 }
 ```
 
 ```text
-Hello, World!
+Line one
+Line two
 ```
 
-Line by line:
+- **`#include <iostream>`** is a **preprocessor directive**. Before compiling, the preprocessor pastes in the declarations of the input/output library. Directives start with `#` and do not end with a semicolon.
+- **`int main()`** is the function where the program starts. The `int` means it returns a whole number to the operating system: `0` means success. (If you leave out `return 0;` in `main`, C++ assumes it.)
+- **Braces `{ }`** group statements into a **block**: here, the body of `main`.
+- **Statements** such as `std::cout << ...;` end with a **semicolon**.
 
-- `#include <iostream>` loads the input/output library
-- `int main()` is the function where every C++ program **starts**
-- `std::cout << ...` prints to the screen
-- `return 0;` tells the system the program finished successfully
+C++ ignores most whitespace, so indentation is for humans. Indent the contents of every block by four spaces (or consistently by two) to keep code readable.
 
-## Statements end with a semicolon
+## Printing with cout
 
-Every instruction ends with `;`. Forgetting one is the most common beginner error.
-
-## Online compilers
-
-You can practise without installing anything by using any online C++ compiler.$sk$, 6, 1, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('7792ae4f-4d38-5e04-b98a-72e2d939e549', '023fc8df-cfdf-5a7d-866d-eb976da36c02', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('249af62c-5846-5f89-bf18-918b379514ab', '7792ae4f-4d38-5e04-b98a-72e2d939e549', 1, 'What must happen before a C++ program can run?', 'single', '[{"id":"a","text":"Nothing, it runs line by line"},{"id":"b","text":"It must be compiled into a program"},{"id":"c","text":"It must be uploaded to a server"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('249af62c-5846-5f89-bf18-918b379514ab', '{b}', 'C++ is compiled: a compiler turns your source code into a program the computer runs.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('153b7827-56c4-51ee-8a0c-ac8a1422d60d', '7792ae4f-4d38-5e04-b98a-72e2d939e549', 2, 'Where does every C++ program start running?', 'single', '[{"id":"a","text":"The first line of the file"},{"id":"b","text":"The main() function"},{"id":"c","text":"Any function called start()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('153b7827-56c4-51ee-8a0c-ac8a1422d60d', '{b}', 'Execution always begins in main().') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('7831b5e4-955f-5b9e-bf66-65fd3153b646', '78c56622-0eb1-5afb-9d24-620a40b5f8c6', 'cpp-syntax-output', 'C++ syntax and output', 'cout, new lines and using namespace std.', $sk$## Printing several things
-
-`cout` sends values to the screen with the `<<` operator. You can chain them:
+`std::cout` (character output) is the standard output stream. The `<<` operator **inserts** values into it, and you can chain as many as you like:
 
 ```cpp
 #include <iostream>
 
 int main() {
-    std::cout << "Total: " << 3 + 4 << "\n";
+    int apples = 5;
+    double price = 0.45;
+    std::cout << "Apples: " << apples << "\n";
+    std::cout << "Price each: " << price << "\n";
+    std::cout << "Total: " << apples * price << "\n";
+    std::cout << "Done" << "!" << '\n';
     return 0;
 }
 ```
 
 ```text
-Total: 7
+Apples: 5
+Price each: 0.45
+Total: 2.25
+Done!
 ```
 
-## New lines
+`cout` prints text, whole numbers, decimals and the results of calculations. Text in double quotes is a **string literal**; a single character in single quotes, such as `'\n'`, is a **character literal**.
 
-`cout` does not add a new line by itself. Use `"\n"` or `std::endl`:
+Without a line break, output continues on the same line:
 
 ```cpp
-std::cout << "Line one\n";
-std::cout << "Line two" << std::endl;
+#include <iostream>
+
+int main() {
+    std::cout << "Hello ";
+    std::cout << "world";
+    std::cout << "!\n";
+    return 0;
+}
 ```
 
-## using namespace std
+```text
+Hello world!
+```
 
-Writing `std::` everywhere gets long. Many tutorials add this line:
+## New lines: \n and endl
+
+There are two ways to end a line:
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Using backslash n\n";
+    std::cout << "Using endl" << std::endl;
+    std::cout << "Two lines\nin one string\n";
+    return 0;
+}
+```
+
+```text
+Using backslash n
+Using endl
+Two lines
+in one string
+```
+
+Both produce a line break. The difference: `std::endl` also **flushes** the output buffer, forcing the text out immediately. Output is normally collected in a buffer and written in larger chunks, which is much faster. Flushing after every line can make programs that print a lot noticeably slower, so prefer `\n` and use `std::endl` only when output must appear at once (for example, before a long calculation).
+
+## Escape sequences
+
+A backslash inside a string starts an **escape sequence**, a way to write characters that are hard to type:
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Name:\tAmina\n";
+    std::cout << "Score:\t95\n";
+    std::cout << "She said \"hello\"\n";
+    std::cout << "Path: C:\\Users\\amina\n";
+    std::cout << "It\'s fine\n";
+    return 0;
+}
+```
+
+```text
+Name:	Amina
+Score:	95
+She said "hello"
+Path: C:\Users\amina
+It's fine
+```
+
+| Sequence | Meaning |
+|---|---|
+| `\n` | new line |
+| `\t` | tab (aligns text in columns) |
+| `\"` | double quote |
+| `\'` | single quote |
+| `\\` | backslash |
+
+For text with many backslashes or quotes, a **raw string** `R"(...)"` takes everything literally:
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << R"(C:\Users\amina\notes.txt)" << "\n";
+    std::cout << R"(He said "no \n escapes here")" << "\n";
+    return 0;
+}
+```
+
+```text
+C:\Users\amina\notes.txt
+He said "no \n escapes here"
+```
+
+## The std namespace
+
+`cout` belongs to the **standard library**, whose names live in a **namespace** called `std`. A namespace is like a surname that prevents clashes: your own `count` function cannot be confused with `std::count`. The `::` is the **scope operator**: `std::cout` means "the `cout` from `std`".
+
+Many tutorials put `using namespace std;` near the top so they can write `cout` instead of `std::cout`:
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    cout << "Hello!\n";
+    cout << "Shorter to type\n";
     return 0;
 }
 ```
 
-It is fine in small programs. In large projects, keep the `std::` prefix to avoid name clashes.
+```text
+Shorter to type
+```
 
-## Blocks and indentation
+That is fine in small programs and exercises. In larger programs and in header files it is discouraged, because it pulls hundreds of names into your code and can cause confusing clashes. A good middle ground is to bring in only the names you use:
 
-Curly braces `{ }` group statements into a block. Indentation is not required by C++, but always indent for readability.$sk$, 6, 2, 'published', true) on conflict do nothing;
+```cpp
+#include <iostream>
+using std::cout;
+
+int main() {
+    cout << "Only cout was brought in\n";
+    return 0;
+}
+```
+
+```text
+Only cout was brought in
+```
+
+This course mostly writes `std::` in full, which is what professional codebases do.
+
+## Formatting numbers
+
+`cout` prints numbers in a sensible default format. To control decimals, use `<iomanip>`:
+
+```cpp
+#include <iomanip>
+#include <iostream>
+
+int main() {
+    double price = 3.14159;
+    std::cout << price << "\n";
+    std::cout << std::fixed << std::setprecision(2) << price << "\n";
+    std::cout << std::setw(8) << 42 << "|\n";
+    std::cout << std::left << std::setw(8) << 42 << "|\n";
+    return 0;
+}
+```
+
+```text
+3.14159
+3.14
+      42|
+42      |
+```
+
+- `std::fixed` with `std::setprecision(2)` shows exactly two decimals (and stays in effect for later numbers).
+- `std::setw(8)` pads the **next** value to 8 characters, right-aligned by default; `std::left` aligns left. This is how you print neat tables.
+
+C++20 also adds `std::format`, a Python-style formatting function covered on the strings pages.
+
+## Printing errors: cerr
+
+`std::cerr` is a second output stream meant for **error messages**. It appears on the screen like `cout`, but it can be separated from normal output (for example when output is saved to a file):
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Normal output\n";
+    std::cerr << "Something went wrong\n";
+    return 0;
+}
+```
+
+```text
+Normal output
+```
+
+(The Output box shows only `cout`; the error message goes to the error stream.)
+
+## Common mistakes
+
+- **Missing semicolon** at the end of a statement.
+- **Using `>>` with `cout`**: output uses `<<` (think of the arrows pointing toward `cout`).
+- **Forgetting `#include <iostream>`**, which gives "cout was not declared".
+- **Single quotes around text**: `'Hello'` is an error; strings use double quotes.
+- **Using `std::endl` everywhere**, which slows down programs that print a lot.
+
+## Summary
+
+- A program has includes, a `main` function, blocks in `{ }` and statements ending with `;`.
+- `std::cout << value` prints; chain several values with `<<`.
+- `\n` ends a line; `std::endl` also flushes, which is slower.
+- Escape sequences such as `\t`, `\"` and `\\` write special characters; raw strings `R"(...)"` avoid escaping.
+- `std::` names the standard library namespace; `<iomanip>` controls number formatting; `std::cerr` prints errors.$sk$, 9, 3, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('fddde1c6-4194-5b28-99f6-ab8e534cfe27', '7831b5e4-955f-5b9e-bf66-65fd3153b646', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('62191a56-ee57-5f30-b08c-421b50de199c', 'fddde1c6-4194-5b28-99f6-ab8e534cfe27', 1, 'Which two ways start a new line with cout? Choose all that apply.', 'multiple', '[{"id":"a","text":"\\n"},{"id":"b","text":"std::endl"},{"id":"c","text":"newline()"},{"id":"d","text":"<br>"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('62191a56-ee57-5f30-b08c-421b50de199c', '{a,b}', 'Write "\n" inside the text or send std::endl.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e782c007-a044-5239-91fc-32527756170c', 'fddde1c6-4194-5b28-99f6-ab8e534cfe27', 2, 'What does `using namespace std;` let you do?', 'single', '[{"id":"a","text":"Write cout instead of std::cout"},{"id":"b","text":"Run the program faster"},{"id":"c","text":"Skip the main() function"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e782c007-a044-5239-91fc-32527756170c', '{a}', 'It lets you use names from the std namespace without the std:: prefix.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('82f14321-708a-5d85-9242-289731d67227', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-comments-variables', 'C++ comments and variables', 'Declare typed variables, constants and comments.', $sk$## Comments
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('62191a56-ee57-5f30-b08c-421b50de199c', 'fddde1c6-4194-5b28-99f6-ab8e534cfe27', 1, 'Which line prints Hi and moves to a new line?', 'single', '[{"id":"a","text":"std::cout << \"Hi\\n\";"},{"id":"b","text":"print(\"Hi\")"},{"id":"c","text":"std::cout >> \"Hi\";"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('62191a56-ee57-5f30-b08c-421b50de199c', '{a}', '<< sends text to cout; \n ends the line.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e782c007-a044-5239-91fc-32527756170c', 'fddde1c6-4194-5b28-99f6-ab8e534cfe27', 2, 'What is the difference between \n and std::endl?', 'single', '[{"id":"a","text":"None at all"},{"id":"b","text":"Both end the line; endl also flushes the output, which is slower"},{"id":"c","text":"endl adds two lines"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e782c007-a044-5239-91fc-32527756170c', '{b}', 'Prefer \n; use endl only when you need the output to appear immediately.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('94852e60-7b38-584a-9798-5f4a352358d8', 'fddde1c6-4194-5b28-99f6-ab8e534cfe27', 3, 'How do you print a double quote inside a string?', 'single', '[{"id":"a","text":"\"\""},{"id":"b","text":"\\\""},{"id":"c","text":"''\"''"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('94852e60-7b38-584a-9798-5f4a352358d8', '{b}', 'The backslash escapes the quote so it does not end the string.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2fda0ab9-2af7-585c-bde6-1a79369c1490', 'fddde1c6-4194-5b28-99f6-ab8e534cfe27', 4, 'What does `using namespace std;` do?', 'single', '[{"id":"a","text":"Makes the program faster"},{"id":"b","text":"Lets you write cout instead of std::cout"},{"id":"c","text":"Includes iostream"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2fda0ab9-2af7-585c-bde6-1a79369c1490', '{b}', 'It brings the names of the std namespace into scope. Avoid it in headers and large programs.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('82f14321-708a-5d85-9242-289731d67227', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-comments-variables', 'C++ comments and variables', 'Write comments, declare and initialise variables, choose good names, use brace initialisation, change values and swap them, and understand why uninitialised variables are dangerous.', $sk$A **variable** is a named box in memory that holds a value: a score, a price, a name. Unlike Python, C++ needs to know the **type** of every variable when you create it, so the compiler can reserve the right amount of memory and check that you use the value correctly. This page shows how to declare and initialise variables, the rules and conventions for naming them, and how to write comments that explain your code.
 
-```cpp
-// A single-line comment
+## Comments
 
-/* A comment
-   over several lines */
-```
-
-## Variables have a type
-
-Unlike Python, every C++ variable has a **fixed type** that you write when you declare it:
+Comments are notes for humans; the compiler ignores them.
 
 ```cpp
 #include <iostream>
-using namespace std;
 
 int main() {
-    int age = 25;
-    double price = 99.5;
-    char grade = 'A';
-    string city = "Lahore";
-    bool passed = true;
+    // A single-line comment runs to the end of the line.
+    int lives = 3;  // comments can follow code
 
-    cout << city << " " << age << "\n";
+    /* A block comment can
+       span several lines. */
+    std::cout << "Lives: " << lives << "\n";
     return 0;
 }
 ```
 
-A variable can change its **value**, but never its **type**:
-
-```cpp
-int count = 1;
-count = 2;        // fine
-// count = "two"; // error: a string is not an int
+```text
+Lives: 3
 ```
 
-## Declaring several variables
+Good comments explain **why** something is done, not what the code obviously does. `lives = 3; // start with 3 lives` adds nothing; `// three lives, as in the original level design` explains a decision. Clear names usually make "what" comments unnecessary.
+
+You can also "comment out" a line temporarily to stop it from running while testing.
+
+## Declaring variables
+
+A declaration states the **type**, then the **name**, and usually a starting value:
 
 ```cpp
-int x = 5, y = 6, z = 50;
-cout << x + y + z;   // 61
+#include <iostream>
+#include <string>
+
+int main() {
+    int age = 30;
+    double height = 1.72;
+    char grade = 'A';
+    bool is_member = true;
+    std::string name = "Amina";
+
+    std::cout << name << " is " << age << ", " << height << " m tall, grade "
+              << grade << ", member: " << is_member << "\n";
+    return 0;
+}
 ```
 
-## Constants
+```text
+Amina is 30, 1.72 m tall, grade A, member: 1
+```
 
-Use `const` for values that must never change:
+The most common types:
+
+| Type | Holds | Example |
+|---|---|---|
+| `int` | whole numbers | `42`, `-7` |
+| `double` | decimal numbers | `3.14`, `-0.5` |
+| `char` | one character | `'A'`, `'?'` |
+| `bool` | `true` or `false` | `true` |
+| `std::string` | text (needs `#include <string>`) | `"hello"` |
+
+Notice that `true` prints as `1`. The data types page shows how to print `true` instead and covers many more types.
+
+## Initialisation styles
+
+C++ has several ways to give a variable its first value:
 
 ```cpp
-const double PI = 3.14159;
-// PI = 3;   // compile error
+#include <iostream>
+
+int main() {
+    int a = 5;    // copy initialisation
+    int b(6);     // direct initialisation
+    int c{7};     // brace (uniform) initialisation
+    int d{};      // braces with nothing: zero
+    std::cout << a << " " << b << " " << c << " " << d << "\n";
+    return 0;
+}
+```
+
+```text
+5 6 7 0
+```
+
+Brace initialisation has an important advantage: it refuses **narrowing** conversions that would lose information:
+
+```cpp-error
+int main() {
+    int price{9.99};  // error: narrowing from double to int
+    return price;
+}
+```
+
+With `int price = 9.99;` the compiler would silently drop the `.99` (with only a warning, if warnings are on). With braces, the mistake becomes a compile error. Many style guides recommend braces for this reason; this course uses both `=` (familiar and readable) and braces where they help.
+
+## Always initialise
+
+A local variable declared without a value is **uninitialised**: it holds whatever bits happened to be in that memory, and reading it is **undefined behaviour**, meaning the program may print garbage, crash, or seem to work and then fail later:
+
+```cpp-error
+#include <iostream>
+
+int main() {
+    int total;              // no value!
+    total = total + 10;     // reads garbage
+    std::cout << total << "\n";
+    return 0;
+}
+```
+
+With warnings turned on, the compiler flags this. The fix is simple: always give variables a starting value, even if it is `0` or `{}`.
+
+## Changing values
+
+After declaration, assign new values with `=`. The type never changes:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int score = 10;
+    std::cout << "Start: " << score << "\n";
+    score = 25;
+    std::cout << "After assignment: " << score << "\n";
+    score = score + 5;
+    std::cout << "After adding 5: " << score << "\n";
+    score += 10;
+    std::cout << "After += 10: " << score << "\n";
+    return 0;
+}
+```
+
+```text
+Start: 10
+After assignment: 25
+After adding 5: 30
+After += 10: 40
+```
+
+`score = score + 5` reads the old value, adds 5 and stores the result. `+=` is the shorter form (operators page).
+
+### Several variables at once
+
+You can declare several variables of the same type in one statement, but give each its own value:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int x = 1, y = 2, z = 3;
+    std::cout << x + y + z << "\n";
+    return 0;
+}
+```
+
+```text
+6
+```
+
+Beware of `int x, y, z = 3;`, which only initialises `z`. One declaration per line is usually clearer.
+
+### Swapping two values
+
+A classic exercise: to swap two variables, you need a temporary third one, or `std::swap`:
+
+```cpp
+#include <iostream>
+#include <utility>
+
+int main() {
+    int left = 4, right = 9;
+    int temp = left;
+    left = right;
+    right = temp;
+    std::cout << left << " " << right << "\n";
+    std::swap(left, right);
+    std::cout << left << " " << right << "\n";
+    return 0;
+}
+```
+
+```text
+9 4
+4 9
 ```
 
 ## Naming rules
 
-Names can contain letters, digits and `_`, cannot start with a digit, are case-sensitive, and cannot be keywords like `int` or `return`.$sk$, 7, 3, 'published', true) on conflict do nothing;
+Variable names (identifiers):
+
+- may contain letters, digits and underscores;
+- must not start with a digit;
+- are **case-sensitive**: `score` and `Score` are different;
+- must not be a **keyword** such as `int`, `return`, `class` or `if`.
+
+```cpp
+int player_score = 0;   // fine (snake_case)
+int playerScore = 0;    // fine (camelCase)
+int _hidden = 0;        // legal, but names starting with _ are best avoided
+```
+
+Pick one style (`snake_case` or `camelCase`) and use it consistently. Choose **descriptive** names: `seconds_elapsed` beats `s`, and `total_price` beats `tp`. Single letters are fine for short loop counters such as `i`.
+
+## auto: let the compiler choose the type
+
+`auto` declares a variable whose type is taken from its initial value:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    auto count = 10;          // int
+    auto ratio = 0.75;        // double
+    auto letter = 'q';        // char
+    auto name = std::string("Bilal");
+    std::cout << count << " " << ratio << " " << letter << " " << name << "\n";
+    return 0;
+}
+```
+
+```text
+10 0.75 q Bilal
+```
+
+`auto` is useful for long type names (you will see many later), but for simple values, writing the type makes code easier to read. Note that `auto name = "Bilal";` would give a C-style character pointer, not a `std::string`, which is why the example builds a string explicitly.
+
+## Common mistakes
+
+- **Using a variable before declaring it**: the compiler reports "was not declared in this scope".
+- **Uninitialised variables**: always give a starting value.
+- **Assigning a different type** and losing data, such as storing 9.99 in an `int`. Brace initialisation catches it.
+- **Declaring the same name twice** in the same block.
+- **Confusing `=` (assignment) with `==` (comparison)**, covered on the operators page.
+
+## Summary
+
+- Comments use `//` for one line and `/* */` for several; explain why, not what.
+- Declare variables as `type name = value;`; common types are `int`, `double`, `char`, `bool` and `std::string`.
+- Brace initialisation `int x{5};` refuses narrowing conversions; `int x{};` is zero.
+- Always initialise variables; reading an uninitialised variable is undefined behaviour.
+- Names are case-sensitive, cannot start with a digit or be keywords; `auto` infers the type.$sk$, 9, 4, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('298110d8-b04d-57b7-9d98-cad63a6531a5', '82f14321-708a-5d85-9242-289731d67227', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0c33d87c-a7e8-5658-adbf-d3ec863cbc25', '298110d8-b04d-57b7-9d98-cad63a6531a5', 1, 'Which line declares a whole-number variable correctly?', 'single', '[{"id":"a","text":"int age = 25;"},{"id":"b","text":"age = 25"},{"id":"c","text":"integer age = 25;"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0c33d87c-a7e8-5658-adbf-d3ec863cbc25', '{a}', 'In C++ you write the type, the name, and usually an initial value, ending with ;') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eb8f6ab6-d649-58bc-8b39-f43e5dfd9d21', '298110d8-b04d-57b7-9d98-cad63a6531a5', 2, 'What happens if you change a `const` variable later in the program?', 'single', '[{"id":"a","text":"It changes normally"},{"id":"b","text":"The compiler reports an error"},{"id":"c","text":"It changes only once"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eb8f6ab6-d649-58bc-8b39-f43e5dfd9d21', '{b}', 'const values cannot be changed; trying to do so is a compile-time error.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c24da912-6f64-5c3b-8e8b-3bf4dc482569', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-data-types', 'C++ data types', 'int, double, char, bool, string and their sizes.', $sk$| Type     | Stores                          | Example        | Usual size |
-|----------|---------------------------------|----------------|------------|
-| `int`    | whole numbers                   | `1000`         | 4 bytes    |
-| `double` | decimal numbers                 | `19.99`        | 8 bytes    |
-| `float`  | decimal numbers, less precise   | `19.99f`       | 4 bytes    |
-| `char`   | one character                   | `'A'`          | 1 byte     |
-| `bool`   | `true` or `false`               | `true`         | 1 byte     |
-| `string` | text (needs `<string>`)         | `"Hello"`      | varies     |
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0c33d87c-a7e8-5658-adbf-d3ec863cbc25', '298110d8-b04d-57b7-9d98-cad63a6531a5', 1, 'Which line declares an integer variable called age with the value 30?', 'single', '[{"id":"a","text":"age = 30;"},{"id":"b","text":"int age = 30;"},{"id":"c","text":"integer age(30)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0c33d87c-a7e8-5658-adbf-d3ec863cbc25', '{b}', 'A declaration gives the type, then the name, then the starting value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eb8f6ab6-d649-58bc-8b39-f43e5dfd9d21', '298110d8-b04d-57b7-9d98-cad63a6531a5', 2, 'Which of these is a valid variable name?', 'single', '[{"id":"a","text":"2nd_place"},{"id":"b","text":"total_score"},{"id":"c","text":"my-score"},{"id":"d","text":"int"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eb8f6ab6-d649-58bc-8b39-f43e5dfd9d21', '{b}', 'Names cannot start with a digit, contain hyphens or be keywords.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('19959061-722d-54cc-8530-30b11afc96c6', '298110d8-b04d-57b7-9d98-cad63a6531a5', 3, 'What is risky about `int count;` with no value?', 'single', '[{"id":"a","text":"Nothing, it is 0"},{"id":"b","text":"Its value is undefined garbage until you assign one"},{"id":"c","text":"It does not compile"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('19959061-722d-54cc-8530-30b11afc96c6', '{b}', 'Local variables are not set to 0 automatically. Always initialise them.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('96d6fca7-7aaa-5844-9832-b558b00377d7', '298110d8-b04d-57b7-9d98-cad63a6531a5', 4, 'What does `int x{3.7};` do?', 'single', '[{"id":"a","text":"Stores 3"},{"id":"b","text":"Stores 4"},{"id":"c","text":"Fails to compile because braces forbid narrowing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('96d6fca7-7aaa-5844-9832-b558b00377d7', '{c}', 'Brace initialisation refuses conversions that lose information.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c383fc4b-0021-5a93-af13-c6cdb119f2a3', '298110d8-b04d-57b7-9d98-cad63a6531a5', 5, 'How do you write a comment that spans several lines?', 'single', '[{"id":"a","text":"# ... #"},{"id":"b","text":"/* ... */"},{"id":"c","text":"<!-- ... -->"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c383fc4b-0021-5a93-af13-c6cdb119f2a3', '{b}', '// comments one line; /* */ can span lines.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c24da912-6f64-5c3b-8e8b-3bf4dc482569', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-data-types', 'C++ data types', 'Integer, floating-point, character and boolean types, their sizes and ranges, signed and unsigned numbers, overflow, precision, and fixed-width types.', $sk$Every value in C++ has a **type** that decides how much memory it uses, which values it can hold, and which operations are allowed. Choosing the right type matters more than in Python: an integer type has a fixed range and can overflow, a decimal type has limited precision, and mixing types can quietly change results. This page tours the built-in types, their sizes and limits, and the surprises to watch for.
+
+## The fundamental types
+
+```cpp
+#include <iostream>
+
+int main() {
+    int whole = 42;
+    double decimal = 3.14159;
+    float smaller = 2.5f;
+    char letter = 'C';
+    bool ready = true;
+
+    std::cout << whole << " " << decimal << " " << smaller << " "
+              << letter << " " << ready << "\n";
+    std::cout << std::boolalpha << ready << "\n";
+    return 0;
+}
+```
+
+```text
+42 3.14159 2.5 C 1
+true
+```
+
+- Integer types (`int`, `long`, `short`, `long long`) hold whole numbers.
+- Floating-point types (`double`, `float`) hold decimals. The `f` suffix makes `2.5f` a `float` literal.
+- `char` holds a single character (stored as a small number).
+- `bool` holds `true` or `false`, which print as `1` and `0` unless you use `std::boolalpha`.
+
+## Sizes and ranges
+
+`sizeof` gives the size of a type in **bytes**, and `std::numeric_limits` gives its range:
+
+```cpp
+#include <iostream>
+#include <limits>
+
+int main() {
+    std::cout << "char:      " << sizeof(char) << " byte\n";
+    std::cout << "short:     " << sizeof(short) << " bytes\n";
+    std::cout << "int:       " << sizeof(int) << " bytes\n";
+    std::cout << "long long: " << sizeof(long long) << " bytes\n";
+    std::cout << "float:     " << sizeof(float) << " bytes\n";
+    std::cout << "double:    " << sizeof(double) << " bytes\n";
+    std::cout << "int range: " << std::numeric_limits<int>::min() << " to "
+              << std::numeric_limits<int>::max() << "\n";
+    std::cout << "long long max: " << std::numeric_limits<long long>::max() << "\n";
+    return 0;
+}
+```
+
+```text
+char:      1 byte
+short:     2 bytes
+int:       4 bytes
+long long: 8 bytes
+float:     4 bytes
+double:    8 bytes
+int range: -2147483648 to 2147483647
+long long max: 9223372036854775807
+```
+
+The C++ standard only guarantees **minimum** sizes, so these can vary between platforms, but the values above are what you get on virtually every modern PC, Mac and phone. An `int` holds about ±2.1 billion; `long long` holds about ±9.2 × 10¹⁸.
+
+## Integers and overflow
+
+If a calculation goes beyond a type's range, it **overflows**. For signed types like `int` that is **undefined behaviour**: the program may produce nonsense. A world population or the number of milliseconds in a month easily exceeds `int`:
+
+```cpp
+#include <iostream>
+
+int main() {
+    long long population = 8'100'000'000LL;
+    long long ms_per_month = 31LL * 24 * 60 * 60 * 1000;
+    std::cout << population << "\n";
+    std::cout << ms_per_month << "\n";
+    return 0;
+}
+```
+
+```text
+8100000000
+2678400000
+```
+
+- The `'` digit separators make big numbers readable; they are ignored by the compiler.
+- The `LL` suffix makes a literal `long long`, so the multiplication is done in `long long` from the start. Writing `31 * 24 * 60 * 60 * 1000` would multiply `int`s and overflow **before** the result is stored.
+
+Use `int` for ordinary counts, and `long long` (or `std::int64_t`) when values may exceed about two billion.
+
+## Unsigned integers
+
+`unsigned` types hold only non-negative values, with twice the positive range. They **wrap around** instead of going negative, which causes classic bugs:
+
+```cpp
+#include <iostream>
+
+int main() {
+    unsigned int items = 0;
+    items = items - 1;
+    std::cout << items << "\n";
+    unsigned char level = 255;
+    level = level + 1;
+    std::cout << static_cast<int>(level) << "\n";
+    return 0;
+}
+```
+
+```text
+4294967295
+0
+```
+
+0 − 1 became 4,294,967,295. Use unsigned types for bit patterns and sizes from the standard library (`size_t`), but prefer plain `int` for numbers you do arithmetic on.
+
+## Fixed-width integers
+
+When the exact size matters (file formats, networking, embedded devices), use the types from `<cstdint>`:
+
+```cpp
+#include <cstdint>
+#include <iostream>
+
+int main() {
+    std::int8_t tiny = 100;
+    std::int32_t medium = 2'000'000'000;
+    std::int64_t big = 9'000'000'000'000'000'000;
+    std::uint8_t pixel = 255;
+    std::cout << sizeof(tiny) << " " << sizeof(medium) << " " << sizeof(big) << "\n";
+    std::cout << medium << " " << big << " " << static_cast<int>(pixel) << "\n";
+    return 0;
+}
+```
+
+```text
+1 4 8
+2000000000 9000000000000000000 255
+```
+
+`int8_t` and `uint8_t` are really character types, so `cout` would print them as characters; converting to `int` prints the number.
+
+## Floating-point numbers
+
+`double` keeps about 15–16 significant digits; `float` about 7. Use `double` unless memory is very tight:
+
+```cpp
+#include <iomanip>
+#include <iostream>
+
+int main() {
+    float f = 1.0f / 3.0f;
+    double d = 1.0 / 3.0;
+    std::cout << std::setprecision(17);
+    std::cout << "float:  " << f << "\n";
+    std::cout << "double: " << d << "\n";
+    std::cout << "0.1 + 0.2 = " << 0.1 + 0.2 << "\n";
+    return 0;
+}
+```
+
+```text
+float:  0.3333333432674408
+double: 0.33333333333333331
+0.1 + 0.2 = 0.30000000000000004
+```
+
+Floating-point numbers are stored in binary, so most decimals, such as 0.1, are approximations. With enough digits shown, `0.1 + 0.2` is not exactly `0.3`. Never compare doubles with `==` after calculations; check that the difference is tiny instead (maths page). For money, store whole **cents** in an integer type.
+
+Scientific notation works for very large or small values:
+
+```cpp
+#include <iostream>
+
+int main() {
+    double light_speed = 2.998e8;
+    double electron_mass = 9.109e-31;
+    std::cout << light_speed << " " << electron_mass << "\n";
+    return 0;
+}
+```
+
+```text
+2.998e+08 9.109e-31
+```
 
 ## Integer division
 
-Dividing two `int` values throws away the decimal part:
+Dividing two integers gives an **integer**: the decimal part is cut off. This is one of the most common beginner bugs:
 
 ```cpp
 #include <iostream>
-using namespace std;
 
 int main() {
-    cout << 7 / 2 << "\n";      // 3
-    cout << 7.0 / 2 << "\n";    // 3.5
-    cout << 7 % 2 << "\n";      // 1 (remainder)
+    int total = 7, people = 2;
+    std::cout << total / people << "\n";
+    std::cout << total % people << "\n";
+    std::cout << static_cast<double>(total) / people << "\n";
+    std::cout << 7.0 / 2 << "\n";
     return 0;
 }
 ```
 
-## Converting types
-
-```cpp
-int whole = 7;
-double half = static_cast<double>(whole) / 2;   // 3.5
-int cut = static_cast<int>(9.8);                // 9
+```text
+3
+1
+3.5
+3.5
 ```
 
-## sizeof
+`%` gives the remainder. To get a decimal answer, make at least one side a `double`, either with a cast (next page) or by writing `7.0`.
+
+## Characters are small numbers
+
+A `char` stores a character code (ASCII for basic English letters). You can do arithmetic on it:
 
 ```cpp
-cout << sizeof(int) << "\n";     // usually 4
-cout << sizeof(double) << "\n";  // usually 8
+#include <iostream>
+
+int main() {
+    char letter = 'A';
+    std::cout << letter << " has code " << static_cast<int>(letter) << "\n";
+    char next = letter + 1;
+    std::cout << next << "\n";
+    char digit = '7';
+    std::cout << digit - '0' << "\n";
+    return 0;
+}
 ```
 
-## auto
+```text
+A has code 65
+B
+7
+```
 
-`auto` lets the compiler work out the type from the value:
+`'7' - '0'` converts a digit character to its number value, a trick used when parsing text.
+
+## Booleans
+
+`bool` holds the result of comparisons and conditions:
 
 ```cpp
-auto total = 10;     // int
-auto rate = 0.15;    // double
-```$sk$, 6, 4, 'published', true) on conflict do nothing;
+#include <iostream>
+
+int main() {
+    int age = 20;
+    bool adult = age >= 18;
+    bool teenager = age >= 13 && age <= 19;
+    std::cout << std::boolalpha << adult << " " << teenager << "\n";
+    std::cout << std::noboolalpha << adult + adult << "\n";
+    return 0;
+}
+```
+
+```text
+true false
+2
+```
+
+In arithmetic, `true` counts as 1 and `false` as 0.
+
+## Choosing a type
+
+| Value | Type |
+|---|---|
+| Counts, ages, indexes | `int` |
+| Very large whole numbers, IDs, timestamps | `long long` / `std::int64_t` |
+| Measurements, averages | `double` |
+| Money | integer cents (`long long`) |
+| A single character | `char` |
+| Yes/no | `bool` |
+| Text | `std::string` |
+| Exact sizes for files or devices | `<cstdint>` types |
+
+## Common mistakes
+
+- **Integer division** when you expected decimals: `7 / 2` is 3.
+- **Overflow** in `int` calculations with large numbers; use `long long` and `LL` literals.
+- **Unsigned wrap-around** when subtracting below zero.
+- **Comparing doubles with `==`.**
+- **Printing `int8_t` / `uint8_t`** and seeing a character instead of a number.
+
+## Summary
+
+- Integer types hold whole numbers within fixed ranges; `int` is about ±2.1 billion, `long long` far more.
+- Signed overflow is undefined behaviour; unsigned types wrap around.
+- `double` is the default decimal type; floating-point values are approximations.
+- Integer division drops the decimal part; `%` gives the remainder.
+- `char` is a small number; `bool` is `true`/`false`; `<cstdint>` gives exact-size types.$sk$, 11, 5, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('3f68ea98-f978-5ab6-926e-706a94519c07', 'c24da912-6f64-5c3b-8e8b-3bf4dc482569', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('78fe6959-6847-546a-bc42-791738c2894c', '3f68ea98-f978-5ab6-926e-706a94519c07', 1, 'Which type stores a single character such as ''A''?', 'single', '[{"id":"a","text":"string"},{"id":"b","text":"char"},{"id":"c","text":"bool"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('78fe6959-6847-546a-bc42-791738c2894c', '{b}', 'char holds one character, written in single quotes.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5d673fc1-56b4-523e-bd16-6f13264400e5', '3f68ea98-f978-5ab6-926e-706a94519c07', 2, 'What is `7 / 2` when both are int?', 'single', '[{"id":"a","text":"3.5"},{"id":"b","text":"3"},{"id":"c","text":"4"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5d673fc1-56b4-523e-bd16-6f13264400e5', '{b}', 'Dividing two integers gives an integer: the decimal part is dropped.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('13d4b955-56e6-5b5d-8843-1f57fe7cc18d', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-input', 'C++ user input', 'Read values with cin and full lines with getline.', $sk$`cin` reads input from the keyboard. It uses `>>`, the opposite direction of `cout`'s `<<`.
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('78fe6959-6847-546a-bc42-791738c2894c', '3f68ea98-f978-5ab6-926e-706a94519c07', 1, 'Which type should you normally use for decimal numbers?', 'single', '[{"id":"a","text":"float"},{"id":"b","text":"double"},{"id":"c","text":"int"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('78fe6959-6847-546a-bc42-791738c2894c', '{b}', 'double has about 15 significant digits; float only about 7.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5d673fc1-56b4-523e-bd16-6f13264400e5', '3f68ea98-f978-5ab6-926e-706a94519c07', 2, 'What does `sizeof(int)` give on most modern computers?', 'single', '[{"id":"a","text":"2"},{"id":"b","text":"4"},{"id":"c","text":"8"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5d673fc1-56b4-523e-bd16-6f13264400e5', '{b}', 'int is usually 4 bytes (32 bits).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('aba17a72-8833-5f4e-8d37-bc2fabb4046b', '3f68ea98-f978-5ab6-926e-706a94519c07', 3, 'What is the result of `7 / 2` in C++?', 'single', '[{"id":"a","text":"3.5"},{"id":"b","text":"3"},{"id":"c","text":"4"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('aba17a72-8833-5f4e-8d37-bc2fabb4046b', '{b}', 'Dividing two ints gives an int; the decimal part is dropped.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8eaea82c-8fd5-5176-ad99-5401dc6def60', '3f68ea98-f978-5ab6-926e-706a94519c07', 4, 'What happens when an unsigned int at 0 is decreased by 1?', 'single', '[{"id":"a","text":"It becomes -1"},{"id":"b","text":"It wraps around to a huge positive number"},{"id":"c","text":"The program stops"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8eaea82c-8fd5-5176-ad99-5401dc6def60', '{b}', 'Unsigned numbers wrap around modulo 2^n.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7e35c082-ca47-5f77-9afc-00e5c3da95f7', '3f68ea98-f978-5ab6-926e-706a94519c07', 5, 'Which header gives fixed-width types such as std::int64_t?', 'single', '[{"id":"a","text":"<cstdint>"},{"id":"b","text":"<iostream>"},{"id":"c","text":"<string>"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7e35c082-ca47-5f77-9afc-00e5c3da95f7', '{a}', '<cstdint> defines int8_t, int32_t, int64_t, uint8_t and friends.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('3f5f1db6-d378-5a0b-8cd8-6cdcc5afd1ed', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-type-conversion', 'Type conversion and casting', 'How C++ converts between types automatically, explicit conversion with static_cast, rounding versus truncating, converting text to numbers and back, and conversion traps.', $sk$Programs constantly move values between types: dividing whole numbers to get an average, reading numbers from text, printing numbers inside messages. C++ converts some types **automatically** (implicitly) and lets you convert others **explicitly** with a cast. Knowing which conversions happen, and when they lose information, prevents a whole family of subtle bugs.
+
+## Implicit conversions
+
+When an operation mixes types, C++ converts the "smaller" type to the "larger" one first. An `int` meeting a `double` becomes a `double`:
 
 ```cpp
 #include <iostream>
-using namespace std;
 
 int main() {
-    int age;
-    cout << "Enter your age: ";
-    cin >> age;
-    cout << "Next year you will be " << age + 1 << "\n";
+    int whole = 3;
+    double half = 2.5;
+    auto sum = whole + half;
+    std::cout << sum << "\n";
+    std::cout << sizeof(sum) << " bytes, so it is a double\n";
+    char letter = 'a';
+    int code = letter + 1;
+    std::cout << code << "\n";
     return 0;
 }
 ```
 
 ```text
-Enter your age: 20
-Next year you will be 21
+5.5
+8 bytes, so it is a double
+98
 ```
 
-## Several values
+These **promotions** are safe: no information is lost. The rough order is `bool`/`char` → `int` → `long long` → `float` → `double`.
 
-```cpp
-int a, b;
-cin >> a >> b;          // type: 3 4
-cout << a + b;          // 7
-```
+### Narrowing: when information is lost
 
-## Whole lines with getline
-
-`cin >>` stops reading at the first space. Use `getline` for text with spaces:
+Converting the other way, from a larger to a smaller type, can **lose** information. C++ still allows it with `=`, quietly:
 
 ```cpp
 #include <iostream>
-#include <string>
-using namespace std;
 
 int main() {
-    string fullName;
-    cout << "Full name: ";
-    getline(cin, fullName);
-    cout << "Hello, " << fullName << "!\n";
-    return 0;
-}
-```$sk$, 5, 5, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('a11901b4-74e1-50a9-858f-35580d26bf6e', '13d4b955-56e6-5b5d-8843-1f57fe7cc18d', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e03e4c6a-19cd-586c-98c9-e9ec19f64131', 'a11901b4-74e1-50a9-858f-35580d26bf6e', 1, 'Which operator reads input with cin?', 'single', '[{"id":"a","text":"<<"},{"id":"b","text":">>"},{"id":"c","text":"->"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e03e4c6a-19cd-586c-98c9-e9ec19f64131', '{b}', 'cout uses << to send output; cin uses >> to read input.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('de7cccfa-e91e-5da5-828d-b53ff816029c', 'a11901b4-74e1-50a9-858f-35580d26bf6e', 2, 'Why use `getline(cin, name)` instead of `cin >> name` for a full name?', 'single', '[{"id":"a","text":"cin >> stops at the first space"},{"id":"b","text":"getline is faster"},{"id":"c","text":"cin cannot read text"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('de7cccfa-e91e-5da5-828d-b53ff816029c', '{a}', 'cin >> reads one word. getline reads the whole line including spaces.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('9a23bdd6-6973-58ee-99cb-b04bf2d49ac5', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-operators', 'C++ operators', 'Arithmetic, assignment, comparison and logical operators.', $sk$## Arithmetic
-
-| Operator | Meaning        | Example  |
-|----------|----------------|----------|
-| `+`      | add            | `a + b`  |
-| `-`      | subtract       | `a - b`  |
-| `*`      | multiply       | `a * b`  |
-| `/`      | divide         | `a / b`  |
-| `%`      | remainder      | `a % b`  |
-| `++`     | increase by 1  | `x++`    |
-| `--`     | decrease by 1  | `x--`    |
-
-## Assignment shortcuts
-
-```cpp
-int x = 10;
-x += 5;   // x = x + 5  → 15
-x -= 3;   // 12
-x *= 2;   // 24
-x /= 4;   // 6
-```
-
-## Comparison
-
-Comparisons return `true` (printed as `1`) or `false` (printed as `0`):
-
-```cpp
-#include <iostream>
-using namespace std;
-
-int main() {
-    int a = 5, b = 3;
-    cout << (a > b) << "\n";   // 1
-    cout << (a == b) << "\n";  // 0
-    cout << (a != b) << "\n";  // 1
+    double price = 9.99;
+    int whole_price = static_cast<int>(price);
+    std::cout << whole_price << "\n";
+    long long big = 5'000'000'000LL;
+    int squeezed = static_cast<int>(big);
+    std::cout << squeezed << "\n";
     return 0;
 }
 ```
 
-## Logical operators
+```text
+9
+705032704
+```
 
-```cpp
-int age = 20;
-bool hasTicket = true;
-cout << (age >= 18 && hasTicket);  // 1  (AND)
-cout << (age < 12 || hasTicket);   // 1  (OR)
-cout << !hasTicket;                // 0  (NOT)
-```$sk$, 6, 6, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('cc63f62f-af3e-5c83-be64-e00114b59ad1', '9a23bdd6-6973-58ee-99cb-b04bf2d49ac5', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9db26678-f893-544b-92ff-3527e12d056f', 'cc63f62f-af3e-5c83-be64-e00114b59ad1', 1, 'After `int x = 5; x += 3;`, what is x?', 'single', '[{"id":"a","text":"3"},{"id":"b","text":"8"},{"id":"c","text":"53"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9db26678-f893-544b-92ff-3527e12d056f', '{b}', 'x += 3 is short for x = x + 3.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2bb40ff3-48e9-5e26-8d1d-3f18cdb348c7', 'cc63f62f-af3e-5c83-be64-e00114b59ad1', 2, 'Which operator means logical AND in C++?', 'single', '[{"id":"a","text":"and"},{"id":"b","text":"&&"},{"id":"c","text":"&"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2bb40ff3-48e9-5e26-8d1d-3f18cdb348c7', '{b}', '&& is logical AND, || is logical OR and ! is NOT.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b4e34174-33f4-5161-ad3b-4dbbac667643', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-strings', 'C++ strings', 'Create, join, measure and access text with std::string.', $sk$To use text, include `<string>` and use the `string` type.
+- A `double` to `int` **truncates**: 9.99 becomes 9.
+- A value too large for `int` comes out as a completely different number.
+
+The example uses `static_cast` to make the conversion visible on purpose. Writing `int whole_price = price;` does the same silently (warning flags such as `-Wconversion` can catch it), and brace initialisation `int whole_price{price};` refuses to compile at all.
+
+## Explicit conversion: static_cast
+
+`static_cast<Type>(value)` converts a value to another type, and makes your intention clear to readers:
 
 ```cpp
 #include <iostream>
-#include <string>
-using namespace std;
 
 int main() {
-    string greeting = "Hello";
-    cout << greeting << "\n";
+    int total_points = 17;
+    int games = 4;
+    double wrong = total_points / games;
+    double right = static_cast<double>(total_points) / games;
+    std::cout << "wrong average: " << wrong << "\n";
+    std::cout << "right average: " << right << "\n";
+    char c = static_cast<char>(66);
+    std::cout << c << "\n";
     return 0;
 }
 ```
 
-## Joining strings
-
-```cpp
-string first = "Ada";
-string last = "Lovelace";
-string full = first + " " + last;
-cout << full;   // Ada Lovelace
+```text
+wrong average: 4
+right average: 4.25
+B
 ```
 
-You cannot add a number directly to a string. Convert it first:
+The "wrong" average divides two `int`s (giving 4) **before** storing the result in a `double`. Casting one operand first makes the division happen in floating point.
+
+You may see older **C-style casts** like `(double)total_points` or `double(total_points)`. They work, but they are harder to search for and can perform dangerous conversions silently; prefer `static_cast` in new code.
+
+## Rounding versus truncating
+
+A cast always truncates toward zero. For other behaviours, use the functions in `<cmath>`:
 
 ```cpp
-int year = 1815;
-string text = "Born in " + to_string(year);
-```
-
-## Length and characters
-
-```cpp
-string s = "Hello";
-cout << s.length() << "\n";  // 5
-cout << s[0] << "\n";        // H
-s[0] = 'J';
-cout << s << "\n";           // Jello
-```
-
-## Useful functions
-
-```cpp
-string s = "data science";
-cout << s.substr(0, 4) << "\n";     // data
-cout << s.find("sci") << "\n";      // 5 (position)
-s.append("!");
-cout << s << "\n";                  // data science!
-```$sk$, 6, 7, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('e89f672c-64c5-53da-b3ba-83e7967b1c3b', 'b4e34174-33f4-5161-ad3b-4dbbac667643', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c8e76186-cbaf-56bc-8dcd-96bcd6b4bab9', 'e89f672c-64c5-53da-b3ba-83e7967b1c3b', 1, 'With `string s = "Hello";`, what is `s.length()`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"5"},{"id":"c","text":"6"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c8e76186-cbaf-56bc-8dcd-96bcd6b4bab9', '{b}', 'length() (or size()) returns the number of characters: 5.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0f7be49-f57d-55ac-9af3-80951a0d43be', 'e89f672c-64c5-53da-b3ba-83e7967b1c3b', 2, 'With `string s = "Hello";`, what is `s[1]`?', 'single', '[{"id":"a","text":"''H''"},{"id":"b","text":"''e''"},{"id":"c","text":"''l''"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0f7be49-f57d-55ac-9af3-80951a0d43be', '{b}', 'Indexes start at 0, so s[1] is the second character.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b8c52443-ca22-5fca-870f-a26d4abcc973', 'e00e02df-55e9-5134-945c-18cbfb7aeb5f', 'cpp-if-switch', 'C++ if, else and switch', 'Make decisions with conditions and switch statements.', $sk$## if, else if, else
-
-```cpp
+#include <cmath>
 #include <iostream>
-using namespace std;
 
 int main() {
-    int marks = 65;
-
-    if (marks >= 80) {
-        cout << "Grade A\n";
-    } else if (marks >= 60) {
-        cout << "Grade B\n";
-    } else {
-        cout << "Grade C\n";
+    double values[] = {2.4, 2.5, 2.6, -2.5, -2.6};
+    for (double v : values) {
+        std::cout << v << ": cast " << static_cast<int>(v)
+                  << ", round " << std::round(v)
+                  << ", floor " << std::floor(v)
+                  << ", ceil " << std::ceil(v) << "\n";
     }
     return 0;
 }
 ```
 
 ```text
-Grade B
+2.4: cast 2, round 2, floor 2, ceil 3
+2.5: cast 2, round 3, floor 2, ceil 3
+2.6: cast 2, round 3, floor 2, ceil 3
+-2.5: cast -2, round -3, floor -3, ceil -2
+-2.6: cast -2, round -3, floor -3, ceil -2
 ```
 
-The condition goes in **round brackets** and the block in **curly braces**.
+- `std::round` rounds to the nearest whole number, with halves going **away from zero** (2.5 becomes 3, −2.5 becomes −3).
+- `std::floor` always rounds down; `std::ceil` always rounds up.
+- They return a `double`; cast the result if you need an `int`: `static_cast<int>(std::round(v))`.
 
-## Short if (ternary operator)
-
-```cpp
-int n = 7;
-string label = (n % 2 == 0) ? "even" : "odd";
-cout << label;   // odd
-```
-
-## switch
-
-`switch` compares one value against many fixed cases:
+Rounding to two decimals is a common need, for example for prices:
 
 ```cpp
-int day = 3;
-switch (day) {
-    case 1:
-        cout << "Monday";
-        break;
-    case 2:
-        cout << "Tuesday";
-        break;
-    case 3:
-        cout << "Wednesday";
-        break;
-    default:
-        cout << "Another day";
+#include <cmath>
+#include <iostream>
+
+int main() {
+    double amount = 12.3456;
+    double rounded = std::round(amount * 100) / 100;
+    std::cout << rounded << "\n";
+    return 0;
 }
 ```
 
-Always end each case with `break`. Without it, execution **falls through** into the next case.$sk$, 7, 8, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('eb99b686-91e8-58d2-b1b6-9847bf98ec18', 'b8c52443-ca22-5fca-870f-a26d4abcc973', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e4b4c1d1-78a5-5320-8acd-97468a672412', 'eb99b686-91e8-58d2-b1b6-9847bf98ec18', 1, 'What happens if you forget `break` at the end of a `case`?', 'single', '[{"id":"a","text":"Nothing special"},{"id":"b","text":"Execution falls through into the next case"},{"id":"c","text":"The program will not compile"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e4b4c1d1-78a5-5320-8acd-97468a672412', '{b}', 'Without break, the code of the following case runs too (fall-through).') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4850bef3-57f0-5e68-9643-b09613d457c7', 'eb99b686-91e8-58d2-b1b6-9847bf98ec18', 2, 'With `int n = 0;`, what does `cout << (n > 0 ? "pos" : "not pos");` print?', 'single', '[{"id":"a","text":"pos"},{"id":"b","text":"not pos"},{"id":"c","text":"0"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4850bef3-57f0-5e68-9643-b09613d457c7', '{b}', 'The ternary operator picks the second value because n > 0 is false.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4e119d03-6e7d-5da4-8d16-400d5ebd6481', 'e00e02df-55e9-5134-945c-18cbfb7aeb5f', 'cpp-loops', 'C++ loops', 'while, do-while, for, break and continue.', $sk$## while
-
-```cpp
-int i = 1;
-while (i <= 3) {
-    cout << i << "\n";
-    i++;
-}
+```text
+12.35
 ```
 
-## do-while
+## Text to numbers
 
-Runs the body **at least once**, then checks the condition:
-
-```cpp
-int n = 10;
-do {
-    cout << n << "\n";
-    n++;
-} while (n < 5);   // prints 10 once
-```
-
-## for
-
-The most common loop when you know how many times to repeat:
-
-```cpp
-for (int i = 0; i < 5; i++) {
-    cout << i << " ";
-}
-// 0 1 2 3 4
-```
-
-The three parts: **start** (`int i = 0`), **condition** (`i < 5`), **step** (`i++`).
-
-## break and continue
-
-```cpp
-for (int i = 1; i <= 10; i++) {
-    if (i == 6) break;        // stop at 6
-    if (i % 2 == 0) continue; // skip even numbers
-    cout << i << " ";
-}
-// 1 3 5
-```
-
-## Adding up numbers
-
-```cpp
-int total = 0;
-for (int i = 1; i <= 100; i++) {
-    total += i;
-}
-cout << total;   // 5050
-```$sk$, 7, 9, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('5a13b86e-254b-5940-839e-958505b822bc', '4e119d03-6e7d-5da4-8d16-400d5ebd6481', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fbf38cc1-37ed-5675-9df8-e524095c1054', '5a13b86e-254b-5940-839e-958505b822bc', 1, 'How many times does `for (int i = 0; i < 3; i++)` run its body?', 'single', '[{"id":"a","text":"2"},{"id":"b","text":"3"},{"id":"c","text":"4"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fbf38cc1-37ed-5675-9df8-e524095c1054', '{b}', 'i takes the values 0, 1 and 2.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f00f4d4b-4274-55db-b417-2ab9c4910638', '5a13b86e-254b-5940-839e-958505b822bc', 2, 'Which loop always runs its body at least once?', 'single', '[{"id":"a","text":"while"},{"id":"b","text":"for"},{"id":"c","text":"do-while"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f00f4d4b-4274-55db-b417-2ab9c4910638', '{c}', 'do-while checks the condition after running the body.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a47ae253-6ef1-5ded-bbae-697e76d34f8f', '140d2b70-91a1-5bc0-a09d-720c9f85ecd0', 'cpp-arrays', 'C++ arrays and vectors', 'Fixed-size arrays and growable vectors.', $sk$## Arrays
-
-An **array** holds a fixed number of values of the same type:
+Input from users and files arrives as text. `<string>` provides conversion functions:
 
 ```cpp
 #include <iostream>
-using namespace std;
+#include <string>
 
 int main() {
-    int scores[4] = {72, 95, 58, 81};
-    cout << scores[0] << "\n";   // 72
-    scores[2] = 60;
-    for (int i = 0; i < 4; i++) {
-        cout << scores[i] << " ";
+    std::string age_text = "42";
+    std::string price_text = "19.95";
+    int age = std::stoi(age_text);
+    double price = std::stod(price_text);
+    std::cout << age + 1 << " " << price * 2 << "\n";
+    std::cout << std::stoi("123abc") << "\n";
+    return 0;
+}
+```
+
+```text
+43 39.9
+123
+```
+
+| Function | Converts to |
+|---|---|
+| `std::stoi` | `int` |
+| `std::stol`, `std::stoll` | `long`, `long long` |
+| `std::stod`, `std::stof` | `double`, `float` |
+
+They read as much of the text as forms a number (`"123abc"` gives 123). If the text does not start with a number at all, they **throw an exception**, which stops the program unless you handle it:
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    std::string inputs[] = {"25", "seven", "99999999999"};
+    for (const std::string& text : inputs) {
+        try {
+            int value = std::stoi(text);
+            std::cout << text << " -> " << value << "\n";
+        } catch (const std::invalid_argument&) {
+            std::cout << text << " -> not a number\n";
+        } catch (const std::out_of_range&) {
+            std::cout << text << " -> too large for int\n";
+        }
     }
     return 0;
 }
 ```
 
-An array's size cannot change. Reading outside it (for example `scores[10]`) is a serious bug: C++ does not stop you.
+```text
+25 -> 25
+seven -> not a number
+99999999999 -> too large for int
+```
 
-## Range-based for
+`try` and `catch` are explained on the exceptions page; for now, this pattern is enough to convert input safely.
+
+## Numbers to text
+
+`std::to_string` turns a number into a `std::string`, which you can then join with other text:
 
 ```cpp
-for (int s : scores) {
-    cout << s << " ";
+#include <iostream>
+#include <string>
+
+int main() {
+    int score = 95;
+    double ratio = 0.5;
+    std::string message = "Score: " + std::to_string(score) + "/100";
+    std::cout << message << "\n";
+    std::cout << std::to_string(ratio) << "\n";
+    return 0;
 }
 ```
 
-## Vectors
+```text
+Score: 95/100
+0.500000
+```
 
-A **vector** is a resizable array. Most modern C++ code prefers vectors:
+`std::to_string` always uses six decimals for doubles. For neat formatting, use `std::format` (strings pages) or a string stream with `<iomanip>`.
+
+## Characters and numbers
+
+Converting between a digit character and its value is a common small task:
+
+```cpp
+#include <iostream>
+
+int main() {
+    char digit = '8';
+    int value = digit - '0';
+    char back = static_cast<char>('0' + 3);
+    std::cout << value * 2 << " " << back << "\n";
+    return 0;
+}
+```
+
+```text
+16 3
+```
+
+## A trap: signed and unsigned
+
+Comparing a signed and an unsigned number converts the signed one to unsigned, which turns negative numbers into huge positive ones:
 
 ```cpp
 #include <iostream>
 #include <vector>
-using namespace std;
 
 int main() {
-    vector<int> nums = {3, 1, 2};
-    nums.push_back(5);           // add to the end
-    cout << nums.size() << "\n"; // 4
-    cout << nums.at(1) << "\n";  // 1 (at() checks the range)
-    for (int n : nums) cout << n << " ";
+    std::vector<int> items = {1, 2, 3};
+    int target = -1;
+    std::cout << std::boolalpha;
+    std::cout << (target < static_cast<int>(items.size())) << "\n";
+    std::cout << (static_cast<unsigned>(target) > 1000u) << "\n";
     return 0;
 }
 ```
 
-## Sorting a vector
+```text
+true
+true
+```
 
-```cpp
-#include <algorithm>
-sort(nums.begin(), nums.end());   // 1 2 3 5
-```$sk$, 8, 10, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('734a7d4e-ee97-530d-85dd-b3336eb554e0', 'a47ae253-6ef1-5ded-bbae-697e76d34f8f', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('287657cb-f23d-5c6f-bafa-b4b36afd505a', '734a7d4e-ee97-530d-85dd-b3336eb554e0', 1, 'With `int nums[3] = {4, 8, 15};`, what is `nums[2]`?', 'single', '[{"id":"a","text":"8"},{"id":"b","text":"15"},{"id":"c","text":"Out of range"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('287657cb-f23d-5c6f-bafa-b4b36afd505a', '{b}', 'Index 2 is the third element: 15.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ab5c9570-1164-52d4-99be-219bb131cc61', '734a7d4e-ee97-530d-85dd-b3336eb554e0', 2, 'How do you add a value to the end of a vector `v`?', 'single', '[{"id":"a","text":"v.append(5);"},{"id":"b","text":"v.push_back(5);"},{"id":"c","text":"v += 5;"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ab5c9570-1164-52d4-99be-219bb131cc61', '{b}', 'push_back adds an element to the end of a vector.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('63d84fff-2fed-5e1c-962c-aa314f8d1542', 'cff2263a-b22b-5514-ad69-837fea652294', 'cpp-functions', 'C++ functions', 'Declare functions with parameters, return types and references.', $sk$A **function** is a named block of code. In C++ you write the **return type**, the name and the parameters with their types.
+`items.size()` is unsigned. Comparing it directly with a negative `int` would give the wrong answer, and with `-Wall -Wextra` the compiler warns about it. Cast the size to `int` (or use `std::ssize(items)` in C++20) when mixing it with signed numbers.
+
+## Common mistakes
+
+- **Dividing integers** and casting the result instead of an operand: cast **before** dividing.
+- **Expecting a cast to round**: use `std::round`.
+- **Converting unchecked text** with `std::stoi`: handle the exceptions.
+- **Mixing signed and unsigned** in comparisons.
+- **Using C-style casts** that hide dangerous conversions.
+
+## Summary
+
+- Mixed expressions promote smaller types (`int` → `double`); narrowing conversions can lose information.
+- `static_cast<T>(value)` converts explicitly and clearly.
+- Casting a `double` to `int` truncates; `std::round`, `std::floor` and `std::ceil` give other rules.
+- `std::stoi`, `std::stod` and friends convert text to numbers (and throw on bad input); `std::to_string` converts back.
+- Beware signed/unsigned comparisons; turn on warnings to catch risky conversions.$sk$, 10, 6, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('955818f6-87a9-5bfd-9283-b757d888ad20', '3f5f1db6-d378-5a0b-8cd8-6cdcc5afd1ed', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3cf6e91f-cd9c-58ff-97a7-910f9f9ceb23', '955818f6-87a9-5bfd-9283-b757d888ad20', 1, 'What does `static_cast<int>(9.99)` give?', 'single', '[{"id":"a","text":"10"},{"id":"b","text":"9"},{"id":"c","text":"9.99"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3cf6e91f-cd9c-58ff-97a7-910f9f9ceb23', '{b}', 'Converting a double to an int truncates toward zero.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d878cb07-d31a-58a7-9570-15a8e50bb870', '955818f6-87a9-5bfd-9283-b757d888ad20', 2, 'What is the result type of `3 + 2.5`?', 'single', '[{"id":"a","text":"int"},{"id":"b","text":"double"},{"id":"c","text":"float"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d878cb07-d31a-58a7-9570-15a8e50bb870', '{b}', 'The int is promoted to double before adding.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3c1cd531-843f-5cde-8a53-a486aa638df2', '955818f6-87a9-5bfd-9283-b757d888ad20', 3, 'Which function converts the text "42" to an int?', 'single', '[{"id":"a","text":"std::stoi(\"42\")"},{"id":"b","text":"int(\"42\")"},{"id":"c","text":"std::to_string(\"42\")"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3c1cd531-843f-5cde-8a53-a486aa638df2', '{a}', 'stoi = string to int. std::to_string goes the other way.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3d8d82bc-3562-56a9-86f4-c24d8f6ea699', '955818f6-87a9-5bfd-9283-b757d888ad20', 4, 'Why is `-1 < 1u` false?', 'single', '[{"id":"a","text":"A compiler bug"},{"id":"b","text":"-1 is converted to a huge unsigned value before comparing"},{"id":"c","text":"Because 1u means 1.0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3d8d82bc-3562-56a9-86f4-c24d8f6ea699', '{b}', 'Mixing signed and unsigned converts the signed side; turn on warnings to catch it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('466486c7-a253-5622-ba15-66ede5a05695', '955818f6-87a9-5bfd-9283-b757d888ad20', 5, 'How do you round 2.6 to the nearest whole number?', 'single', '[{"id":"a","text":"static_cast<int>(2.6)"},{"id":"b","text":"std::round(2.6)"},{"id":"c","text":"(int)2.6"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('466486c7-a253-5622-ba15-66ede5a05695', '{b}', 'Casting truncates; std::round from <cmath> rounds.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('95221661-4f32-5607-8517-dcaca514e297', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-constants', 'Constants - const, constexpr and auto', 'Make values unchangeable with const, compute values at compile time with constexpr, avoid magic numbers, and use auto and type aliases sensibly.', $sk$Some values should never change while a program runs: the number of days in a week, a tax rate, the size of a game board. Marking them as **constants** documents your intention and lets the compiler stop accidental changes. C++ has two keywords for this, `const` and `constexpr`, plus tools that make types easier to write and read: `auto` and type aliases.
+
+## const: read-only variables
+
+Put `const` before the type, and the variable cannot be changed after it is initialised:
 
 ```cpp
 #include <iostream>
-using namespace std;
+
+int main() {
+    const double TAX_RATE = 0.17;
+    const int DAYS_PER_WEEK = 7;
+    double price = 50.0;
+    std::cout << "With tax: " << price * (1 + TAX_RATE) << "\n";
+    std::cout << "Days in 4 weeks: " << 4 * DAYS_PER_WEEK << "\n";
+    return 0;
+}
+```
+
+```text
+With tax: 58.5
+Days in 4 weeks: 28
+```
+
+Trying to change a constant is a compile error:
+
+```cpp-error
+int main() {
+    const int MAX_PLAYERS = 4;
+    MAX_PLAYERS = 5;  // error: assignment of read-only variable
+    return 0;
+}
+```
+
+A `const` must be initialised when declared, because there is no later chance to set it.
+
+The value of a `const` can come from a calculation done while the program runs, such as user input:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int hours = 3;
+    const int minutes = hours * 60;
+    std::cout << minutes << " minutes\n";
+    return 0;
+}
+```
+
+```text
+180 minutes
+```
+
+### Why bother?
+
+- **Safety:** the compiler catches accidental changes.
+- **Clarity:** readers know at once the value never changes.
+- **Easy updates:** change a rate or a limit in one place instead of hunting through the code.
+
+## Avoid magic numbers
+
+A **magic number** is an unexplained literal in the middle of code. Compare these two versions:
+
+```cpp
+#include <iostream>
+
+int main() {
+    double subtotal = 120.0;
+
+    // hard to understand and to change
+    double total1 = subtotal * 1.17 + (subtotal > 100 ? 0 : 5);
+
+    // self-explaining
+    const double TAX_RATE = 0.17;
+    const double FREE_SHIPPING_FROM = 100.0;
+    const double SHIPPING_FEE = 5.0;
+    double shipping = subtotal > FREE_SHIPPING_FROM ? 0.0 : SHIPPING_FEE;
+    double total2 = subtotal * (1 + TAX_RATE) + shipping;
+
+    std::cout << total1 << " " << total2 << "\n";
+    return 0;
+}
+```
+
+```text
+140.4 140.4
+```
+
+Both give the same answer, but only the second can be understood and maintained. (The `? :` is the conditional operator, covered on the operators page.)
+
+Naming styles for constants vary: `ALL_CAPS`, `kTaxRate` (Google style) or plain `tax_rate`. Pick one and use it consistently.
+
+## constexpr: values known while compiling
+
+`constexpr` goes further than `const`: the value must be computable **at compile time**. The compiler works it out once, so it costs nothing when the program runs, and it can be used where C++ requires a compile-time value, such as the size of a built-in array:
+
+```cpp
+#include <iostream>
+
+int main() {
+    constexpr int ROWS = 3;
+    constexpr int COLS = 4;
+    constexpr int CELLS = ROWS * COLS;
+    int board[CELLS] = {};
+    std::cout << "Board has " << CELLS << " cells, array size "
+              << sizeof(board) / sizeof(board[0]) << "\n";
+    return 0;
+}
+```
+
+```text
+Board has 12 cells, array size 12
+```
+
+A `constexpr` variable must be initialised with a constant expression. Using a value only known while running is an error:
+
+```cpp-error
+#include <iostream>
+
+int main() {
+    int hours = 0;
+    std::cin >> hours;
+    constexpr int minutes = hours * 60;  // error: hours is not a constant
+    return minutes;
+}
+```
+
+Rule of thumb: use `constexpr` for fixed values known in advance (sizes, mathematical constants, settings), and `const` for values computed while running that should not change afterwards.
+
+### constexpr functions
+
+Functions can be `constexpr` too, so the compiler can run them while compiling when the inputs are constants:
+
+```cpp
+#include <iostream>
+
+constexpr int square(int x) {
+    return x * x;
+}
+
+int main() {
+    constexpr int area = square(12);
+    static_assert(area == 144, "square is wrong");
+    int n = 5;
+    std::cout << area << " " << square(n) << "\n";
+    return 0;
+}
+```
+
+```text
+144 25
+```
+
+`static_assert` checks a condition **while compiling**: if `square` were wrong, the program would not even compile. The same function also works at run time with a normal variable.
+
+### Built-in mathematical constants
+
+C++20 provides precise constants in `<numbers>`:
+
+```cpp
+#include <iostream>
+#include <numbers>
+
+int main() {
+    constexpr double radius = 2.0;
+    constexpr double area = std::numbers::pi * radius * radius;
+    std::cout << area << "\n";
+    std::cout << std::numbers::e << " " << std::numbers::sqrt2 << "\n";
+    return 0;
+}
+```
+
+```text
+12.5664
+2.71828 1.41421
+```
+
+## auto revisited
+
+`auto` lets the compiler deduce a variable's type from its initial value. It can be combined with `const`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    const auto greeting = std::string("Welcome");
+    auto count = 3;
+    auto average = 7.5 / 2;
+    std::cout << greeting << " " << count << " " << average << "\n";
+    return 0;
+}
+```
+
+```text
+Welcome 3 3.75
+```
+
+Good uses of `auto`:
+
+- when the type is long or obvious from the right-hand side (you will see this with iterators and lambdas);
+- in loops over containers.
+
+Avoid it when the type matters to the reader and is not obvious, for example `auto x = compute();` hides what `x` is.
+
+## Type aliases
+
+`using` gives a new name to an existing type. It makes code more meaningful and easier to change later:
+
+```cpp
+#include <cstdint>
+#include <iostream>
+#include <string>
+
+using Score = int;
+using UserId = std::int64_t;
+using Name = std::string;
+
+int main() {
+    UserId id = 1'234'567'890'123;
+    Name player = "Chen";
+    Score best = 980;
+    std::cout << id << " " << player << " " << best << "\n";
+    return 0;
+}
+```
+
+```text
+1234567890123 Chen 980
+```
+
+If scores later need decimals, you change one line (`using Score = double;`). You may also see the older `typedef int Score;`, which means the same.
+
+## Enumerations as named constants
+
+For a fixed set of related options, such as difficulty levels, an **enumeration** is better than separate integer constants:
+
+```cpp
+#include <iostream>
+
+enum class Difficulty { Easy, Normal, Hard };
+
+int main() {
+    Difficulty level = Difficulty::Hard;
+    if (level == Difficulty::Hard) {
+        std::cout << "Good luck!\n";
+    }
+    return 0;
+}
+```
+
+```text
+Good luck!
+```
+
+Enumerations get their own page in the object-oriented chapter.
+
+## Common mistakes
+
+- **Leaving numbers unexplained** in the middle of formulas.
+- **Forgetting to initialise a `const`.**
+- **Using `constexpr` with run-time values**, which does not compile; use `const`.
+- **Overusing `auto`** where the type helps readers.
+- **Global variables instead of constants**: shared changeable globals make programs hard to follow; shared constants are fine.
+
+## Summary
+
+- `const` makes a variable read-only after initialisation.
+- `constexpr` values and functions are evaluated at compile time; `static_assert` checks conditions while compiling.
+- Replace magic numbers with named constants.
+- `<numbers>` provides `std::numbers::pi` and other constants.
+- `auto` deduces types; `using Alias = Type;` names types; `enum class` names a set of options.$sk$, 9, 7, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('5bb1f674-ed67-591c-9726-2c504de454e1', '95221661-4f32-5607-8517-dcaca514e297', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9f800423-f644-5e7a-80bb-9f0407cf4b62', '5bb1f674-ed67-591c-9726-2c504de454e1', 1, 'What happens if you assign to a const variable after it is created?', 'single', '[{"id":"a","text":"The value changes"},{"id":"b","text":"The program compiles but crashes"},{"id":"c","text":"A compile error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9f800423-f644-5e7a-80bb-9f0407cf4b62', '{c}', 'const values are read-only; the compiler rejects any change.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0b7ada62-1284-550c-85ac-37202a0c35bc', '5bb1f674-ed67-591c-9726-2c504de454e1', 2, 'What is special about constexpr?', 'single', '[{"id":"a","text":"The value is worked out while compiling"},{"id":"b","text":"The value is stored in a file"},{"id":"c","text":"It makes a variable global"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0b7ada62-1284-550c-85ac-37202a0c35bc', '{a}', 'constexpr values and functions can be evaluated at compile time.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('08388cc1-8c17-5a6b-b8a8-30b740a0703c', '5bb1f674-ed67-591c-9726-2c504de454e1', 3, 'What is a magic number?', 'single', '[{"id":"a","text":"A random number"},{"id":"b","text":"An unexplained literal in the code, such as 0.17"},{"id":"c","text":"A very large number"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('08388cc1-8c17-5a6b-b8a8-30b740a0703c', '{b}', 'Give such values a named constant like TAX_RATE.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eab86b65-dfc1-5d98-97df-46eac7f73051', '5bb1f674-ed67-591c-9726-2c504de454e1', 4, 'What does `using Score = int;` do?', 'single', '[{"id":"a","text":"Creates a variable"},{"id":"b","text":"Creates another name (alias) for the type int"},{"id":"c","text":"Includes a library"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eab86b65-dfc1-5d98-97df-46eac7f73051', '{b}', 'Type aliases make code more readable and easier to change.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('13d4b955-56e6-5b5d-8843-1f57fe7cc18d', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-input', 'C++ user input', 'Read numbers and words with cin, whole lines with getline, mix the two safely, validate input and recover from bad values, and read from strings with stringstream.', $sk$Programs become interactive when they read input: a user's name, a number of tickets, a menu choice. In C++, **`std::cin`** (character input) reads from the keyboard, using the `>>` operator, the mirror image of `std::cout <<`. Input is where programs meet the unpredictable real world: people type words where you expect numbers, add extra spaces, or press Enter at odd moments. This page covers reading input and, just as importantly, handling bad input gracefully.
+
+The **Example run** boxes on this page show what a session looks like, with the text the user typed included. The programs were compiled and run like every other example, but since nobody types into them during the check, their typed sessions are shown as examples rather than verified output.
+
+## Reading a value with cin
+
+```cpp
+#include <iostream>
+
+int main() {
+    int age = 0;
+    std::cout << "Enter your age: ";
+    std::cin >> age;
+    std::cout << "Next year you will be " << age + 1 << "\n";
+    return 0;
+}
+```
+
+```console
+Enter your age: 20
+Next year you will be 21
+```
+
+`std::cin >> age` waits for the user to type something and press Enter, converts the text to an `int` and stores it in `age`. The type of the variable decides how the input is read.
+
+## Several values
+
+`>>` can be chained. Values may be separated by spaces or new lines:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int width = 0, height = 0;
+    std::cout << "Width and height: ";
+    std::cin >> width >> height;
+    std::cout << "Area: " << width * height << "\n";
+    return 0;
+}
+```
+
+```console
+Width and height: 4 5
+Area: 20
+```
+
+`>>` skips any leading spaces and new lines, then reads until the next space. That is convenient for numbers and single words.
+
+## Whole lines with getline
+
+Because `>>` stops at a space, it reads only the first word of "Amina Khan". `std::getline` reads the **whole line**, spaces included:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string full_name;
+    std::cout << "Full name: ";
+    std::getline(std::cin, full_name);
+    std::cout << "Hello, " << full_name << "!\n";
+    return 0;
+}
+```
+
+```console
+Full name: Amina Khan
+Hello, Amina Khan!
+```
+
+## Mixing >> and getline
+
+A classic trap: after `std::cin >> age`, the **Enter** the user pressed (a newline character) is still waiting in the input. A following `getline` reads that leftover newline and returns an empty string immediately. Skip whitespace with `std::ws` before `getline`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    int age = 0;
+    std::string city;
+    std::cout << "Age: ";
+    std::cin >> age;
+    std::cout << "City: ";
+    std::getline(std::cin >> std::ws, city);
+    std::cout << age << " years old, from " << city << "\n";
+    return 0;
+}
+```
+
+```console
+Age: 30
+City: New York
+30 years old, from New York
+```
+
+`std::cin >> std::ws` throws away the leftover newline and any spaces, so `getline` reads the real answer. (Older code uses `std::cin.ignore(...)` for the same purpose.)
+
+## Reading from a string: stringstream
+
+`std::istringstream` (from `<sstream>`) behaves exactly like `cin`, but reads from a string you give it. It is perfect for practising input handling, for parsing text from files, and for testing. Here the same reading code runs on fixed text, so its output is checked:
+
+```cpp
+#include <iostream>
+#include <sstream>
+#include <string>
+
+int main() {
+    std::istringstream input("30 New York\n7 Lahore\n");
+    int age = 0;
+    std::string city;
+    while (input >> age && std::getline(input >> std::ws, city)) {
+        std::cout << "[" << age << "] [" << city << "]\n";
+    }
+    return 0;
+}
+```
+
+```text
+[30] [New York]
+[7] [Lahore]
+```
+
+The `while` loop keeps reading as long as both reads succeed; when the text runs out, the condition becomes false.
+
+## When input goes wrong
+
+If the user types `abc` where a number is expected, the read **fails**: the variable is set to 0, and `cin` enters a **fail state** in which every later read fails too, until you clear it. You can test whether a read worked by using the stream in a condition:
+
+```cpp
+#include <iostream>
+#include <sstream>
+
+int main() {
+    std::istringstream input("abc");
+    int age = -1;
+    if (input >> age) {
+        std::cout << "Read " << age << "\n";
+    } else {
+        std::cout << "Not a number (age is now " << age << ")\n";
+    }
+    return 0;
+}
+```
+
+```text
+Not a number (age is now 0)
+```
+
+### Asking again until the input is valid
+
+The standard pattern: loop until a read succeeds and the value is in range. On failure, **clear** the error state and **discard** the rest of the bad line:
+
+```cpp
+#include <iostream>
+#include <limits>
+
+int main() {
+    int tickets = 0;
+    while (true) {
+        std::cout << "How many tickets (1-10)? ";
+        if (std::cin >> tickets && tickets >= 1 && tickets <= 10) {
+            break;
+        }
+        if (std::cin.eof()) {
+            std::cout << "\nNo input, stopping.\n";
+            return 0;
+        }
+        std::cout << "Please enter a whole number from 1 to 10.\n";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+    std::cout << "Booked " << tickets << " ticket(s).\n";
+    return 0;
+}
+```
+
+```console
+How many tickets (1-10)? lots
+Please enter a whole number from 1 to 10.
+How many tickets (1-10)? 25
+Please enter a whole number from 1 to 10.
+How many tickets (1-10)? 3
+Booked 3 ticket(s).
+```
+
+- `std::cin.clear()` resets the fail state so `cin` can be used again.
+- `std::cin.ignore(max, '\n')` throws away everything up to and including the next newline, removing the bad text.
+- `std::cin.eof()` detects the end of input (for example Ctrl+D or Ctrl+Z), so the loop cannot spin forever.
+
+The same checks on fixed text show the logic step by step:
+
+```cpp
+#include <iostream>
+#include <limits>
+#include <sstream>
+
+int main() {
+    std::istringstream input("lots\n25\n3\n");
+    int tickets = 0;
+    while (true) {
+        if (input >> tickets && tickets >= 1 && tickets <= 10) {
+            break;
+        }
+        if (input.eof()) {
+            return 1;
+        }
+        std::cout << "rejected\n";
+        input.clear();
+        input.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+    std::cout << "accepted " << tickets << "\n";
+    return 0;
+}
+```
+
+```text
+rejected
+rejected
+accepted 3
+```
+
+## A safer approach: read lines, then convert
+
+Many programmers prefer to read every answer as a whole line with `getline`, then convert it. This avoids leftover newlines entirely and lets you reject input such as `12abc`:
+
+```cpp
+#include <iostream>
+#include <sstream>
+#include <string>
+
+bool parse_int(const std::string& text, int& out) {
+    std::istringstream in(text);
+    char extra;
+    return (in >> out) && !(in >> extra);
+}
+
+int main() {
+    std::string samples[] = {"42", "  7  ", "12abc", "", "-3"};
+    for (const std::string& line : samples) {
+        int value = 0;
+        if (parse_int(line, value)) {
+            std::cout << "'" << line << "' -> " << value << "\n";
+        } else {
+            std::cout << "'" << line << "' -> invalid\n";
+        }
+    }
+    return 0;
+}
+```
+
+```text
+'42' -> 42
+'  7  ' -> 7
+'12abc' -> invalid
+'' -> invalid
+'-3' -> -3
+```
+
+`parse_int` succeeds only if the text contains a number and **nothing else** but spaces. In an interactive program you would call `std::getline(std::cin, line)` and then `parse_int(line, value)`. (Functions and the `&` in their parameters are explained in the functions chapter.)
+
+## Reading until the input ends
+
+To process an unknown amount of input, such as a list of numbers, loop while reading succeeds:
+
+```cpp
+#include <iostream>
+#include <sstream>
+
+int main() {
+    std::istringstream input("12 7 30 5");
+    int value = 0, count = 0, total = 0;
+    while (input >> value) {
+        total += value;
+        count++;
+    }
+    std::cout << count << " numbers, total " << total << "\n";
+    return 0;
+}
+```
+
+```text
+4 numbers, total 54
+```
+
+With `std::cin` instead of `input`, this loop reads numbers until the user signals the end of input (Ctrl+D on macOS/Linux, Ctrl+Z then Enter on Windows), or until the input is redirected from a file: `./sum < numbers.txt`.
+
+## Common mistakes
+
+- **Using `>>` for text with spaces**: use `getline`.
+- **Mixing `>>` and `getline`** without skipping the leftover newline.
+- **Not checking whether a read succeeded**, so later reads silently fail.
+- **Forgetting `clear()` and `ignore()`** after bad input, causing an endless loop.
+- **Using `std::cout >> x` or `std::cin << x`**: the arrows point toward where the data goes.
+
+## Summary
+
+- `std::cin >> variable` reads one value; chain `>>` for several.
+- `std::getline(std::cin, line)` reads a whole line; use `std::cin >> std::ws` before it after `>>`.
+- A failed read puts the stream in a fail state: test reads in conditions, then `clear()` and `ignore()`.
+- `std::istringstream` reads from a string, useful for parsing and testing.
+- Reading lines and converting them is the most robust way to handle user input.$sk$, 11, 8, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('a11901b4-74e1-50a9-858f-35580d26bf6e', '13d4b955-56e6-5b5d-8843-1f57fe7cc18d', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e03e4c6a-19cd-586c-98c9-e9ec19f64131', 'a11901b4-74e1-50a9-858f-35580d26bf6e', 1, 'Why use getline instead of cin >> for a full name?', 'single', '[{"id":"a","text":"cin >> stops at the first space"},{"id":"b","text":"getline is faster"},{"id":"c","text":"cin cannot read text"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e03e4c6a-19cd-586c-98c9-e9ec19f64131', '{a}', 'cin >> reads one word. getline reads the whole line including spaces.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('de7cccfa-e91e-5da5-828d-b53ff816029c', 'a11901b4-74e1-50a9-858f-35580d26bf6e', 2, 'What happens when a user types abc into `cin >> age` (age is int)?', 'single', '[{"id":"a","text":"age becomes 0 and cin enters a fail state"},{"id":"b","text":"The program reads 97"},{"id":"c","text":"abc is stored as text"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('de7cccfa-e91e-5da5-828d-b53ff816029c', '{a}', 'The read fails; you must clear the error and discard the bad input before reading again.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8fc09cca-6af9-5336-bab4-0a7f7605b263', 'a11901b4-74e1-50a9-858f-35580d26bf6e', 3, 'After `cin >> age;`, why might the next getline return an empty line?', 'single', '[{"id":"a","text":"The newline typed after the number is still waiting in the input"},{"id":"b","text":"getline is broken"},{"id":"c","text":"age was too large"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8fc09cca-6af9-5336-bab4-0a7f7605b263', '{a}', 'Skip the leftover newline with std::ws or cin.ignore before getline.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('05eb566d-e17e-57bf-a3d6-0462c631ea48', 'a11901b4-74e1-50a9-858f-35580d26bf6e', 4, 'Which object reads values from a string instead of the keyboard?', 'single', '[{"id":"a","text":"std::istringstream"},{"id":"b","text":"std::cout"},{"id":"c","text":"std::string_view"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('05eb566d-e17e-57bf-a3d6-0462c631ea48', '{a}', 'A string stream works like cin but reads from text you give it.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('9a23bdd6-6973-58ee-99cb-b04bf2d49ac5', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-operators', 'C++ operators', 'Arithmetic, assignment, increment, comparison, logical and conditional operators, operator precedence, short-circuit evaluation and the common = versus == bug.', $sk$**Operators** are the symbols that combine values: `+` adds, `<` compares, `&&` means "and". C++ has more operators than most languages, and a few behave differently from Python, especially integer division, the increment operators and the logical operators. This page covers the operators you will use every day, the order in which they are applied, and the classic mistakes they cause.
+
+## Arithmetic operators
+
+```cpp
+#include <iostream>
+
+int main() {
+    int a = 17, b = 5;
+    std::cout << "a + b = " << a + b << "\n";
+    std::cout << "a - b = " << a - b << "\n";
+    std::cout << "a * b = " << a * b << "\n";
+    std::cout << "a / b = " << a / b << "\n";
+    std::cout << "a % b = " << a % b << "\n";
+    std::cout << "17.0 / 5 = " << 17.0 / 5 << "\n";
+    std::cout << "-a = " << -a << "\n";
+    return 0;
+}
+```
+
+```text
+a + b = 22
+a - b = 12
+a * b = 85
+a / b = 3
+a % b = 2
+17.0 / 5 = 3.4
+-a = -17
+```
+
+- `/` between two integers gives an integer (the decimal part is dropped); with a `double` on either side it gives a decimal.
+- `%` (modulo) gives the remainder of integer division and only works on integers. It answers questions like "is this even?" (`n % 2 == 0`) or "what is the last digit?" (`n % 10`).
+- There is no power operator; use `std::pow` from `<cmath>` (next page).
+
+### Remainders with negative numbers
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << -17 / 5 << " " << -17 % 5 << "\n";
+    std::cout << 17 / -5 << " " << 17 % -5 << "\n";
+    return 0;
+}
+```
+
+```text
+-3 -2
+-3 2
+```
+
+C++ division **truncates toward zero**, and the remainder takes the sign of the left operand. Python gives different answers here (it rounds down), so be careful when translating code.
+
+## Assignment operators
+
+`=` stores a value. **Compound assignment** operators update a variable using its current value:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int points = 10;
+    points += 5;
+    std::cout << points << "\n";
+    points -= 3;
+    std::cout << points << "\n";
+    points *= 2;
+    std::cout << points << "\n";
+    points /= 4;
+    std::cout << points << "\n";
+    points %= 4;
+    std::cout << points << "\n";
+    return 0;
+}
+```
+
+```text
+15
+12
+24
+6
+2
+```
+
+## Increment and decrement
+
+`++` adds 1 and `--` subtracts 1. Each comes in two forms that differ in **what value the expression gives**:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int a = 5;
+    int b = a++;
+    std::cout << "after b = a++: a=" << a << " b=" << b << "\n";
+    int c = 5;
+    int d = ++c;
+    std::cout << "after d = ++c: c=" << c << " d=" << d << "\n";
+    int lives = 3;
+    lives--;
+    std::cout << "lives: " << lives << "\n";
+    return 0;
+}
+```
+
+```text
+after b = a++: a=6 b=5
+after d = ++c: c=6 d=6
+lives: 2
+```
+
+- **Postfix** `a++` increases `a` but gives the **old** value.
+- **Prefix** `++c` increases `c` and gives the **new** value.
+
+When used on its own line (`i++;` or `++i;`) both do the same thing. Avoid using `++` on a variable more than once in the same expression, such as `i++ + i++`; the result can be undefined.
+
+## Comparison operators
+
+Comparisons give a `bool`:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int score = 72;
+    std::cout << std::boolalpha;
+    std::cout << (score == 72) << " " << (score != 72) << "\n";
+    std::cout << (score > 50) << " " << (score < 50) << "\n";
+    std::cout << (score >= 72) << " " << (score <= 71) << "\n";
+    return 0;
+}
+```
+
+```text
+true false
+true false
+true false
+```
+
+The parentheses around each comparison are needed here because `<<` has higher precedence than `==`.
+
+### = versus ==
+
+`=` **assigns**, `==` **compares**. Mixing them up is one of the most common C++ bugs, because `if (x = 5)` is legal: it stores 5 in `x`, and the condition is then true:
+
+```cpp-error
+#include <iostream>
+
+int main() {
+    int x = 0;
+    if (x = 5) {  // assignment, not comparison!
+        std::cout << "always runs\n";
+    }
+    return 0;
+}
+```
+
+With `-Wall` the compiler warns ("suggest parentheses around assignment used as truth value"), and with `-Werror` it refuses to compile, as here. Another reason to always turn warnings on.
+
+### Comparing doubles
+
+Because of rounding, compare floating-point results with a tolerance instead of `==`:
+
+```cpp
+#include <cmath>
+#include <iostream>
+
+int main() {
+    double a = 0.1 + 0.2;
+    std::cout << std::boolalpha;
+    std::cout << (a == 0.3) << "\n";
+    std::cout << (std::abs(a - 0.3) < 1e-9) << "\n";
+    return 0;
+}
+```
+
+```text
+false
+true
+```
+
+## Logical operators
+
+`&&` (and), `||` (or) and `!` (not) combine conditions:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int age = 25;
+    bool has_ticket = true;
+    std::cout << std::boolalpha;
+    std::cout << (age >= 18 && has_ticket) << "\n";
+    std::cout << (age < 12 || age > 65) << "\n";
+    std::cout << !has_ticket << "\n";
+    return 0;
+}
+```
+
+```text
+true
+false
+false
+```
+
+You can also write `and`, `or` and `not`, which mean the same thing, but the symbols are far more common.
+
+### Short-circuit evaluation
+
+C++ evaluates `&&` and `||` from left to right and **stops as soon as the answer is known**. With `&&`, if the left side is false, the right side is never evaluated. This is often used to guard against errors:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int count = 0;
+    int total = 50;
+    if (count != 0 && total / count > 10) {
+        std::cout << "high average\n";
+    } else {
+        std::cout << "no data or low average\n";
+    }
+    return 0;
+}
+```
+
+```text
+no data or low average
+```
+
+Because `count != 0` is false, `total / count` (a division by zero, which would crash) never runs.
+
+## The conditional operator ? :
+
+`condition ? value_if_true : value_if_false` picks one of two values. It is handy for short choices inside an expression:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    int score = 64;
+    std::string result = score >= 50 ? "pass" : "fail";
+    int items = 1;
+    std::cout << result << "\n";
+    std::cout << items << (items == 1 ? " item" : " items") << "\n";
+    return 0;
+}
+```
+
+```text
+pass
+1 item
+```
+
+For anything longer than a simple choice, an `if` statement is clearer.
+
+## Precedence: which operator goes first
+
+Like in maths, `*`, `/` and `%` are applied before `+` and `-`. The most important levels, from highest to lowest:
+
+| Level | Operators |
+|---|---|
+| 1 | `++` `--` (postfix), function calls, `[]` |
+| 2 | `++` `--` (prefix), `!`, unary `-` |
+| 3 | `*` `/` `%` |
+| 4 | `+` `-` |
+| 5 | `<<` `>>` |
+| 6 | `<` `<=` `>` `>=` |
+| 7 | `==` `!=` |
+| 8 | `&&` |
+| 9 | `||` |
+| 10 | `? :`, `=`, `+=` and other assignments |
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << 2 + 3 * 4 << "\n";
+    std::cout << (2 + 3) * 4 << "\n";
+    std::cout << 20 - 10 - 5 << "\n";
+    std::cout << 100 / 10 / 5 << "\n";
+    return 0;
+}
+```
+
+```text
+14
+20
+5
+2
+```
+
+Operators at the same level mostly work left to right. When in doubt, add parentheses: they cost nothing and make the intention obvious.
+
+## Bitwise operators (a preview)
+
+`&`, `|`, `^`, `~`, `<<` and `>>` also work on the individual bits of integers. They are used for flags, low-level code and performance tricks:
+
+```cpp
+#include <iostream>
+
+int main() {
+    unsigned int flags = 0b0101;
+    std::cout << (flags & 0b0100) << " " << (flags | 0b0010) << " " << (1u << 4) << "\n";
+    return 0;
+}
+```
+
+```text
+4 7 16
+```
+
+Note that `&` and `|` are **not** the same as `&&` and `||`. Using `&` in a condition skips short-circuiting and can give surprising results.
+
+## Common mistakes
+
+- **`=` instead of `==`** in conditions.
+- **Integer division** when a decimal result was expected.
+- **Confusing `&&` / `||` with `&` / `|`.**
+- **Using `++` twice on one variable** in an expression.
+- **Missing parentheses** when printing comparisons with `<<`, or when precedence is unclear.
+
+## Summary
+
+- Arithmetic: `+ - * / %`; integer `/` truncates toward zero and `%` gives the remainder.
+- Compound assignment (`+=`, `-=`...) and `++`/`--` update variables; postfix gives the old value, prefix the new.
+- Comparisons give `bool`; use `==` to compare and a tolerance for doubles.
+- `&&`, `||` and `!` combine conditions and short-circuit.
+- `? :` chooses between two values; use parentheses when precedence is unclear.$sk$, 11, 9, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cc63f62f-af3e-5c83-be64-e00114b59ad1', '9a23bdd6-6973-58ee-99cb-b04bf2d49ac5', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9db26678-f893-544b-92ff-3527e12d056f', 'cc63f62f-af3e-5c83-be64-e00114b59ad1', 1, 'What is `17 % 5`?', 'single', '[{"id":"a","text":"3"},{"id":"b","text":"2"},{"id":"c","text":"3.4"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9db26678-f893-544b-92ff-3527e12d056f', '{b}', '% gives the remainder: 17 = 3 x 5 + 2.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2bb40ff3-48e9-5e26-8d1d-3f18cdb348c7', 'cc63f62f-af3e-5c83-be64-e00114b59ad1', 2, 'What does `x += 3` mean?', 'single', '[{"id":"a","text":"x = 3"},{"id":"b","text":"x = x + 3"},{"id":"c","text":"x == x + 3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2bb40ff3-48e9-5e26-8d1d-3f18cdb348c7', '{b}', 'Compound assignment updates the variable using its current value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a5eecf2-de23-5093-83cc-c565e1d19f85', 'cc63f62f-af3e-5c83-be64-e00114b59ad1', 3, 'What is printed by `int a = 5; std::cout << a++ << " " << a;`?', 'single', '[{"id":"a","text":"5 6"},{"id":"b","text":"6 6"},{"id":"c","text":"5 5"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a5eecf2-de23-5093-83cc-c565e1d19f85', '{a}', 'a++ gives the old value, then increases a.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('73a9b1f0-5504-5107-85d2-dbc9b578a935', 'cc63f62f-af3e-5c83-be64-e00114b59ad1', 4, 'What is the bug in `if (x = 5)`?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"It assigns 5 to x instead of comparing, and is always true"},{"id":"c","text":"It does not compile"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('73a9b1f0-5504-5107-85d2-dbc9b578a935', '{b}', 'Use == to compare. Compiler warnings catch this.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1f22df9e-057a-58df-8e92-b047f513dcf6', 'cc63f62f-af3e-5c83-be64-e00114b59ad1', 5, 'In `a && b`, when is b not evaluated?', 'single', '[{"id":"a","text":"When a is false"},{"id":"b","text":"When a is true"},{"id":"c","text":"Never"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1f22df9e-057a-58df-8e92-b047f513dcf6', '{a}', 'If a is false the result must be false, so C++ skips b (short-circuit).') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('53286f30-705d-54ec-8f08-cfd5bd1ec245', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-math', 'C++ maths', 'Use the cmath library for powers, roots, rounding, absolute values, trigonometry and logarithms, find minimum and maximum values, and handle limits, overflow and floating-point comparisons.', $sk$Beyond the basic arithmetic operators, C++ provides a full library of mathematical functions in the **`<cmath>`** header: powers and roots, rounding, absolute values, trigonometry, logarithms and more. Together with `std::min`, `std::max` and the numeric limits from `<limits>`, they cover the maths needed for games, finance, science and everyday programs.
+
+## Powers and roots
+
+C++ has no power operator. Use `std::pow(base, exponent)`; `^` means something else entirely (bitwise XOR):
+
+```cpp
+#include <cmath>
+#include <iostream>
+
+int main() {
+    std::cout << std::pow(2, 10) << "\n";
+    std::cout << std::pow(1.05, 3) << "\n";
+    std::cout << std::sqrt(144.0) << "\n";
+    std::cout << std::cbrt(27.0) << "\n";
+    int base = 2, exponent = 10;
+    std::cout << (base ^ exponent) << "  <- not a power!\n";
+    return 0;
+}
+```
+
+```text
+1024
+1.15763
+12
+3
+8  <- not a power!
+```
+
+`base ^ exponent` gave 8, not 1024. GCC even warns when it sees `2 ^ 10` written with plain numbers. `std::pow` works with doubles and returns a `double`. For small whole powers, plain multiplication (`x * x`) is simpler and exact.
+
+### Distance between two points
+
+`std::hypot` computes the length of the hypotenuse, √(x² + y²), without overflow problems:
+
+```cpp
+#include <cmath>
+#include <iostream>
+
+int main() {
+    double x1 = 1, y1 = 2, x2 = 4, y2 = 6;
+    double distance = std::hypot(x2 - x1, y2 - y1);
+    std::cout << "distance: " << distance << "\n";
+    return 0;
+}
+```
+
+```text
+distance: 5
+```
+
+## Absolute value, minimum and maximum
+
+```cpp
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+
+int main() {
+    std::cout << std::abs(-7) << " " << std::abs(-2.5) << "\n";
+    std::cout << std::min(3, 8) << " " << std::max(3, 8) << "\n";
+    std::cout << std::min({4, 9, 1, 7}) << " " << std::max({4, 9, 1, 7}) << "\n";
+    std::cout << std::clamp(120, 0, 100) << " " << std::clamp(-5, 0, 100) << "\n";
+    return 0;
+}
+```
+
+```text
+7 2.5
+3 8
+1 9
+100 0
+```
+
+- `std::abs` gives the distance from zero.
+- `std::min` and `std::max` (from `<algorithm>`) compare two values, or a list in braces.
+- `std::clamp(value, low, high)` keeps a value inside a range: useful for health bars, volume and percentages.
+
+Both arguments of `std::min` and `std::max` must have the **same type**: `std::max(3, 2.5)` does not compile. Write `std::max(3.0, 2.5)` instead.
+
+## Rounding
+
+```cpp
+#include <cmath>
+#include <iostream>
+
+int main() {
+    double values[] = {2.3, 2.5, 2.7, -2.5};
+    for (double v : values) {
+        std::cout << v << ": round " << std::round(v) << ", floor " << std::floor(v)
+                  << ", ceil " << std::ceil(v) << ", trunc " << std::trunc(v) << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+2.3: round 2, floor 2, ceil 3, trunc 2
+2.5: round 3, floor 2, ceil 3, trunc 2
+2.7: round 3, floor 2, ceil 3, trunc 2
+-2.5: round -3, floor -3, ceil -2, trunc -2
+```
+
+A useful pattern: the number of pages needed for 23 items at 10 per page is `ceil(23 / 10.0)` = 3. With integers only, write `(items + per_page - 1) / per_page`:
+
+```cpp
+#include <cmath>
+#include <iostream>
+
+int main() {
+    int items = 23, per_page = 10;
+    std::cout << std::ceil(items / static_cast<double>(per_page)) << "\n";
+    std::cout << (items + per_page - 1) / per_page << "\n";
+    return 0;
+}
+```
+
+```text
+3
+3
+```
+
+## Trigonometry
+
+Trigonometric functions use **radians**. Convert degrees by multiplying by π / 180:
+
+```cpp
+#include <cmath>
+#include <iostream>
+#include <numbers>
+
+int main() {
+    constexpr double pi = std::numbers::pi;
+    double angles[] = {0, 30, 45, 90};
+    for (double degrees : angles) {
+        double r = degrees * pi / 180.0;
+        std::cout << degrees << " deg: sin " << std::round(std::sin(r) * 1000) / 1000
+                  << ", cos " << std::round(std::cos(r) * 1000) / 1000 << "\n";
+    }
+    std::cout << "atan2(1, 1) = " << std::atan2(1.0, 1.0) * 180 / pi << " degrees\n";
+    return 0;
+}
+```
+
+```text
+0 deg: sin 0, cos 1
+30 deg: sin 0.5, cos 0.866
+45 deg: sin 0.707, cos 0.707
+90 deg: sin 1, cos 0
+atan2(1, 1) = 45 degrees
+```
+
+`std::atan2(y, x)` gives the angle of a point, a common need in games ("which way should the enemy face?"). The rounding to three decimals hides tiny errors such as `6.1e-17` instead of 0 for cos 90°.
+
+## Exponentials and logarithms
+
+```cpp
+#include <cmath>
+#include <iostream>
+
+int main() {
+    std::cout << std::exp(1.0) << "\n";
+    std::cout << std::log(std::exp(2.0)) << "\n";
+    std::cout << std::log10(1000.0) << "\n";
+    std::cout << std::log2(1024.0) << "\n";
+    double rate = 0.05;
+    double years = std::log(2.0) / std::log(1 + rate);
+    std::cout << "years to double at 5%: " << std::ceil(years) << "\n";
+    return 0;
+}
+```
+
+```text
+2.71828
+2
+3
+10
+years to double at 5%: 15
+```
+
+`std::log` is the natural logarithm. The last calculation finds how many years an investment growing 5% a year needs to double.
+
+## Compound interest: a worked example
+
+```cpp
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+
+int main() {
+    const double principal = 1000.0;
+    const double rate = 0.06;
+    std::cout << std::fixed << std::setprecision(2);
+    for (int year = 0; year <= 5; year++) {
+        double balance = principal * std::pow(1 + rate, year);
+        std::cout << "year " << year << ": " << balance << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+year 0: 1000.00
+year 1: 1060.00
+year 2: 1123.60
+year 3: 1191.02
+year 4: 1262.48
+year 5: 1338.23
+```
+
+## Limits of numeric types
+
+`std::numeric_limits` from `<limits>` gives the range and precision of each type:
+
+```cpp
+#include <iostream>
+#include <limits>
+
+int main() {
+    std::cout << "int max: " << std::numeric_limits<int>::max() << "\n";
+    std::cout << "double max: " << std::numeric_limits<double>::max() << "\n";
+    std::cout << "double epsilon: " << std::numeric_limits<double>::epsilon() << "\n";
+    std::cout << "double digits: " << std::numeric_limits<double>::digits10 << "\n";
+    return 0;
+}
+```
+
+```text
+int max: 2147483647
+double max: 1.79769e+308
+double epsilon: 2.22045e-16
+double digits: 15
+```
+
+`epsilon` is the gap between 1.0 and the next representable double: a measure of the precision of `double`.
+
+### Infinity and not-a-number
+
+Floating-point maths does not crash on invalid operations; it produces special values:
+
+```cpp
+#include <cmath>
+#include <iostream>
+#include <limits>
+
+int main() {
+    double inf = std::numeric_limits<double>::infinity();
+    double nan = std::numeric_limits<double>::quiet_NaN();
+    std::cout << inf << " " << -inf << " " << nan << "\n";
+    std::cout << std::boolalpha << std::isinf(inf) << " " << std::isnan(nan) << "\n";
+    std::cout << (nan == nan) << "\n";
+    return 0;
+}
+```
+
+```text
+inf -inf nan
+true true
+false
+```
+
+Operations such as `std::sqrt(-1.0)` or `0.0 / 0.0` also produce `nan` (some systems print it as `-nan`). `nan` is not even equal to itself, so test for it with `std::isnan`. (Dividing an **integer** by zero, unlike a double, is undefined behaviour and usually crashes the program.)
+
+## Comparing floating-point numbers
+
+Because of rounding, results that should be equal often differ in the last digits. Compare with a tolerance:
+
+```cpp
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+
+bool nearly_equal(double a, double b, double tolerance = 1e-9) {
+    return std::abs(a - b) <= tolerance * std::max({1.0, std::abs(a), std::abs(b)});
+}
+
+int main() {
+    double total = 0.0;
+    for (int i = 0; i < 10; i++) {
+        total += 0.1;
+    }
+    std::cout << std::boolalpha << (total == 1.0) << " " << nearly_equal(total, 1.0) << "\n";
+    return 0;
+}
+```
+
+```text
+false true
+```
+
+Adding 0.1 ten times does not give exactly 1.0, but the values are equal within a relative tolerance.
+
+## Integer maths helpers
+
+C++ also has handy functions for whole numbers in `<numeric>`:
+
+```cpp
+#include <iostream>
+#include <numeric>
+
+int main() {
+    std::cout << std::gcd(48, 18) << " " << std::lcm(4, 6) << "\n";
+    std::cout << std::midpoint(10, 20) << "\n";
+    return 0;
+}
+```
+
+```text
+6 12
+15
+```
+
+`gcd` (greatest common divisor) simplifies fractions: 48/18 becomes 8/3. `midpoint` avoids overflow when averaging two large integers.
+
+## Common mistakes
+
+- **Using `^` as a power operator**: use `std::pow`.
+- **Degrees in `sin` / `cos`**: convert to radians.
+- **Forgetting `#include <cmath>`** or `<algorithm>` for `min`/`max`.
+- **Mixing types in `std::max(3, 2.5)`**.
+- **Comparing doubles with `==`**: use a tolerance.
+
+## Summary
+
+- `<cmath>` provides `pow`, `sqrt`, `cbrt`, `hypot`, `abs`, `round`, `floor`, `ceil`, `trunc`, trigonometry and logarithms.
+- `std::min`, `std::max` and `std::clamp` (in `<algorithm>`) limit and compare values.
+- Trigonometric functions use radians; `std::numbers::pi` helps convert.
+- `<limits>` describes type ranges; floating-point maths produces `inf` and `nan` instead of crashing.
+- Compare doubles with a tolerance; `<numeric>` adds `gcd`, `lcm` and `midpoint`.$sk$, 10, 10, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('802ae09f-88fb-59c5-8850-f77dc763e9f0', '53286f30-705d-54ec-8f08-cfd5bd1ec245', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('778f0dac-f5c7-5859-997f-00e92b5f0d01', '802ae09f-88fb-59c5-8850-f77dc763e9f0', 1, 'How do you calculate 2 to the power 10 in C++?', 'single', '[{"id":"a","text":"2 ^ 10"},{"id":"b","text":"std::pow(2, 10)"},{"id":"c","text":"2 ** 10"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('778f0dac-f5c7-5859-997f-00e92b5f0d01', '{b}', '^ is bitwise XOR in C++, not a power operator.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c3d38fb0-4d95-513d-96ad-fe3f039016db', '802ae09f-88fb-59c5-8850-f77dc763e9f0', 2, 'Which header provides std::sqrt and std::pow?', 'single', '[{"id":"a","text":"<iostream>"},{"id":"b","text":"<cmath>"},{"id":"c","text":"<math>"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c3d38fb0-4d95-513d-96ad-fe3f039016db', '{b}', '<cmath> holds the maths functions.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7820cdd2-fbce-5041-bf73-026ad5e30259', '802ae09f-88fb-59c5-8850-f77dc763e9f0', 3, 'What does `std::max(3, 8)` return?', 'single', '[{"id":"a","text":"3"},{"id":"b","text":"8"},{"id":"c","text":"true"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7820cdd2-fbce-5041-bf73-026ad5e30259', '{b}', 'max returns the larger value; it lives in <algorithm>.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8c48d027-222b-5565-a7be-c2664704c344', '802ae09f-88fb-59c5-8850-f77dc763e9f0', 4, 'Do the trigonometric functions use degrees or radians?', 'single', '[{"id":"a","text":"Degrees"},{"id":"b","text":"Radians"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8c48d027-222b-5565-a7be-c2664704c344', '{b}', 'Convert degrees with degrees * pi / 180.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b4e34174-33f4-5161-ad3b-4dbbac667643', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-strings', 'C++ strings', 'Create and join std::string values, get their length, read and change characters, compare strings, loop over characters, and format text with std::format.', $sk$Text is everywhere in programs: names, messages, file contents, commands. C++ represents text with **`std::string`** from the `<string>` header: a sequence of characters that grows and shrinks as needed and manages its own memory. Strings in C++ are **mutable** (you can change characters in place), unlike Python. This page covers creating, joining, measuring, indexing and comparing strings, plus modern formatting with `std::format`. The next page covers searching and changing text.
+
+## Creating strings
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string greeting = "Hello";
+    std::string empty;
+    std::string stars(5, '*');
+    std::string copy = greeting;
+    std::cout << greeting << " [" << empty << "] " << stars << " " << copy << "\n";
+    return 0;
+}
+```
+
+```text
+Hello [] ***** Hello
+```
+
+- A string can be created from a literal, left empty, or filled with a repeated character: `std::string(5, '*')`.
+- Assignment **copies** the text: changing `copy` later does not affect `greeting`.
+
+## Joining strings
+
+`+` joins (concatenates) strings, and `+=` appends to an existing one:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string first = "Amina";
+    std::string last = "Khan";
+    std::string full = first + " " + last;
+    std::cout << full << "\n";
+
+    std::string log = "start";
+    log += ", step 1";
+    log += ", step 2";
+    log += '!';
+    std::cout << log << "\n";
+
+    int age = 30;
+    std::string message = full + " is " + std::to_string(age);
+    std::cout << message << "\n";
+    return 0;
+}
+```
+
+```text
+Amina Khan
+start, step 1, step 2!
+Amina Khan is 30
+```
+
+Numbers are not joined automatically; convert them with `std::to_string` first. And two string **literals** cannot be added directly, because literals are old C-style character arrays rather than `std::string` objects:
+
+```cpp-error
+#include <string>
+
+int main() {
+    std::string bad = "Hello, " + "world";  // error: cannot add two pointers
+    return 0;
+}
+```
+
+At least one side must be a `std::string`: `std::string("Hello, ") + "world"` works. In C++14 and later you can also write `"Hello, "s + "world"` after `using namespace std::string_literals;`.
+
+## Length and emptiness
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string word = "programming";
+    std::cout << word.length() << " " << word.size() << "\n";
+    std::string nothing;
+    std::cout << std::boolalpha << nothing.empty() << " " << word.empty() << "\n";
+    return 0;
+}
+```
+
+```text
+11 11
+true false
+```
+
+`length()` and `size()` are identical. `empty()` is the clearest way to test for an empty string.
+
+## Characters and indexes
+
+Each character has an **index**, starting at 0. `s[i]` reads or changes a single `char`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string word = "Hello";
+    std::cout << word[0] << " " << word[4] << "\n";
+    std::cout << word.front() << " " << word.back() << "\n";
+    word[0] = 'J';
+    std::cout << word << "\n";
+    return 0;
+}
+```
+
+```text
+H o
+H o
+Jello
+```
+
+The last valid index is `size() - 1`. Reading `word[10]` on a 5-character string is **undefined behaviour**: no error message, just garbage or a crash. `at()` checks the index and throws an exception instead:
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    std::string word = "Hello";
+    try {
+        std::cout << word.at(1) << "\n";
+        std::cout << word.at(10) << "\n";
+    } catch (const std::out_of_range&) {
+        std::cout << "index 10 is out of range\n";
+    }
+    return 0;
+}
+```
+
+```text
+e
+index 10 is out of range
+```
+
+Use `at()` when an index might be wrong, for example when it comes from user input.
+
+## Looping over characters
+
+A **range-based for loop** visits every character in order. Use a reference (`char&`) to change them:
+
+```cpp
+#include <cctype>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string text = "Hello World 2026";
+    int letters = 0, digits = 0, spaces = 0;
+    for (char c : text) {
+        if (std::isalpha(static_cast<unsigned char>(c))) letters++;
+        else if (std::isdigit(static_cast<unsigned char>(c))) digits++;
+        else if (c == ' ') spaces++;
+    }
+    std::cout << letters << " letters, " << digits << " digits, " << spaces << " spaces\n";
+
+    for (char& c : text) {
+        c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    }
+    std::cout << text << "\n";
+    return 0;
+}
+```
+
+```text
+10 letters, 4 digits, 2 spaces
+HELLO WORLD 2026
+```
+
+The character tests and conversions (`isalpha`, `isdigit`, `isspace`, `toupper`, `tolower`) come from `<cctype>`. The `unsigned char` cast is the safe way to call them, because passing a negative `char` value is undefined behaviour.
+
+A classic loop with an index works too, when you need the position:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string word = "level";
+    bool palindrome = true;
+    for (std::size_t i = 0; i < word.size() / 2; i++) {
+        if (word[i] != word[word.size() - 1 - i]) {
+            palindrome = false;
+        }
+    }
+    std::cout << word << (palindrome ? " is" : " is not") << " a palindrome\n";
+    return 0;
+}
+```
+
+```text
+level is a palindrome
+```
+
+`std::size_t` is the unsigned type the library uses for sizes and indexes.
+
+## Comparing strings
+
+`==`, `!=`, `<`, `>` and friends compare strings character by character (alphabetical order by character code):
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string a = "apple", b = "banana", c = "Apple";
+    std::cout << std::boolalpha;
+    std::cout << (a == "apple") << " " << (a < b) << "\n";
+    std::cout << (a == c) << " " << (c < a) << "\n";
+    return 0;
+}
+```
+
+```text
+true true
+false true
+```
+
+Comparison is **case-sensitive**, and capital letters come before lowercase ones (`'A'` is 65, `'a'` is 97). For case-insensitive comparison, convert both strings to lowercase first.
+
+## Formatting with std::format
+
+C++20's `std::format` (in `<format>`) builds strings with `{}` placeholders, much like Python's f-strings and `str.format`:
+
+```cpp
+#include <format>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name = "Bilal";
+    int score = 87;
+    double ratio = 0.8734;
+    std::cout << std::format("{} scored {} points ({:.1f}%)\n", name, score, ratio * 100);
+    std::cout << std::format("|{:<10}|{:>6}|{:^7}|\n", "left", 42, "mid");
+    std::cout << std::format("{:08.3f} {:x} {:b}\n", 3.14159, 255, 5);
+    return 0;
+}
+```
+
+```text
+Bilal scored 87 points (87.3%)
+|left      |    42|  mid  |
+0003.142 ff 101
+```
+
+| Spec | Meaning |
+|---|---|
+| `{}` | the next value, default format |
+| `{:.2f}` | two decimals |
+| `{:<10}` `{:>10}` `{:^10}` | left, right or centre in 10 characters |
+| `{:08.3f}` | width 8, padded with zeros, 3 decimals |
+| `{:x}` `{:b}` | hexadecimal, binary |
+
+`std::format` needs GCC 13+, clang 17+ or Visual Studio 2019 16.10+. With older compilers, use `<iomanip>` (output page) or the `{fmt}` library, on which `std::format` is based.
+
+## Strings and input
+
+Remember from the input page: `std::cin >> word` reads one word, `std::getline(std::cin, line)` reads a whole line.
+
+## Common mistakes
+
+- **Adding two literals** (`"a" + "b"`): make one a `std::string`.
+- **Adding a number to a string** without `std::to_string`: `"Age: " + 30` compiles but does pointer arithmetic, not joining.
+- **Indexing past the end** with `[]`: use `at()` when unsure.
+- **Forgetting that comparisons are case-sensitive.**
+- **Single quotes for strings**: `'hello'` is not a string; use double quotes.
+
+## Summary
+
+- `std::string` holds text; join with `+` and `+=`, convert numbers with `std::to_string`.
+- `size()` / `length()` give the length; `empty()` tests for no characters.
+- `s[i]` reads or changes a character (no checks); `s.at(i)` checks the index.
+- Loop over characters with `for (char c : s)`; use `char&` to modify; `<cctype>` tests and converts characters.
+- Comparisons are case-sensitive; `std::format` builds formatted text with `{}` placeholders.$sk$, 10, 11, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('e89f672c-64c5-53da-b3ba-83e7967b1c3b', 'b4e34174-33f4-5161-ad3b-4dbbac667643', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c8e76186-cbaf-56bc-8dcd-96bcd6b4bab9', 'e89f672c-64c5-53da-b3ba-83e7967b1c3b', 1, 'How do you get the number of characters in a std::string s?', 'single', '[{"id":"a","text":"len(s)"},{"id":"b","text":"s.length() or s.size()"},{"id":"c","text":"s.count()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c8e76186-cbaf-56bc-8dcd-96bcd6b4bab9', '{b}', 'length() and size() are the same.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0f7be49-f57d-55ac-9af3-80951a0d43be', 'e89f672c-64c5-53da-b3ba-83e7967b1c3b', 2, 'What does `s[0]` give for s = "Hello"?', 'single', '[{"id":"a","text":"\"H\""},{"id":"b","text":"''H'' (a char)"},{"id":"c","text":"Hello"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0f7be49-f57d-55ac-9af3-80951a0d43be', '{b}', 'Indexing gives a single char; indexes start at 0.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ea177bbe-52ba-5b92-83ee-68e401ac5145', 'e89f672c-64c5-53da-b3ba-83e7967b1c3b', 3, 'Can you join two string literals with + like "a" + "b"?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No, at least one side must be a std::string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ea177bbe-52ba-5b92-83ee-68e401ac5145', '{b}', 'Literals are C-style character arrays; std::string("a") + "b" works.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0bda92cc-bc37-51f6-8321-4e959c1a3441', 'e89f672c-64c5-53da-b3ba-83e7967b1c3b', 4, 'What is the difference between s[i] and s.at(i)?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"at() checks the index and throws an exception if it is out of range"},{"id":"c","text":"at() is faster"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0bda92cc-bc37-51f6-8321-4e959c1a3441', '{b}', '[] does no check; reading past the end is undefined behaviour.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4d34d506-dec9-5252-90d0-9f6c2c500018', 'e89f672c-64c5-53da-b3ba-83e7967b1c3b', 5, 'Which header provides std::format?', 'single', '[{"id":"a","text":"<format>"},{"id":"b","text":"<string>"},{"id":"c","text":"<iomanip>"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4d34d506-dec9-5252-90d0-9f6c2c500018', '{a}', 'C++20 adds std::format in <format>.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d9f81636-d6a1-5da8-9b1b-78413d69db53', 'b2907be1-516e-514e-99ad-e9d913e677a8', 'cpp-string-functions', 'Searching and changing strings', 'Find text with find and rfind, take parts with substr, insert, erase and replace text, split a line into words, trim spaces, convert case and use string_view.', $sk$Real programs spend a lot of time working with text: checking whether an email contains `@`, pulling a file's extension out of its name, replacing placeholders in a template, splitting a line of a CSV file into fields. `std::string` has member functions for searching and editing, and a few patterns fill the gaps, such as splitting and trimming, which C++ does not provide directly. This page covers them all.
+
+## Finding text: find and rfind
+
+`find` returns the **index** of the first match, or the special value `std::string::npos` if there is none:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string email = "amina.khan@example.com";
+    std::size_t at = email.find('@');
+    std::cout << "@ at index " << at << "\n";
+    std::cout << "first dot at " << email.find('.') << "\n";
+    std::cout << "last dot at " << email.rfind('.') << "\n";
+    std::cout << "'.com' at " << email.find(".com") << "\n";
+    if (email.find("gmail") == std::string::npos) {
+        std::cout << "not a gmail address\n";
+    }
+    return 0;
+}
+```
+
+```text
+@ at index 10
+first dot at 5
+last dot at 18
+'.com' at 18
+not a gmail address
+```
+
+- `find` searches from the start; `rfind` from the end.
+- Both accept a single character or a string.
+- Always compare the result with `std::string::npos` before using it as an index.
+
+`find` also takes a starting position, which lets you find **every** occurrence:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string text = "the cat sat on the mat with the hat";
+    std::size_t pos = text.find("the");
+    int count = 0;
+    while (pos != std::string::npos) {
+        std::cout << "found at " << pos << "\n";
+        count++;
+        pos = text.find("the", pos + 1);
+    }
+    std::cout << count << " times\n";
+    return 0;
+}
+```
+
+```text
+found at 0
+found at 15
+found at 28
+3 times
+```
+
+### Quick checks: contains, starts_with, ends_with
+
+C++20 added simple tests that return a `bool` (and C++23 adds `contains`):
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string url = "https://example.com/report.pdf";
+    std::cout << std::boolalpha;
+    std::cout << url.starts_with("https") << " " << url.ends_with(".pdf") << "\n";
+    std::cout << (url.find("example") != std::string::npos) << "\n";
+    return 0;
+}
+```
+
+```text
+true true
+true
+```
+
+## Taking part of a string: substr
+
+`substr(start, length)` returns a new string. Leave out the length to go to the end:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string email = "amina.khan@example.com";
+    std::size_t at = email.find('@');
+    std::string user = email.substr(0, at);
+    std::string domain = email.substr(at + 1);
+    std::cout << user << " | " << domain << "\n";
+
+    std::string file = "holiday.photo.jpg";
+    std::size_t dot = file.rfind('.');
+    std::cout << "name: " << file.substr(0, dot) << ", extension: " << file.substr(dot + 1) << "\n";
+    return 0;
+}
+```
+
+```text
+amina.khan | example.com
+name: holiday.photo, extension: jpg
+```
+
+Splitting around a found position like this is one of the most common string patterns.
+
+## Changing strings
+
+These member functions change the string **in place**:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "Hello World";
+    s.insert(5, ",");
+    std::cout << s << "\n";
+    s.erase(0, 7);
+    std::cout << s << "\n";
+    s.replace(0, 5, "There");
+    std::cout << s << "\n";
+    s.append(" and everyone");
+    std::cout << s << "\n";
+    s.push_back('!');
+    std::cout << s << "\n";
+    s.pop_back();
+    s.clear();
+    std::cout << "[" << s << "] empty: " << std::boolalpha << s.empty() << "\n";
+    return 0;
+}
+```
+
+```text
+Hello, World
+World
+There
+There and everyone
+There and everyone!
+[] empty: true
+```
+
+| Function | Effect |
+|---|---|
+| `insert(pos, text)` | insert text before `pos` |
+| `erase(pos, count)` | remove `count` characters from `pos` |
+| `replace(pos, count, text)` | replace `count` characters with `text` |
+| `append(text)` / `+=` | add to the end |
+| `push_back(c)` / `pop_back()` | add or remove the last character |
+| `clear()` | remove everything |
+
+### Replace every occurrence
+
+There is no `replace_all`, but a loop with `find` and `replace` does it:
+
+```cpp
+#include <iostream>
+#include <string>
+
+std::string replace_all(std::string text, const std::string& from, const std::string& to) {
+    std::size_t pos = 0;
+    while ((pos = text.find(from, pos)) != std::string::npos) {
+        text.replace(pos, from.size(), to);
+        pos += to.size();
+    }
+    return text;
+}
+
+int main() {
+    std::string tpl = "Dear {name}, your order {id} has shipped. Thanks, {name}!";
+    std::string out = replace_all(tpl, "{name}", "Chen");
+    out = replace_all(out, "{id}", "#1042");
+    std::cout << out << "\n";
+    return 0;
+}
+```
+
+```text
+Dear Chen, your order #1042 has shipped. Thanks, Chen!
+```
+
+Moving `pos` past the inserted text prevents an endless loop when the replacement contains the search text.
+
+## Splitting a string
+
+`std::string` has no `split`. The simplest way to split on spaces is a string stream; for other separators, use `std::getline` with a delimiter:
+
+```cpp
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::istringstream words_in("the quick  brown fox");
+    std::string word;
+    while (words_in >> word) {
+        std::cout << "[" << word << "] ";
+    }
+    std::cout << "\n";
+
+    std::istringstream csv("Amina,30,Lahore,,teacher");
+    std::vector<std::string> fields;
+    std::string field;
+    while (std::getline(csv, field, ',')) {
+        fields.push_back(field);
+    }
+    std::cout << fields.size() << " fields: ";
+    for (const std::string& f : fields) {
+        std::cout << "[" << f << "] ";
+    }
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+[the] [quick] [brown] [fox] 
+5 fields: [Amina] [30] [Lahore] [] [teacher] 
+```
+
+- `>>` splits on any amount of whitespace and skips empty words.
+- `getline(stream, field, ',')` splits on a specific character and keeps empty fields, which matters for CSV data. (The `std::vector` that stores the fields is covered on the vectors page.)
+
+## Trimming spaces
+
+User input often has stray spaces. `find_first_not_of` and `find_last_not_of` locate the real text:
+
+```cpp
+#include <iostream>
+#include <string>
+
+std::string trim(const std::string& s) {
+    const char* spaces = " \t\n\r";
+    std::size_t start = s.find_first_not_of(spaces);
+    if (start == std::string::npos) {
+        return "";
+    }
+    std::size_t end = s.find_last_not_of(spaces);
+    return s.substr(start, end - start + 1);
+}
+
+int main() {
+    std::cout << "[" << trim("   hello world  \n") << "]\n";
+    std::cout << "[" << trim("     ") << "]\n";
+    return 0;
+}
+```
+
+```text
+[hello world]
+[]
+```
+
+## Changing case
+
+Convert each character with `std::toupper` or `std::tolower` from `<cctype>`. Comparing lowercase copies gives a case-insensitive comparison:
+
+```cpp
+#include <cctype>
+#include <iostream>
+#include <string>
+
+std::string to_lower(std::string s) {
+    for (char& c : s) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return s;
+}
+
+int main() {
+    std::string answer = "YeS";
+    std::cout << to_lower(answer) << "\n";
+    std::cout << std::boolalpha << (to_lower(answer) == "yes") << "\n";
+    return 0;
+}
+```
+
+```text
+yes
+true
+```
+
+This works for English letters. Full Unicode text (accents, other alphabets) needs a dedicated library such as ICU.
+
+## Reversing and counting
+
+Algorithms from `<algorithm>` work on strings too:
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string word = "banana";
+    std::cout << std::count(word.begin(), word.end(), 'a') << "\n";
+    std::string reversed(word.rbegin(), word.rend());
+    std::cout << reversed << "\n";
+    std::sort(word.begin(), word.end());
+    std::cout << word << "\n";
+    return 0;
+}
+```
+
+```text
+3
+ananab
+aaabnn
+```
+
+`begin()` and `end()` mark the range of characters; the algorithms chapter explains them in detail.
+
+## string_view: looking without copying
+
+`std::string_view` (C++17) is a lightweight, read-only **view** of some characters. It does not copy them, so it is ideal for function parameters that only read text:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <string_view>
+
+int count_vowels(std::string_view text) {
+    int count = 0;
+    for (char c : text) {
+        if (std::string_view("aeiouAEIOU").find(c) != std::string_view::npos) {
+            count++;
+        }
+    }
+    return count;
+}
+
+int main() {
+    std::string sentence = "Programming in C++ is fun";
+    std::cout << count_vowels(sentence) << " " << count_vowels("aeiou") << "\n";
+    std::string_view first_word = std::string_view(sentence).substr(0, 11);
+    std::cout << first_word << "\n";
+    return 0;
+}
+```
+
+```text
+6 5
+Programming
+```
+
+The same function accepts a `std::string` or a literal without copying. The catch: a `string_view` must not outlive the text it looks at, so do not return one that points into a temporary string.
+
+## Common mistakes
+
+- **Using `find`'s result without checking `npos`**: `substr(npos)` throws an exception.
+- **Comparing `find` with `-1`**: it works by accident; compare with `std::string::npos`.
+- **Wrong `substr` arguments**: the second one is a **length**, not an end index.
+- **Replacing in a loop without advancing the position**, causing an endless loop.
+- **Keeping a `string_view` to a string that no longer exists.**
+
+## Summary
+
+- `find` / `rfind` return an index or `std::string::npos`; C++20 adds `starts_with` and `ends_with`.
+- `substr(start, length)` extracts text; `insert`, `erase`, `replace` and `append` edit in place.
+- Split with a string stream (`>>`) or `std::getline(stream, field, ',')`; trim with `find_first_not_of`.
+- Convert case character by character with `<cctype>`; `<algorithm>` can count, sort and reverse.
+- `std::string_view` reads text without copying it.$sk$, 11, 12, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('97d5d3eb-e93c-537d-accd-3cd7e50fec21', 'd9f81636-d6a1-5da8-9b1b-78413d69db53', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4f78be80-6dcb-5648-8131-6269a0715241', '97d5d3eb-e93c-537d-accd-3cd7e50fec21', 1, 'What does `s.find("cat")` return if "cat" is not in s?', 'single', '[{"id":"a","text":"-1"},{"id":"b","text":"0"},{"id":"c","text":"std::string::npos"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4f78be80-6dcb-5648-8131-6269a0715241', '{c}', 'npos is a special very large value meaning ''not found''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('736e569a-9b24-5699-af73-a5465b9a5d56', '97d5d3eb-e93c-537d-accd-3cd7e50fec21', 2, 'What is `std::string("Hello World").substr(6, 3)`?', 'single', '[{"id":"a","text":"\"World\""},{"id":"b","text":"\"Wor\""},{"id":"c","text":"\" Wo\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('736e569a-9b24-5699-af73-a5465b9a5d56', '{b}', 'substr(start, length): 3 characters from index 6.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('29a98843-58d5-5a59-a4c3-38b6e03083bd', '97d5d3eb-e93c-537d-accd-3cd7e50fec21', 3, 'Which call removes 2 characters starting at index 1?', 'single', '[{"id":"a","text":"s.erase(1, 2)"},{"id":"b","text":"s.remove(1, 2)"},{"id":"c","text":"s.delete(1, 2)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('29a98843-58d5-5a59-a4c3-38b6e03083bd', '{a}', 'erase(position, count).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a999ca44-1e41-5277-b4c4-8ba311814350', '97d5d3eb-e93c-537d-accd-3cd7e50fec21', 4, 'How do you split "a b c" into words most simply?', 'single', '[{"id":"a","text":"s.split()"},{"id":"b","text":"Read words from a std::istringstream with >>"},{"id":"c","text":"std::split(s)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a999ca44-1e41-5277-b4c4-8ba311814350', '{b}', 'std::string has no split; a string stream splits on whitespace.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6d012627-d50f-5422-83db-9bcc7bf0648a', '97d5d3eb-e93c-537d-accd-3cd7e50fec21', 5, 'What does C++20''s `s.starts_with("http")` do?', 'single', '[{"id":"a","text":"Adds http to the start"},{"id":"b","text":"Tests whether s begins with http"},{"id":"c","text":"Finds the position of http"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6d012627-d50f-5422-83db-9bcc7bf0648a', '{b}', 'starts_with and ends_with return a bool.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b8c52443-ca22-5fca-870f-a26d4abcc973', 'e00e02df-55e9-5134-945c-18cbfb7aeb5f', 'cpp-if-switch', 'C++ if, else and switch', 'Make decisions with if, else if and else, combine and nest conditions, use switch for many fixed cases, avoid fall-through bugs and write clear guard clauses.', $sk$Programs need to make **decisions**: give a discount if the order is large, show an error if the password is wrong, choose a different action for each menu option. C++ has two main tools: the `if` statement, which handles any condition, and the `switch` statement, which chooses between many fixed values. This page covers both, plus the habits that keep decision code readable and correct.
+
+## if
+
+The code inside the braces runs only if the condition is true:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int temperature = 31;
+    if (temperature > 30) {
+        std::cout << "It's hot today.\n";
+    }
+    std::cout << "Done.\n";
+    return 0;
+}
+```
+
+```text
+It's hot today.
+Done.
+```
+
+The condition goes in **parentheses** and the body in **braces**. If the body is a single statement, the braces are optional, but always using them prevents a classic bug: adding a second line later that looks like part of the `if` but is not.
+
+## if and else
+
+`else` gives an alternative when the condition is false:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int age = 16;
+    if (age >= 18) {
+        std::cout << "You can vote.\n";
+    } else {
+        std::cout << "You can vote in " << 18 - age << " years.\n";
+    }
+    return 0;
+}
+```
+
+```text
+You can vote in 2 years.
+```
+
+## else if: several possibilities
+
+Chain conditions with `else if`. C++ checks them **from top to bottom** and runs only the first one that is true:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int scores[] = {95, 82, 67, 45};
+    for (int score : scores) {
+        char grade;
+        if (score >= 90) {
+            grade = 'A';
+        } else if (score >= 80) {
+            grade = 'B';
+        } else if (score >= 65) {
+            grade = 'C';
+        } else {
+            grade = 'F';
+        }
+        std::cout << score << " -> " << grade << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+95 -> A
+82 -> B
+67 -> C
+45 -> F
+```
+
+Because the checks run in order, the second condition does not need `score < 90`: any score that reaches it is already below 90. Put the most specific conditions first.
+
+## Combining conditions
+
+Use `&&` (and), `||` (or) and `!` (not) to build compound conditions:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int age = 70;
+    bool is_student = false;
+    double price = 12.0;
+    if (age < 12 || age >= 65) {
+        price *= 0.5;
+    } else if (is_student && age < 26) {
+        price *= 0.8;
+    }
+    std::cout << "Ticket: " << price << "\n";
+    return 0;
+}
+```
+
+```text
+Ticket: 6
+```
+
+## Truthiness
+
+Conditions are converted to `bool`. Numbers count as **false if zero** and true otherwise; this is common in older code and when checking counts:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    int unread = 3;
+    std::string name;
+    if (unread) {
+        std::cout << "You have " << unread << " unread messages\n";
+    }
+    if (name.empty()) {
+        std::cout << "No name entered\n";
+    }
+    return 0;
+}
+```
+
+```text
+You have 3 unread messages
+No name entered
+```
+
+Writing `if (unread > 0)` is often clearer than relying on truthiness.
+
+## Nested ifs and guard clauses
+
+An `if` can contain another `if`, but deep nesting quickly becomes hard to read:
+
+```cpp
+#include <iostream>
+
+int main() {
+    bool logged_in = true;
+    bool has_permission = true;
+    int file_size_mb = 120;
+
+    if (logged_in) {
+        if (has_permission) {
+            if (file_size_mb <= 100) {
+                std::cout << "Uploading...\n";
+            } else {
+                std::cout << "File too large\n";
+            }
+        } else {
+            std::cout << "No permission\n";
+        }
+    } else {
+        std::cout << "Please log in\n";
+    }
+    return 0;
+}
+```
+
+```text
+File too large
+```
+
+**Guard clauses** handle the problem cases first and leave early, keeping the main path flat and readable. Inside a function, `return` leaves immediately:
+
+```cpp
+#include <iostream>
+#include <string>
+
+std::string try_upload(bool logged_in, bool has_permission, int file_size_mb) {
+    if (!logged_in) {
+        return "Please log in";
+    }
+    if (!has_permission) {
+        return "No permission";
+    }
+    if (file_size_mb > 100) {
+        return "File too large";
+    }
+    return "Uploading...";
+}
+
+int main() {
+    std::cout << try_upload(true, true, 120) << "\n";
+    std::cout << try_upload(true, true, 20) << "\n";
+    std::cout << try_upload(false, true, 20) << "\n";
+    return 0;
+}
+```
+
+```text
+File too large
+Uploading...
+Please log in
+```
+
+Same logic, no nesting. Functions are covered in detail in their own chapter.
+
+## if with an initialiser (C++17)
+
+You can declare a variable that exists only for the `if` and its `else`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string email = "amina@example.com";
+    if (std::size_t at = email.find('@'); at != std::string::npos) {
+        std::cout << "domain: " << email.substr(at + 1) << "\n";
+    } else {
+        std::cout << "not an email\n";
+    }
+    return 0;
+}
+```
+
+```text
+domain: example.com
+```
+
+This keeps helper variables close to where they are used and out of the rest of the code.
+
+## switch
+
+When one value is compared with many **fixed** options, `switch` is cleaner than a long `else if` chain:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int choices[] = {1, 3, 7};
+    for (int choice : choices) {
+        switch (choice) {
+            case 1:
+                std::cout << "New game\n";
+                break;
+            case 2:
+                std::cout << "Load game\n";
+                break;
+            case 3:
+                std::cout << "Settings\n";
+                break;
+            default:
+                std::cout << "Unknown option " << choice << "\n";
+                break;
+        }
+    }
+    return 0;
+}
+```
+
+```text
+New game
+Settings
+Unknown option 7
+```
+
+- `switch` works with integers, characters and enumerations, but **not** strings or doubles.
+- Each `case` label must be a constant.
+- `break` ends the switch; `default` runs when no case matches.
+
+### Fall-through
+
+Without `break`, execution **falls through** into the next case. That is usually a bug, but it is also how several values share one action:
+
+```cpp
+#include <iostream>
+
+int main() {
+    char letters[] = {'a', 'x', 'E'};
+    for (char c : letters) {
+        switch (c) {
+            case 'a': case 'e': case 'i': case 'o': case 'u':
+            case 'A': case 'E': case 'I': case 'O': case 'U':
+                std::cout << c << " is a vowel\n";
+                break;
+            default:
+                std::cout << c << " is not a vowel\n";
+        }
+    }
+    return 0;
+}
+```
+
+```text
+a is a vowel
+x is not a vowel
+E is a vowel
+```
+
+When you deliberately let one case's code continue into the next, mark it with `[[fallthrough]];` so readers (and the compiler's warnings) know it is intentional.
+
+### switch with enumerations
+
+`switch` pairs naturally with `enum class`. With warnings on, the compiler even tells you if you forget to handle one of the values:
+
+```cpp
+#include <iostream>
+
+enum class Light { Red, Yellow, Green };
+
+int main() {
+    Light now = Light::Yellow;
+    switch (now) {
+        case Light::Red:
+            std::cout << "Stop\n";
+            break;
+        case Light::Yellow:
+            std::cout << "Get ready\n";
+            break;
+        case Light::Green:
+            std::cout << "Go\n";
+            break;
+    }
+    return 0;
+}
+```
+
+```text
+Get ready
+```
+
+## if or switch?
+
+| Situation | Use |
+|---|---|
+| Ranges or complex conditions (`score >= 90`) | `if / else if` |
+| Strings or doubles | `if / else if` |
+| One integer, character or enum against fixed values | `switch` |
+| Two outcomes in an expression | `? :` |
+
+## Common mistakes
+
+- **`=` instead of `==`** in a condition.
+- **A semicolon after the condition**: `if (x > 5);` ends the `if` immediately, and the block below always runs.
+- **Missing braces** when adding a second line to a one-line `if`.
+- **Forgetting `break`** in a switch.
+- **Ordering `else if` checks badly**, so a broad condition hides more specific ones.
+
+## Summary
+
+- `if`, `else if` and `else` run the first block whose condition is true.
+- Combine conditions with `&&`, `||` and `!`; zero counts as false.
+- Prefer guard clauses to deep nesting; C++17 allows an initialiser inside `if`.
+- `switch` chooses between fixed integer, character or enum values; `break` ends each case, `default` catches the rest.
+- Fall-through runs the next case; use it deliberately and mark it with `[[fallthrough]]`.$sk$, 11, 13, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('eb99b686-91e8-58d2-b1b6-9847bf98ec18', 'b8c52443-ca22-5fca-870f-a26d4abcc973', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e4b4c1d1-78a5-5320-8acd-97468a672412', 'eb99b686-91e8-58d2-b1b6-9847bf98ec18', 1, 'Which keyword checks another condition when the first if was false?', 'single', '[{"id":"a","text":"elif"},{"id":"b","text":"else if"},{"id":"c","text":"otherwise"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e4b4c1d1-78a5-5320-8acd-97468a672412', '{b}', 'C++ uses two words: else if.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4850bef3-57f0-5e68-9643-b09613d457c7', 'eb99b686-91e8-58d2-b1b6-9847bf98ec18', 2, 'What happens if you forget break in a switch case?', 'single', '[{"id":"a","text":"A compile error"},{"id":"b","text":"Execution falls through into the next case"},{"id":"c","text":"The switch stops"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4850bef3-57f0-5e68-9643-b09613d457c7', '{b}', 'Without break, the following cases run too.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ecb1f678-d573-549b-9656-7c0a911d174c', 'eb99b686-91e8-58d2-b1b6-9847bf98ec18', 3, 'Can a switch test a std::string?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No, only integers, characters and enums"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ecb1f678-d573-549b-9656-7c0a911d174c', '{b}', 'Use if / else if chains for strings.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('711a3657-fc3b-52d9-9f74-0dcf4340f7c9', 'eb99b686-91e8-58d2-b1b6-9847bf98ec18', 4, 'What is printed? `int x = 0; if (x) std::cout << "yes"; else std::cout << "no";`', 'single', '[{"id":"a","text":"yes"},{"id":"b","text":"no"},{"id":"c","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('711a3657-fc3b-52d9-9f74-0dcf4340f7c9', '{b}', '0 counts as false; any other number counts as true.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4e119d03-6e7d-5da4-8d16-400d5ebd6481', 'e00e02df-55e9-5134-945c-18cbfb7aeb5f', 'cpp-loops', 'C++ loops', 'Repeat code with for, while and do-while loops, loop over collections with range-based for, count and accumulate, and avoid infinite loops and off-by-one errors.', $sk$Computers are good at repetition: adding up a thousand prices, checking every pixel of an image, asking again until the input is valid. **Loops** repeat a block of code. C++ has three classic loops (`for`, `while` and `do-while`) plus the **range-based for** loop for collections. This page covers each one, when to use it, and the common patterns of counting, summing and searching.
+
+## The for loop
+
+A `for` loop is ideal when you know how many times to repeat. Its header has three parts separated by semicolons:
+
+```cpp
+#include <iostream>
+
+int main() {
+    for (int i = 1; i <= 5; i++) {
+        std::cout << "Lap " << i << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+Lap 1
+Lap 2
+Lap 3
+Lap 4
+Lap 5
+```
+
+1. **Initialisation** `int i = 1`: runs once, before the loop.
+2. **Condition** `i <= 5`: checked before each repetition; the loop stops when it is false.
+3. **Update** `i++`: runs after each repetition.
+
+The counter `i` exists only inside the loop.
+
+### Counting patterns
+
+```cpp
+#include <iostream>
+
+int main() {
+    for (int i = 0; i < 5; i++) std::cout << i << " ";
+    std::cout << "\n";
+    for (int i = 10; i > 0; i -= 3) std::cout << i << " ";
+    std::cout << "\n";
+    for (int i = 1; i <= 1000; i *= 10) std::cout << i << " ";
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+0 1 2 3 4 
+10 7 4 1 
+1 10 100 1000 
+```
+
+The most common form is `for (int i = 0; i < n; i++)`, which runs exactly `n` times, with `i` from 0 to n − 1. That matches array indexes, which start at 0.
+
+### Accumulating a result
+
+Many loops build up a total, a product or a count:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int sum = 0;
+    long long factorial = 1;
+    int multiples_of_3 = 0;
+    for (int n = 1; n <= 10; n++) {
+        sum += n;
+        factorial *= n;
+        if (n % 3 == 0) {
+            multiples_of_3++;
+        }
+    }
+    std::cout << "sum: " << sum << "\n";
+    std::cout << "10! = " << factorial << "\n";
+    std::cout << "multiples of 3: " << multiples_of_3 << "\n";
+    return 0;
+}
+```
+
+```text
+sum: 55
+10! = 3628800
+multiples of 3: 3
+```
+
+Notice the starting values: 0 for a sum and a count, 1 for a product.
+
+## The while loop
+
+A `while` loop repeats **as long as** a condition is true. Use it when you do not know in advance how many repetitions are needed:
+
+```cpp
+#include <iostream>
+
+int main() {
+    double balance = 1000.0;
+    int years = 0;
+    while (balance < 2000.0) {
+        balance *= 1.07;
+        years++;
+    }
+    std::cout << "Doubled after " << years << " years: " << balance << "\n";
+    return 0;
+}
+```
+
+```text
+Doubled after 11 years: 2104.85
+```
+
+The condition is checked **before** each repetition, so if it is false at the start, the body never runs.
+
+Another classic: process the digits of a number one by one:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int number = 90417;
+    int digit_sum = 0;
+    int digits = 0;
+    while (number > 0) {
+        digit_sum += number % 10;
+        number /= 10;
+        digits++;
+    }
+    std::cout << digits << " digits, sum " << digit_sum << "\n";
+    return 0;
+}
+```
+
+```text
+5 digits, sum 21
+```
+
+`number % 10` gives the last digit, and `number / 10` removes it.
+
+## The do-while loop
+
+A `do-while` loop checks the condition **after** the body, so the body always runs at least once. It suits menus and "ask until valid" input:
+
+```cpp
+#include <iostream>
+#include <sstream>
+
+int main() {
+    std::istringstream input("0\n-4\n7\n");
+    int value = 0;
+    do {
+        std::cout << "Enter a positive number: ";
+        input >> value;
+        std::cout << value << "\n";
+    } while (value <= 0);
+    std::cout << "Accepted " << value << "\n";
+    return 0;
+}
+```
+
+```text
+Enter a positive number: 0
+Enter a positive number: -4
+Enter a positive number: 7
+Accepted 7
+```
+
+(The example reads from a string stream so its output can be shown; in a real program you would read from `std::cin`.) Note the semicolon after `while (...)`.
+
+## Range-based for: looping over collections
+
+To visit every element of an array, vector or string, the **range-based for** loop is the simplest and safest form, with no index to get wrong:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<double> prices = {4.5, 12.0, 3.25, 8.0};
+    double total = 0.0;
+    for (double p : prices) {
+        total += p;
+    }
+    std::cout << "Total: " << total << "\n";
+
+    std::vector<std::string> names = {"Amina", "Bilal", "Chen"};
+    for (const std::string& name : names) {
+        std::cout << "Hello, " << name << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+Total: 27.75
+Hello, Amina
+Hello, Bilal
+Hello, Chen
+```
+
+- `for (double p : prices)` gives a **copy** of each element: fine for numbers.
+- `for (const std::string& name : names)` gives a **read-only reference**, avoiding a copy of each string. Use `const auto&` for anything larger than a number.
+- To **change** the elements, use a non-const reference: `for (double& p : prices) p *= 1.1;`.
+
+If you need the position as well, use a classic `for` with an index, or keep a counter.
+
+## Searching with a loop
+
+A loop combined with an `if` finds things. Here: the largest value and where it is:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> temps = {21, 25, 19, 31, 28, 24};
+    int max_temp = temps[0];
+    int max_day = 0;
+    for (int day = 1; day < static_cast<int>(temps.size()); day++) {
+        if (temps[day] > max_temp) {
+            max_temp = temps[day];
+            max_day = day;
+        }
+    }
+    std::cout << "Hottest: " << max_temp << " on day " << max_day << "\n";
+    return 0;
+}
+```
+
+```text
+Hottest: 31 on day 3
+```
+
+Starting with the first element (not 0) means the code also works when all values are negative. The algorithms chapter shows ready-made functions such as `std::max_element` that do this for you.
+
+## Nested loops
+
+A loop inside a loop runs the inner loop completely for **each** repetition of the outer loop. This is how you work with grids and tables:
+
+```cpp
+#include <iostream>
+
+int main() {
+    for (int row = 1; row <= 4; row++) {
+        for (int col = 1; col <= 4; col++) {
+            std::cout << row * col << "\t";
+        }
+        std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+1	2	3	4	
+2	4	6	8	
+3	6	9	12	
+4	8	12	16	
+```
+
+The inner body runs 4 × 4 = 16 times. Nested loops multiply the work, so a loop over 1,000 items inside another loop over 1,000 items does a million steps.
+
+## Infinite loops
+
+A loop whose condition never becomes false runs forever. The usual cause is forgetting to update the variable:
+
+```cpp
+int i = 0;
+while (i < 10) {
+    std::cout << i << "\n";
+    // forgot i++ : this never ends
+}
+```
+
+If your program seems stuck, press **Ctrl+C** in the terminal to stop it. Sometimes a deliberate endless loop is useful, such as `while (true)` for a game loop or menu, with a `break` to leave (next page).
+
+## Off-by-one errors
+
+The most common loop bug is running once too many or too few times:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int count_a = 0, count_b = 0;
+    for (int i = 0; i < 10; i++) count_a++;
+    for (int i = 0; i <= 10; i++) count_b++;
+    std::cout << count_a << " vs " << count_b << "\n";
+    return 0;
+}
+```
+
+```text
+10 vs 11
+```
+
+`i < 10` starting from 0 runs 10 times; `i <= 10` runs 11 times. With arrays of size n, valid indexes are 0 to n − 1, so use `i < n`.
+
+## Choosing a loop
+
+| Situation | Loop |
+|---|---|
+| Visit every element of a collection | range-based `for` |
+| Repeat a known number of times, or need the index | `for` |
+| Repeat until something happens | `while` |
+| Run at least once, then maybe repeat | `do-while` |
+
+## Common mistakes
+
+- **Off-by-one** errors with `<` versus `<=`.
+- **Forgetting the update**, creating an infinite loop.
+- **A stray semicolon** after the header: `for (...);` runs an empty body.
+- **Changing a collection's size** while looping over it with range-based for.
+- **Comparing a signed index with `size()`**: cast, or use `std::size_t` for the index.
+
+## Summary
+
+- `for (init; condition; update)` repeats a counted number of times.
+- `while (condition)` repeats while a condition holds; `do { } while (condition);` runs at least once.
+- Range-based `for (const auto& x : collection)` visits every element; use `&` to avoid copies or to modify.
+- Accumulate with a starting value (0 for sums, 1 for products); search with an `if` inside the loop.
+- Nested loops handle grids; watch for infinite loops and off-by-one errors.$sk$, 11, 14, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('5a13b86e-254b-5940-839e-958505b822bc', '4e119d03-6e7d-5da4-8d16-400d5ebd6481', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fbf38cc1-37ed-5675-9df8-e524095c1054', '5a13b86e-254b-5940-839e-958505b822bc', 1, 'How many times does `for (int i = 0; i < 5; i++)` run?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"5"},{"id":"c","text":"6"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fbf38cc1-37ed-5675-9df8-e524095c1054', '{b}', 'i takes the values 0, 1, 2, 3, 4.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f00f4d4b-4274-55db-b417-2ab9c4910638', '5a13b86e-254b-5940-839e-958505b822bc', 2, 'Which loop always runs its body at least once?', 'single', '[{"id":"a","text":"for"},{"id":"b","text":"while"},{"id":"c","text":"do-while"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f00f4d4b-4274-55db-b417-2ab9c4910638', '{c}', 'do-while checks the condition after the body.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8fbe6490-453b-5a96-bfe1-e7fce10d3da9', '5a13b86e-254b-5940-839e-958505b822bc', 3, 'What does `for (int x : numbers)` do?', 'single', '[{"id":"a","text":"Loops over each element of numbers"},{"id":"b","text":"Counts to numbers"},{"id":"c","text":"Declares an array"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8fbe6490-453b-5a96-bfe1-e7fce10d3da9', '{a}', 'The range-based for loop visits every element in order.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('15c656b1-3427-5294-be40-daaa6eb2540c', '5a13b86e-254b-5940-839e-958505b822bc', 4, 'Which is a common cause of an infinite loop?', 'single', '[{"id":"a","text":"Forgetting to update the variable in the condition"},{"id":"b","text":"Using braces"},{"id":"c","text":"Using int"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('15c656b1-3427-5294-be40-daaa6eb2540c', '{a}', 'If nothing changes, a true condition stays true forever.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('22d18161-3d3f-5c03-9626-3f85352c38d9', 'e00e02df-55e9-5134-945c-18cbfb7aeb5f', 'cpp-loop-control', 'break, continue and loop patterns', 'Leave a loop early with break, skip an iteration with continue, exit nested loops cleanly, build menu loops, and use common patterns such as flags, sentinels and early exit.', $sk$Loops normally run until their condition becomes false. Sometimes you need finer control: stop as soon as you find what you are looking for, skip items that do not matter, or leave a menu when the user chooses "quit". The `break` and `continue` statements give you that control. This page also collects the loop patterns that appear again and again in real programs.
+
+## break: leave the loop
+
+`break` exits the loop immediately, skipping any remaining repetitions:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> orders = {120, 45, 300, 80, 510, 60};
+    int position = -1;
+    for (int i = 0; i < static_cast<int>(orders.size()); i++) {
+        if (orders[i] > 250) {
+            position = i;
+            break;
+        }
+    }
+    if (position >= 0) {
+        std::cout << "First big order at index " << position << ": " << orders[position] << "\n";
+    } else {
+        std::cout << "No big orders\n";
+    }
+    return 0;
+}
+```
+
+```text
+First big order at index 2: 300
+```
+
+Once the first order above 250 is found, there is no need to check the rest. Stopping early saves time on large data. The `-1` is a common way to say "not found yet".
+
+## continue: skip to the next iteration
+
+`continue` skips the rest of the current repetition and goes straight to the next one:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> readings = {12, -1, 15, 14, -1, 13};
+    int total = 0, valid = 0;
+    for (int r : readings) {
+        if (r < 0) {
+            continue;
+        }
+        total += r;
+        valid++;
+    }
+    std::cout << valid << " valid readings, average "
+              << static_cast<double>(total) / valid << "\n";
+    return 0;
+}
+```
+
+```text
+4 valid readings, average 13.5
+```
+
+Invalid readings (`-1`) are skipped without wrapping the main logic in an extra `if`. In a `for` loop, `continue` still runs the update part (`i++`) before checking the condition again.
+
+## Endless loops with break
+
+`while (true)` with a `break` is a clean way to write loops whose exit point is in the middle, such as menus and games:
+
+```cpp
+#include <iostream>
+#include <sstream>
+#include <string>
+
+int main() {
+    std::istringstream input("add\nadd\nshow\nfoo\nquit\nadd\n");
+    int count = 0;
+    std::string command;
+    while (true) {
+        if (!(input >> command)) {
+            break;
+        }
+        if (command == "quit") {
+            std::cout << "Goodbye\n";
+            break;
+        }
+        if (command == "add") {
+            count++;
+            std::cout << "Added (" << count << ")\n";
+        } else if (command == "show") {
+            std::cout << "Count is " << count << "\n";
+        } else {
+            std::cout << "Unknown command: " << command << "\n";
+        }
+    }
+    return 0;
+}
+```
+
+```text
+Added (1)
+Added (2)
+Count is 2
+Unknown command: foo
+Goodbye
+```
+
+The commands come from a string here so the output can be shown; with `std::cin` it becomes an interactive menu. The last `add` is never processed because `quit` came first. The first `break` also stops the loop if the input ends unexpectedly, so the program can never get stuck.
+
+## break inside a switch inside a loop
+
+Inside a `switch`, `break` leaves the **switch**, not the loop. To leave the loop from a switch, use a flag (or `return` from a function):
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<char> keys = {'w', 'a', 'x', 'q', 'w'};
+    bool running = true;
+    for (std::size_t i = 0; i < keys.size() && running; i++) {
+        switch (keys[i]) {
+            case 'w': std::cout << "up\n"; break;
+            case 'a': std::cout << "left\n"; break;
+            case 'q': std::cout << "quit\n"; running = false; break;
+            default: std::cout << "ignored " << keys[i] << "\n"; break;
+        }
+    }
+    return 0;
+}
+```
+
+```text
+up
+left
+ignored x
+quit
+```
+
+## Leaving nested loops
+
+`break` only leaves the **innermost** loop. To stop several loops at once, the cleanest option is to put them in a function and `return`:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+bool find_pair(const std::vector<int>& nums, int target, int& a, int& b) {
+    for (std::size_t i = 0; i < nums.size(); i++) {
+        for (std::size_t j = i + 1; j < nums.size(); j++) {
+            if (nums[i] + nums[j] == target) {
+                a = nums[i];
+                b = nums[j];
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+int main() {
+    std::vector<int> nums = {8, 3, 11, 5, 7};
+    int a = 0, b = 0;
+    if (find_pair(nums, 12, a, b)) {
+        std::cout << a << " + " << b << " = 12\n";
+    }
+    return 0;
+}
+```
+
+```text
+5 + 7 = 12
+```
+
+A boolean flag checked in both loop conditions works too. Some code uses `goto` to jump out of nested loops; it is legal, but functions and flags are easier to follow.
+
+## Common loop patterns
+
+### A flag: did anything match?
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> users = {"amina", "bilal", "chen"};
+    std::string wanted = "bilal";
+    bool found = false;
+    for (const auto& u : users) {
+        if (u == wanted) {
+            found = true;
+            break;
+        }
+    }
+    std::cout << wanted << (found ? " exists" : " not found") << "\n";
+    return 0;
+}
+```
+
+```text
+bilal exists
+```
+
+### A sentinel: read until a stop value
+
+```cpp
+#include <iostream>
+#include <sstream>
+
+int main() {
+    std::istringstream input("15 22 8 0 99");
+    int value = 0, sum = 0;
+    while (input >> value && value != 0) {
+        sum += value;
+    }
+    std::cout << "sum before the 0: " << sum << "\n";
+    return 0;
+}
+```
+
+```text
+sum before the 0: 45
+```
+
+The value 0 is the **sentinel**: it means "stop" and is not added. The 99 after it is never read.
+
+### Processing in pairs: previous and current
+
+Comparing each value with the one before is common for detecting changes:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> prices = {100, 104, 101, 101, 110};
+    for (std::size_t i = 1; i < prices.size(); i++) {
+        int change = prices[i] - prices[i - 1];
+        std::cout << "day " << i << ": " << (change > 0 ? "+" : "") << change << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+day 1: +4
+day 2: -3
+day 3: 0
+day 4: +9
+```
+
+The loop starts at 1 so that `i - 1` is always a valid index.
+
+### Retry with a limit
+
+Real programs often retry an action (a network call, a password) a limited number of times:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> attempts = {"1234", "password", "s3cret!"};
+    const std::string correct = "s3cret!";
+    const int max_tries = 3;
+    bool ok = false;
+    for (int t = 0; t < max_tries && t < static_cast<int>(attempts.size()); t++) {
+        if (attempts[t] == correct) {
+            std::cout << "Logged in on try " << t + 1 << "\n";
+            ok = true;
+            break;
+        }
+        std::cout << "Wrong password (" << max_tries - t - 1 << " left)\n";
+    }
+    if (!ok) {
+        std::cout << "Account locked\n";
+    }
+    return 0;
+}
+```
+
+```text
+Wrong password (2 left)
+Wrong password (1 left)
+Logged in on try 3
+```
+
+## Common mistakes
+
+- **Expecting `break` to leave all nested loops**: it leaves only the innermost loop (or switch).
+- **`break` inside a switch** when you meant to leave the surrounding loop.
+- **Forgetting the update before `continue`** in a `while` loop, which skips it and loops forever.
+- **Using many `break` and `continue` statements** in one loop, making the flow hard to follow.
+
+## Summary
+
+- `break` leaves the innermost loop or switch immediately; `continue` skips to the next iteration.
+- `while (true)` with `break` suits menus and loops that exit in the middle.
+- Leave nested loops by returning from a function or using a flag.
+- Common patterns: found flags, sentinel values, comparing with the previous value, and limited retries.$sk$, 10, 15, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('b7ed1ee5-adf8-5845-917b-411c8084e6fa', '22d18161-3d3f-5c03-9626-3f85352c38d9', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('001eae0f-b709-50b8-9265-f2bbb1cfcdef', 'b7ed1ee5-adf8-5845-917b-411c8084e6fa', 1, 'What does break do inside a loop?', 'single', '[{"id":"a","text":"Skips to the next iteration"},{"id":"b","text":"Leaves the loop immediately"},{"id":"c","text":"Ends the program"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('001eae0f-b709-50b8-9265-f2bbb1cfcdef', '{b}', 'break exits the innermost loop (or switch).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4b1037e1-aa40-527e-8d31-915a2dea5c27', 'b7ed1ee5-adf8-5845-917b-411c8084e6fa', 2, 'What does continue do?', 'single', '[{"id":"a","text":"Leaves the loop"},{"id":"b","text":"Skips the rest of this iteration and moves to the next one"},{"id":"c","text":"Restarts the loop from the beginning"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4b1037e1-aa40-527e-8d31-915a2dea5c27', '{b}', 'The loop goes on with its next repetition.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5e870010-e1f6-5e50-b233-2e35ec143e60', 'b7ed1ee5-adf8-5845-917b-411c8084e6fa', 3, 'In nested loops, which loop does break leave?', 'single', '[{"id":"a","text":"All of them"},{"id":"b","text":"Only the innermost loop it is in"},{"id":"c","text":"The outermost loop"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5e870010-e1f6-5e50-b233-2e35ec143e60', '{b}', 'Use a flag, a function with return, or restructuring to leave several loops.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5bf31f43-36c5-503d-860a-b1088a2425ef', 'b7ed1ee5-adf8-5845-917b-411c8084e6fa', 4, 'What is a sentinel value?', 'single', '[{"id":"a","text":"A special input value that means stop, such as 0 or -1"},{"id":"b","text":"The first value of a loop"},{"id":"c","text":"An error code"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5bf31f43-36c5-503d-860a-b1088a2425ef', '{a}', 'Reading continues until the sentinel appears.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2b1f0483-970b-5f23-8279-fc7a8cccb03d', 'e00e02df-55e9-5134-945c-18cbfb7aeb5f', 'cpp-scope', 'Scope and lifetime of variables', 'Where variables can be used (block, function, global and namespace scope), how long they live, shadowing, static local variables and why globals should be rare.', $sk$Every variable has a **scope**: the part of the program where its name can be used. It also has a **lifetime**: the period during which it exists in memory. In C++, both are usually decided by **blocks**, the regions between `{` and `}`. Understanding scope explains many compile errors ("was not declared in this scope"), helps you avoid subtle bugs, and is the foundation for how C++ manages resources automatically.
+
+## Block scope
+
+A variable declared inside a block exists from its declaration to the closing brace of that block:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int total = 0;
+    for (int i = 1; i <= 3; i++) {
+        int square = i * i;
+        total += square;
+    }
+    // i and square no longer exist here
+    std::cout << "total: " << total << "\n";
+    {
+        int temporary = 42;
+        std::cout << "inside a bare block: " << temporary << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+total: 14
+inside a bare block: 42
+```
+
+- `total` lives in `main`'s block, so it is visible everywhere in `main` after its declaration.
+- `i` belongs to the `for` loop, and `square` to the loop body: each repetition gets a fresh `square`.
+- A bare `{ }` block creates a new scope too, which is occasionally useful for keeping temporary variables short-lived.
+
+Using a variable outside its scope is a compile error:
+
+```cpp-error
+#include <iostream>
+
+int main() {
+    for (int i = 0; i < 3; i++) {
+        int doubled = i * 2;
+    }
+    std::cout << doubled << "\n";  // error: 'doubled' was not declared in this scope
+    return 0;
+}
+```
+
+If you need a value after a loop, declare the variable **before** the loop.
+
+## Declare variables close to where they are used
+
+Older C code declared every variable at the top of a function. In C++ it is better to declare each variable as late as possible, in the smallest scope that works:
+
+- the reader sees the variable's type and starting value right where it is used;
+- the variable cannot be misused elsewhere;
+- it can usually be initialised with a meaningful value instead of a placeholder.
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> scores = {72, 85, 90, 64};
+    int sum = 0;
+    for (int s : scores) {
+        sum += s;
+    }
+    const double average = static_cast<double>(sum) / scores.size();
+    std::cout << "average: " << average << "\n";
+    return 0;
+}
+```
+
+```text
+average: 77.75
+```
+
+`average` is declared only once its value is known, so it can be `const`.
+
+## Function scope
+
+Each function has its own variables. Two functions can use the same names without any conflict, because each name lives only inside its function:
+
+```cpp
+#include <iostream>
+
+int square(int x) {
+    int result = x * x;
+    return result;
+}
+
+int cube(int x) {
+    int result = x * x * x;
+    return result;
+}
+
+int main() {
+    int result = square(3) + cube(2);
+    std::cout << result << "\n";
+    return 0;
+}
+```
+
+```text
+17
+```
+
+The three variables called `result` are completely separate. Parameters such as `x` are local to their function as well.
+
+## Lifetime: automatic variables
+
+Local variables have **automatic** lifetime: they are created when execution reaches their declaration and destroyed when it leaves the block. For simple types that just frees memory; for objects such as strings and vectors, the destructor runs and releases the memory they used. This automatic clean-up at the end of a scope is a cornerstone of C++ (called **RAII**, covered with classes).
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    for (int round = 1; round <= 2; round++) {
+        std::string message = "round " + std::to_string(round);
+        std::cout << message << " created\n";
+    }   // message destroyed here, each time
+    std::cout << "loop finished\n";
+    return 0;
+}
+```
+
+```text
+round 1 created
+round 2 created
+loop finished
+```
+
+## Shadowing
+
+If an inner block declares a variable with the **same name** as an outer one, the inner one **shadows** (hides) the outer one inside that block:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int count = 10;
+    {
+        int count = 99;  // a different variable
+        std::cout << "inner count: " << count << "\n";
+    }
+    std::cout << "outer count: " << count << "\n";
+    return 0;
+}
+```
+
+```text
+inner count: 99
+outer count: 10
+```
+
+This is legal but confusing, and a frequent source of bugs: you think you are updating the outer variable, but you change a temporary inner one. The `-Wshadow` compiler flag warns about it. Simply avoid reusing names in nested scopes.
+
+## Global variables
+
+A variable declared outside every function is **global**: visible in the whole file (and potentially the whole program) and alive for the entire run:
+
+```cpp
+#include <iostream>
+
+const double VAT_RATE = 0.2;   // a global constant: fine
+int calls = 0;                 // a global variable: use sparingly
+
+double with_vat(double price) {
+    calls++;
+    return price * (1 + VAT_RATE);
+}
+
+int main() {
+    std::cout << with_vat(10.0) << " " << with_vat(25.0) << "\n";
+    std::cout << "with_vat was called " << calls << " times\n";
+    return 0;
+}
+```
+
+```text
+12 30
+with_vat was called 2 times
+```
+
+Global **constants** are perfectly fine. Global **variables** that anything can change make programs hard to understand and test, because any function might have changed them. Prefer passing values as parameters and returning results. Global variables, unlike locals, are automatically initialised to zero.
+
+## static local variables
+
+A `static` local variable is created **once**, the first time execution reaches it, and keeps its value between function calls, while still being visible only inside the function:
+
+```cpp
+#include <iostream>
+
+int next_ticket() {
+    static int counter = 0;
+    counter++;
+    return counter;
+}
+
+int main() {
+    std::cout << next_ticket() << " " << next_ticket() << " " << next_ticket() << "\n";
+    return 0;
+}
+```
+
+```text
+1 2 3
+```
+
+Without `static`, `counter` would be reset to 0 on every call and the function would always return 1. Static locals are handy for counters and for expensive values that should be computed only once.
+
+## Namespaces and the scope operator
+
+Namespaces group names to avoid clashes between libraries. The **scope operator** `::` picks a name from a namespace, and `::name` alone refers to the global one:
+
+```cpp
+#include <iostream>
+
+namespace physics {
+    const double g = 9.81;
+}
+
+namespace game {
+    const double g = 20.0;
+}
+
+int main() {
+    std::cout << physics::g << " vs " << game::g << "\n";
+    return 0;
+}
+```
+
+```text
+9.81 vs 20
+```
+
+The organising code page shows how namespaces help structure larger programs.
+
+## Common mistakes
+
+- **Using a variable after its block has ended.**
+- **Declaring a variable inside a loop** when its value is needed afterwards.
+- **Shadowing** an outer variable by accident; compile with `-Wshadow`.
+- **Relying on global variables** for communication between functions.
+- **Returning a reference or pointer to a local variable**, which no longer exists after the function returns (pointers chapter).
+
+## Summary
+
+- A variable's scope is the block `{ }` it is declared in; it cannot be used outside.
+- Declare variables as late as possible, in the smallest scope, ideally initialised and `const`.
+- Local variables are destroyed at the end of their block; objects clean up automatically.
+- Inner variables with the same name shadow outer ones: avoid it.
+- Global constants are fine, global variables should be rare; `static` locals keep their value between calls; namespaces separate names.$sk$, 9, 16, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2c5f39e4-20ed-5fe7-9ec7-7bd1f441cb5a', '2b1f0483-970b-5f23-8279-fc7a8cccb03d', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('94da7165-7bfd-50b0-8f5e-468a11ebc1b0', '2c5f39e4-20ed-5fe7-9ec7-7bd1f441cb5a', 1, 'Where can a variable declared inside a loop body be used?', 'single', '[{"id":"a","text":"Anywhere in the program"},{"id":"b","text":"Only inside that loop body"},{"id":"c","text":"Anywhere in the function"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('94da7165-7bfd-50b0-8f5e-468a11ebc1b0', '{b}', 'A variable''s scope is the block { } in which it is declared.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('abf73406-7e83-596a-b0f9-6c8e12ce1e94', '2c5f39e4-20ed-5fe7-9ec7-7bd1f441cb5a', 2, 'What is shadowing?', 'single', '[{"id":"a","text":"Copying a variable"},{"id":"b","text":"An inner variable with the same name hiding an outer one"},{"id":"c","text":"Deleting a variable"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('abf73406-7e83-596a-b0f9-6c8e12ce1e94', '{b}', 'The inner name hides the outer one inside its block, which easily causes bugs.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('871cb036-dc8a-5121-b083-81beb84b8094', '2c5f39e4-20ed-5fe7-9ec7-7bd1f441cb5a', 3, 'What is special about a static local variable?', 'single', '[{"id":"a","text":"It cannot change"},{"id":"b","text":"It keeps its value between calls of the function"},{"id":"c","text":"It is visible everywhere"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('871cb036-dc8a-5121-b083-81beb84b8094', '{b}', 'It is created once and lives until the program ends.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('91bdf668-5990-5190-aa1b-86b2d5b9a84f', '2c5f39e4-20ed-5fe7-9ec7-7bd1f441cb5a', 4, 'Why should global variables be rare?', 'single', '[{"id":"a","text":"They are slow"},{"id":"b","text":"Any part of the program can change them, making bugs hard to track down"},{"id":"c","text":"They are not allowed"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('91bdf668-5990-5190-aa1b-86b2d5b9a84f', '{b}', 'Prefer passing values to functions; global constants are fine.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a47ae253-6ef1-5ded-bbae-697e76d34f8f', '140d2b70-91a1-5bc0-a09d-720c9f85ecd0', 'cpp-arrays', 'C++ arrays', 'Fixed-size built-in arrays and std::array - declaring, initialising, indexing, looping, finding sizes, out-of-range dangers and passing arrays to functions.', $sk$An **array** stores a fixed number of values of the same type, side by side in memory: the seven daily temperatures of a week, the 64 squares of a chessboard, the scores of a team of five. Arrays are the simplest collection in C++ and very fast, because the position of every element can be calculated directly. This page covers built-in arrays and the safer modern `std::array`. When the number of elements must change while the program runs, use `std::vector` (next page).
+
+## Declaring and initialising
+
+A built-in array has a type, a name and a **size** in square brackets. The size must be a constant known at compile time:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int scores[4] = {72, 95, 58, 81};
+    double temps[] = {21.5, 23.0, 19.8};
+    int zeros[5] = {};
+    int partial[5] = {1, 2};
+    std::cout << scores[0] << " " << temps[2] << " " << zeros[3] << " " << partial[4] << "\n";
+    return 0;
+}
+```
+
+```text
+72 19.8 0 0
+```
+
+- With an initialiser list, you can leave out the size: `temps[]` gets size 3.
+- `= {}` sets every element to zero.
+- Missing values in a partial list are set to zero too.
+- Without any initialiser (`int a[5];`), a local array contains **garbage**, like an uninitialised variable.
+
+## Indexes
+
+Elements are numbered from **0**. An array of size n has indexes 0 to n − 1:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int scores[4] = {72, 95, 58, 81};
+    scores[2] = 60;
+    scores[3] += 5;
+    for (int i = 0; i < 4; i++) {
+        std::cout << "scores[" << i << "] = " << scores[i] << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+scores[0] = 72
+scores[1] = 95
+scores[2] = 60
+scores[3] = 86
+```
+
+### Out of range: no safety net
+
+Built-in arrays do **not** check indexes. Writing `scores[4]` or `scores[-1]` reads or overwrites whatever memory happens to be next to the array. This is **undefined behaviour**: the program might print garbage, crash, or silently corrupt other variables. It is one of the most common and dangerous bugs in C and C++, and a frequent source of security holes. Loop conditions such as `i < size` and `std::array::at()` (below) protect you.
+
+## The size of an array
+
+`std::size` (C++17, from `<iterator>`, also available through most standard headers) gives the number of elements:
+
+```cpp
+#include <iostream>
+#include <iterator>
+
+int main() {
+    double temps[] = {21.5, 23.0, 19.8, 25.1, 22.4};
+    std::cout << std::size(temps) << " elements\n";
+    std::cout << sizeof(temps) << " bytes\n";
+    double sum = 0;
+    for (std::size_t i = 0; i < std::size(temps); i++) {
+        sum += temps[i];
+    }
+    std::cout << "average: " << sum / std::size(temps) << "\n";
+    return 0;
+}
+```
+
+```text
+5 elements
+40 bytes
+average: 22.36
+```
+
+Older code uses `sizeof(temps) / sizeof(temps[0])`; `std::size` is clearer. Using the real size instead of a typed number means the loop stays correct if you add elements later.
+
+## Range-based for
+
+To visit every element, the range-based `for` loop avoids index mistakes completely:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int prices[] = {120, 45, 300, 80};
+    int total = 0;
+    for (int p : prices) {
+        total += p;
+    }
+    for (int& p : prices) {
+        p = p * 9 / 10;
+    }
+    std::cout << "total " << total << ", discounted: ";
+    for (int p : prices) {
+        std::cout << p << " ";
+    }
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+total 545, discounted: 108 40 270 72 
+```
+
+The `&` in `int& p` makes `p` refer to the actual element, so the 10% discount changes the array itself.
+
+## Common array tasks
+
+```cpp
+#include <iostream>
+
+int main() {
+    int data[] = {7, 3, 9, 3, 12, 5, 3};
+    const int n = static_cast<int>(std::size(data));
+
+    int smallest = data[0], largest = data[0];
+    int count_3 = 0;
+    for (int x : data) {
+        if (x < smallest) smallest = x;
+        if (x > largest) largest = x;
+        if (x == 3) count_3++;
+    }
+    std::cout << "min " << smallest << ", max " << largest << ", 3 appears " << count_3 << " times\n";
+
+    for (int i = 0; i < n / 2; i++) {
+        int temp = data[i];
+        data[i] = data[n - 1 - i];
+        data[n - 1 - i] = temp;
+    }
+    std::cout << "reversed: ";
+    for (int x : data) std::cout << x << " ";
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+min 3, max 12, 3 appears 3 times
+reversed: 3 5 12 3 9 3 7 
+```
+
+Finding minimum and maximum values, counting, and reversing by swapping from both ends are classic exercises. The standard library offers ready-made versions (`std::min_element`, `std::count`, `std::reverse`) on the algorithms page.
+
+## Copying and comparing built-in arrays
+
+Built-in arrays cannot be assigned or compared as a whole:
+
+```cpp-error
+int main() {
+    int a[3] = {1, 2, 3};
+    int b[3];
+    b = a;  // error: arrays cannot be assigned
+    return 0;
+}
+```
+
+And `a == b` compiles but compares their **memory addresses**, not their contents. These limitations are one reason to prefer `std::array`.
+
+## std::array: the modern fixed-size array
+
+`std::array` from `<array>` wraps a built-in array in a safer, more convenient type, with exactly the same speed:
+
+```cpp
+#include <array>
+#include <iostream>
+#include <stdexcept>
+
+int main() {
+    std::array<int, 4> scores = {72, 95, 58, 81};
+    std::cout << "size: " << scores.size() << "\n";
+    std::cout << "first: " << scores.front() << ", last: " << scores.back() << "\n";
+
+    std::array<int, 4> copy = scores;
+    copy[0] = 100;
+    std::cout << std::boolalpha << (copy == scores) << "\n";
+
+    try {
+        std::cout << scores.at(10) << "\n";
+    } catch (const std::out_of_range&) {
+        std::cout << "index 10 is out of range\n";
+    }
+    return 0;
+}
+```
+
+```text
+size: 4
+first: 72, last: 81
+false
+index 10 is out of range
+```
+
+- The type includes the element type and the size: `std::array<int, 4>`.
+- `.size()` always knows the size.
+- It can be copied, assigned and compared with `==` like a normal value.
+- `.at(i)` checks the index and throws an exception; `[i]` stays unchecked and fast.
+
+`fill` sets every element to one value:
+
+```cpp
+#include <array>
+#include <iostream>
+
+int main() {
+    std::array<char, 8> row{};
+    row.fill('.');
+    row[3] = 'X';
+    for (char c : row) std::cout << c;
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+...X....
+```
+
+## Passing arrays to functions
+
+A built-in array passed to a function **decays** into a pointer to its first element and forgets its size, so you must pass the size separately. A `std::array` keeps its size; pass it by `const` reference to avoid copying:
+
+```cpp
+#include <array>
+#include <iostream>
+
+double average_raw(const int values[], int count) {
+    int sum = 0;
+    for (int i = 0; i < count; i++) sum += values[i];
+    return static_cast<double>(sum) / count;
+}
+
+double average(const std::array<int, 5>& values) {
+    int sum = 0;
+    for (int v : values) sum += v;
+    return static_cast<double>(sum) / values.size();
+}
+
+int main() {
+    int raw[] = {70, 80, 90, 60, 100};
+    std::array<int, 5> modern = {70, 80, 90, 60, 100};
+    std::cout << average_raw(raw, 5) << " " << average(modern) << "\n";
+    return 0;
+}
+```
+
+```text
+80 80
+```
+
+A function taking `std::array<int, 5>` only accepts arrays of exactly 5 elements. For collections of any size, functions usually take a `std::vector` or a `std::span` (C++20).
+
+## Arrays of strings
+
+```cpp
+#include <array>
+#include <iostream>
+#include <string>
+
+int main() {
+    const std::array<std::string, 7> days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+    const std::array<int, 7> visits = {120, 135, 128, 140, 150, 210, 230};
+    int best = 0;
+    for (std::size_t i = 1; i < visits.size(); i++) {
+        if (visits[i] > visits[best]) best = static_cast<int>(i);
+    }
+    std::cout << "busiest day: " << days[best] << " (" << visits[best] << ")\n";
+    return 0;
+}
+```
+
+```text
+busiest day: Sun (230)
+```
+
+Two arrays of the same length, indexed together, are called **parallel arrays**. The structs page shows a cleaner way: one array of records, each holding a day and its visits.
+
+## Common mistakes
+
+- **Index out of range**, especially `i <= size` instead of `i < size`.
+- **Uninitialised arrays** containing garbage: initialise with `{}`.
+- **Hard-coding the size** in loops instead of using `std::size` or `.size()`.
+- **Assigning or comparing built-in arrays** with `=` or `==`.
+- **Expecting an array to grow**: use `std::vector`.
+
+## Summary
+
+- A built-in array has a fixed size: `int a[5] = {...};`; indexes run from 0 to size − 1.
+- There is no bounds checking: out-of-range access is undefined behaviour.
+- Use `std::size(a)` and range-based `for` loops to avoid mistakes.
+- `std::array<T, N>` knows its size, can be copied and compared, and offers `at()`.
+- Built-in arrays lose their size when passed to functions; `std::array` and `std::vector` do not.$sk$, 10, 17, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('734a7d4e-ee97-530d-85dd-b3336eb554e0', 'a47ae253-6ef1-5ded-bbae-697e76d34f8f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('287657cb-f23d-5c6f-bafa-b4b36afd505a', '734a7d4e-ee97-530d-85dd-b3336eb554e0', 1, 'With `int nums[3] = {4, 8, 15};`, what is `nums[2]`?', 'single', '[{"id":"a","text":"8"},{"id":"b","text":"15"},{"id":"c","text":"Out of range"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('287657cb-f23d-5c6f-bafa-b4b36afd505a', '{b}', 'Index 2 is the third element: 15.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ab5c9570-1164-52d4-99be-219bb131cc61', '734a7d4e-ee97-530d-85dd-b3336eb554e0', 2, 'What happens when you read nums[5] on a 3-element built-in array?', 'single', '[{"id":"a","text":"You get 0"},{"id":"b","text":"An exception is thrown"},{"id":"c","text":"Undefined behaviour: garbage or a crash"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ab5c9570-1164-52d4-99be-219bb131cc61', '{c}', 'Built-in arrays do no bounds checking.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3ea7b675-365a-569d-9d8d-6aadc87dbf09', '734a7d4e-ee97-530d-85dd-b3336eb554e0', 3, 'What does `int a[5] = {};` contain?', 'single', '[{"id":"a","text":"Garbage"},{"id":"b","text":"Five zeros"},{"id":"c","text":"Nothing - it does not compile"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3ea7b675-365a-569d-9d8d-6aadc87dbf09', '{b}', 'Empty braces set every element to zero.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('53f74e84-f40a-527b-a296-06a65100eed6', '734a7d4e-ee97-530d-85dd-b3336eb554e0', 4, 'Why prefer std::array over a built-in array?', 'single', '[{"id":"a","text":"It can grow"},{"id":"b","text":"It knows its size, can be copied and assigned, and offers at() with bounds checking"},{"id":"c","text":"It is slower but prettier"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('53f74e84-f40a-527b-a296-06a65100eed6', '{b}', 'std::array is a safer wrapper with the same speed.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f07e2815-217f-57ea-af84-9e0ba1fcfbca', '734a7d4e-ee97-530d-85dd-b3336eb554e0', 5, 'Can the size of a built-in array change after it is created?', 'single', '[{"id":"a","text":"Yes, with push_back"},{"id":"b","text":"No, it is fixed"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f07e2815-217f-57ea-af84-9e0ba1fcfbca', '{b}', 'Use std::vector when the size must change.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('5276a4b5-5254-55c4-a2b7-4d1f980946b1', '140d2b70-91a1-5bc0-a09d-720c9f85ecd0', 'cpp-vectors', 'C++ vectors', 'Use std::vector, the go-to growable array - create, add and remove elements, loop safely, insert and erase, size versus capacity, and pass vectors to functions efficiently.', $sk$**`std::vector`** is the most used container in C++. It works like an array, with elements side by side in memory and fast access by index, but it can **grow and shrink** while the program runs, and it manages its own memory. When you need a list of things and are not sure which container to use, use a vector. It is the C++ equivalent of a Python list, except that every element must have the same type.
+
+## Creating vectors
+
+Include `<vector>` and put the element type in angle brackets:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<int> scores = {72, 95, 58};
+    std::vector<std::string> names = {"Amina", "Bilal"};
+    std::vector<double> empty;
+    std::vector<int> zeros(5);
+    std::vector<char> stars(3, '*');
+    std::cout << scores.size() << " " << names.size() << " " << empty.size() << " "
+              << zeros.size() << " " << stars.size() << "\n";
+    std::cout << zeros[4] << " " << stars[0] << "\n";
+    return 0;
+}
+```
+
+```text
+3 2 0 5 3
+0 *
+```
+
+- `{72, 95, 58}` lists the starting elements.
+- `std::vector<int> zeros(5)` (round brackets) creates **5 elements**, all zero.
+- `std::vector<char> stars(3, '*')` creates 3 copies of `'*'`.
+
+Watch out: `std::vector<int> v(5)` has five zeros, but `std::vector<int> v{5}` has a single element, 5. Round brackets mean "this many"; braces mean "these values".
+
+## Adding and removing at the end
+
+`push_back` adds an element at the end; `pop_back` removes the last one. Both are fast:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> stack;
+    stack.push_back(10);
+    stack.push_back(20);
+    stack.push_back(30);
+    std::cout << "size " << stack.size() << ", last " << stack.back() << "\n";
+    stack.pop_back();
+    std::cout << "size " << stack.size() << ", last " << stack.back() << "\n";
+    std::cout << std::boolalpha << "empty? " << stack.empty() << "\n";
+    return 0;
+}
+```
+
+```text
+size 3, last 30
+size 2, last 20
+empty? false
+```
+
+`front()` and `back()` give the first and last elements. Calling them, or `pop_back`, on an **empty** vector is undefined behaviour, so check `empty()` first.
+
+## Reading and changing elements
+
+Indexing works exactly like arrays, with `[i]` (unchecked) or `.at(i)` (checked):
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+int main() {
+    std::vector<int> v = {5, 10, 15};
+    v[1] = 11;
+    v.at(2) += 1;
+    std::cout << v[0] << " " << v[1] << " " << v[2] << "\n";
+    try {
+        v.at(3) = 99;
+    } catch (const std::out_of_range&) {
+        std::cout << "index 3 does not exist (size is " << v.size() << ")\n";
+    }
+    return 0;
+}
+```
+
+```text
+5 11 16
+index 3 does not exist (size is 3)
+```
+
+Indexing **does not add** elements: `v[3] = 99` on a 3-element vector is undefined behaviour, not an append. Use `push_back` to grow.
+
+## Looping over a vector
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> tasks = {"write report", "email Bilal", "book flights"};
+
+    for (const std::string& task : tasks) {
+        std::cout << "- " << task << "\n";
+    }
+
+    for (std::size_t i = 0; i < tasks.size(); i++) {
+        std::cout << i + 1 << ". " << tasks[i] << "\n";
+    }
+
+    std::vector<double> prices = {10.0, 25.5, 4.0};
+    for (double& p : prices) {
+        p *= 1.2;
+    }
+    std::cout << prices[0] << " " << prices[1] << " " << prices[2] << "\n";
+    return 0;
+}
+```
+
+```text
+- write report
+- email Bilal
+- book flights
+1. write report
+2. email Bilal
+3. book flights
+12 30.6 4.8
+```
+
+- `const std::string&` reads each element without copying.
+- The index loop uses `std::size_t`, matching the unsigned type of `size()`.
+- `double&` changes the elements in place.
+
+## Building a vector from data
+
+A very common pattern: start empty and `push_back` the values you want to keep:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> all = {12, 7, 30, 5, 18, 22, 3};
+    std::vector<int> big;
+    for (int x : all) {
+        if (x >= 10) {
+            big.push_back(x);
+        }
+    }
+    std::cout << big.size() << " values >= 10:";
+    for (int x : big) std::cout << " " << x;
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+4 values >= 10: 12 30 18 22
+```
+
+## Inserting and erasing in the middle
+
+`insert` and `erase` take an **iterator**, a position marker. `v.begin()` is the first element, and `v.begin() + i` is position `i`:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+void show(const std::vector<int>& v) {
+    for (int x : v) std::cout << x << " ";
+    std::cout << "\n";
+}
+
+int main() {
+    std::vector<int> v = {10, 20, 30, 40, 50};
+    v.insert(v.begin() + 1, 15);
+    show(v);
+    v.erase(v.begin() + 3);
+    show(v);
+    v.erase(v.begin(), v.begin() + 2);
+    show(v);
+    v.insert(v.end(), {60, 70});
+    show(v);
+    v.clear();
+    std::cout << "size after clear: " << v.size() << "\n";
+    return 0;
+}
+```
+
+```text
+10 15 20 30 40 50 
+10 15 20 40 50 
+20 40 50 
+20 40 50 60 70 
+size after clear: 0
+```
+
+Inserting or erasing in the middle **shifts** all the following elements, so it is slow for big vectors. If you do it constantly, another container may suit better (containers pages).
+
+### Removing elements by value
+
+C++20's `std::erase` and `std::erase_if` remove every matching element in one call:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v = {3, -1, 7, -1, 0, 12, -5};
+    std::erase(v, -1);
+    std::erase_if(v, [](int x) { return x < 0; });
+    for (int x : v) std::cout << x << " ";
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+3 7 0 12 
+```
+
+The `[](int x) { return x < 0; }` part is a **lambda**, a small inline function (lambdas page).
+
+### Do not change a vector while looping over it
+
+Adding or removing elements inside a range-based `for` loop over the same vector invalidates the loop and is undefined behaviour. Collect the changes, or use `std::erase_if`, instead.
+
+## Size and capacity
+
+A vector keeps some spare room. `size()` is the number of elements; `capacity()` is how many fit before it must allocate a bigger block and **move** everything:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v;
+    std::size_t last_capacity = v.capacity();
+    int reallocations = 0;
+    for (int i = 0; i < 1000; i++) {
+        v.push_back(i);
+        if (v.capacity() != last_capacity) {
+            reallocations++;
+            last_capacity = v.capacity();
+        }
+    }
+    std::cout << "size " << v.size() << ", reallocations " << reallocations << "\n";
+
+    std::vector<int> planned;
+    planned.reserve(1000);
+    std::size_t cap = planned.capacity();
+    for (int i = 0; i < 1000; i++) planned.push_back(i);
+    std::cout << "with reserve: capacity unchanged = " << std::boolalpha
+              << (planned.capacity() == cap) << "\n";
+    return 0;
+}
+```
+
+```text
+size 1000, reallocations 11
+with reserve: capacity unchanged = true
+```
+
+The vector roughly doubles its capacity each time, so even 1,000 pushes cause only a handful of reallocations. If you know the final size in advance, `reserve` avoids them entirely. (The exact growth pattern depends on the library.)
+
+## Vectors and functions
+
+Passing a vector **by value** copies every element. For reading, pass by **const reference**; to modify the caller's vector, pass by plain reference; and return vectors by value (C++ moves them efficiently instead of copying):
+
+```cpp
+#include <iostream>
+#include <vector>
+
+double average(const std::vector<double>& values) {
+    if (values.empty()) return 0.0;
+    double sum = 0.0;
+    for (double v : values) sum += v;
+    return sum / values.size();
+}
+
+void add_bonus(std::vector<double>& values, double bonus) {
+    for (double& v : values) v += bonus;
+}
+
+std::vector<int> range(int from, int to) {
+    std::vector<int> result;
+    for (int i = from; i <= to; i++) result.push_back(i);
+    return result;
+}
+
+int main() {
+    std::vector<double> scores = {70, 82, 91};
+    std::cout << average(scores) << "\n";
+    add_bonus(scores, 5);
+    std::cout << average(scores) << "\n";
+    for (int x : range(3, 7)) std::cout << x << " ";
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+81
+86
+3 4 5 6 7 
+```
+
+The function parameters page explains references in detail.
+
+## Comparing and copying
+
+Vectors can be copied with `=` and compared with `==` and `<` (element by element):
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> a = {1, 2, 3};
+    std::vector<int> b = a;
+    b.push_back(4);
+    std::cout << std::boolalpha << (a == b) << " " << (a < b) << " " << a.size() << "\n";
+    return 0;
+}
+```
+
+```text
+false true 3
+```
+
+## Common mistakes
+
+- **Indexing past the end**, including using `v[i] = x` to "add" elements.
+- **`front()`, `back()` or `pop_back()` on an empty vector.**
+- **Confusing `v(5)` and `v{5}`.**
+- **Passing large vectors by value** when a `const&` would do.
+- **Changing a vector while looping over it** with range-based `for`.
+
+## Summary
+
+- `std::vector<T>` is a growable array: create with `{...}`, `(count)` or `(count, value)`.
+- `push_back` / `pop_back` change the end; `front()` / `back()` read it; `empty()` checks for no elements.
+- `[i]` is unchecked, `at(i)` is checked; neither adds elements.
+- `insert` and `erase` work with iterators like `v.begin() + i`; `std::erase_if` removes by condition.
+- `reserve` pre-allocates; pass vectors by `const&` to read, `&` to modify, and return them by value.$sk$, 12, 18, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d4b64563-5323-5fd2-9430-be5699aa6dd9', '5276a4b5-5254-55c4-a2b7-4d1f980946b1', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3c87b0e0-329c-5cff-98d6-263d86f069a5', 'd4b64563-5323-5fd2-9430-be5699aa6dd9', 1, 'How do you add a value to the end of a vector `v`?', 'single', '[{"id":"a","text":"v.append(5);"},{"id":"b","text":"v.push_back(5);"},{"id":"c","text":"v += 5;"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3c87b0e0-329c-5cff-98d6-263d86f069a5', '{b}', 'push_back adds an element to the end of a vector.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('db852e10-6262-5ccb-989e-4bd0623bae9a', 'd4b64563-5323-5fd2-9430-be5699aa6dd9', 2, 'What does `v.size()` return?', 'single', '[{"id":"a","text":"The memory used in bytes"},{"id":"b","text":"The number of elements"},{"id":"c","text":"The index of the last element"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('db852e10-6262-5ccb-989e-4bd0623bae9a', '{b}', 'The last valid index is size() - 1.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a3fae8a6-a156-5c73-87e9-6039b70a0929', 'd4b64563-5323-5fd2-9430-be5699aa6dd9', 3, 'How should a function take a large vector it only reads?', 'single', '[{"id":"a","text":"By value: std::vector<int> v"},{"id":"b","text":"By const reference: const std::vector<int>& v"},{"id":"c","text":"By copying it into a global"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a3fae8a6-a156-5c73-87e9-6039b70a0929', '{b}', 'A const reference avoids copying every element.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('17edbc4f-5a87-54d5-b84a-9194d53cc938', 'd4b64563-5323-5fd2-9430-be5699aa6dd9', 4, 'What is the difference between size and capacity?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"size is the number of elements; capacity is how many fit before the vector must reallocate"},{"id":"c","text":"capacity is always size + 1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('17edbc4f-5a87-54d5-b84a-9194d53cc938', '{b}', 'reserve() raises capacity in advance to avoid repeated reallocations.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9bc7f162-b6bc-5cae-9c8f-bc990f8952c2', 'd4b64563-5323-5fd2-9430-be5699aa6dd9', 5, 'How do you remove the last element?', 'single', '[{"id":"a","text":"v.pop_back()"},{"id":"b","text":"v.remove()"},{"id":"c","text":"v.erase()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9bc7f162-b6bc-5cae-9c8f-bc990f8952c2', '{a}', 'pop_back removes the last element; erase removes elements at a position.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d9003cd1-1ff7-576e-9cb6-4bc41f667f76', '140d2b70-91a1-5bc0-a09d-720c9f85ecd0', 'cpp-2d-arrays', 'Two-dimensional arrays and grids', 'Store tables and grids with 2D built-in arrays, std::array of arrays and vectors of vectors, loop over rows and columns, compute row and column totals, and work with neighbours on a game board.', $sk$Many kinds of data come as **grids**: a spreadsheet of sales per region and month, a seating plan, a chessboard, the pixels of an image, the map of a game level. C++ stores grids as **two-dimensional** collections: arrays of arrays, or vectors of vectors. This page shows both, the loops that process them, and the classic grid tasks of row and column totals and neighbour checks.
+
+## Built-in 2D arrays
+
+Give two sizes: rows first, then columns. Access elements with two indexes, `[row][col]`:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int sales[3][4] = {
+        {12, 15, 11, 14},
+        {20, 18, 25, 22},
+        { 7,  9,  6, 10},
+    };
+    std::cout << "row 1, col 2: " << sales[1][2] << "\n";
+    sales[2][3] = 12;
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 4; c++) {
+            std::cout << sales[r][c] << "\t";
+        }
+        std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+row 1, col 2: 25
+12	15	11	14	
+20	18	25	22	
+7	9	6	12	
+```
+
+The outer loop walks the rows; the inner loop walks the columns of the current row. In memory, a 2D array is stored **row by row** in one block, so looping in this order is also the fastest.
+
+## Row and column totals
+
+Two classic calculations: the total of each row (each region) and each column (each month):
+
+```cpp
+#include <iostream>
+
+int main() {
+    const int ROWS = 3, COLS = 4;
+    int sales[ROWS][COLS] = {
+        {12, 15, 11, 14},
+        {20, 18, 25, 22},
+        { 7,  9,  6, 10},
+    };
+    const char* regions[ROWS] = {"North", "South", "East"};
+
+    int col_totals[COLS] = {};
+    int grand_total = 0;
+    for (int r = 0; r < ROWS; r++) {
+        int row_total = 0;
+        for (int c = 0; c < COLS; c++) {
+            row_total += sales[r][c];
+            col_totals[c] += sales[r][c];
+        }
+        grand_total += row_total;
+        std::cout << regions[r] << ": " << row_total << "\n";
+    }
+    std::cout << "per month:";
+    for (int c = 0; c < COLS; c++) std::cout << " " << col_totals[c];
+    std::cout << "\ngrand total: " << grand_total << "\n";
+    return 0;
+}
+```
+
+```text
+North: 52
+South: 85
+East: 32
+per month: 39 42 42 46
+grand total: 169
+```
+
+`const char*` is a C-style string, fine for fixed labels like these (the pointers page explains the `*`).
+
+## std::array of std::array
+
+The modern fixed-size version nests `std::array`. It knows its sizes and can be passed to functions without losing them:
+
+```cpp
+#include <array>
+#include <iostream>
+
+using Board = std::array<std::array<char, 3>, 3>;
+
+void print(const Board& b) {
+    for (const auto& row : b) {
+        for (char cell : row) std::cout << cell << ' ';
+        std::cout << "\n";
+    }
+}
+
+int main() {
+    Board board{};
+    for (auto& row : board) row.fill('.');
+    board[0][0] = 'X';
+    board[1][1] = 'O';
+    board[2][0] = 'X';
+    print(board);
+    std::cout << board.size() << " rows x " << board[0].size() << " cols\n";
+    return 0;
+}
+```
+
+```text
+X . . 
+. O . 
+X . . 
+3 rows x 3 cols
+```
+
+The `using Board = ...` alias keeps the long type readable. Range-based loops over rows, then cells, need no indexes at all.
+
+## Vectors of vectors
+
+When the size is only known while the program runs, use a vector of vectors. Create it with a row count and a "row template":
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    int rows = 4, cols = 6;
+    std::vector<std::vector<int>> grid(rows, std::vector<int>(cols, 0));
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            grid[r][c] = r * c;
+        }
+    }
+    for (const auto& row : grid) {
+        for (int value : row) std::cout << value << "\t";
+        std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+0	0	0	0	0	0	
+0	1	2	3	4	5	
+0	2	4	6	8	10	
+0	3	6	9	12	15	
+```
+
+Each row is its own vector, so rows can even have **different lengths** (a "jagged" array), useful for things like a triangle of numbers:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> pascal;
+    for (int r = 0; r < 6; r++) {
+        std::vector<int> row(r + 1, 1);
+        for (int c = 1; c < r; c++) {
+            row[c] = pascal[r - 1][c - 1] + pascal[r - 1][c];
+        }
+        pascal.push_back(row);
+    }
+    for (const auto& row : pascal) {
+        for (int v : row) std::cout << v << " ";
+        std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+1 
+1 1 
+1 2 1 
+1 3 3 1 
+1 4 6 4 1 
+1 5 10 10 5 1 
+```
+
+That is Pascal's triangle: each number is the sum of the two above it.
+
+## Neighbours on a grid
+
+Games and simulations often look at a cell's **neighbours**. Edge cells have fewer of them, so every neighbour must be checked to be inside the grid before reading it:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> field = {
+        "*....",
+        "..*..",
+        ".....",
+        "*...*",
+    };
+    const int rows = static_cast<int>(field.size());
+    const int cols = static_cast<int>(field[0].size());
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            if (field[r][c] == '*') {
+                std::cout << '*';
+                continue;
+            }
+            int mines = 0;
+            for (int dr = -1; dr <= 1; dr++) {
+                for (int dc = -1; dc <= 1; dc++) {
+                    int nr = r + dr, nc = c + dc;
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && field[nr][nc] == '*') {
+                        mines++;
+                    }
+                }
+            }
+            std::cout << mines;
+        }
+        std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+*2110
+12*10
+12121
+*101*
+```
+
+This counts the mines around every square, as in the classic minesweeper puzzle. Here the grid is a vector of strings, since each row is just a line of characters. The two small loops over `dr` and `dc` visit the 8 surrounding cells (and the cell itself, which is never a mine at that point).
+
+## Matrix operations
+
+Mathematical **matrices** are 2D arrays too. Transposing swaps rows and columns:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+using Matrix = std::vector<std::vector<int>>;
+
+Matrix transpose(const Matrix& m) {
+    Matrix t(m[0].size(), std::vector<int>(m.size()));
+    for (std::size_t r = 0; r < m.size(); r++) {
+        for (std::size_t c = 0; c < m[0].size(); c++) {
+            t[c][r] = m[r][c];
+        }
+    }
+    return t;
+}
+
+int main() {
+    Matrix m = {{1, 2, 3}, {4, 5, 6}};
+    for (const auto& row : transpose(m)) {
+        for (int v : row) std::cout << v << " ";
+        std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+1 4 
+2 5 
+3 6 
+```
+
+For serious numerical work, libraries such as Eigen provide fast, well-tested matrix types.
+
+## A flat alternative
+
+For large grids, a single vector with `row * cols + col` indexing is faster and simpler to allocate than a vector of vectors, because all values are in one block:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    const int rows = 3, cols = 4;
+    std::vector<int> cells(rows * cols, 0);
+    auto at = [&](int r, int c) -> int& { return cells[r * cols + c]; };
+    at(1, 2) = 7;
+    at(2, 3) = 9;
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) std::cout << at(r, c) << " ";
+        std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+0 0 0 0 
+0 0 7 0 
+0 0 0 9 
+```
+
+The small `at` helper is a lambda (lambdas page). Image libraries store pixels exactly this way.
+
+## Common mistakes
+
+- **Swapping row and column indexes**, especially in non-square grids.
+- **Reading neighbours outside the grid**: check bounds first.
+- **Creating a vector of vectors with the wrong shape**, such as `(cols, std::vector<int>(rows))`.
+- **Passing big grids by value**: use `const&`.
+- **Looping column by column** over large grids, which is slower than row by row.
+
+## Summary
+
+- `int a[R][C]` is a fixed 2D array; access with `a[row][col]`.
+- Process grids with nested loops: rows outside, columns inside.
+- `std::array<std::array<T, C>, R>` is a safer fixed-size grid; a type alias keeps it readable.
+- `std::vector<std::vector<T>> g(R, std::vector<T>(C))` is a resizable grid; rows can differ in length.
+- Check bounds before reading neighbours; a flat vector with `r * cols + c` is a fast alternative.$sk$, 10, 19, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('6708f6eb-4be6-58da-91b6-e4468bd3cee8', 'd9003cd1-1ff7-576e-9cb6-4bc41f667f76', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ed0e285c-35fe-58cc-a420-5d9034299a02', '6708f6eb-4be6-58da-91b6-e4468bd3cee8', 1, 'In `int grid[3][4];`, how many rows and columns are there?', 'single', '[{"id":"a","text":"3 rows, 4 columns"},{"id":"b","text":"4 rows, 3 columns"},{"id":"c","text":"12 rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ed0e285c-35fe-58cc-a420-5d9034299a02', '{a}', 'The first size is the rows, the second the columns.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('172b87ea-20f1-5c2e-a5a5-f7d90b3897a0', '6708f6eb-4be6-58da-91b6-e4468bd3cee8', 2, 'How do you create a 3 x 5 grid of zeros as a vector of vectors?', 'single', '[{"id":"a","text":"std::vector<std::vector<int>> g(3, std::vector<int>(5, 0));"},{"id":"b","text":"std::vector<int> g(3, 5);"},{"id":"c","text":"std::vector<int> g[3][5];"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('172b87ea-20f1-5c2e-a5a5-f7d90b3897a0', '{a}', 'An outer vector of 3 rows, each a vector of 5 zeros.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('92379aea-9007-5175-95e6-e38faebc6de3', '6708f6eb-4be6-58da-91b6-e4468bd3cee8', 3, 'Which index usually changes fastest in nested loops over a grid?', 'single', '[{"id":"a","text":"The row index (outer loop)"},{"id":"b","text":"The column index (inner loop)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('92379aea-9007-5175-95e6-e38faebc6de3', '{b}', 'Looping row by row, column inside, follows the memory layout and is fastest.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2cd88f38-a29a-5576-85ab-b8e9145536fa', '6708f6eb-4be6-58da-91b6-e4468bd3cee8', 4, 'When checking the neighbours of cell (r, c), what must you check first?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"That the neighbour''s row and column are inside the grid"},{"id":"c","text":"That the cell is zero"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2cd88f38-a29a-5576-85ab-b8e9145536fa', '{b}', 'Edge cells have fewer neighbours; reading outside the grid is undefined behaviour.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('63d84fff-2fed-5e1c-962c-aa314f8d1542', 'cff2263a-b22b-5514-ad69-837fea652294', 'cpp-functions', 'C++ functions', 'Write and call functions, return values, use void functions, declare functions before defining them, split programs into small reusable pieces and document what each function does.', $sk$A **function** is a named block of code that does one job. You **define** it once and **call** it whenever you need that job done, possibly with different inputs. Functions are how programs stay manageable: instead of one enormous `main`, you build small, tested pieces such as `calculate_tax`, `print_receipt` and `is_valid_email`, and combine them. You have already used many library functions (`std::sqrt`, `std::getline`); this page shows how to write your own.
+
+## Defining and calling a function
+
+```cpp
+#include <iostream>
 
 int area(int width, int height) {
     return width * height;
 }
 
-void greet(string name) {
-    cout << "Hello, " << name << "!\n";
-}
-
 int main() {
-    cout << area(4, 5) << "\n";   // 20
-    greet("Hina");
+    std::cout << area(4, 5) << "\n";
+    int kitchen = area(3, 4);
+    int bedroom = area(4, 4);
+    std::cout << "total: " << kitchen + bedroom << "\n";
     return 0;
 }
 ```
 
-`void` means the function returns nothing.
+```text
+20
+total: 28
+```
 
-## Default parameters
+A function definition has four parts:
+
+1. The **return type** (`int`): the type of value the function gives back.
+2. The **name** (`area`).
+3. The **parameters** in parentheses (`int width, int height`): the inputs, each with a type.
+4. The **body** in braces, with a `return` statement that sends the result back.
+
+When you call `area(4, 5)`, the **arguments** 4 and 5 are copied into the parameters, the body runs, and the call is replaced by the returned value.
+
+## void functions
+
+A function that performs an action but returns nothing has the return type `void`:
 
 ```cpp
-void greet(string name = "friend") {
-    cout << "Hi " << name << "\n";
+#include <iostream>
+#include <string>
+
+void print_banner(const std::string& title) {
+    std::string line(title.size() + 4, '=');
+    std::cout << line << "\n= " << title << " =\n" << line << "\n";
 }
 
-greet();        // Hi friend
-greet("Sana");  // Hi Sana
+int main() {
+    print_banner("Monthly Report");
+    print_banner("Q4");
+    return 0;
+}
 ```
 
-## Pass by value vs by reference
+```text
+==================
+= Monthly Report =
+==================
+======
+= Q4 =
+======
+```
 
-By default a function gets a **copy**. With `&` it gets a **reference** to the original:
+A `void` function can use `return;` (with no value) to leave early.
+
+## return ends the function
+
+`return` immediately leaves the function. A function can have several, for example to handle special cases first:
 
 ```cpp
-void addOneCopy(int x) { x++; }
-void addOneRef(int &x) { x++; }
+#include <iostream>
+#include <string>
 
-int n = 5;
-addOneCopy(n);   // n is still 5
-addOneRef(n);    // n is now 6
+std::string grade_for(int score) {
+    if (score < 0 || score > 100) {
+        return "invalid";
+    }
+    if (score >= 90) return "A";
+    if (score >= 75) return "B";
+    if (score >= 50) return "C";
+    return "F";
+}
+
+int main() {
+    int scores[] = {95, 80, 51, 12, 140};
+    for (int s : scores) {
+        std::cout << s << ": " << grade_for(s) << "\n";
+    }
+    return 0;
+}
 ```
 
-## Overloading
+```text
+95: A
+80: B
+51: C
+12: F
+140: invalid
+```
 
-Several functions can share a name if their parameters differ:
+Every path through a non-`void` function must reach a `return`. If one does not, the behaviour is undefined, and with `-Wall` the compiler warns: "control reaches end of non-void function". (`main` is the only exception: it implicitly returns 0.)
+
+## Functions that return bool
+
+Functions that answer a yes/no question make conditions read like English:
 
 ```cpp
-int add(int a, int b) { return a + b; }
-double add(double a, double b) { return a + b; }
+#include <iostream>
+
+bool is_leap_year(int year) {
+    return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+}
+
+bool is_prime(int n) {
+    if (n < 2) return false;
+    for (int d = 2; d * d <= n; d++) {
+        if (n % d == 0) return false;
+    }
+    return true;
+}
+
+int main() {
+    for (int y : {1900, 2000, 2024, 2026}) {
+        std::cout << y << (is_leap_year(y) ? " is" : " is not") << " a leap year\n";
+    }
+    std::cout << "primes below 30:";
+    for (int n = 1; n < 30; n++) {
+        if (is_prime(n)) std::cout << " " << n;
+    }
+    std::cout << "\n";
+    return 0;
+}
 ```
 
-## Declare before use
+```text
+1900 is not a leap year
+2000 is a leap year
+2024 is a leap year
+2026 is not a leap year
+primes below 30: 2 3 5 7 11 13 17 19 23 29
+```
 
-A function must be declared before it is called. Put it above `main()`, or write a declaration first:
+Naming them `is_...` or `has_...` makes the code self-explanatory: `if (is_prime(n))`.
+
+## Declaration before use
+
+C++ reads a file from top to bottom. A function must be **declared** before it is called. If `main` comes first, add a **declaration** (also called a **prototype**) above it: the function's header followed by a semicolon:
 
 ```cpp
-int area(int width, int height);   // declaration
+#include <iostream>
 
-int main() { cout << area(2, 3); }
+double celsius_to_fahrenheit(double c);   // declaration
+void print_table(int from, int to, int step);
 
-int area(int width, int height) { return width * height; }
+int main() {
+    print_table(0, 40, 10);
+    return 0;
+}
+
+void print_table(int from, int to, int step) {
+    for (int c = from; c <= to; c += step) {
+        std::cout << c << " C = " << celsius_to_fahrenheit(c) << " F\n";
+    }
+}
+
+double celsius_to_fahrenheit(double c) {   // definition
+    return c * 9 / 5 + 32;
+}
 ```
 
-You have finished the C++ tutorial. Next steps: classes and objects, pointers, and the standard library.$sk$, 8, 11, 'published', true) on conflict do nothing;
+```text
+0 C = 32 F
+10 C = 50 F
+20 C = 68 F
+30 C = 86 F
+40 C = 104 F
+```
+
+This lets you put `main` at the top, where readers see the big picture first. In larger programs, declarations go into **header files** (organising code page).
+
+## Each call has its own variables
+
+Parameters and local variables are created fresh for every call and destroyed when the function returns. Arguments are **copied** into the parameters by default, so changing a parameter does not change the caller's variable:
+
+```cpp
+#include <iostream>
+
+void try_to_double(int value) {
+    value *= 2;
+    std::cout << "inside: " << value << "\n";
+}
+
+int main() {
+    int n = 21;
+    try_to_double(n);
+    std::cout << "outside: " << n << "\n";
+    return 0;
+}
+```
+
+```text
+inside: 42
+outside: 21
+```
+
+To let a function change the caller's variable, or to avoid copying large objects, pass by **reference** (next page).
+
+## Breaking a problem into functions
+
+Good functions are short, do **one** thing, and have names that say what that thing is. Here a small receipt program is built from three functions:
+
+```cpp
+#include <iomanip>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Item {
+    std::string name;
+    int quantity;
+    double unit_price;
+};
+
+double line_total(const Item& item) {
+    return item.quantity * item.unit_price;
+}
+
+double subtotal(const std::vector<Item>& items) {
+    double sum = 0.0;
+    for (const Item& item : items) sum += line_total(item);
+    return sum;
+}
+
+void print_receipt(const std::vector<Item>& items, double tax_rate) {
+    std::cout << std::fixed << std::setprecision(2);
+    for (const Item& item : items) {
+        std::cout << std::left << std::setw(10) << item.name << std::right
+                  << std::setw(3) << item.quantity << " x " << std::setw(6) << item.unit_price
+                  << " = " << std::setw(7) << line_total(item) << "\n";
+    }
+    double sub = subtotal(items);
+    std::cout << "Subtotal: " << sub << "\nTax: " << sub * tax_rate
+              << "\nTotal: " << sub * (1 + tax_rate) << "\n";
+}
+
+int main() {
+    std::vector<Item> basket = {{"Notebook", 3, 4.50}, {"Pen", 10, 0.80}, {"Bag", 1, 25.00}};
+    print_receipt(basket, 0.17);
+    return 0;
+}
+```
+
+```text
+Notebook    3 x   4.50 =   13.50
+Pen        10 x   0.80 =    8.00
+Bag         1 x  25.00 =   25.00
+Subtotal: 46.50
+Tax: 7.91
+Total: 54.40
+```
+
+The `struct Item` groups three values into one record (structs page). Each function is easy to understand, test and reuse on its own.
+
+## Documenting functions
+
+A short comment above a function should say **what** it does, what it expects and what it returns, so callers do not need to read the body:
+
+```cpp
+// Returns the number of whole weeks and remaining days in `days`.
+// `days` must not be negative.
+```
+
+Clear names and parameter names often say most of this already.
+
+## Common mistakes
+
+- **Calling a function before it is declared.**
+- **Missing `return`** on some path of a non-void function.
+- **Ignoring a returned value**: `area(3, 4);` on its own line computes a result and throws it away.
+- **Expecting a function to change its arguments** when they are passed by value.
+- **Writing huge functions** that do many things: split them up.
+
+## Summary
+
+- A function has a return type, a name, parameters and a body; `return` sends a value back.
+- `void` functions perform actions and return nothing.
+- Every path of a non-void function must return a value.
+- Declare functions before calling them, with a prototype if the definition comes later.
+- Arguments are copied by default; keep functions small, focused and well named.$sk$, 11, 20, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('e80fdcb0-5dfa-5e8d-a0cb-6e32ce2bf41c', '63d84fff-2fed-5e1c-962c-aa314f8d1542', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('717296f2-7aca-5ce6-bebe-44a4fbefbf2b', 'e80fdcb0-5dfa-5e8d-a0cb-6e32ce2bf41c', 1, 'Which return type means a function returns nothing?', 'single', '[{"id":"a","text":"null"},{"id":"b","text":"void"},{"id":"c","text":"none"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('717296f2-7aca-5ce6-bebe-44a4fbefbf2b', '{b}', 'void means the function does not return a value.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('833d7ca0-cbc6-5d5a-93de-a79a02b8dcf5', 'e80fdcb0-5dfa-5e8d-a0cb-6e32ce2bf41c', 2, 'What does the `&` in `void addOne(int &x)` do?', 'single', '[{"id":"a","text":"Makes x a copy"},{"id":"b","text":"Passes x by reference so the function can change the caller''s variable"},{"id":"c","text":"Makes x constant"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('833d7ca0-cbc6-5d5a-93de-a79a02b8dcf5', '{b}', 'A reference parameter refers to the original variable, so changes are visible to the caller.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('717296f2-7aca-5ce6-bebe-44a4fbefbf2b', 'e80fdcb0-5dfa-5e8d-a0cb-6e32ce2bf41c', 1, 'What does `void` mean as a return type?', 'single', '[{"id":"a","text":"The function returns an empty string"},{"id":"b","text":"The function returns nothing"},{"id":"c","text":"The function is unfinished"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('717296f2-7aca-5ce6-bebe-44a4fbefbf2b', '{b}', 'A void function performs an action without giving back a value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('833d7ca0-cbc6-5d5a-93de-a79a02b8dcf5', 'e80fdcb0-5dfa-5e8d-a0cb-6e32ce2bf41c', 2, 'Why might the compiler say a function was not declared, even though it exists in the file?', 'single', '[{"id":"a","text":"It is called before its definition and has no declaration above"},{"id":"b","text":"Functions must be in a separate file"},{"id":"c","text":"The function name is too long"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('833d7ca0-cbc6-5d5a-93de-a79a02b8dcf5', '{a}', 'C++ reads top to bottom; add a declaration (prototype) or define the function first.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('64e9d1bf-8d05-53cb-a05e-e831df6d4890', 'e80fdcb0-5dfa-5e8d-a0cb-6e32ce2bf41c', 3, 'What happens to a function''s local variables when it returns?', 'single', '[{"id":"a","text":"They keep their values for next time"},{"id":"b","text":"They are destroyed"},{"id":"c","text":"They become global"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('64e9d1bf-8d05-53cb-a05e-e831df6d4890', '{b}', 'Unless declared static, locals are created fresh on every call.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('26ab7c99-ff8d-5377-8f2b-27c08a02a78f', 'e80fdcb0-5dfa-5e8d-a0cb-6e32ce2bf41c', 4, 'What does a function with return type int have to do?', 'single', '[{"id":"a","text":"Print an int"},{"id":"b","text":"Return an int value on every path"},{"id":"c","text":"Take an int parameter"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('26ab7c99-ff8d-5377-8f2b-27c08a02a78f', '{b}', 'Falling off the end of a non-void function is undefined behaviour (except main).') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('0ae1fb1f-1a28-58cc-a6ea-698c54a81bdf', 'cff2263a-b22b-5514-ad69-837fea652294', 'cpp-function-parameters', 'Function parameters - value, reference and const', 'Pass arguments by value, by reference and by const reference, return several results, use default arguments, and choose the right parameter style for each situation.', $sk$How a function receives its arguments decides two things: whether it can **change** the caller's variables, and whether the arguments are **copied**. C++ gives you the choice explicitly, which is one of its biggest differences from Python. Choosing well makes programs both correct and fast. This page covers passing by value, by reference and by const reference, default arguments, and returning more than one result.
+
+## Pass by value: a copy
+
+By default, a parameter is a **copy** of the argument. Changes inside the function do not affect the caller:
+
+```cpp
+#include <iostream>
+
+void add_bonus(int score) {
+    score += 10;
+    std::cout << "inside: " << score << "\n";
+}
+
+int main() {
+    int my_score = 50;
+    add_bonus(my_score);
+    std::cout << "outside: " << my_score << "\n";
+    return 0;
+}
+```
+
+```text
+inside: 60
+outside: 50
+```
+
+Passing by value is safe and simple, and ideal for small types such as `int`, `double`, `char` and `bool`, which are as cheap to copy as anything else.
+
+## Pass by reference: change the caller's variable
+
+Add `&` after the type to make the parameter a **reference**: another name for the caller's variable. Changes inside the function change the original:
+
+```cpp
+#include <iostream>
+
+void add_bonus(int& score) {
+    score += 10;
+}
+
+void swap_values(int& a, int& b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+int main() {
+    int my_score = 50;
+    add_bonus(my_score);
+    std::cout << my_score << "\n";
+    int x = 1, y = 2;
+    swap_values(x, y);
+    std::cout << x << " " << y << "\n";
+    return 0;
+}
+```
+
+```text
+60
+2 1
+```
+
+A non-const reference must be given a real variable. Calling `add_bonus(50)` does not compile, because there is no variable for the function to change:
+
+```cpp-error
+void add_bonus(int& score) { score += 10; }
+
+int main() {
+    add_bonus(50);  // error: cannot bind a non-const reference to a temporary
+    return 0;
+}
+```
+
+Use reference parameters when changing the argument is the **purpose** of the function. Make that obvious from the function's name, because the call `add_bonus(my_score)` looks identical either way.
+
+## Pass by const reference: read without copying
+
+Copying a large object, such as a long string or a vector with a million elements, takes time and memory. A **const reference** avoids the copy and also promises not to change the argument:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int count_long_words(const std::vector<std::string>& words, std::size_t min_length) {
+    int count = 0;
+    for (const std::string& w : words) {
+        if (w.size() >= min_length) count++;
+    }
+    return count;
+}
+
+int main() {
+    std::vector<std::string> words = {"cat", "elephant", "giraffe", "ox", "hippopotamus"};
+    std::cout << count_long_words(words, 7) << "\n";
+    return 0;
+}
+```
+
+```text
+3
+```
+
+If the function tried to change `words`, the compiler would refuse. Const references also accept temporaries, so `count_long_words({"a", "bbbbbbb"}, 7)` works.
+
+## Choosing a parameter style
+
+| You want to | Parameter |
+|---|---|
+| Read a small value (`int`, `double`, `char`, `bool`) | by value: `int x` |
+| Read a larger object (string, vector, struct) | const reference: `const std::string& s` |
+| Change the caller's variable | reference: `int& x` |
+| Take a copy you will modify or keep anyway | by value: `std::string s` |
+| Read text from strings or literals | `std::string_view s` |
+
+The last row of "by value" matters: if a function needs its own copy anyway (to change it locally and return it), taking the parameter by value is simplest:
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <string>
+
+std::string reversed(std::string text) {
+    std::reverse(text.begin(), text.end());
+    return text;
+}
+
+int main() {
+    std::string word = "stressed";
+    std::cout << reversed(word) << " (original: " << word << ")\n";
+    return 0;
+}
+```
+
+```text
+desserts (original: stressed)
+```
+
+## Default arguments
+
+Parameters can have **default values**, used when the caller leaves them out. Defaults must come at the **end** of the parameter list:
+
+```cpp
+#include <iostream>
+#include <string>
+
+std::string greet(const std::string& name, const std::string& greeting = "Hello", char end = '!') {
+    return greeting + ", " + name + end;
+}
+
+int main() {
+    std::cout << greet("Amina") << "\n";
+    std::cout << greet("Bilal", "Welcome back") << "\n";
+    std::cout << greet("Chen", "Good morning", '.') << "\n";
+    return 0;
+}
+```
+
+```text
+Hello, Amina!
+Welcome back, Bilal!
+Good morning, Chen.
+```
+
+You cannot skip a middle argument: to change `end`, you must also give `greeting`. If a function has a separate declaration, put the defaults in the **declaration** only.
+
+## Returning several values
+
+A function has one return value, but that value can hold several things.
+
+### A struct
+
+The clearest option is a small struct with named fields:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+struct Stats {
+    int min;
+    int max;
+    double average;
+};
+
+Stats summarise(const std::vector<int>& values) {
+    Stats s{values[0], values[0], 0.0};
+    int sum = 0;
+    for (int v : values) {
+        if (v < s.min) s.min = v;
+        if (v > s.max) s.max = v;
+        sum += v;
+    }
+    s.average = static_cast<double>(sum) / values.size();
+    return s;
+}
+
+int main() {
+    Stats st = summarise({72, 95, 58, 81});
+    std::cout << st.min << " " << st.max << " " << st.average << "\n";
+    auto [low, high, avg] = summarise({3, 9, 6});
+    std::cout << low << " " << high << " " << avg << "\n";
+    return 0;
+}
+```
+
+```text
+58 95 76.5
+3 9 6
+```
+
+`auto [low, high, avg] = ...` is a **structured binding** (C++17): it unpacks the struct's fields into separate variables.
+
+### std::pair and std::tuple
+
+For quick two-part results, `std::pair` (or `std::tuple` for more) saves defining a struct:
+
+```cpp
+#include <iostream>
+#include <utility>
+
+std::pair<int, int> divide(int total, int per_box) {
+    return {total / per_box, total % per_box};
+}
+
+int main() {
+    auto [boxes, left_over] = divide(23, 6);
+    std::cout << boxes << " full boxes, " << left_over << " left over\n";
+    return 0;
+}
+```
+
+```text
+3 full boxes, 5 left over
+```
+
+### Output parameters
+
+Older code returns extra results through reference parameters, as in `bool parse(const std::string& text, int& out)`. It is still common for "did it work?" functions, but returning a struct, a pair or a `std::optional` (modern C++ page) is usually clearer.
+
+## A note on performance
+
+Returning large objects such as vectors or strings **by value** is efficient in modern C++. The compiler either builds the result directly in the caller's variable or **moves** it (transferring ownership of the memory instead of copying the elements). So write `std::vector<int> make_list()` rather than filling an output parameter.
+
+## Common mistakes
+
+- **Forgetting `&`** when the function is meant to change the argument.
+- **Passing big objects by value** when a `const&` would avoid a copy.
+- **Using a non-const `&` for read-only parameters**, which then refuses temporaries and invites accidental changes.
+- **Defaults in the middle** of the parameter list.
+- **Returning a reference to a local variable**, which no longer exists after the function returns.
+
+## Summary
+
+- By value copies the argument; changes stay inside the function. Ideal for small types.
+- By reference (`T&`) lets the function change the caller's variable.
+- By const reference (`const T&`) reads large objects without copying.
+- Default arguments go at the end of the parameter list.
+- Return several values with a struct, `std::pair` or `std::tuple`, unpacked with structured bindings.$sk$, 11, 21, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('a397fffd-7966-5135-a5ff-0a15fa355179', '0ae1fb1f-1a28-58cc-a6ea-698c54a81bdf', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7d2def0d-5594-5790-9065-e97ab2804212', 'a397fffd-7966-5135-a5ff-0a15fa355179', 1, 'What does `void add_one(int& x)` allow?', 'single', '[{"id":"a","text":"Nothing different from int x"},{"id":"b","text":"The function changes the caller''s variable"},{"id":"c","text":"x cannot be changed"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7d2def0d-5594-5790-9065-e97ab2804212', '{b}', '& makes x a reference to the caller''s variable.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8de7d585-1265-55b0-b2b7-f4c09615ca7f', 'a397fffd-7966-5135-a5ff-0a15fa355179', 2, 'Which parameter style is best for a large string the function only reads?', 'single', '[{"id":"a","text":"std::string s"},{"id":"b","text":"const std::string& s"},{"id":"c","text":"std::string& s"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8de7d585-1265-55b0-b2b7-f4c09615ca7f', '{b}', 'const reference: no copy, and no accidental changes.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('120a6404-ba8d-5a25-98d3-687f5bce1d3e', 'a397fffd-7966-5135-a5ff-0a15fa355179', 3, 'Which of these calls is invalid for `void f(int& x)`?', 'single', '[{"id":"a","text":"int n = 1; f(n);"},{"id":"b","text":"f(5);"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('120a6404-ba8d-5a25-98d3-687f5bce1d3e', '{b}', 'A non-const reference needs a real variable, not a temporary value like 5.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9369fc7f-d44e-57df-9b1c-4c43a57200ba', 'a397fffd-7966-5135-a5ff-0a15fa355179', 4, 'Where must default arguments go?', 'single', '[{"id":"a","text":"Anywhere"},{"id":"b","text":"At the end of the parameter list"},{"id":"c","text":"At the start"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9369fc7f-d44e-57df-9b1c-4c43a57200ba', '{b}', 'Once a parameter has a default, all parameters after it need one too.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('782eaba3-1522-56c8-8163-acd12be4de1f', 'a397fffd-7966-5135-a5ff-0a15fa355179', 5, 'What is a clean way to return two values?', 'single', '[{"id":"a","text":"Return a struct or std::pair"},{"id":"b","text":"Use two return statements"},{"id":"c","text":"Use global variables"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('782eaba3-1522-56c8-8163-acd12be4de1f', '{a}', 'A struct or pair (with structured bindings) returns several values clearly.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ae86ccf9-7f62-5883-b0c1-b9ee517f3bbe', 'cff2263a-b22b-5514-ad69-837fea652294', 'cpp-overloading', 'Function overloading', 'Give several functions the same name with different parameter lists, understand how C++ picks the right one, avoid ambiguous calls, and know when templates or default arguments fit better.', $sk$Sometimes the same idea applies to different kinds of input: printing an `int`, a `double` or a `std::string`; computing the area of a circle or a rectangle; finding the largest of two or three values. In C++ you can give all these functions the **same name**, as long as their **parameter lists differ**. This is called **overloading**, and the compiler picks the right version for each call from the arguments you pass.
+
+## A first example
+
+```cpp
+#include <iostream>
+#include <string>
+
+void describe(int value) {
+    std::cout << "an int: " << value << "\n";
+}
+
+void describe(double value) {
+    std::cout << "a double: " << value << "\n";
+}
+
+void describe(const std::string& value) {
+    std::cout << "a string of " << value.size() << " characters\n";
+}
+
+int main() {
+    describe(42);
+    describe(3.14);
+    describe(std::string("hello"));
+    return 0;
+}
+```
+
+```text
+an int: 42
+a double: 3.14
+a string of 5 characters
+```
+
+The three functions share a name, but each has a different parameter type, so each call matches exactly one of them. The standard library uses overloading everywhere; `std::abs`, `std::to_string` and the `<<` operator of `cout` all have versions for many types.
+
+## Different numbers of parameters
+
+Overloads can also differ in how many parameters they take:
+
+```cpp
+#include <cmath>
+#include <iostream>
+#include <numbers>
+
+double area(double radius) {
+    return std::numbers::pi * radius * radius;
+}
+
+double area(double width, double height) {
+    return width * height;
+}
+
+double area(double a, double b, double c) {
+    double s = (a + b + c) / 2;
+    return std::sqrt(s * (s - a) * (s - b) * (s - c));
+}
+
+int main() {
+    std::cout << "circle: " << area(1.0) << "\n";
+    std::cout << "rectangle: " << area(3.0, 4.0) << "\n";
+    std::cout << "triangle: " << area(3.0, 4.0, 5.0) << "\n";
+    return 0;
+}
+```
+
+```text
+circle: 3.14159
+rectangle: 12
+triangle: 6
+```
+
+The triangle version uses Heron's formula, which needs `std::sqrt` from `<cmath>`.
+
+## What counts as different
+
+Overloads must differ in the **number** or **types** of their parameters. These do **not** count:
+
+- the **return type** alone: `int parse(std::string)` and `double parse(std::string)` cannot coexist, because the call `parse(s)` gives no way to choose;
+- parameter **names**: `area(double w, double h)` and `area(double x, double y)` are the same function;
+- top-level `const` on a value parameter: `f(int)` and `f(const int)` are the same.
+
+```cpp-error
+int parse(const char* text) { return 0; }
+double parse(const char* text) { return 0.0; }  // error: differs only in return type
+
+int main() {
+    return parse("1");
+}
+```
+
+## How the compiler chooses
+
+For each call, the compiler ranks the overloads by how well the arguments match:
+
+1. **Exact match** (or trivial changes such as adding `const`).
+2. **Promotion**, such as `char` to `int` or `float` to `double`.
+3. **Standard conversion**, such as `int` to `double` or `double` to `int`.
+4. **User-defined conversion**, such as a string literal to `std::string`.
+
+The best match wins:
+
+```cpp
+#include <iostream>
+
+void show(int)    { std::cout << "int version\n"; }
+void show(double) { std::cout << "double version\n"; }
+
+int main() {
+    show(5);
+    show(5.0);
+    show('A');
+    show(2.5f);
+    return 0;
+}
+```
+
+```text
+int version
+double version
+int version
+double version
+```
+
+`'A'` promotes to `int`, and `2.5f` (a `float`) promotes to `double`.
+
+### Ambiguous calls
+
+If two overloads match **equally** well, the compiler refuses to guess:
+
+```cpp-error
+void show(int) {}
+void show(double) {}
+
+int main() {
+    long big = 5;
+    show(big);  // error: long -> int and long -> double are both conversions
+    return 0;
+}
+```
+
+Fix it by converting explicitly (`show(static_cast<int>(big))`) or by adding an overload for `long`.
+
+## Overloading with references and const
+
+A function can be overloaded on `const&` versus `&`, letting it behave differently for values that may or may not be changed. A more everyday case is accepting different kinds of collection:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+double total(const std::vector<double>& values) {
+    double sum = 0;
+    for (double v : values) sum += v;
+    return sum;
+}
+
+int total(const std::vector<int>& values) {
+    int sum = 0;
+    for (int v : values) sum += v;
+    return sum;
+}
+
+int main() {
+    std::vector<int> counts = {3, 4, 5};
+    std::vector<double> prices = {1.5, 2.25};
+    std::cout << total(counts) << " " << total(prices) << "\n";
+    return 0;
+}
+```
+
+```text
+12 3.75
+```
+
+Notice that the two bodies are almost identical. When overloads repeat the same logic for different types, a **template** (templates page) writes it once for all types.
+
+## Overloading or default arguments?
+
+Both let callers leave things out. Use **default arguments** when the behaviour is the same and only a value changes; use **overloading** when different inputs need genuinely different code:
+
+```cpp
+#include <iostream>
+#include <string>
+
+std::string pad(const std::string& text, std::size_t width, char fill = ' ') {
+    if (text.size() >= width) return text;
+    return text + std::string(width - text.size(), fill);
+}
+
+std::string pad(int number, std::size_t width) {
+    std::string digits = std::to_string(number);
+    if (digits.size() >= width) return digits;
+    return std::string(width - digits.size(), '0') + digits;
+}
+
+int main() {
+    std::cout << "[" << pad("ab", 5) << "] [" << pad("ab", 5, '.') << "] [" << pad(42, 5) << "]\n";
+    return 0;
+}
+```
+
+```text
+[ab   ] [ab...] [00042]
+```
+
+Text is padded on the right with any character (a default argument); numbers get leading zeros (a separate overload, because the logic differs).
+
+## Common mistakes
+
+- **Overloads that differ only in return type.**
+- **Ambiguous calls** with types that convert equally well to several overloads.
+- **Overloads with surprising behaviour**: functions sharing a name should do the same kind of thing.
+- **Copy-pasting the same body** for many types instead of using a template.
+- **Mixing overloads and default arguments** so that two versions can match the same call.
+
+## Summary
+
+- Overloaded functions share a name but differ in the number or types of parameters.
+- The compiler picks the best match: exact, then promotion, then conversion.
+- Return type, parameter names and top-level `const` do not distinguish overloads.
+- Equally good matches cause an ambiguity error; convert explicitly to resolve it.
+- Use default arguments for optional values, overloads for different logic, and templates for the same logic on many types.$sk$, 9, 22, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('4a499bd4-175e-598b-b3af-73cc6e36b4a8', 'ae86ccf9-7f62-5883-b0c1-b9ee517f3bbe', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2773bb00-33a7-5400-a3d2-a62327eef792', '4a499bd4-175e-598b-b3af-73cc6e36b4a8', 1, 'What makes two overloads different?', 'single', '[{"id":"a","text":"Their return types"},{"id":"b","text":"Their parameter lists (number or types of parameters)"},{"id":"c","text":"Their bodies"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2773bb00-33a7-5400-a3d2-a62327eef792', '{b}', 'The compiler chooses by the arguments; return type alone is not enough.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bcd0a5df-896f-5b93-a408-d30bc7b9d51c', '4a499bd4-175e-598b-b3af-73cc6e36b4a8', 2, 'Given print(int) and print(double), which is called by print(3.5f)?', 'single', '[{"id":"a","text":"print(int)"},{"id":"b","text":"print(double)"},{"id":"c","text":"A compile error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bcd0a5df-896f-5b93-a408-d30bc7b9d51c', '{b}', 'float to double is a promotion, a better match than converting to int.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('35d94abb-6ff4-525a-adc7-882146017276', '4a499bd4-175e-598b-b3af-73cc6e36b4a8', 3, 'What is an ambiguous call?', 'single', '[{"id":"a","text":"A call with no arguments"},{"id":"b","text":"A call where two overloads match equally well, so the compiler refuses"},{"id":"c","text":"A call to a missing function"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('35d94abb-6ff4-525a-adc7-882146017276', '{b}', 'The compiler cannot choose, so it reports an error.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('366eb5a7-65b8-551f-a20e-b511f6adf417', '4a499bd4-175e-598b-b3af-73cc6e36b4a8', 4, 'Can two overloads differ only in return type?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('366eb5a7-65b8-551f-a20e-b511f6adf417', '{b}', 'int f() and double f() cannot both exist.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('6cc77e99-e6de-5b56-adec-a9b39d965e61', 'cff2263a-b22b-5514-ad69-837fea652294', 'cpp-recursion', 'Recursion', 'Functions that call themselves - base cases and recursive cases, the call stack, factorials, sums, binary search, exploring nested structures, and when to prefer a loop.', $sk$A **recursive** function is one that calls **itself**. That sounds circular, but it is a natural way to solve problems that contain smaller copies of themselves: the size of a folder is the sizes of its files plus the sizes of its sub-folders; a sorted list can be searched by searching half of it. Each call works on a smaller piece until the piece is so small that the answer is obvious. This page explains how recursion works, how to write it safely, and when a loop is the better choice.
+
+## Base case and recursive case
+
+Every recursive function needs two parts:
+
+- a **base case**: an input small enough to answer directly, without another call;
+- a **recursive case**: the function calls itself on a **smaller** input and uses the result.
+
+The classic example is the factorial, n! = n × (n − 1) × ... × 1, with 0! = 1:
+
+```cpp
+#include <iostream>
+
+long long factorial(int n) {
+    if (n <= 1) {
+        return 1;                    // base case
+    }
+    return n * factorial(n - 1);     // recursive case
+}
+
+int main() {
+    for (int n = 0; n <= 6; n++) {
+        std::cout << n << "! = " << factorial(n) << "\n";
+    }
+    std::cout << "20! = " << factorial(20) << "\n";
+    return 0;
+}
+```
+
+```text
+0! = 1
+1! = 1
+2! = 2
+3! = 6
+4! = 24
+5! = 120
+6! = 720
+20! = 2432902008176640000
+```
+
+`factorial(4)` returns `4 * factorial(3)`, which needs `3 * factorial(2)`, which needs `2 * factorial(1)`, which is the base case: 1. The results then flow back: 2, 6, 24.
+
+## The call stack
+
+Each call gets its own copy of the parameters and local variables, stored in a **stack frame** on the **call stack**. Printing as calls start and finish makes the pattern visible:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int sum_to(int n, int depth = 0) {
+    std::string indent(depth * 2, ' ');
+    std::cout << indent << "sum_to(" << n << ")\n";
+    if (n == 0) {
+        std::cout << indent << "-> 0\n";
+        return 0;
+    }
+    int result = n + sum_to(n - 1, depth + 1);
+    std::cout << indent << "-> " << result << "\n";
+    return result;
+}
+
+int main() {
+    sum_to(3);
+    return 0;
+}
+```
+
+```text
+sum_to(3)
+  sum_to(2)
+    sum_to(1)
+      sum_to(0)
+      -> 0
+    -> 1
+  -> 3
+-> 6
+```
+
+The calls go **down** to the base case, then the results come back **up**, each frame finishing its own addition.
+
+## When recursion never stops
+
+If the input never reaches the base case, the function keeps calling itself until the call stack runs out of memory: a **stack overflow**, which crashes the program. Two common causes:
+
+- **No base case**, or a base case that can be skipped. `factorial(-3)` would never reach `n == 1` if the check were `n == 1` instead of `n <= 1`.
+- **The input does not get smaller**, for example calling `f(n)` from inside `f(n)`.
+
+Even correct recursion can overflow with very deep inputs (hundreds of thousands of levels), because each frame uses stack memory. That is one reason loops are preferred for simple repetition.
+
+## Recursion on collections
+
+Recursive thinking works well on ranges: handle one element, recurse on the rest. A **binary search** on a sorted vector halves the range each time:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int binary_search(const std::vector<int>& sorted, int target, int low, int high) {
+    if (low > high) {
+        return -1;                               // not found
+    }
+    int mid = low + (high - low) / 2;
+    if (sorted[mid] == target) {
+        return mid;
+    }
+    if (sorted[mid] < target) {
+        return binary_search(sorted, target, mid + 1, high);
+    }
+    return binary_search(sorted, target, low, mid - 1);
+}
+
+int main() {
+    std::vector<int> data = {3, 8, 15, 23, 42, 57, 64, 81, 99};
+    int last = static_cast<int>(data.size()) - 1;
+    std::cout << "42 at index " << binary_search(data, 42, 0, last) << "\n";
+    std::cout << "50 at index " << binary_search(data, 50, 0, last) << "\n";
+    return 0;
+}
+```
+
+```text
+42 at index 4
+50 at index -1
+```
+
+Each call discards half the remaining elements, so a million sorted values need at most about 20 steps. (`low + (high - low) / 2` avoids overflow compared with `(low + high) / 2`.)
+
+## Problems that are naturally recursive
+
+### Nested structures
+
+Recursion shines on data that contains smaller versions of itself, such as folders inside folders or comments with replies:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Folder {
+    std::string name;
+    int file_kb;
+    std::vector<Folder> subfolders;
+};
+
+int total_size(const Folder& f) {
+    int total = f.file_kb;
+    for (const Folder& sub : f.subfolders) {
+        total += total_size(sub);
+    }
+    return total;
+}
+
+void print_tree(const Folder& f, int depth = 0) {
+    std::cout << std::string(depth * 2, ' ') << f.name << " (" << total_size(f) << " KB)\n";
+    for (const Folder& sub : f.subfolders) {
+        print_tree(sub, depth + 1);
+    }
+}
+
+int main() {
+    Folder root{"projects", 10, {
+        {"website", 120, {{"images", 900, {}}, {"css", 40, {}}}},
+        {"notes", 15, {}},
+    }};
+    print_tree(root);
+    return 0;
+}
+```
+
+```text
+projects (1085 KB)
+  website (1060 KB)
+    images (900 KB)
+    css (40 KB)
+  notes (15 KB)
+```
+
+The base case is implicit: a folder with no subfolders makes no recursive calls. Writing this with loops alone would need an explicit stack, which is much harder to read.
+
+### Generating combinations
+
+Recursion also explores choices, for example every way to arrange some letters:
+
+```cpp
+#include <iostream>
+#include <string>
+
+void permutations(const std::string& chosen, const std::string& remaining) {
+    if (remaining.empty()) {
+        std::cout << chosen << " ";
+        return;
+    }
+    for (std::size_t i = 0; i < remaining.size(); i++) {
+        std::string rest = remaining.substr(0, i) + remaining.substr(i + 1);
+        permutations(chosen + remaining[i], rest);
+    }
+}
+
+int main() {
+    permutations("", "abc");
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+abc acb bac bca cab cba 
+```
+
+This "choose, recurse, undo" pattern is called **backtracking**. It solves puzzles such as Sudoku and finding paths through a maze.
+
+## The cost of repeated work
+
+The Fibonacci sequence (0, 1, 1, 2, 3, 5, 8...) has a beautiful recursive definition, but the naive version recomputes the same values exponentially many times:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+long long calls = 0;
+
+long long fib_slow(int n) {
+    calls++;
+    if (n < 2) return n;
+    return fib_slow(n - 1) + fib_slow(n - 2);
+}
+
+long long fib_memo(int n, std::vector<long long>& memo) {
+    if (n < 2) return n;
+    if (memo[n] != -1) return memo[n];
+    memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo);
+    return memo[n];
+}
+
+int main() {
+    std::cout << "fib(25) = " << fib_slow(25) << " using " << calls << " calls\n";
+    std::vector<long long> memo(91, -1);
+    std::cout << "fib(90) = " << fib_memo(90, memo) << "\n";
+    return 0;
+}
+```
+
+```text
+fib(25) = 75025 using 242785 calls
+fib(90) = 2880067194370816120
+```
+
+Over 240,000 calls for `fib(25)`! **Memoisation** stores each answer the first time it is computed, so `fib_memo(90)` needs only about 90 calls. This idea is the heart of **dynamic programming**, a key technique in algorithm interviews.
+
+## Recursion or a loop?
+
+| Situation | Prefer |
+|---|---|
+| Simple repetition: sums, counting, factorials | a loop |
+| Nested or tree-shaped data (folders, menus, expressions) | recursion |
+| Divide and conquer (binary search, merge sort, quicksort) | recursion (or a careful loop) |
+| Exploring choices (permutations, puzzles, paths) | recursion |
+| Very deep inputs (hundreds of thousands of levels) | a loop with an explicit stack |
+
+The same factorial with a loop is just as clear and uses no extra stack:
+
+```cpp
+#include <iostream>
+
+long long factorial_loop(int n) {
+    long long result = 1;
+    for (int i = 2; i <= n; i++) result *= i;
+    return result;
+}
+
+int main() {
+    std::cout << factorial_loop(10) << "\n";
+    return 0;
+}
+```
+
+```text
+3628800
+```
+
+## Common mistakes
+
+- **No base case, or one that can be skipped.**
+- **Not making the input smaller** in the recursive call.
+- **Recomputing the same results** (use memoisation).
+- **Using recursion for simple loops**, adding overhead and stack-overflow risk.
+- **Copying large arguments in every call**: pass them by `const&`.
+
+## Summary
+
+- A recursive function calls itself on a smaller input until it reaches a base case.
+- Each call has its own stack frame; results flow back up as calls finish.
+- Missing or unreachable base cases cause stack overflows.
+- Recursion suits nested data, divide-and-conquer and exploring choices; loops suit simple repetition.
+- Memoisation stores results to avoid exponential repeated work.$sk$, 10, 23, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d01ae567-7e2b-523e-aae8-aace28efc190', '6cc77e99-e6de-5b56-adec-a9b39d965e61', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d50b7c29-b909-5ca8-9f30-7eaa14ead61f', 'd01ae567-7e2b-523e-aae8-aace28efc190', 1, 'What is a base case?', 'single', '[{"id":"a","text":"The first line of a function"},{"id":"b","text":"The case where the function returns without calling itself"},{"id":"c","text":"The largest input"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d50b7c29-b909-5ca8-9f30-7eaa14ead61f', '{b}', 'Without a base case, recursion never stops.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('43df72e5-aac5-54b4-aa6b-ffa2e0d73376', 'd01ae567-7e2b-523e-aae8-aace28efc190', 2, 'What happens if a recursive function never reaches its base case?', 'single', '[{"id":"a","text":"It returns 0"},{"id":"b","text":"It runs until the call stack overflows and the program crashes"},{"id":"c","text":"The compiler fixes it"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('43df72e5-aac5-54b4-aa6b-ffa2e0d73376', '{b}', 'Each call uses stack memory; endless recursion exhausts it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bbece4a5-a749-5567-b6c2-f8c0388d95ee', 'd01ae567-7e2b-523e-aae8-aace28efc190', 3, 'What does `factorial(4)` compute with factorial(n) = n * factorial(n - 1) and factorial(0) = 1?', 'single', '[{"id":"a","text":"10"},{"id":"b","text":"24"},{"id":"c","text":"16"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bbece4a5-a749-5567-b6c2-f8c0388d95ee', '{b}', '4 x 3 x 2 x 1 = 24.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('78e58a8d-2be1-5862-a8ae-8fb38cbadab9', 'd01ae567-7e2b-523e-aae8-aace28efc190', 4, 'Why is the naive recursive Fibonacci slow?', 'single', '[{"id":"a","text":"Recursion is always slow"},{"id":"b","text":"It recomputes the same values again and again"},{"id":"c","text":"It uses doubles"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('78e58a8d-2be1-5862-a8ae-8fb38cbadab9', '{b}', 'Storing results (memoisation) or a loop fixes it.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('1a28b367-2c10-5761-99df-ecd213ece798', 'cff2263a-b22b-5514-ad69-837fea652294', 'cpp-lambdas', 'Lambdas - functions without a name', 'Write small inline functions with lambda expressions, capture variables by value or by reference, pass lambdas to algorithms, store them in std::function, and use them for custom sorting and callbacks.', $sk$A **lambda** is a small function written right where you need it, without giving it a name. Lambdas are everywhere in modern C++: they tell `std::sort` how to order things, tell `std::count_if` what to count, react to button clicks in user interfaces and run code later in callbacks. They are like Python's `lambda`, but more powerful: a C++ lambda can contain several statements and choose exactly which outside variables it may use.
+
+## A first lambda
+
+```cpp
+#include <iostream>
+
+int main() {
+    auto square = [](int x) {
+        return x * x;
+    };
+    std::cout << square(5) << " " << square(12) << "\n";
+
+    auto greet = [](const char* name) {
+        std::cout << "Hi, " << name << "!\n";
+    };
+    greet("Amina");
+    return 0;
+}
+```
+
+```text
+25 144
+Hi, Amina!
+```
+
+The parts of a lambda:
+
+- `[]` is the **capture list**: which outside variables the lambda may use (empty here).
+- `(int x)` is the parameter list, just like a function.
+- `{ ... }` is the body.
+- The return type is usually deduced from the `return` statement. You can state it with `-> type`: `[](int x) -> double { return x / 2.0; }`.
+
+A lambda is an **object**, so it is stored with `auto` and called with parentheses like a function.
+
+## Lambdas with algorithms
+
+The real power of lambdas shows up with the standard algorithms in `<algorithm>`, which take a function telling them what to do:
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> scores = {72, 95, 58, 81, 49, 88};
+
+    int passed = std::count_if(scores.begin(), scores.end(), [](int s) { return s >= 60; });
+    std::cout << passed << " passed\n";
+
+    auto first_fail = std::find_if(scores.begin(), scores.end(), [](int s) { return s < 60; });
+    std::cout << "first fail: " << *first_fail << "\n";
+
+    bool all_positive = std::all_of(scores.begin(), scores.end(), [](int s) { return s > 0; });
+    std::cout << std::boolalpha << "all positive: " << all_positive << "\n";
+
+    std::for_each(scores.begin(), scores.end(), [](int& s) { s += 5; });
+    for (int s : scores) std::cout << s << " ";
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+4 passed
+first fail: 58
+all positive: true
+77 100 63 86 54 93 
+```
+
+- `count_if` counts the elements for which the lambda returns true.
+- `find_if` finds the first such element (the `*` reads the value at the found position, explained on the iterators page).
+- `all_of`, `any_of` and `none_of` test conditions.
+- `for_each` runs the lambda on every element; with `int&` it can change them.
+
+## Custom sorting
+
+`std::sort` normally sorts in ascending order. A lambda **comparator** decides the order: it receives two elements and returns `true` if the first should come **before** the second:
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Player {
+    std::string name;
+    int score;
+};
+
+int main() {
+    std::vector<Player> players = {{"Amina", 820}, {"Bilal", 950}, {"Chen", 820}, {"Dara", 700}};
+
+    std::sort(players.begin(), players.end(), [](const Player& a, const Player& b) {
+        if (a.score != b.score) return a.score > b.score;   // higher score first
+        return a.name < b.name;                             // then alphabetical
+    });
+
+    for (const Player& p : players) {
+        std::cout << p.name << " " << p.score << "\n";
+    }
+
+    std::vector<std::string> words = {"kiwi", "banana", "fig", "cherry"};
+    std::stable_sort(words.begin(), words.end(),
+                     [](const std::string& a, const std::string& b) { return a.size() < b.size(); });
+    for (const auto& w : words) std::cout << w << " ";
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+Bilal 950
+Amina 820
+Chen 820
+Dara 700
+fig kiwi banana cherry 
+```
+
+"banana" and "cherry" have the same length. `std::sort` may put equal elements in any order, while `std::stable_sort` keeps their original order, so the second example uses it. The comparator must behave like "less than": never return `true` for two equal elements, or sorting can misbehave.
+
+## Captures: using outside variables
+
+A lambda cannot use local variables from the surrounding code unless it **captures** them:
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> prices = {120, 45, 300, 80, 510};
+    int limit = 100;
+
+    int over = std::count_if(prices.begin(), prices.end(), [limit](int p) { return p > limit; });
+    std::cout << over << " over " << limit << "\n";
+
+    int total = 0;
+    std::for_each(prices.begin(), prices.end(), [&total](int p) { total += p; });
+    std::cout << "total: " << total << "\n";
+    return 0;
+}
+```
+
+```text
+3 over 100
+total: 1055
+```
+
+- `[limit]` captures `limit` **by value**: the lambda gets its own copy, made when the lambda is created.
+- `[&total]` captures `total` **by reference**: the lambda changes the real variable.
+
+| Capture | Meaning |
+|---|---|
+| `[]` | nothing |
+| `[x]` | copy of `x` |
+| `[&x]` | reference to `x` |
+| `[=]` | copies of everything used in the body |
+| `[&]` | references to everything used in the body |
+| `[=, &x]` | copies by default, but `x` by reference |
+| `[this]` | the current object (inside class member functions) |
+
+Listing captures explicitly (`[limit, &total]`) documents exactly what the lambda depends on. `[&]` is convenient for short lambdas used immediately.
+
+### By value versus by reference
+
+The difference matters when the variable changes after the lambda is created:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int rate = 10;
+    auto by_value = [rate](int x) { return x * rate; };
+    auto by_ref = [&rate](int x) { return x * rate; };
+    rate = 20;
+    std::cout << by_value(2) << " " << by_ref(2) << "\n";
+    return 0;
+}
+```
+
+```text
+20 40
+```
+
+The by-value lambda kept the old rate (10); the by-reference one sees the new rate (20).
+
+**Danger:** a lambda that captures by reference must not be used after the captured variables are destroyed, for example if it is returned from the function that owns them. Capture by value when the lambda may outlive the current scope.
+
+### mutable
+
+Variables captured by value are read-only inside the lambda unless you add `mutable`. This lets a lambda keep its own changing state:
+
+```cpp
+#include <iostream>
+
+int main() {
+    auto next_id = [counter = 100]() mutable { return ++counter; };
+    std::cout << next_id() << " " << next_id() << " " << next_id() << "\n";
+    return 0;
+}
+```
+
+```text
+101 102 103
+```
+
+`[counter = 100]` is an **init capture**: it creates a new variable inside the lambda.
+
+## Storing lambdas: auto and std::function
+
+Each lambda has its own unique, unnamed type, so `auto` is the usual way to store one. When you need a variable or parameter that can hold **different** callables of the same shape, use `std::function` from `<functional>`:
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, std::function<double(double, double)>> ops = {
+        {"+", [](double a, double b) { return a + b; }},
+        {"-", [](double a, double b) { return a - b; }},
+        {"*", [](double a, double b) { return a * b; }},
+        {"/", [](double a, double b) { return b != 0 ? a / b : 0.0; }},
+    };
+    for (const auto& [symbol, op] : ops) {
+        std::cout << "8 " << symbol << " 2 = " << op(8, 2) << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+8 * 2 = 16
+8 + 2 = 10
+8 - 2 = 6
+8 / 2 = 4
+```
+
+`std::function<double(double, double)>` means "anything callable that takes two doubles and returns a double". A map from symbols to operations makes a tiny calculator without a long `if` chain. (Maps have their own page.)
+
+## Functions that take functions
+
+Your own functions can accept lambdas too, which makes them flexible:
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <vector>
+
+std::vector<int> filter(const std::vector<int>& values, const std::function<bool(int)>& keep) {
+    std::vector<int> result;
+    for (int v : values) {
+        if (keep(v)) result.push_back(v);
+    }
+    return result;
+}
+
+int main() {
+    std::vector<int> numbers = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    for (int v : filter(numbers, [](int x) { return x % 2 == 0; })) std::cout << v << " ";
+    std::cout << "\n";
+    int threshold = 7;
+    for (int v : filter(numbers, [threshold](int x) { return x >= threshold; })) std::cout << v << " ";
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+2 4 6 8 10 
+7 8 9 10 
+```
+
+The same `filter` keeps even numbers or large numbers depending on the lambda passed in. (A template parameter instead of `std::function` avoids a small overhead; the templates page shows how.)
+
+## Common mistakes
+
+- **Forgetting to capture** a variable used in the body (a compile error that names the variable).
+- **Capturing by reference** and using the lambda after the variable is gone.
+- **Expecting `[=]` to see later changes**: it captured copies.
+- **A comparator that returns true for equal elements** (`<=` instead of `<`).
+- **Giant lambdas**: if it grows beyond a few lines, make it a named function.
+
+## Summary
+
+- A lambda `[captures](params) { body }` is an unnamed function object, usually stored with `auto`.
+- Lambdas tell algorithms such as `sort`, `count_if`, `find_if` and `for_each` what to do.
+- Captures choose outside variables: `[x]` copies, `[&x]` references, `[=]` and `[&]` capture everything used.
+- `mutable` allows changing captured copies; init captures create new variables.
+- `std::function<R(Args...)>` stores any callable with a given signature.$sk$, 11, 24, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('917a146c-c94a-5ce5-8749-dd95c89b9b37', '1a28b367-2c10-5761-99df-ecd213ece798', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('314c26f8-0217-5255-b954-ba404fcd20e2', '917a146c-c94a-5ce5-8749-dd95c89b9b37', 1, 'What does `[](int x) { return x * 2; }` create?', 'single', '[{"id":"a","text":"An array"},{"id":"b","text":"A function object that doubles its argument"},{"id":"c","text":"A pointer"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('314c26f8-0217-5255-b954-ba404fcd20e2', '{b}', 'A lambda is an unnamed function you can store or pass around.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('abeff7f9-d7e5-5ba8-bef8-37d8ef4b1ac3', '917a146c-c94a-5ce5-8749-dd95c89b9b37', 2, 'What does `[&]` in front of a lambda mean?', 'single', '[{"id":"a","text":"Capture nothing"},{"id":"b","text":"Capture the variables it uses by reference"},{"id":"c","text":"Capture by copy"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('abeff7f9-d7e5-5ba8-bef8-37d8ef4b1ac3', '{b}', '& captures by reference, so the lambda sees and can change the originals.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5640930b-9b54-56ad-a7ae-9c84107990c3', '917a146c-c94a-5ce5-8749-dd95c89b9b37', 3, 'What does `[=]` capture?', 'single', '[{"id":"a","text":"Copies of the variables used in the body"},{"id":"b","text":"References"},{"id":"c","text":"Only global variables"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5640930b-9b54-56ad-a7ae-9c84107990c3', '{a}', '= captures by value at the moment the lambda is created.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d8130975-9937-5111-931f-6860be10f739', '917a146c-c94a-5ce5-8749-dd95c89b9b37', 4, 'Which call sorts names by length using a lambda?', 'single', '[{"id":"a","text":"std::sort(v.begin(), v.end(), [](const std::string& a, const std::string& b) { return a.size() < b.size(); })"},{"id":"b","text":"std::sort(v, length)"},{"id":"c","text":"v.sort(size)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d8130975-9937-5111-931f-6860be10f739', '{a}', 'The third argument says when a should come before b.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e3d1dc65-1fd1-5cf5-994b-1e83e92cc7e3', '917a146c-c94a-5ce5-8749-dd95c89b9b37', 5, 'Which type can hold any callable with the signature int(int)?', 'single', '[{"id":"a","text":"auto"},{"id":"b","text":"std::function<int(int)>"},{"id":"c","text":"int*"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e3d1dc65-1fd1-5cf5-994b-1e83e92cc7e3', '{b}', 'std::function stores lambdas, functions and other callables of one signature.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2731919d-683b-5272-bec6-0234526b7eb1', '5dc2846c-c40d-541a-bf9d-7b20b94a0587', 'cpp-references', 'References', 'What a reference is, how it differs from a copy, const references, references in loops and function parameters, returning references safely, and the dangling-reference trap.', $sk$You have already used references with `&` in function parameters and loops. This page explains what a reference really is, because the same idea underlies pointers, efficient function calls and many standard library functions. In short: a **reference** is another name for an existing variable. It is not a copy; reading or changing the reference reads or changes the original.
+
+## A reference is an alias
+
+```cpp
+#include <iostream>
+
+int main() {
+    int score = 50;
+    int& alias = score;
+    alias += 10;
+    std::cout << "score: " << score << ", alias: " << alias << "\n";
+    score = 99;
+    std::cout << "alias now: " << alias << "\n";
+    std::cout << std::boolalpha << (&score == &alias) << "\n";
+    return 0;
+}
+```
+
+```text
+score: 60, alias: 60
+alias now: 99
+true
+```
+
+`int& alias = score;` declares `alias` as a reference to `score`. From then on, both names refer to the **same** memory: `&score == &alias` (the `&` in front of a variable gives its address, as the pointers page explains) confirms it.
+
+Compare this with a copy:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int score = 50;
+    int copy = score;
+    copy += 10;
+    std::cout << "score: " << score << ", copy: " << copy << "\n";
+    return 0;
+}
+```
+
+```text
+score: 50, copy: 60
+```
+
+## Rules for references
+
+- A reference **must** be initialised when declared: `int& r;` does not compile.
+- It stays bound to the same variable forever. Assigning to it later changes the **value** of that variable; it does not make the reference refer to something else.
+- There is no such thing as a "null reference": a reference always refers to a variable.
+
+```cpp
+#include <iostream>
+
+int main() {
+    int a = 1, b = 2;
+    int& r = a;
+    r = b;        // copies b's value into a; r still refers to a
+    b = 100;
+    std::cout << a << " " << b << " " << r << "\n";
+    return 0;
+}
+```
+
+```text
+2 100 2
+```
+
+## const references
+
+A `const` reference allows **reading** through it but not changing:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string title = "Report";
+    const std::string& view = title;
+    std::cout << view << " has " << view.size() << " characters\n";
+    title += " 2026";
+    std::cout << view << "\n";
+    return 0;
+}
+```
+
+```text
+Report has 6 characters
+Report 2026
+```
+
+`view` cannot change `title`, but it sees changes made to `title` directly. Const references can also bind to **temporary** values, such as a literal or the result of an expression, which ordinary references cannot:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    const std::string& greeting = std::string("Hello, ") + "world";
+    const int& answer = 6 * 7;
+    std::cout << greeting << " " << answer << "\n";
+    return 0;
+}
+```
+
+```text
+Hello, world 42
+```
+
+The temporary lives as long as the const reference bound to it. This is exactly why `const T&` parameters accept both variables and temporaries.
+
+## Where references are used
+
+### Function parameters
+
+The most important use, covered on the parameters page:
+
+- `T&` lets a function change the caller's variable;
+- `const T&` avoids copying large arguments.
+
+### Range-based for loops
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> names = {"amina", "bilal", "chen"};
+    for (std::string& name : names) {
+        name[0] = static_cast<char>(name[0] - 'a' + 'A');
+    }
+    for (const std::string& name : names) {
+        std::cout << name << " ";
+    }
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+Amina Bilal Chen 
+```
+
+`std::string&` changes each element; `const std::string&` reads without copying. Without `&`, the first loop would capitalise copies and the vector would stay unchanged.
+
+### Short names for deeply nested data
+
+A reference can give a convenient name to a part of a bigger structure:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> grid(3, std::vector<int>(3, 0));
+    std::vector<int>& middle_row = grid[1];
+    middle_row[0] = 4;
+    middle_row[2] = 6;
+    int& centre = grid[1][1];
+    centre = 5;
+    for (const auto& row : grid) {
+        for (int v : row) std::cout << v << " ";
+        std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+0 0 0 
+4 5 6 
+0 0 0 
+```
+
+## Returning references
+
+A function can return a reference to something that **outlives** the call, such as an element of a container passed in by reference. This lets the caller change that element directly:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int& largest(std::vector<int>& values) {
+    std::size_t best = 0;
+    for (std::size_t i = 1; i < values.size(); i++) {
+        if (values[i] > values[best]) best = i;
+    }
+    return values[best];
+}
+
+int main() {
+    std::vector<int> v = {4, 17, 9};
+    largest(v) = 0;           // change the largest element itself
+    for (int x : v) std::cout << x << " ";
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```text
+4 0 9 
+```
+
+This is how `std::vector::operator[]` and `front()` work: they return references, which is why `v[0] = 5;` changes the vector.
+
+## The dangling reference trap
+
+Never return a reference (or keep one) to a **local** variable. The variable is destroyed when the function returns, leaving a **dangling** reference to memory that no longer belongs to it:
+
+```cpp-error
+#include <string>
+
+const std::string& make_title() {
+    std::string title = "Untitled";
+    return title;  // the compiler warns: reference to local variable returned
+}
+
+int main() {
+    return static_cast<int>(make_title().size());  // undefined behaviour
+}
+```
+
+With `-Wall`, compilers warn about this case. Subtler versions, such as keeping a reference to a vector element and then adding elements (which may move the vector's storage), are not always caught. The fix is simple: return by **value** when returning something created inside the function. Returning values is efficient in modern C++.
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v = {1, 2, 3};
+    int first_copy = v[0];         // a copy is always safe
+    v.push_back(4);                // may move the elements to new memory
+    std::cout << first_copy << " " << v[0] << "\n";
+    return 0;
+}
+```
+
+```text
+1 1
+```
+
+Had we kept `int& first = v[0];` across the `push_back`, using `first` afterwards could read freed memory.
+
+## Common mistakes
+
+- **Forgetting `&`** in a loop or parameter, and changing a copy instead of the original.
+- **Thinking `r = b` rebinds a reference**: it assigns the value.
+- **Returning a reference to a local variable.**
+- **Keeping references to vector elements** across operations that change the vector's size.
+- **Using a non-const reference for read-only parameters**, which rejects temporaries.
+
+## Summary
+
+- A reference (`T& r = x;`) is another name for an existing variable; changes go to the original.
+- References must be initialised, cannot be rebound and are never null.
+- `const T&` reads without copying and can bind to temporaries.
+- References power parameters, range-based loops and functions like `operator[]`.
+- Never let a reference outlive the variable it refers to: return locals by value.$sk$, 9, 25, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('59c24e11-c70c-5c8f-8445-7d33316eee07', '2731919d-683b-5272-bec6-0234526b7eb1', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3b3e72fc-7706-5869-897c-506074c9613a', '59c24e11-c70c-5c8f-8445-7d33316eee07', 1, 'After `int a = 5; int& r = a; r = 9;`, what is a?', 'single', '[{"id":"a","text":"5"},{"id":"b","text":"9"},{"id":"c","text":"Undefined"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3b3e72fc-7706-5869-897c-506074c9613a', '{b}', 'r is another name for a, so assigning to r changes a.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1317e48a-b0b7-5a59-8e60-946581e136f1', '59c24e11-c70c-5c8f-8445-7d33316eee07', 2, 'Can a reference be changed to refer to a different variable later?', 'single', '[{"id":"a","text":"Yes, with ="},{"id":"b","text":"No, it is bound once when created"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1317e48a-b0b7-5a59-8e60-946581e136f1', '{b}', 'r = b copies b''s value into the referred variable; it does not rebind.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b85943d3-34c8-5ae6-be4f-ac412dd5c7b3', '59c24e11-c70c-5c8f-8445-7d33316eee07', 3, 'Must a reference be initialised when declared?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b85943d3-34c8-5ae6-be4f-ac412dd5c7b3', '{a}', 'int& r; on its own does not compile.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('38954780-ae8e-585a-9293-b1384b0947cc', '59c24e11-c70c-5c8f-8445-7d33316eee07', 4, 'Why is returning a reference to a local variable a bug?', 'single', '[{"id":"a","text":"It is slow"},{"id":"b","text":"The local is destroyed when the function returns, leaving a dangling reference"},{"id":"c","text":"References cannot be returned"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('38954780-ae8e-585a-9293-b1384b0947cc', '{b}', 'Using the reference afterwards is undefined behaviour.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('dfdd821b-067e-5343-845f-d32553be6579', '5dc2846c-c40d-541a-bf9d-7b20b94a0587', 'cpp-pointers', 'Pointers', 'Memory addresses, declaring and dereferencing pointers, nullptr, pointers and arrays, pointer arithmetic, pointers to const, and when to use pointers versus references.', $sk$Every variable lives somewhere in memory, at an **address**. A **pointer** is a variable that stores an address: it "points to" another value. Pointers are one of C++'s most powerful features and one of its most notorious sources of bugs. Modern C++ uses them far less directly than older code, thanks to references, containers and smart pointers, but you still need to understand them: they appear in libraries, in C code, in data structures and in interviews.
+
+## Addresses and the & operator
+
+Put `&` in front of a variable to get its address:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int score = 42;
+    int lives = 3;
+    double price = 9.99;
+    std::cout << std::boolalpha;
+    int& alias = score;
+    std::cout << "a reference shares the address: " << (&alias == &score) << "\n";
+    std::cout << "different variables, different addresses: " << (&score != &lives) << "\n";
+    std::cout << "an int takes " << sizeof(score) << " bytes, a double " << sizeof(price) << "\n";
+    return 0;
+}
+```
+
+```text
+a reference shares the address: true
+different variables, different addresses: true
+an int takes 4 bytes, a double 8
+```
+
+If you print `&score` directly, you get a hexadecimal number such as `0x7ffd5e8c`, different on every run, so the examples here avoid printing raw addresses.
+
+## Declaring and dereferencing pointers
+
+A pointer type is written with `*` after the type it points to. `*` in front of a pointer **dereferences** it: it means "the value at that address":
+
+```cpp
+#include <iostream>
+
+int main() {
+    int score = 42;
+    int* p = &score;
+    std::cout << "*p = " << *p << "\n";
+    *p = 50;
+    std::cout << "score = " << score << "\n";
+    int other = 7;
+    p = &other;
+    std::cout << "*p = " << *p << ", score still " << score << "\n";
+    return 0;
+}
+```
+
+```text
+*p = 42
+score = 50
+*p = 7, score still 50
+```
+
+- `int* p` declares `p` as a pointer to an `int`.
+- `p = &score` stores the address of `score` in `p`.
+- `*p = 50` writes 50 at that address, changing `score`.
+- Unlike a reference, a pointer **can** be changed to point somewhere else.
+
+Note the two meanings of `*` and `&`: in a **declaration**, `int*` and `int&` describe types; in an **expression**, `*p` dereferences and `&x` takes an address.
+
+## nullptr: pointing to nothing
+
+A pointer that does not point to a valid object should hold **`nullptr`**. Dereferencing a null pointer is undefined behaviour (usually a crash), so check first:
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int* find_first_negative(std::vector<int>& values) {
+    for (int& v : values) {
+        if (v < 0) return &v;
+    }
+    return nullptr;
+}
+
+int main() {
+    std::vector<int> data = {4, 9, -3, 7, -8};
+    int* found = find_first_negative(data);
+    if (found != nullptr) {
+        std::cout << "first negative: " << *found << "\n";
+        *found = 0;
+    }
+    std::vector<int> clean = {1, 2, 3};
+    if (int* none = find_first_negative(clean); !none) {
+        std::cout << "no negatives\n";
+    }
+    std::cout << data[2] << "\n";
+    return 0;
+}
+```
+
+```text
+first negative: -3
+no negatives
+0
+```
+
+Returning a pointer that may be `nullptr` is a classic way to say "here is the item, or nothing". In conditions, a pointer counts as true when it is not null, so `if (found)` and `if (!none)` are common shorthand.
+
+Never leave a pointer uninitialised: `int* p;` holds a random address, and using it can corrupt memory. Write `int* p = nullptr;` instead. Older code uses `NULL` or `0`; prefer `nullptr`.
+
+## Pointers to structs: the arrow operator
+
+When a pointer points to a struct or class, `->` accesses its members. `p->name` is shorthand for `(*p).name`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+struct Account {
+    std::string owner;
+    double balance;
+};
+
+void deposit(Account* acc, double amount) {
+    if (acc == nullptr) return;
+    acc->balance += amount;
+}
+
+int main() {
+    Account a{"Amina", 100.0};
+    deposit(&a, 25.0);
+    Account* p = &a;
+    std::cout << p->owner << " has " << p->balance << "\n";
+    deposit(nullptr, 10.0);
+    return 0;
+}
+```
+
+```text
+Amina has 125
+```
+
+## Pointers and arrays
+
+The name of a built-in array converts to a pointer to its **first** element. Adding to a pointer moves it by whole **elements**, not bytes:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int values[] = {10, 20, 30, 40, 50};
+    int* p = values;
+    std::cout << *p << " " << *(p + 2) << " " << p[3] << "\n";
+    p++;
+    std::cout << "after p++: " << *p << "\n";
+    int* end = values + 5;
+    int sum = 0;
+    for (int* q = values; q != end; q++) {
+        sum += *q;
+    }
+    std::cout << "sum: " << sum << "\n";
+    std::cout << "elements between: " << end - values << "\n";
+    return 0;
+}
+```
+
+```text
+10 30 40
+after p++: 20
+sum: 150
+elements between: 5
+```
+
+- `*(p + 2)` and `p[2]` mean the same thing: array indexing is defined as pointer arithmetic.
+- Subtracting two pointers into the same array gives the number of elements between them.
+- `values + 5` points **one past** the last element: a valid position to compare with, but not to dereference. Iterators in the standard library follow exactly this pattern.
+
+Moving a pointer outside its array and dereferencing it is undefined behaviour, like indexing out of range.
+
+## const and pointers
+
+`const` can apply to the value pointed to, to the pointer itself, or both. Read the declaration **right to left**:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int a = 1, b = 2;
+
+    const int* p1 = &a;   // pointer to const int: *p1 cannot change
+    p1 = &b;              // but p1 can point elsewhere
+
+    int* const p2 = &a;   // const pointer to int: p2 cannot point elsewhere
+    *p2 = 10;             // but the int can change
+
+    const int* const p3 = &b;  // neither can change
+    std::cout << *p1 << " " << a << " " << *p3 << "\n";
+    return 0;
+}
+```
+
+```text
+2 10 2
+```
+
+The most common form is `const T*`, used for parameters that only read through the pointer, like `const T&` for references.
+
+## C-style strings
+
+Old C code and many libraries represent text as a pointer to characters ending with a zero character `'\0'`. String literals are of this kind:
+
+```cpp
+#include <cstring>
+#include <iostream>
+#include <string>
+
+int main() {
+    const char* greeting = "Hello";
+    std::cout << greeting << " has " << std::strlen(greeting) << " characters\n";
+    std::cout << greeting[1] << "\n";
+    std::string modern = greeting;
+    modern += ", world";
+    std::cout << modern << " (" << modern.c_str() << ")\n";
+    return 0;
+}
+```
+
+```text
+Hello has 5 characters
+e
+Hello, world (Hello, world)
+```
+
+Convert C-strings to `std::string` as soon as you get them, and use `.c_str()` when a C function needs one. `std::string` is safer in every way.
+
+## Pointers or references?
+
+| Need | Use |
+|---|---|
+| Another name for an object that always exists | reference |
+| A function parameter that must be changed | reference |
+| "Maybe there is an object, maybe not" | pointer (with `nullptr`), or `std::optional` |
+| Pointing to different objects over time | pointer |
+| Owning memory created with `new` | smart pointer (next pages) |
+| Working with C libraries | raw pointer |
+
+Rule of thumb: use references by default, pointers when you need "nothing" or re-pointing, and **never** a raw pointer to own memory in modern code.
+
+## Common mistakes
+
+- **Dereferencing `nullptr`** or an uninitialised pointer.
+- **Dangling pointers**: pointing to a local variable or freed memory after it is gone.
+- **Pointer arithmetic outside an array.**
+- **Confusing `*` and `&`** in declarations and expressions.
+- **Reading `const` declarations left to right**: read right to left.
+
+## Summary
+
+- `&x` gives the address of `x`; `T* p = &x;` stores it in a pointer.
+- `*p` dereferences the pointer; `p->member` accesses a member through a pointer.
+- `nullptr` means "points to nothing": always check before dereferencing.
+- Array names convert to pointers; pointer arithmetic moves by whole elements.
+- `const T*` protects the value; `T* const` protects the pointer; prefer references unless you need null or re-pointing.$sk$, 12, 26, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('974869e0-2b71-5ec5-8670-f522dedc5a0a', 'dfdd821b-067e-5343-845f-d32553be6579', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ca0ee753-6808-5a50-9fec-4facb47d01b1', '974869e0-2b71-5ec5-8670-f522dedc5a0a', 1, 'What does `&x` give?', 'single', '[{"id":"a","text":"The value of x"},{"id":"b","text":"The memory address of x"},{"id":"c","text":"A reference to x''s type"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ca0ee753-6808-5a50-9fec-4facb47d01b1', '{b}', 'In an expression, & before a variable is the address-of operator.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('51d7e789-b563-5e48-9cba-f5363053cd4e', '974869e0-2b71-5ec5-8670-f522dedc5a0a', 2, 'If `int* p = &x;`, what does `*p = 7;` do?', 'single', '[{"id":"a","text":"Changes the address in p"},{"id":"b","text":"Sets x to 7"},{"id":"c","text":"Creates a new int"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('51d7e789-b563-5e48-9cba-f5363053cd4e', '{b}', '*p dereferences the pointer: it means ''the int p points to''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8619a87a-a068-58e5-b735-ff9da511a676', '974869e0-2b71-5ec5-8670-f522dedc5a0a', 3, 'What should a pointer that points to nothing hold?', 'single', '[{"id":"a","text":"0 or garbage"},{"id":"b","text":"nullptr"},{"id":"c","text":"-1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8619a87a-a068-58e5-b735-ff9da511a676', '{b}', 'nullptr is the modern null pointer value; always check before dereferencing.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d430a321-6d6d-556a-9ad4-66f437dfb5c5', '974869e0-2b71-5ec5-8670-f522dedc5a0a', 4, 'For `int arr[5]; int* p = arr;`, what does `p + 2` point to?', 'single', '[{"id":"a","text":"The byte 2 after arr"},{"id":"b","text":"arr[2]"},{"id":"c","text":"arr[0] plus 2"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d430a321-6d6d-556a-9ad4-66f437dfb5c5', '{b}', 'Pointer arithmetic moves by whole elements.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0f924dfc-d9ee-5bdf-bcf2-2d5f502c3018', '974869e0-2b71-5ec5-8670-f522dedc5a0a', 5, 'What does `const int* p` mean?', 'single', '[{"id":"a","text":"p cannot point elsewhere"},{"id":"b","text":"The int cannot be changed through p"},{"id":"c","text":"p is a constant number"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0f924dfc-d9ee-5bdf-bcf2-2d5f502c3018', '{b}', 'Read it right to left: p is a pointer to a const int.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d4e91bee-3c51-5f27-b1e6-0ee0337b3e9a', '5dc2846c-c40d-541a-bf9d-7b20b94a0587', 'cpp-dynamic-memory', 'The stack, the heap and dynamic memory', 'Where variables live, allocating memory with new and releasing it with delete, memory leaks, double deletes and dangling pointers, and why modern C++ lets containers and smart pointers manage memory for you.', $sk$So far, every variable has been created and destroyed automatically: it appears when its declaration runs and disappears at the end of its block. That covers most needs. Sometimes, though, a program needs memory whose size is only known at run time, or an object that must outlive the function that created it. For that, C++ can allocate memory **dynamically**, on the **heap**. This page explains how that works with `new` and `delete`, why doing it by hand is error-prone, and how modern C++ makes it safe.
+
+## Two kinds of memory: stack and heap
+
+**The stack** holds local variables and function parameters. It is very fast, and memory is released automatically when a function returns or a block ends. But it is limited in size (typically a few megabytes), and its objects cannot outlive their scope.
+
+**The heap** (also called the free store) is a large pool of memory for objects created at run time. Heap objects live until they are explicitly released, so they can outlive the function that made them and can be as large as available memory allows.
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    int count = 3;                          // on the stack
+    std::vector<int> values(1'000'000, 7);  // the vector object is on the stack,
+                                            // its million elements are on the heap
+    std::cout << count << " " << values.size() << " " << values.back() << "\n";
+    return 0;
+}                                           // both are released automatically here
+```
+
+```text
+3 1000000 7
+```
+
+Notice that the vector already uses the heap for you, and frees it automatically. That is the modern way, and the reason you rarely need what follows.
+
+## new and delete
+
+`new` creates an object on the heap and returns a **pointer** to it. `delete` destroys it and releases the memory:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    int* number = new int(42);
+    std::string* name = new std::string("Amina");
+    std::cout << *number << " " << *name << " (" << name->size() << " letters)\n";
+    delete number;
+    delete name;
+    number = nullptr;
+    name = nullptr;
+    return 0;
+}
+```
+
+```text
+42 Amina (5 letters)
+```
+
+Every `new` needs exactly **one** matching `delete`. Setting the pointers to `nullptr` afterwards is a habit that prevents accidental reuse.
+
+### Dynamic arrays: new[] and delete[]
+
+An array whose size is only known while running can be created with `new[]` and must be freed with `delete[]` (with brackets):
+
+```cpp
+#include <iostream>
+
+int main() {
+    int n = 5;
+    int* squares = new int[n];
+    for (int i = 0; i < n; i++) {
+        squares[i] = i * i;
+    }
+    for (int i = 0; i < n; i++) std::cout << squares[i] << " ";
+    std::cout << "\n";
+    delete[] squares;
+    return 0;
+}
+```
+
+```text
+0 1 4 9 16 
+```
+
+Mixing them up (`delete` on an array from `new[]`) is undefined behaviour. In modern code, `std::vector<int> squares(n);` does the same job with none of these risks.
+
+## What goes wrong with manual memory
+
+Manual memory management causes some of the most serious bugs in C++ programs.
+
+### Memory leaks
+
+Forgetting `delete`, or losing the only pointer to an object, leaves memory allocated that can never be freed. A program that leaks in a loop grows until it runs out of memory:
+
+```cpp
+void process_request() {
+    int* buffer = new int[1000];
+    // ... work with buffer ...
+    if (/* something unusual */ false) {
+        return;            // leak: the early return skips the delete
+    }
+    delete[] buffer;
+}
+```
+
+Every early `return`, `break` or exception between `new` and `delete` is a chance to leak.
+
+### Dangling pointers and double deletes
+
+Using memory after `delete` (a **dangling pointer**) or deleting it twice is undefined behaviour, often causing crashes far away from the real mistake, or security holes:
+
+```cpp
+int* p = new int(5);
+int* q = p;      // two pointers to the same object
+delete p;
+// *q = 10;      // use after free: undefined behaviour
+// delete q;     // double delete: undefined behaviour
+```
+
+With two pointers to one object, it is unclear which one is responsible for deleting it. This question of **ownership** is the real problem.
+
+## The solution: RAII
+
+C++'s answer is a principle called **RAII** ("Resource Acquisition Is Initialisation"): tie the lifetime of a resource to an object, so that the object's **destructor** releases the resource automatically when the object goes out of scope, however the scope is left (normal end, early `return` or exception).
+
+`std::vector` and `std::string` are RAII classes for memory. You can see the principle at work with a tiny class that announces its construction and destruction (classes are explained in the next chapter):
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Tracker {
+public:
+    explicit Tracker(std::string name) : name_(std::move(name)) {
+        std::cout << "acquire " << name_ << "\n";
+    }
+    ~Tracker() {
+        std::cout << "release " << name_ << "\n";
+    }
+private:
+    std::string name_;
+};
+
+void work(bool stop_early) {
+    Tracker t("buffer");
+    if (stop_early) {
+        std::cout << "returning early\n";
+        return;
+    }
+    std::cout << "finished normally\n";
+}
+
+int main() {
+    work(true);
+    work(false);
+    return 0;
+}
+```
+
+```text
+acquire buffer
+returning early
+release buffer
+acquire buffer
+finished normally
+release buffer
+```
+
+The resource is released in both cases, without any `delete` in the function. The same mechanism works for files, network connections and locks.
+
+## Modern guidelines
+
+1. **Use containers** (`std::vector`, `std::string`, `std::map`...) for collections. They manage heap memory for you.
+2. **Use smart pointers** (`std::unique_ptr`, `std::shared_ptr`, next page) when you need a single heap object.
+3. **Avoid raw `new` and `delete`** in application code. If you write `new`, ask what will `delete` it, and let a smart pointer do it.
+4. Raw pointers are fine for **observing** (pointing to something owned elsewhere), not for owning.
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <vector>
+
+int main() {
+    int n = 4;
+    std::vector<double> readings(n, 0.0);          // instead of new double[n]
+    auto config = std::make_unique<int>(30);       // instead of new int(30)
+    readings[2] = 21.5;
+    std::cout << readings[2] << " " << *config << "\n";
+    return 0;
+}                                                  // everything freed automatically
+```
+
+```text
+21.5 30
+```
+
+## Finding memory bugs
+
+Tools catch memory errors that are otherwise very hard to see:
+
+- **AddressSanitizer**: compile with `-fsanitize=address -g` (GCC and clang). The program then stops with a clear report at the first out-of-bounds access, use after free or double delete, and reports leaks at exit.
+- **Valgrind** (Linux): runs your program and reports memory errors and leaks.
+
+Using them while developing is one of the best habits a C++ programmer can have.
+
+## Common mistakes
+
+- **Forgetting `delete`**, especially on early returns: a memory leak.
+- **Using memory after `delete`**, or deleting twice.
+- **`delete` instead of `delete[]`** for arrays.
+- **Returning a pointer to a local (stack) variable**, which disappears when the function returns.
+- **Writing `new` at all** when a container or smart pointer would do.
+
+## Summary
+
+- Local variables live on the stack and are freed automatically; dynamic objects live on the heap.
+- `new` / `delete` and `new[]` / `delete[]` manage heap memory by hand, with high risk of leaks, dangling pointers and double deletes.
+- RAII ties resources to objects whose destructors release them automatically.
+- Prefer containers and smart pointers; avoid raw `new` and `delete` in application code.
+- AddressSanitizer and Valgrind find memory bugs.$sk$, 10, 27, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2c165dfb-6ae1-5317-8780-6e3981df451e', 'd4e91bee-3c51-5f27-b1e6-0ee0337b3e9a', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ec414371-6428-5ec4-a3ab-63a1e4cc44c1', '2c165dfb-6ae1-5317-8780-6e3981df451e', 1, 'Where do ordinary local variables live?', 'single', '[{"id":"a","text":"On the heap"},{"id":"b","text":"On the stack"},{"id":"c","text":"In a file"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ec414371-6428-5ec4-a3ab-63a1e4cc44c1', '{b}', 'Locals are on the stack and are freed automatically when their scope ends.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('069a6102-51c3-5908-bd66-bf26613e713c', '2c165dfb-6ae1-5317-8780-6e3981df451e', 2, 'What must follow every `new` in manual memory management?', 'single', '[{"id":"a","text":"A matching delete"},{"id":"b","text":"Nothing"},{"id":"c","text":"A return"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('069a6102-51c3-5908-bd66-bf26613e713c', '{a}', 'Every new needs exactly one delete (and new[] needs delete[]).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eda83c2f-e959-520d-9a75-86a3816aaa9e', '2c165dfb-6ae1-5317-8780-6e3981df451e', 3, 'What is a memory leak?', 'single', '[{"id":"a","text":"Reading memory twice"},{"id":"b","text":"Allocated memory that is never freed"},{"id":"c","text":"A pointer to the stack"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eda83c2f-e959-520d-9a75-86a3816aaa9e', '{b}', 'The program keeps using more memory because it forgets to release it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('96b0f3c2-ed35-5fc4-84d7-e1fdd895a8a8', '2c165dfb-6ae1-5317-8780-6e3981df451e', 4, 'What is the modern way to get a resizable array of 1000 ints?', 'single', '[{"id":"a","text":"new int[1000]"},{"id":"b","text":"std::vector<int>(1000)"},{"id":"c","text":"malloc"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('96b0f3c2-ed35-5fc4-84d7-e1fdd895a8a8', '{b}', 'vector manages its own heap memory safely.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('50990d3b-05ed-5518-945c-2f8a300ff212', '5dc2846c-c40d-541a-bf9d-7b20b94a0587', 'cpp-smart-pointers', 'Smart pointers - unique_ptr and shared_ptr', 'Own heap objects safely with std::unique_ptr and std::shared_ptr, create them with make_unique and make_shared, transfer ownership with move, break cycles with weak_ptr, and choose the right pointer.', $sk$The previous page showed the dangers of managing heap memory with `new` and `delete`. **Smart pointers** solve them. A smart pointer is an object that holds a pointer and **owns** the object it points to: when the smart pointer is destroyed, it deletes the object automatically. They live in the `<memory>` header and are the standard way to hold single heap objects in modern C++. You will see them throughout real codebases, especially when working with class hierarchies (polymorphism page).
+
+## std::unique_ptr: one owner
+
+A `std::unique_ptr` is the **only** owner of its object. Create it with `std::make_unique`:
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+struct Document {
+    std::string title;
+    explicit Document(std::string t) : title(std::move(t)) {
+        std::cout << "open " << title << "\n";
+    }
+    ~Document() {
+        std::cout << "close " << title << "\n";
+    }
+};
+
+int main() {
+    {
+        auto doc = std::make_unique<Document>("report.txt");
+        std::cout << "editing " << doc->title << "\n";
+    }   // doc goes out of scope: the Document is deleted here
+    std::cout << "after the block\n";
+    return 0;
+}
+```
+
+```text
+open report.txt
+editing report.txt
+close report.txt
+after the block
+```
+
+- `std::make_unique<Document>("report.txt")` creates the object on the heap and wraps it.
+- `doc->title` and `*doc` work just like a raw pointer.
+- There is no `delete`: the object is destroyed when `doc` goes out of scope, even if the block is left early or by an exception.
+
+A `unique_ptr` has the same size and speed as a raw pointer, so there is no reason to use raw owning pointers.
+
+### Ownership moves, it is not copied
+
+Because there is only one owner, a `unique_ptr` **cannot be copied**. Ownership can be **transferred** with `std::move`, leaving the original empty:
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <utility>
+
+int main() {
+    auto first = std::make_unique<int>(42);
+    // auto copy = first;            // error: unique_ptr cannot be copied
+    auto second = std::move(first);  // ownership transferred
+    std::cout << std::boolalpha;
+    std::cout << "first owns something: " << (first != nullptr) << "\n";
+    std::cout << "second owns " << *second << "\n";
+    return 0;
+}
+```
+
+```text
+first owns something: false
+second owns 42
+```
+
+After the move, `first` is `nullptr`. Functions can return `unique_ptr` by value to hand ownership to the caller:
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Task {
+    std::string name;
+    int priority;
+};
+
+std::unique_ptr<Task> make_task(const std::string& name, int priority) {
+    return std::make_unique<Task>(Task{name, priority});
+}
+
+int main() {
+    std::vector<std::unique_ptr<Task>> tasks;
+    tasks.push_back(make_task("write tests", 2));
+    tasks.push_back(make_task("fix login bug", 1));
+    for (const auto& t : tasks) {
+        std::cout << t->priority << ": " << t->name << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+2: write tests
+1: fix login bug
+```
+
+A vector of `unique_ptr`s owns all its objects: when the vector is destroyed, every task is deleted.
+
+### Passing to functions
+
+A function that only **uses** an object should take a reference or a raw pointer, not a smart pointer. Pass the smart pointer itself only when the function takes part in ownership:
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <utility>
+
+void print_value(const int& value) {          // just uses it
+    std::cout << "value: " << value << "\n";
+}
+
+void take_ownership(std::unique_ptr<int> p) { // becomes the owner
+    std::cout << "now owning " << *p << "\n";
+}                                             // deleted here
+
+int main() {
+    auto p = std::make_unique<int>(7);
+    print_value(*p);
+    take_ownership(std::move(p));
+    std::cout << std::boolalpha << "p is empty: " << (p == nullptr) << "\n";
+    return 0;
+}
+```
+
+```text
+value: 7
+now owning 7
+p is empty: true
+```
+
+## std::shared_ptr: shared ownership
+
+Sometimes several parts of a program need to keep the same object alive, and none of them is clearly "the" owner. A `std::shared_ptr` keeps a **reference count**: copying it increases the count, destroying a copy decreases it, and the object is deleted when the count reaches zero:
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+struct Image {
+    std::string file;
+    explicit Image(std::string f) : file(std::move(f)) {}
+    ~Image() { std::cout << "freeing " << file << "\n"; }
+};
+
+int main() {
+    std::shared_ptr<Image> a = std::make_shared<Image>("logo.png");
+    std::cout << "owners: " << a.use_count() << "\n";
+    {
+        std::shared_ptr<Image> b = a;
+        std::shared_ptr<Image> c = a;
+        std::cout << "owners: " << a.use_count() << "\n";
+    }
+    std::cout << "owners: " << a.use_count() << "\n";
+    a.reset();
+    std::cout << "done\n";
+    return 0;
+}
+```
+
+```text
+owners: 1
+owners: 3
+owners: 1
+freeing logo.png
+done
+```
+
+The image is freed only when the last owner (`a`) lets go. Create shared pointers with `std::make_shared`, which allocates the object and its counter together efficiently.
+
+Shared ownership has costs: the reference count must be updated on every copy (atomically, so it is safe across threads), and it becomes harder to reason about **when** objects are destroyed. Use `shared_ptr` only when ownership is genuinely shared, such as a cache or a resource used by several independent components.
+
+## std::weak_ptr: observing without owning
+
+Two objects that hold `shared_ptr`s to **each other** form a **cycle**: their counts never reach zero, so they are never freed. A `std::weak_ptr` refers to a shared object **without** owning it. To use it, call `lock()`, which gives a `shared_ptr` if the object still exists:
+
+```cpp
+#include <iostream>
+#include <memory>
+
+int main() {
+    std::weak_ptr<int> observer;
+    {
+        auto owner = std::make_shared<int>(99);
+        observer = owner;
+        if (auto locked = observer.lock()) {
+            std::cout << "still alive: " << *locked << "\n";
+        }
+    }
+    std::cout << std::boolalpha << "expired: " << observer.expired() << "\n";
+    if (!observer.lock()) {
+        std::cout << "object is gone\n";
+    }
+    return 0;
+}
+```
+
+```text
+still alive: 99
+expired: true
+object is gone
+```
+
+A typical use: a child keeps a `weak_ptr` to its parent, while the parent owns its children with `shared_ptr` (or `unique_ptr`).
+
+## Choosing a pointer
+
+| Situation | Use |
+|---|---|
+| A local object, a member, a value in a container | no pointer: a plain object |
+| A single heap object with one clear owner | `std::unique_ptr` |
+| Objects of different derived classes in a container | `std::vector<std::unique_ptr<Base>>` |
+| Ownership shared by several independent parts | `std::shared_ptr` |
+| Referring to a shared object without keeping it alive | `std::weak_ptr` |
+| Using an object owned by someone else | reference, or raw pointer if it can be null |
+
+Start with `unique_ptr`. It is easy to convert a `unique_ptr` into a `shared_ptr` later if needed, but not the other way round.
+
+## Common mistakes
+
+- **Using `new` directly** instead of `make_unique` / `make_shared`.
+- **Copying a `unique_ptr`**: use `std::move` to transfer ownership.
+- **Using a `unique_ptr` after moving from it**: it is now null.
+- **Using `shared_ptr` everywhere "to be safe"**, which hides ownership and adds overhead.
+- **Cycles of `shared_ptr`**, which leak; break them with `weak_ptr`.
+
+## Summary
+
+- Smart pointers own heap objects and delete them automatically: no manual `delete`.
+- `std::unique_ptr` (via `std::make_unique`) has one owner, cannot be copied, and is moved with `std::move`.
+- `std::shared_ptr` (via `std::make_shared`) counts owners and deletes the object when the last one goes.
+- `std::weak_ptr` observes a shared object without owning it; `lock()` gives temporary access.
+- Default to plain objects, then `unique_ptr`; use `shared_ptr` only for genuinely shared ownership.$sk$, 11, 28, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('84a30a5a-8a19-5cdf-9265-6ef79c9b4bb5', '50990d3b-05ed-5518-945c-2f8a300ff212', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8f58ea6f-2c58-55e1-b560-774669878fc9', '84a30a5a-8a19-5cdf-9265-6ef79c9b4bb5', 1, 'What happens to the object owned by a unique_ptr when the unique_ptr goes out of scope?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"It is deleted automatically"},{"id":"c","text":"It leaks"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8f58ea6f-2c58-55e1-b560-774669878fc9', '{b}', 'The unique_ptr''s destructor deletes the object.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e1ac2279-6ee2-5788-8bc8-86c42d0260d7', '84a30a5a-8a19-5cdf-9265-6ef79c9b4bb5', 2, 'Can a std::unique_ptr be copied?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No, it can only be moved with std::move"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e1ac2279-6ee2-5788-8bc8-86c42d0260d7', '{b}', 'There is exactly one owner; ownership can be transferred, not shared.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9ccf074e-b555-5ea2-bcea-ea8372f31bab', '84a30a5a-8a19-5cdf-9265-6ef79c9b4bb5', 3, 'When is an object owned by shared_ptr deleted?', 'single', '[{"id":"a","text":"When the first shared_ptr is destroyed"},{"id":"b","text":"When the last shared_ptr owning it is destroyed"},{"id":"c","text":"Never"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9ccf074e-b555-5ea2-bcea-ea8372f31bab', '{b}', 'shared_ptr keeps a reference count.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('df1202e3-aaf0-5833-8ab0-63b7d017b12f', '84a30a5a-8a19-5cdf-9265-6ef79c9b4bb5', 4, 'What problem does weak_ptr solve?', 'single', '[{"id":"a","text":"Slow copying"},{"id":"b","text":"Reference cycles that would keep shared objects alive forever"},{"id":"c","text":"Null pointers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('df1202e3-aaf0-5833-8ab0-63b7d017b12f', '{b}', 'A weak_ptr observes without owning, so it does not keep the object alive.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('03d529bd-d8c9-591e-8c0a-6e28cb025c96', '84a30a5a-8a19-5cdf-9265-6ef79c9b4bb5', 5, 'Which smart pointer should be your default choice?', 'single', '[{"id":"a","text":"std::shared_ptr"},{"id":"b","text":"std::unique_ptr"},{"id":"c","text":"std::weak_ptr"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('03d529bd-d8c9-591e-8c0a-6e28cb025c96', '{b}', 'unique_ptr has no overhead and clear ownership; use shared_ptr only when ownership is genuinely shared.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d9d8f256-4fa7-555c-87ac-e511451bc2b8', 'b6b9eaea-d7f4-5d2d-8754-0e44b264377f', 'cpp-structs', 'Structs - grouping data', 'Define your own types with struct, create and initialise records, use designated initialisers, store structs in vectors, nest them, compare them and write functions that work with them.', $sk$Real data comes in **records**: a student has a name, an age and a grade; a product has a name, a price and a stock count. Keeping these values in separate variables or parallel arrays quickly becomes messy. A **struct** lets you define your own type that groups related values, called **members** or **fields**, under one name. Structs are the first step toward object-oriented programming, which the following pages build on with classes.
+
+## Defining and using a struct
+
+```cpp
+#include <iostream>
+#include <string>
+
+struct Student {
+    std::string name;
+    int age;
+    double average;
+};
+
+int main() {
+    Student s;
+    s.name = "Amina";
+    s.age = 19;
+    s.average = 86.5;
+    std::cout << s.name << " (" << s.age << ") has an average of " << s.average << "\n";
+
+    Student t{"Bilal", 20, 74.0};
+    std::cout << t.name << " has an average of " << t.average << "\n";
+    return 0;
+}
+```
+
+```text
+Amina (19) has an average of 86.5
+Bilal has an average of 74
+```
+
+- `struct Student { ... };` defines a new **type** (note the semicolon after the closing brace).
+- `Student s;` creates a variable of that type, an **object**.
+- The **dot** operator `.` accesses members: `s.name`.
+- Brace initialisation `{"Bilal", 20, 74.0}` sets the members in the order they are declared.
+
+## Default member values
+
+Members can have default values, used when an object is created without them:
+
+```cpp
+#include <iostream>
+#include <string>
+
+struct Settings {
+    std::string theme = "light";
+    int font_size = 14;
+    bool notifications = true;
+};
+
+int main() {
+    Settings defaults;
+    Settings custom{"dark", 18};
+    std::cout << defaults.theme << " " << defaults.font_size << " " << defaults.notifications << "\n";
+    std::cout << custom.theme << " " << custom.font_size << " " << custom.notifications << "\n";
+    return 0;
+}
+```
+
+```text
+light 14 1
+dark 18 1
+```
+
+Giving every member a default is a good habit: an object can never contain garbage. Without defaults, `Settings s;` would leave `int` and `bool` members uninitialised, while `Settings s{};` sets them to zero.
+
+### Designated initialisers (C++20)
+
+Naming the members you set makes initialisation self-explanatory and lets you skip some:
+
+```cpp
+#include <iostream>
+#include <string>
+
+struct Settings {
+    std::string theme = "light";
+    int font_size = 14;
+    bool notifications = true;
+};
+
+int main() {
+    Settings s{.theme = "dark", .notifications = false};
+    std::cout << s.theme << " " << s.font_size << " " << std::boolalpha << s.notifications << "\n";
+    return 0;
+}
+```
+
+```text
+dark 14 false
+```
+
+The names must appear in declaration order.
+
+## Structs in vectors
+
+A vector of structs replaces parallel arrays with a single, tidy collection of records:
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Product {
+    std::string name;
+    double price;
+    int stock;
+};
+
+int main() {
+    std::vector<Product> catalogue = {
+        {"Notebook", 4.50, 120},
+        {"Pen", 0.80, 0},
+        {"Backpack", 25.00, 12},
+        {"Ruler", 1.20, 45},
+    };
+
+    double stock_value = 0;
+    for (const Product& p : catalogue) {
+        stock_value += p.price * p.stock;
+        if (p.stock == 0) {
+            std::cout << p.name << " is out of stock\n";
+        }
+    }
+    std::cout << "stock value: " << stock_value << "\n";
+
+    std::sort(catalogue.begin(), catalogue.end(),
+              [](const Product& a, const Product& b) { return a.price > b.price; });
+    std::cout << "most expensive: " << catalogue.front().name << "\n";
+    return 0;
+}
+```
+
+```text
+Pen is out of stock
+stock value: 894
+most expensive: Backpack
+```
+
+Sorting keeps each product's fields together, something parallel arrays make painful.
+
+## Functions and structs
+
+Pass structs to functions by `const&` to read them and `&` to change them, and return them by value:
+
+```cpp
+#include <cmath>
+#include <iostream>
+
+struct Point {
+    double x = 0;
+    double y = 0;
+};
+
+double distance(const Point& a, const Point& b) {
+    return std::hypot(b.x - a.x, b.y - a.y);
+}
+
+void move_by(Point& p, double dx, double dy) {
+    p.x += dx;
+    p.y += dy;
+}
+
+Point midpoint(const Point& a, const Point& b) {
+    return {(a.x + b.x) / 2, (a.y + b.y) / 2};
+}
+
+int main() {
+    Point home{0, 0};
+    Point shop{6, 8};
+    std::cout << "distance: " << distance(home, shop) << "\n";
+    Point mid = midpoint(home, shop);
+    std::cout << "midpoint: (" << mid.x << ", " << mid.y << ")\n";
+    move_by(home, 1, 1);
+    std::cout << "home moved to (" << home.x << ", " << home.y << ")\n";
+    return 0;
+}
+```
+
+```text
+distance: 10
+midpoint: (3, 4)
+home moved to (1, 1)
+```
+
+## Member functions
+
+A struct can also contain **functions** that work on its data. They are called **member functions** or **methods**:
+
+```cpp
+#include <iostream>
+#include <string>
+
+struct Rectangle {
+    double width = 0;
+    double height = 0;
+
+    double area() const {
+        return width * height;
+    }
+
+    bool is_square() const {
+        return width == height;
+    }
+
+    void scale(double factor) {
+        width *= factor;
+        height *= factor;
+    }
+};
+
+int main() {
+    Rectangle r{3, 4};
+    std::cout << r.area() << " " << std::boolalpha << r.is_square() << "\n";
+    r.scale(2);
+    std::cout << r.width << " x " << r.height << " = " << r.area() << "\n";
+    return 0;
+}
+```
+
+```text
+12 false
+6 x 8 = 48
+```
+
+Inside a member function, the fields are used directly by name. `const` after the parameter list promises the function does not change the object, so it can be called on `const` objects. This is the bridge to classes (next page).
+
+## Nested structs
+
+Members can themselves be structs, building richer records:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Address {
+    std::string city;
+    std::string country;
+};
+
+struct Customer {
+    std::string name;
+    Address address;
+    std::vector<std::string> tags;
+};
+
+int main() {
+    Customer c{"Chen", {"Lahore", "Pakistan"}, {"vip", "newsletter"}};
+    std::cout << c.name << " lives in " << c.address.city << ", " << c.address.country << "\n";
+    std::cout << "tags: " << c.tags.size() << ", first: " << c.tags[0] << "\n";
+    return 0;
+}
+```
+
+```text
+Chen lives in Lahore, Pakistan
+tags: 2, first: vip
+```
+
+## Comparing and unpacking structs
+
+Structs are not comparable with `==` by default. C++20 can write the comparison for you with `= default`:
+
+```cpp
+#include <iostream>
+
+struct Version {
+    int major = 0;
+    int minor = 0;
+    int patch = 0;
+    bool operator==(const Version&) const = default;
+    auto operator<=>(const Version&) const = default;
+};
+
+int main() {
+    Version installed{2, 4, 1};
+    Version latest{2, 5, 0};
+    std::cout << std::boolalpha;
+    std::cout << (installed == latest) << " " << (installed < latest) << "\n";
+    auto [major, minor, patch] = latest;
+    std::cout << "latest is " << major << "." << minor << "." << patch << "\n";
+    return 0;
+}
+```
+
+```text
+false true
+latest is 2.5.0
+```
+
+- `operator==` compares all fields.
+- `operator<=>` (the "spaceship operator") generates `<`, `<=`, `>` and `>=`, comparing fields in order, which suits version numbers perfectly.
+- A structured binding unpacks the fields into variables.
+
+## Common mistakes
+
+- **Forgetting the semicolon** after the struct definition.
+- **Uninitialised members**: give every member a default, or initialise with `{}`.
+- **Initialising in the wrong order**: brace values follow declaration order.
+- **Passing large structs by value** when `const&` would do.
+- **Using `.` on a pointer**: use `->` for pointers (`p->name`).
+
+## Summary
+
+- A `struct` defines a type that groups related fields; access them with `.`.
+- Initialise with braces in declaration order, or with C++20 designated initialisers; give members defaults.
+- Vectors of structs replace parallel arrays; pass structs by `const&` and return them by value.
+- Structs can have member functions; `const` methods do not change the object.
+- `= default` comparisons and structured bindings make structs convenient value types.$sk$, 10, 29, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2a2dbcda-d339-5736-a101-895d981c6f99', 'd9d8f256-4fa7-555c-87ac-e511451bc2b8', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('98a7206c-ba67-5948-a3c2-5bd6e9e8594f', '2a2dbcda-d339-5736-a101-895d981c6f99', 1, 'What is a struct?', 'single', '[{"id":"a","text":"A loop"},{"id":"b","text":"A user-defined type that groups related values under one name"},{"id":"c","text":"A kind of pointer"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('98a7206c-ba67-5948-a3c2-5bd6e9e8594f', '{b}', 'A struct bundles fields such as name, age and email into one record.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('85920a64-40a9-54a3-a7e1-8905f97873ed', '2a2dbcda-d339-5736-a101-895d981c6f99', 2, 'How do you access the field `name` of a struct variable `p`?', 'single', '[{"id":"a","text":"p->name"},{"id":"b","text":"p.name"},{"id":"c","text":"p[name]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('85920a64-40a9-54a3-a7e1-8905f97873ed', '{b}', 'Use . on objects and -> on pointers to objects.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('39ebdee5-bf58-5924-a923-e615262bb267', '2a2dbcda-d339-5736-a101-895d981c6f99', 3, 'What does `Point p{};` give for two int fields?', 'single', '[{"id":"a","text":"Garbage values"},{"id":"b","text":"Both fields set to 0"},{"id":"c","text":"A compile error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('39ebdee5-bf58-5924-a923-e615262bb267', '{b}', 'Empty braces value-initialise every field.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('18aef6c5-ddbd-560f-b691-d1f13a8c37d1', '2a2dbcda-d339-5736-a101-895d981c6f99', 4, 'What does `= default` do for operator== in C++20?', 'single', '[{"id":"a","text":"Disables comparison"},{"id":"b","text":"Lets the compiler write a field-by-field comparison"},{"id":"c","text":"Compares addresses"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('18aef6c5-ddbd-560f-b691-d1f13a8c37d1', '{b}', 'bool operator==(const T&) const = default; compares all fields.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('43bc5a08-dd0d-5282-a7d7-6712cb456989', 'b6b9eaea-d7f4-5d2d-8754-0e44b264377f', 'cpp-classes', 'Classes and objects', 'Model things as classes with data and behaviour, use public and private access, write member functions and const methods, understand this, and separate an object''s interface from its implementation.', $sk$A **class** describes a kind of thing: its data and what it can do. A bank account has a balance and can accept deposits; a timer has a remaining time and can tick down; a shopping cart holds items and can compute a total. An **object** is one specific thing made from that description, with its own data: your account and my account are two objects of the same `BankAccount` class. Designing programs around classes and objects is called **object-oriented programming** (OOP). It keeps data and the code that works on it together, and lets each class protect its own rules.
+
+## From struct to class
+
+You have seen structs with member functions. A class looks almost the same, with one important addition: **access control**:
+
+```cpp
+#include <iostream>
+#include <string>
+
+class BankAccount {
+public:
+    void deposit(double amount) {
+        if (amount > 0) {
+            balance_ += amount;
+        }
+    }
+
+    bool withdraw(double amount) {
+        if (amount <= 0 || amount > balance_) {
+            return false;
+        }
+        balance_ -= amount;
+        return true;
+    }
+
+    double balance() const {
+        return balance_;
+    }
+
+private:
+    double balance_ = 0.0;
+};
+
+int main() {
+    BankAccount account;
+    account.deposit(100);
+    account.deposit(-50);
+    std::cout << "balance: " << account.balance() << "\n";
+    std::cout << std::boolalpha << "withdraw 30: " << account.withdraw(30) << "\n";
+    std::cout << "withdraw 500: " << account.withdraw(500) << "\n";
+    std::cout << "balance: " << account.balance() << "\n";
+    return 0;
+}
+```
+
+```text
+balance: 100
+withdraw 30: true
+withdraw 500: false
+balance: 70
+```
+
+- Members after `public:` can be used by any code.
+- Members after `private:` can only be used by the class's own member functions.
+- The balance is private, so the **only** way to change it is through `deposit` and `withdraw`, which refuse negative deposits and overdrafts. No outside code can set `balance_ = -1000`.
+
+The trailing underscore in `balance_` is a common convention marking private data members. Other projects use `m_balance` or just `balance`.
+
+### Private data cannot be touched from outside
+
+```cpp-error
+class BankAccount {
+public:
+    double balance() const { return balance_; }
+private:
+    double balance_ = 0.0;
+};
+
+int main() {
+    BankAccount account;
+    account.balance_ = 1'000'000;  // error: 'balance_' is private
+    return 0;
+}
+```
+
+The compiler enforces the rules: mistakes and shortcuts are caught before the program runs.
+
+## struct or class?
+
+In C++, `struct` and `class` are the same, except for the default access: struct members are `public` unless stated otherwise, class members are `private`. By convention:
+
+- use `struct` for plain bundles of data with no rules (a `Point`, a `Product` record);
+- use `class` when the type has **invariants**: rules about its data that must always hold (a balance never negative, a date always valid).
+
+## Objects are independent
+
+Each object has its own copy of the data members:
+
+```cpp
+#include <iostream>
+#include <string>
+
+class Counter {
+public:
+    void increment() { count_++; }
+    void reset() { count_ = 0; }
+    int value() const { return count_; }
+private:
+    int count_ = 0;
+};
+
+int main() {
+    Counter clicks;
+    Counter visits;
+    clicks.increment();
+    clicks.increment();
+    visits.increment();
+    std::cout << "clicks " << clicks.value() << ", visits " << visits.value() << "\n";
+    clicks.reset();
+    std::cout << "clicks after reset " << clicks.value() << ", visits " << visits.value() << "\n";
+    return 0;
+}
+```
+
+```text
+clicks 2, visits 1
+clicks after reset 0, visits 1
+```
+
+## const member functions
+
+A method marked `const` promises not to change the object. Only `const` methods can be called on `const` objects and through `const&` parameters, so **mark every method that only reads as `const`**:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Playlist {
+public:
+    void add(const std::string& song) { songs_.push_back(song); }
+    std::size_t size() const { return songs_.size(); }
+    const std::string& at(std::size_t i) const { return songs_.at(i); }
+private:
+    std::vector<std::string> songs_;
+};
+
+void print(const Playlist& p) {
+    for (std::size_t i = 0; i < p.size(); i++) {
+        std::cout << i + 1 << ". " << p.at(i) << "\n";
+    }
+}
+
+int main() {
+    Playlist mix;
+    mix.add("Morning Light");
+    mix.add("City Rain");
+    print(mix);
+    return 0;
+}
+```
+
+```text
+1. Morning Light
+2. City Rain
+```
+
+If `size()` were not `const`, `print` could not call it on its `const Playlist&` parameter, and the program would not compile.
+
+## The this pointer
+
+Inside a member function, **`this`** is a pointer to the object the function was called on. Usually you do not need it, because members can be used by name, but it helps when returning the object itself to allow **chaining**:
+
+```cpp
+#include <iostream>
+#include <string>
+
+class Message {
+public:
+    Message& add(const std::string& part) {
+        text_ += part;
+        return *this;
+    }
+    Message& line() {
+        text_ += "\n";
+        return *this;
+    }
+    const std::string& text() const { return text_; }
+private:
+    std::string text_;
+};
+
+int main() {
+    Message m;
+    m.add("Dear Bilal,").line().add("Your order has shipped.").line();
+    std::cout << m.text();
+    return 0;
+}
+```
+
+```text
+Dear Bilal,
+Your order has shipped.
+```
+
+Each method returns a reference to the same object (`*this`), so the next call continues on it.
+
+## Interface and implementation
+
+A class's **public** members form its **interface**: what other code is allowed to do. The **private** members are its **implementation**: how it works inside. Keeping them separate means you can change the implementation later without breaking any code that uses the class.
+
+For example, this temperature class stores Celsius internally, but users never need to know:
+
+```cpp
+#include <iostream>
+
+class Temperature {
+public:
+    void set_celsius(double c) { celsius_ = c; }
+    void set_fahrenheit(double f) { celsius_ = (f - 32) * 5 / 9; }
+    double celsius() const { return celsius_; }
+    double fahrenheit() const { return celsius_ * 9 / 5 + 32; }
+    bool is_freezing() const { return celsius_ <= 0; }
+private:
+    double celsius_ = 0;
+};
+
+int main() {
+    Temperature t;
+    t.set_fahrenheit(212);
+    std::cout << t.celsius() << " C = " << t.fahrenheit() << " F\n";
+    t.set_celsius(-3);
+    std::cout << std::boolalpha << "freezing: " << t.is_freezing() << "\n";
+    return 0;
+}
+```
+
+```text
+100 C = 212 F
+freezing: true
+```
+
+If you later decided to store Kelvin instead, only the class's own code would change.
+
+## Defining member functions outside the class
+
+In larger programs, the class definition lists the members, and the longer function bodies are written separately (often in a `.cpp` file, as the organising code page shows), using `ClassName::` to say which class they belong to:
+
+```cpp
+#include <iostream>
+#include <string>
+
+class Timer {
+public:
+    void start(int seconds);
+    bool tick();
+    int remaining() const;
+private:
+    int remaining_ = 0;
+};
+
+void Timer::start(int seconds) {
+    remaining_ = seconds > 0 ? seconds : 0;
+}
+
+bool Timer::tick() {
+    if (remaining_ > 0) remaining_--;
+    return remaining_ == 0;
+}
+
+int Timer::remaining() const {
+    return remaining_;
+}
+
+int main() {
+    Timer t;
+    t.start(3);
+    while (!t.tick()) {
+        std::cout << t.remaining() << "... ";
+    }
+    std::cout << "done!\n";
+    return 0;
+}
+```
+
+```text
+2... 1... done!
+```
+
+## Designing a good class
+
+- **One responsibility.** A class should represent one idea. `Invoice` and `EmailSender` should be separate classes.
+- **Protect invariants.** Make data private and check rules in the methods that change it.
+- **Small public interface.** Expose only what users need.
+- **Good names.** Classes are nouns (`Order`), methods are verbs (`add_item`) or questions (`is_empty`).
+- **Mark read-only methods `const`.**
+
+## Common mistakes
+
+- **Making everything public**, so nothing protects the class's rules.
+- **Forgetting `const`** on methods that only read.
+- **Forgetting the semicolon** after the class definition.
+- **Writing getters and setters for every field** without any checks: that is just a struct with extra steps.
+- **Huge classes** that do everything.
+
+## Summary
+
+- A class bundles data and the functions that work on it; objects are instances with their own data.
+- `public` members form the interface; `private` members are hidden and protected.
+- `struct` and `class` differ only in default access; use classes for types with rules.
+- `const` methods do not change the object and can be called on `const` objects; `this` points to the current object.
+- Methods can be defined outside the class with `ClassName::method`.$sk$, 12, 30, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d986fcda-2202-5c19-b919-7fb3413dc8ad', '43bc5a08-dd0d-5282-a7d7-6712cb456989', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('67a200eb-71b9-5696-bf19-48633f21d00b', 'd986fcda-2202-5c19-b919-7fb3413dc8ad', 1, 'What is the only difference between struct and class in C++?', 'single', '[{"id":"a","text":"Classes can have functions, structs cannot"},{"id":"b","text":"Members of a struct are public by default; members of a class are private by default"},{"id":"c","text":"Structs are faster"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('67a200eb-71b9-5696-bf19-48633f21d00b', '{b}', 'Otherwise they are identical; convention uses struct for plain data and class for types with rules.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b9c7788b-948d-574f-b031-1224526722a4', 'd986fcda-2202-5c19-b919-7fb3413dc8ad', 2, 'Why make data members private?', 'single', '[{"id":"a","text":"To make the program faster"},{"id":"b","text":"So the object can protect its rules (invariants), and only its own methods change the data"},{"id":"c","text":"Because public data does not compile"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b9c7788b-948d-574f-b031-1224526722a4', '{b}', 'Outside code must go through methods that check the rules.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8e7aa180-826a-5a69-8fbe-d13086eeb4f5', 'd986fcda-2202-5c19-b919-7fb3413dc8ad', 3, 'What does `const` after a member function''s parameter list mean?', 'single', '[{"id":"a","text":"It returns a constant"},{"id":"b","text":"It does not change the object"},{"id":"c","text":"It cannot be called"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8e7aa180-826a-5a69-8fbe-d13086eeb4f5', '{b}', 'const methods can be called on const objects and promise not to modify members.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0c0c2863-4218-501e-b4ab-b29515e3a3e3', 'd986fcda-2202-5c19-b919-7fb3413dc8ad', 4, 'What is an object?', 'single', '[{"id":"a","text":"A class definition"},{"id":"b","text":"A specific instance of a class, with its own data"},{"id":"c","text":"A pointer"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0c0c2863-4218-501e-b4ab-b29515e3a3e3', '{b}', 'The class is the blueprint; objects are the things built from it.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4d1adbe4-4471-52f2-b2d8-c3fdc7c4d218', 'b6b9eaea-d7f4-5d2d-8754-0e44b264377f', 'cpp-constructors', 'Constructors and destructors', 'Initialise objects with constructors and member initialiser lists, validate arguments, overload and delegate constructors, use explicit, clean up with destructors, and see when each runs.', $sk$An object should be ready to use from the moment it exists, with every member holding a sensible value and every rule of the class already satisfied. A **constructor** is a special member function that runs automatically when an object is created and sets it up. Its partner, the **destructor**, runs automatically when the object is destroyed and cleans up. Together they make objects safe to create and impossible to forget to clean up.
+
+## A first constructor
+
+A constructor has the **same name as the class** and **no return type**:
+
+```cpp
+#include <iostream>
+#include <string>
+
+class Book {
+public:
+    Book(const std::string& title, const std::string& author, int pages)
+        : title_(title), author_(author), pages_(pages) {}
+
+    void describe() const {
+        std::cout << title_ << " by " << author_ << ", " << pages_ << " pages\n";
+    }
+
+private:
+    std::string title_;
+    std::string author_;
+    int pages_;
+};
+
+int main() {
+    Book b("The Pragmatic Programmer", "Hunt & Thomas", 352);
+    b.describe();
+    Book c{"Clean Code", "Robert Martin", 464};
+    c.describe();
+    return 0;
+}
+```
+
+```text
+The Pragmatic Programmer by Hunt & Thomas, 352 pages
+Clean Code by Robert Martin, 464 pages
+```
+
+The part after the colon, `: title_(title), author_(author), pages_(pages)`, is the **member initialiser list**. It initialises each member directly with a value, before the constructor's body runs. Prefer it to assigning in the body: it is more efficient, and it is the only way to initialise `const` members, references and members without a default constructor.
+
+Members are always initialised in the order they are **declared** in the class, whatever the order of the list, so keep the two orders the same to avoid confusion (`-Wall` warns otherwise).
+
+## Validating in the constructor
+
+The constructor is the place to enforce the class's rules from the start. If the arguments are invalid, it can fix them or refuse to create the object by **throwing an exception** (exceptions page):
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+class Percentage {
+public:
+    explicit Percentage(double value) : value_(value) {
+        if (value < 0 || value > 100) {
+            throw std::invalid_argument("percentage must be between 0 and 100");
+        }
+    }
+    double value() const { return value_; }
+private:
+    double value_;
+};
+
+int main() {
+    Percentage ok(75);
+    std::cout << "ok: " << ok.value() << "%\n";
+    try {
+        Percentage bad(140);
+        std::cout << "never printed\n";
+    } catch (const std::invalid_argument& e) {
+        std::cout << "error: " << e.what() << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+ok: 75%
+error: percentage must be between 0 and 100
+```
+
+Because an invalid `Percentage` can never be created, every other method can trust that `value_` is in range.
+
+## Default constructors
+
+A constructor with no parameters is a **default constructor**. If you write no constructors at all, the compiler provides one. Default member values combine nicely with it:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Player {
+public:
+    Player() = default;
+    explicit Player(std::string name) : name_(std::move(name)) {}
+    void print() const { std::cout << name_ << ": level " << level_ << ", " << health_ << " HP\n"; }
+private:
+    std::string name_ = "Guest";
+    int level_ = 1;
+    int health_ = 100;
+};
+
+int main() {
+    Player guest;
+    Player hero("Amina");
+    guest.print();
+    hero.print();
+    return 0;
+}
+```
+
+```text
+Guest: level 1, 100 HP
+Amina: level 1, 100 HP
+```
+
+`Player() = default;` asks the compiler for the default constructor even though another constructor exists (once you write any constructor, the automatic default one disappears). Members not set in the initialiser list get their default values.
+
+## Overloaded and delegating constructors
+
+A class can have several constructors with different parameters. One can **delegate** to another to avoid repeating code:
+
+```cpp
+#include <iostream>
+
+class Time {
+public:
+    Time(int hours, int minutes, int seconds)
+        : total_seconds_(hours * 3600 + minutes * 60 + seconds) {}
+    Time(int hours, int minutes) : Time(hours, minutes, 0) {}
+    explicit Time(int seconds) : Time(0, 0, seconds) {}
+
+    void print() const {
+        int h = total_seconds_ / 3600;
+        int m = total_seconds_ % 3600 / 60;
+        int s = total_seconds_ % 60;
+        std::cout << h << "h " << m << "m " << s << "s\n";
+    }
+private:
+    int total_seconds_;
+};
+
+int main() {
+    Time(1, 30, 15).print();
+    Time(2, 5).print();
+    Time(4000).print();
+    return 0;
+}
+```
+
+```text
+1h 30m 15s
+2h 5m 0s
+1h 6m 40s
+```
+
+## explicit: no surprise conversions
+
+A constructor with one parameter also acts as an **implicit conversion**: C++ will silently turn the parameter type into your class when needed. That is usually unwanted. `explicit` switches it off:
+
+```cpp
+#include <iostream>
+
+class Meters {
+public:
+    explicit Meters(double value) : value_(value) {}
+    double value() const { return value_; }
+private:
+    double value_;
+};
+
+void print_distance(Meters m) {
+    std::cout << m.value() << " m\n";
+}
+
+int main() {
+    print_distance(Meters(5.0));
+    // print_distance(5.0);   // error thanks to explicit: is 5.0 meters, feet, miles?
+    return 0;
+}
+```
+
+```text
+5 m
+```
+
+Mark one-argument constructors `explicit` unless you specifically want the conversion.
+
+## Destructors
+
+A **destructor** is named `~ClassName()`, takes no parameters, and runs automatically when the object's lifetime ends: at the end of its scope for local objects, or when a smart pointer or container deletes it. Use it to release resources the object holds:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Connection {
+public:
+    explicit Connection(std::string host) : host_(std::move(host)) {
+        std::cout << "connect to " << host_ << "\n";
+    }
+    ~Connection() {
+        std::cout << "disconnect from " << host_ << "\n";
+    }
+private:
+    std::string host_;
+};
+
+int main() {
+    Connection db("database");
+    {
+        Connection cache("cache");
+        std::cout << "using both\n";
+    }
+    std::cout << "cache is gone, database still open\n";
+    return 0;
+}
+```
+
+```text
+connect to database
+connect to cache
+using both
+disconnect from cache
+cache is gone, database still open
+disconnect from database
+```
+
+Objects are destroyed in the **reverse** order of creation, and members are destroyed after the destructor body runs. This automatic, predictable clean-up is RAII, introduced on the dynamic memory page: files close, locks unlock and connections disconnect without anyone remembering to do it.
+
+Most classes do not need a destructor at all: if every member cleans up after itself (`std::string`, `std::vector`, smart pointers), the compiler-generated destructor does the right thing.
+
+## When constructors and destructors run
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Noisy {
+public:
+    explicit Noisy(std::string name) : name_(std::move(name)) { std::cout << "+" << name_ << " "; }
+    ~Noisy() { std::cout << "-" << name_ << " "; }
+private:
+    std::string name_;
+};
+
+int main() {
+    Noisy a("a");
+    {
+        Noisy b("b");
+        Noisy c("c");
+    }
+    std::vector<Noisy> list;
+    list.reserve(2);
+    list.emplace_back("x");
+    list.emplace_back("y");
+    std::cout << "| end of main | ";
+    return 0;
+}
+```
+
+```text
++a +b +c -c -b +x +y | end of main | -x -y -a 
+```
+
+`b` and `c` are destroyed at the end of their block (`c` first). At the end of `main`, the vector destroys its elements, then `a` is destroyed last. `emplace_back` constructs the element directly inside the vector, and `reserve` makes sure no elements are moved around while adding them.
+
+## The rule of zero
+
+If your class only contains members that manage themselves, write **no** destructor, copy constructor or assignment operator at all: the compiler-generated ones are correct. This "rule of zero" is the modern default. Only classes that directly manage a raw resource (rare, usually wrapped in a smart pointer instead) need their own versions.
+
+## Common mistakes
+
+- **Assigning members in the constructor body** instead of the initialiser list.
+- **Initialiser lists in a different order** from the member declarations.
+- **Forgetting `explicit`** on single-argument constructors.
+- **Allowing invalid objects**: validate in the constructor.
+- **Writing a destructor you do not need**, or calling it yourself.
+
+## Summary
+
+- A constructor has the class's name, no return type, and runs when an object is created.
+- Initialise members in the member initialiser list; members are initialised in declaration order.
+- Validate arguments in the constructor so invalid objects cannot exist.
+- Use default member values, `= default`, overloading and delegation to keep constructors simple; mark one-argument constructors `explicit`.
+- A destructor `~ClassName()` runs automatically at the end of an object's life, in reverse creation order.$sk$, 12, 31, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('4f49e367-b976-57b8-826b-ecd73590f67a', '4d1adbe4-4471-52f2-b2d8-c3fdc7c4d218', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('857c826f-4a8c-5285-88c4-9a36b3b9f540', '4f49e367-b976-57b8-826b-ecd73590f67a', 1, 'When does a constructor run?', 'single', '[{"id":"a","text":"When the program starts"},{"id":"b","text":"When an object of the class is created"},{"id":"c","text":"When a method is called"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('857c826f-4a8c-5285-88c4-9a36b3b9f540', '{b}', 'It sets up the new object.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('577e8748-39eb-5e4a-bec2-54e4ded7951d', '4f49e367-b976-57b8-826b-ecd73590f67a', 2, 'What is the member initialiser list in `Point(int x, int y) : x_(x), y_(y) {}`?', 'single', '[{"id":"a","text":"The part after the colon that initialises members directly"},{"id":"b","text":"A list of parameters"},{"id":"c","text":"A default argument"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('577e8748-39eb-5e4a-bec2-54e4ded7951d', '{a}', 'Members are initialised there, before the body runs.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c29a6d5d-0456-51fc-87ea-b1f149cc0a57', '4f49e367-b976-57b8-826b-ecd73590f67a', 3, 'When does a destructor run for a local object?', 'single', '[{"id":"a","text":"Never automatically"},{"id":"b","text":"When the object goes out of scope"},{"id":"c","text":"When the program starts"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c29a6d5d-0456-51fc-87ea-b1f149cc0a57', '{b}', '~ClassName() runs automatically at the end of the object''s lifetime.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4ef30cfa-9eef-5535-94b7-39abc620491e', '4f49e367-b976-57b8-826b-ecd73590f67a', 4, 'What does `explicit` on a one-argument constructor prevent?', 'single', '[{"id":"a","text":"Copying"},{"id":"b","text":"Silent implicit conversions from the argument type"},{"id":"c","text":"Inheritance"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4ef30cfa-9eef-5535-94b7-39abc620491e', '{b}', 'Without explicit, a function taking Meters could accept a plain double by accident.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b3cae487-1d47-558e-b2a0-8845dc5145e6', '4f49e367-b976-57b8-826b-ecd73590f67a', 5, 'In what order are local objects destroyed?', 'single', '[{"id":"a","text":"The order they were created"},{"id":"b","text":"The reverse of the order they were created"},{"id":"c","text":"Random order"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b3cae487-1d47-558e-b2a0-8845dc5145e6', '{b}', 'Last created, first destroyed.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ca243974-69e7-5f55-8c78-952b383cf898', 'b6b9eaea-d7f4-5d2d-8754-0e44b264377f', 'cpp-encapsulation', 'Encapsulation, static members and friends', 'Protect a class''s rules with private data and checked methods, design getters and setters sensibly, share data between objects with static members, and understand friends and mutable.', $sk$**Encapsulation** means that an object keeps its data private and offers a set of public operations that always leave it in a valid state. You saw the basic mechanism, `private` data with `public` methods, on the classes page. This page looks at how to design those methods well, how to share information between all objects of a class with **static** members, and two specialised tools: **friends** and **mutable**.
+
+## Invariants: the rules a class protects
+
+An **invariant** is a rule about an object's data that must always be true. Encapsulation is how a class guarantees it. Consider a date range where the end must never come before the start:
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+
+class DayRange {
+public:
+    DayRange(int first, int last) {
+        set(first, last);
+    }
+
+    void set(int first, int last) {
+        if (first > last) {
+            throw std::invalid_argument("range must not end before it starts");
+        }
+        first_ = first;
+        last_ = last;
+    }
+
+    void extend(int days) {
+        if (days > 0) last_ += days;
+    }
+
+    int length() const { return last_ - first_ + 1; }
+    int first() const { return first_; }
+    int last() const { return last_; }
+
+private:
+    int first_ = 0;
+    int last_ = 0;
+};
+
+int main() {
+    DayRange holiday(10, 14);
+    holiday.extend(3);
+    std::cout << "days " << holiday.first() << "-" << holiday.last()
+              << " (" << holiday.length() << " days)\n";
+    try {
+        holiday.set(20, 5);
+    } catch (const std::invalid_argument& e) {
+        std::cout << "rejected: " << e.what() << "\n";
+    }
+    std::cout << "still " << holiday.first() << "-" << holiday.last() << "\n";
+    return 0;
+}
+```
+
+```text
+days 10-17 (8 days)
+rejected: range must not end before it starts
+still 10-17
+```
+
+The rejected change left the object untouched: `set` checks **before** changing anything. Because every path that modifies the data goes through such checks, `length()` never has to worry about negative ranges.
+
+## Getters and setters: use them wisely
+
+A **getter** returns a member's value; a **setter** changes it. Writing a getter and setter for every field, with no checks, defeats the purpose: it is just a struct with extra typing. Better guidelines:
+
+- Provide getters for information users genuinely need.
+- Provide setters only where a change makes sense, and **validate** inside them.
+- Prefer methods named after **actions** (`deposit`, `extend`, `rename`) over generic setters, because they express what is allowed.
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+class UserProfile {
+public:
+    explicit UserProfile(std::string username) : username_(std::move(username)) {}
+
+    const std::string& username() const { return username_; }   // read-only: no setter
+
+    bool set_age(int age) {                                      // validated setter
+        if (age < 13 || age > 120) return false;
+        age_ = age;
+        return true;
+    }
+    int age() const { return age_; }
+
+private:
+    std::string username_;
+    int age_ = 0;
+};
+
+int main() {
+    UserProfile u("amina_k");
+    std::cout << std::boolalpha;
+    std::cout << u.set_age(250) << " " << u.set_age(19) << "\n";
+    std::cout << u.username() << " is " << u.age() << "\n";
+    return 0;
+}
+```
+
+```text
+false true
+amina_k is 19
+```
+
+The username can be read but never changed after creation; the age can only take reasonable values.
+
+## Static members: shared by all objects
+
+A **static** data member belongs to the **class**, not to any one object: there is a single copy shared by all objects. A **static** member function can be called without any object, through the class name:
+
+```cpp
+#include <iostream>
+#include <string>
+
+class Order {
+public:
+    explicit Order(double total) : id_(next_id_++), total_(total) {
+        count_++;
+    }
+    ~Order() {
+        count_--;
+    }
+    int id() const { return id_; }
+    double total() const { return total_; }
+    static int open_orders() { return count_; }
+
+private:
+    inline static int next_id_ = 1001;
+    inline static int count_ = 0;
+    int id_;
+    double total_;
+};
+
+int main() {
+    Order a(25.0);
+    Order b(40.0);
+    std::cout << "orders " << a.id() << " and " << b.id() << ", open: " << Order::open_orders() << "\n";
+    {
+        Order c(10.0);
+        std::cout << "order " << c.id() << " created, open: " << Order::open_orders() << "\n";
+    }
+    std::cout << "after c is gone, open: " << Order::open_orders() << "\n";
+    return 0;
+}
+```
+
+```text
+orders 1001 and 1002, open: 2
+order 1003 created, open: 3
+after c is gone, open: 2
+```
+
+- `inline static int next_id_ = 1001;` declares and initialises a shared counter inside the class (C++17).
+- Each new order takes the next ID, so IDs are unique across all objects.
+- `Order::open_orders()` is called on the class itself. A static function has no `this` and cannot use ordinary (non-static) members.
+
+Static members are also used for class-wide constants (`static constexpr int MAX_ITEMS = 50;`) and for **factory functions** that create objects in different ways, such as `Temperature::from_fahrenheit(212)`.
+
+### Static factory functions
+
+```cpp
+#include <iostream>
+
+class Temperature {
+public:
+    static Temperature from_celsius(double c) { return Temperature(c); }
+    static Temperature from_fahrenheit(double f) { return Temperature((f - 32) * 5 / 9); }
+    double celsius() const { return celsius_; }
+private:
+    explicit Temperature(double c) : celsius_(c) {}
+    double celsius_;
+};
+
+int main() {
+    auto boiling = Temperature::from_fahrenheit(212);
+    auto room = Temperature::from_celsius(21);
+    std::cout << boiling.celsius() << " " << room.celsius() << "\n";
+    return 0;
+}
+```
+
+```text
+100 21
+```
+
+The constructor is private, so the only way to create a `Temperature` is through the clearly named factories: no one can accidentally pass Fahrenheit where Celsius is expected.
+
+## Friends
+
+A **friend** function or class can access the private members of the class that declares it. The most common use is the output operator `<<`, which cannot be a member function because the stream comes first:
+
+```cpp
+#include <iostream>
+
+class Fraction {
+public:
+    Fraction(int num, int den) : num_(num), den_(den) {}
+    friend std::ostream& operator<<(std::ostream& out, const Fraction& f) {
+        return out << f.num_ << "/" << f.den_;
+    }
+private:
+    int num_;
+    int den_;
+};
+
+int main() {
+    Fraction half(1, 2);
+    Fraction third(1, 3);
+    std::cout << half << " and " << third << "\n";
+    return 0;
+}
+```
+
+```text
+1/2 and 1/3
+```
+
+Friendship breaks encapsulation a little, so use it only for functions that are logically part of the class's interface, like this operator. The operator overloading page explains `operator<<` in detail.
+
+## mutable: changeable in const methods
+
+Occasionally a `const` method needs to update an internal detail that is invisible to users, such as a cache or a usage counter. Marking that member `mutable` allows it:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Article {
+public:
+    explicit Article(std::string text) : text_(std::move(text)) {}
+    std::size_t word_count() const {
+        if (cached_count_ == 0) {
+            bool in_word = false;
+            for (char c : text_) {
+                if (c != ' ' && !in_word) cached_count_++;
+                in_word = (c != ' ');
+            }
+        }
+        return cached_count_;
+    }
+private:
+    std::string text_;
+    mutable std::size_t cached_count_ = 0;
+};
+
+int main() {
+    const Article a("C++ gives you control over memory and speed");
+    std::cout << a.word_count() << " words\n";
+    std::cout << a.word_count() << " words (from the cache)\n";
+    return 0;
+}
+```
+
+```text
+8 words
+8 words (from the cache)
+```
+
+From the outside, `word_count()` still behaves as a read-only query; the cache is an implementation detail. Use `mutable` rarely and only for such purposes.
+
+## Common mistakes
+
+- **Public data members** in classes that have rules.
+- **Setters without validation**, which let invalid states in.
+- **Changing data before checking** whether the change is valid.
+- **Static data used as hidden global state** that many objects modify unpredictably.
+- **Overusing `friend`**, which spreads knowledge of private details.
+
+## Summary
+
+- Encapsulation keeps data private and changes it only through methods that preserve the class's invariants.
+- Provide meaningful, validated operations rather than a getter and setter for every field.
+- Static members belong to the class: shared counters, constants and factory functions, reached with `ClassName::`.
+- Friends may access private members; use them mainly for operators like `<<`.
+- `mutable` members can change inside `const` methods, for caches and similar details.$sk$, 10, 32, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('3be91461-81f2-555e-8340-9cbf82b5d694', 'ca243974-69e7-5f55-8c78-952b383cf898', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b0f4325-7aa8-5034-a404-11679df82446', '3be91461-81f2-555e-8340-9cbf82b5d694', 1, 'What is encapsulation?', 'single', '[{"id":"a","text":"Putting all code in one file"},{"id":"b","text":"Hiding an object''s data and allowing changes only through methods that keep its rules"},{"id":"c","text":"Copying objects"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b0f4325-7aa8-5034-a404-11679df82446', '{b}', 'The class guards its own invariants.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b19edcff-7c6b-5ec8-a3cd-19e6c7c2bffe', '3be91461-81f2-555e-8340-9cbf82b5d694', 2, 'What is special about a static data member?', 'single', '[{"id":"a","text":"It cannot change"},{"id":"b","text":"It is shared by all objects of the class, not stored in each one"},{"id":"c","text":"It is private"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b19edcff-7c6b-5ec8-a3cd-19e6c7c2bffe', '{b}', 'There is one copy for the whole class.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('14e6a8fb-7404-5a75-a79a-12eede76d9c2', '3be91461-81f2-555e-8340-9cbf82b5d694', 3, 'How do you call a static member function `count` of class Shape?', 'single', '[{"id":"a","text":"Shape::count()"},{"id":"b","text":"Shape.count()"},{"id":"c","text":"count(Shape)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('14e6a8fb-7404-5a75-a79a-12eede76d9c2', '{a}', 'Static members are reached through the class name with ::.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a53427e-9bb9-55dd-825a-092c0afacd8f', '3be91461-81f2-555e-8340-9cbf82b5d694', 4, 'What does declaring a function as a friend of a class allow?', 'single', '[{"id":"a","text":"The function can be called without arguments"},{"id":"b","text":"The function can access the class''s private members"},{"id":"c","text":"The class inherits from the function"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a53427e-9bb9-55dd-825a-092c0afacd8f', '{b}', 'Use friends sparingly, typically for operators such as <<.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('15a471ad-8260-5e7e-a539-7dd88a8b745c', 'b6b9eaea-d7f4-5d2d-8754-0e44b264377f', 'cpp-inheritance', 'Inheritance', 'Build new classes from existing ones, call base constructors, use protected members, override behaviour, understand construction order, and decide between inheritance and composition.', $sk$Many things in a program are specialised versions of something more general: a savings account is a bank account with interest; a manager is an employee with a team; a button is a widget that can be clicked. **Inheritance** lets you define a new class (the **derived** class) based on an existing one (the **base** class). The derived class automatically gets the base class's members and can add new ones or change behaviour. Inheritance is also the foundation of **polymorphism**, covered on the next page.
+
+## A first example
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Employee {
+public:
+    Employee(std::string name, double salary) : name_(std::move(name)), salary_(salary) {}
+    const std::string& name() const { return name_; }
+    double salary() const { return salary_; }
+    void give_raise(double percent) { salary_ *= 1 + percent / 100; }
+private:
+    std::string name_;
+    double salary_;
+};
+
+class Manager : public Employee {
+public:
+    Manager(std::string name, double salary, int team_size)
+        : Employee(std::move(name), salary), team_size_(team_size) {}
+    int team_size() const { return team_size_; }
+private:
+    int team_size_;
+};
+
+int main() {
+    Manager m("Amina", 5000, 6);
+    m.give_raise(10);
+    std::cout << m.name() << " earns " << m.salary() << " and leads " << m.team_size() << " people\n";
+    return 0;
+}
+```
+
+```text
+Amina earns 5500 and leads 6 people
+```
+
+- `class Manager : public Employee` declares that `Manager` **is an** `Employee`. Everything public in `Employee` stays public in `Manager`.
+- `Manager` gets `name()`, `salary()` and `give_raise()` for free, and adds `team_size()`.
+- The `Manager` constructor must construct its `Employee` part by calling the base constructor in its initialiser list: `: Employee(std::move(name), salary)`.
+
+Always use `public` inheritance for "is a" relationships. (`private` and `protected` inheritance exist but are rarely needed.)
+
+## The "is a" test
+
+Inheritance should model a genuine **"is a"** relationship: a manager **is an** employee, so anywhere an employee is expected, a manager should work. A function taking `const Employee&` accepts a `Manager`:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Employee {
+public:
+    Employee(std::string name, double salary) : name_(std::move(name)), salary_(salary) {}
+    const std::string& name() const { return name_; }
+    double salary() const { return salary_; }
+private:
+    std::string name_;
+    double salary_;
+};
+
+class Manager : public Employee {
+public:
+    Manager(std::string name, double salary, int team)
+        : Employee(std::move(name), salary), team_(team) {}
+private:
+    int team_;
+};
+
+void print_payslip(const Employee& e) {
+    std::cout << "Payslip for " << e.name() << ": " << e.salary() << "\n";
+}
+
+int main() {
+    Employee dev("Bilal", 4200);
+    Manager lead("Chen", 6100, 4);
+    print_payslip(dev);
+    print_payslip(lead);
+    return 0;
+}
+```
+
+```text
+Payslip for Bilal: 4200
+Payslip for Chen: 6100
+```
+
+## protected members
+
+Private members of the base class are **not** accessible in the derived class, even though they are part of every derived object. `protected` members are visible to derived classes but still hidden from outside code:
+
+```cpp
+#include <iostream>
+
+class Account {
+public:
+    explicit Account(double balance) : balance_(balance) {}
+    double balance() const { return balance_; }
+protected:
+    void add(double amount) { balance_ += amount; }
+private:
+    double balance_;
+};
+
+class SavingsAccount : public Account {
+public:
+    SavingsAccount(double balance, double rate) : Account(balance), rate_(rate) {}
+    void apply_interest() {
+        add(balance() * rate_);        // allowed: add is protected
+        // balance_ += 1;              // error: balance_ is private in Account
+    }
+private:
+    double rate_;
+};
+
+int main() {
+    SavingsAccount s(1000, 0.05);
+    s.apply_interest();
+    std::cout << s.balance() << "\n";
+    // s.add(500);                     // error: add is protected
+    return 0;
+}
+```
+
+```text
+1050
+```
+
+Keeping data `private` and offering a few `protected` helper functions keeps the base class in control of its own rules, even for derived classes.
+
+## Overriding behaviour
+
+A derived class can provide its own version of a base class function. For this to work correctly through base references and pointers, the base function must be `virtual` and the derived one marked `override`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+class Notification {
+public:
+    virtual ~Notification() = default;
+    virtual std::string channel() const { return "generic"; }
+    void send(const std::string& text) const {
+        std::cout << "[" << channel() << "] " << text << "\n";
+    }
+};
+
+class EmailNotification : public Notification {
+public:
+    std::string channel() const override { return "email"; }
+};
+
+class SmsNotification : public Notification {
+public:
+    std::string channel() const override { return "sms"; }
+};
+
+int main() {
+    EmailNotification email;
+    SmsNotification sms;
+    email.send("Your report is ready");
+    sms.send("Code: 4821");
+    return 0;
+}
+```
+
+```text
+[email] Your report is ready
+[sms] Code: 4821
+```
+
+`send` is written once in the base class, but it calls `channel()`, which each derived class provides. The next page explains `virtual` and `override` fully.
+
+### Calling the base version
+
+An overriding function can still call the base class's version with `Base::function()`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+class Animal {
+public:
+    virtual ~Animal() = default;
+    virtual std::string describe() const { return "an animal"; }
+};
+
+class Dog : public Animal {
+public:
+    std::string describe() const override {
+        return Animal::describe() + " that barks";
+    }
+};
+
+int main() {
+    Dog d;
+    std::cout << "This is " << d.describe() << "\n";
+    return 0;
+}
+```
+
+```text
+This is an animal that barks
+```
+
+## Construction and destruction order
+
+A derived object contains a base part. The base part is **constructed first** and **destroyed last**:
+
+```cpp
+#include <iostream>
+
+class Base {
+public:
+    Base() { std::cout << "Base constructed\n"; }
+    virtual ~Base() { std::cout << "Base destroyed\n"; }
+};
+
+class Derived : public Base {
+public:
+    Derived() { std::cout << "Derived constructed\n"; }
+    ~Derived() override { std::cout << "Derived destroyed\n"; }
+};
+
+int main() {
+    Derived d;
+    std::cout << "using d\n";
+    return 0;
+}
+```
+
+```text
+Base constructed
+Derived constructed
+using d
+Derived destroyed
+Base destroyed
+```
+
+This makes sense: the derived constructor may rely on the base part being ready, and the derived destructor may still use it.
+
+## Composition: "has a"
+
+Not every relationship is "is a". A car **has an** engine; it is not an engine. Model "has a" relationships with a **member** instead of inheritance. This is called **composition**:
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Engine {
+public:
+    explicit Engine(int horsepower) : hp_(horsepower) {}
+    void start() const { std::cout << "Engine (" << hp_ << " hp) started\n"; }
+private:
+    int hp_;
+};
+
+class Car {
+public:
+    Car(std::string model, int hp) : model_(std::move(model)), engine_(hp) {}
+    void drive() const {
+        engine_.start();
+        std::cout << model_ << " is driving\n";
+    }
+private:
+    std::string model_;
+    Engine engine_;
+};
+
+int main() {
+    Car c("Hatchback", 110);
+    c.drive();
+    return 0;
+}
+```
+
+```text
+Engine (110 hp) started
+Hatchback is driving
+```
+
+A useful rule of thumb is **"prefer composition over inheritance"**. Composition keeps classes loosely connected and easy to change. Use inheritance when a derived class truly is a special kind of its base, and especially when you need polymorphism.
+
+## Common mistakes
+
+- **Inheriting for code reuse alone**, when composition fits ("a Stack is a vector" is wrong; a stack *has* a vector).
+- **Forgetting to call the base constructor** when the base has no default constructor.
+- **Expecting private base members to be accessible** in the derived class.
+- **Overriding without `virtual` and `override`**, so the wrong version runs through base references.
+- **Deep inheritance hierarchies** that are hard to understand; keep them shallow.
+
+## Summary
+
+- `class Derived : public Base` creates a derived class that inherits the base's members.
+- The derived constructor initialises the base part in its initialiser list.
+- `protected` members are visible to derived classes but not to outside code.
+- Derived classes override `virtual` functions (marked `override`) and can call `Base::function()`.
+- Bases are constructed first and destroyed last; use composition for "has a" relationships.$sk$, 11, 33, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2b682fb9-3046-5fc4-bdfc-c00bf0f29dac', '15a471ad-8260-5e7e-a539-7dd88a8b745c', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b3c56a4a-7c3c-5d24-a4be-7b184748ff80', '2b682fb9-3046-5fc4-bdfc-c00bf0f29dac', 1, 'In `class Dog : public Animal`, what is Animal?', 'single', '[{"id":"a","text":"The derived class"},{"id":"b","text":"The base class"},{"id":"c","text":"A member"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b3c56a4a-7c3c-5d24-a4be-7b184748ff80', '{b}', 'Dog derives from (inherits from) the base class Animal.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('44e6b3b6-3f85-5e87-a86b-ba4f6f1e3f14', '2b682fb9-3046-5fc4-bdfc-c00bf0f29dac', 2, 'Which access level lets derived classes, but not outside code, use a member?', 'single', '[{"id":"a","text":"public"},{"id":"b","text":"protected"},{"id":"c","text":"private"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('44e6b3b6-3f85-5e87-a86b-ba4f6f1e3f14', '{b}', 'protected members are visible to derived classes only.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9877e051-2693-5736-9946-f94911737ac0', '2b682fb9-3046-5fc4-bdfc-c00bf0f29dac', 3, 'When a Dog object is created, which constructor runs first?', 'single', '[{"id":"a","text":"Dog''s"},{"id":"b","text":"Animal''s (the base class)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9877e051-2693-5736-9946-f94911737ac0', '{b}', 'The base part is built first; destruction happens in reverse.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1630d4d3-2a09-5d71-af53-a738980bc15f', '2b682fb9-3046-5fc4-bdfc-c00bf0f29dac', 4, 'What does ''prefer composition over inheritance'' mean?', 'single', '[{"id":"a","text":"Never use inheritance"},{"id":"b","text":"If B merely uses an A, give B an A member rather than deriving from A"},{"id":"c","text":"Use more templates"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1630d4d3-2a09-5d71-af53-a738980bc15f', '{b}', 'Inherit for genuine ''is a'' relationships; contain for ''has a''.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('047a3fdf-608b-5df4-b566-08451c263e25', 'b6b9eaea-d7f4-5d2d-8754-0e44b264377f', 'cpp-polymorphism', 'Polymorphism and virtual functions', 'Treat different derived classes through one base interface, virtual functions and override, abstract classes with pure virtual functions, virtual destructors, storing mixed objects with unique_ptr, and final.', $sk$**Polymorphism** ("many forms") means writing code against a general interface and letting each specific type supply its own behaviour. A drawing program can loop over a list of shapes and call `draw()` on each one, and every circle, square and triangle draws itself correctly. A payment system can call `pay()` on any payment method, whether card, wallet or bank transfer. New kinds can be added later **without changing** the code that uses them. In C++, this works through **virtual functions** and base class references or pointers.
+
+## The problem without virtual
+
+When a derived class redefines a function that is **not** virtual, calls through a base reference still run the base version:
+
+```cpp
+#include <iostream>
+
+class Shape {
+public:
+    double area() const { return 0; }
+};
+
+class Square : public Shape {
+public:
+    explicit Square(double side) : side_(side) {}
+    double area() const { return side_ * side_; }
+private:
+    double side_;
+};
+
+void report(const Shape& s) {
+    std::cout << "area: " << s.area() << "\n";
+}
+
+int main() {
+    Square sq(3);
+    std::cout << "direct: " << sq.area() << "\n";
+    report(sq);
+    return 0;
+}
+```
+
+```text
+direct: 9
+area: 0
+```
+
+`report` only knows it has a `Shape`, so it calls `Shape::area()` and prints 0. The decision was made at **compile time** from the declared type.
+
+## virtual functions
+
+Marking the base function `virtual` changes the rule: the call is decided at **run time** from the object's **actual** type:
+
+```cpp
+#include <iostream>
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const { return 0; }
+};
+
+class Square : public Shape {
+public:
+    explicit Square(double side) : side_(side) {}
+    double area() const override { return side_ * side_; }
+private:
+    double side_;
+};
+
+void report(const Shape& s) {
+    std::cout << "area: " << s.area() << "\n";
+}
+
+int main() {
+    Square sq(3);
+    report(sq);
+    return 0;
+}
+```
+
+```text
+area: 9
+```
+
+- `virtual` in the base class enables run-time dispatch.
+- `override` in the derived class asks the compiler to check that this really overrides a virtual function. If you misspell the name or change a parameter type, you get a compile error instead of a silent new function.
+- Polymorphism only works through **references or pointers** to the base class.
+
+## Abstract classes and pure virtual functions
+
+Often the base class has no sensible default: what is the area of a "shape" in general? A **pure virtual** function (`= 0`) has no body and **must** be overridden. A class with at least one pure virtual function is **abstract**: you cannot create objects of it, only of derived classes that implement everything:
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <numbers>
+#include <string>
+#include <vector>
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+    virtual std::string name() const = 0;
+};
+
+class Circle : public Shape {
+public:
+    explicit Circle(double r) : r_(r) {}
+    double area() const override { return std::numbers::pi * r_ * r_; }
+    std::string name() const override { return "circle"; }
+private:
+    double r_;
+};
+
+class Rectangle : public Shape {
+public:
+    Rectangle(double w, double h) : w_(w), h_(h) {}
+    double area() const override { return w_ * h_; }
+    std::string name() const override { return "rectangle"; }
+private:
+    double w_, h_;
+};
+
+int main() {
+    std::vector<std::unique_ptr<Shape>> shapes;
+    shapes.push_back(std::make_unique<Circle>(1.0));
+    shapes.push_back(std::make_unique<Rectangle>(3.0, 4.0));
+    shapes.push_back(std::make_unique<Circle>(2.0));
+
+    double total = 0;
+    for (const auto& s : shapes) {
+        std::cout << s->name() << ": " << s->area() << "\n";
+        total += s->area();
+    }
+    std::cout << "total area: " << total << "\n";
+    return 0;
+}
+```
+
+```text
+circle: 3.14159
+rectangle: 12
+circle: 12.5664
+total area: 27.708
+```
+
+This is the central polymorphism pattern in C++:
+
+- An abstract base class defines the **interface**.
+- Each derived class implements it.
+- A `std::vector<std::unique_ptr<Base>>` holds objects of different derived types, and the loop calls the right version for each.
+
+Adding a `Triangle` later needs no change to the loop.
+
+## Why not std::vector<Shape>?
+
+Storing derived objects **by value** in a base-type variable **slices** them: only the base part is copied, and the derived data and behaviour are lost. That is why polymorphic objects live behind pointers (usually `unique_ptr`) or references. Abstract classes make the mistake impossible, since `std::vector<Shape>` cannot even be created when `Shape` is abstract.
+
+## Virtual destructors
+
+When a derived object is deleted **through a base pointer** (exactly what `unique_ptr<Shape>` does), the base class destructor must be `virtual`. Otherwise only the base part is destroyed, which is undefined behaviour and typically leaks the derived part's resources:
+
+```cpp
+#include <iostream>
+#include <memory>
+
+class Base {
+public:
+    virtual ~Base() { std::cout << "~Base\n"; }
+};
+
+class Derived : public Base {
+public:
+    ~Derived() override { std::cout << "~Derived\n"; }
+};
+
+int main() {
+    std::unique_ptr<Base> p = std::make_unique<Derived>();
+    p.reset();
+    std::cout << "done\n";
+    return 0;
+}
+```
+
+```text
+~Derived
+~Base
+done
+```
+
+Rule: **any class with a virtual function should have a virtual destructor.** `virtual ~Base() = default;` costs nothing extra once the class is already polymorphic.
+
+## Interfaces: separating what from how
+
+An abstract class with only pure virtual functions acts as an **interface**: a contract that unrelated classes can fulfil. Code depending on the interface does not care which implementation it gets, which makes testing and swapping implementations easy:
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class PaymentMethod {
+public:
+    virtual ~PaymentMethod() = default;
+    virtual bool pay(double amount) = 0;
+    virtual std::string label() const = 0;
+};
+
+class Card : public PaymentMethod {
+public:
+    explicit Card(double limit) : limit_(limit) {}
+    bool pay(double amount) override {
+        if (amount > limit_) return false;
+        limit_ -= amount;
+        return true;
+    }
+    std::string label() const override { return "card"; }
+private:
+    double limit_;
+};
+
+class Wallet : public PaymentMethod {
+public:
+    explicit Wallet(double balance) : balance_(balance) {}
+    bool pay(double amount) override {
+        if (amount > balance_) return false;
+        balance_ -= amount;
+        return true;
+    }
+    std::string label() const override { return "wallet"; }
+private:
+    double balance_;
+};
+
+bool checkout(PaymentMethod& method, double amount) {
+    bool ok = method.pay(amount);
+    std::cout << "paying " << amount << " by " << method.label() << ": " << (ok ? "ok" : "declined") << "\n";
+    return ok;
+}
+
+int main() {
+    Card card(100);
+    Wallet wallet(30);
+    checkout(card, 80);
+    checkout(card, 50);
+    checkout(wallet, 25);
+    return 0;
+}
+```
+
+```text
+paying 80 by card: ok
+paying 50 by card: declined
+paying 25 by wallet: ok
+```
+
+`checkout` works with any payment method, including ones written years later.
+
+## final
+
+`final` stops further overriding or inheritance, which documents a design decision and can help the compiler optimise:
+
+```cpp
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+
+class Square final : public Shape {     // nothing can derive from Square
+public:
+    double area() const override { return 1.0; }
+};
+```
+
+## The cost of virtual functions
+
+A virtual call goes through a small table of function pointers (the **vtable**), which is slightly slower than a normal call and prevents some optimisations. For most programs this is negligible. In very hot loops (millions of calls per frame in a game engine), developers sometimes use templates or `std::variant` (modern C++ page) instead.
+
+## Common mistakes
+
+- **Forgetting `virtual`** in the base class, so base versions run.
+- **Forgetting `override`**, so typos create new functions silently.
+- **No virtual destructor** in a polymorphic base class.
+- **Storing derived objects by value** in base-type variables or containers (slicing).
+- **Calling virtual functions from constructors**, which runs the base version because the derived part does not exist yet.
+
+## Summary
+
+- A `virtual` function is chosen at run time from the object's real type, through base references or pointers.
+- Mark overrides with `override`; mark polymorphic base destructors `virtual`.
+- Pure virtual functions (`= 0`) make a class abstract; derived classes must implement them.
+- Store mixed derived objects as `std::vector<std::unique_ptr<Base>>`, never by value.
+- Interfaces let code work with any implementation; `final` prevents further overriding.$sk$, 12, 34, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('1f1aee8f-3217-5175-a43d-d7adbb8547f3', '047a3fdf-608b-5df4-b566-08451c263e25', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1ab19c3f-ee06-5d9f-908d-e36c4d24bff9', '1f1aee8f-3217-5175-a43d-d7adbb8547f3', 1, 'What does `virtual` on a base class function allow?', 'single', '[{"id":"a","text":"Faster calls"},{"id":"b","text":"Calls through a base reference or pointer to run the derived class''s version"},{"id":"c","text":"Hiding the function"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1ab19c3f-ee06-5d9f-908d-e36c4d24bff9', '{b}', 'That run-time choice is polymorphism.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cf35ebb8-930e-59fb-8c49-ad34a70037f4', '1f1aee8f-3217-5175-a43d-d7adbb8547f3', 2, 'What is a pure virtual function, such as `virtual double area() const = 0;`?', 'single', '[{"id":"a","text":"A function that returns 0"},{"id":"b","text":"A function with no body that derived classes must override"},{"id":"c","text":"A static function"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cf35ebb8-930e-59fb-8c49-ad34a70037f4', '{b}', 'A class with one is abstract and cannot be instantiated.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('183f8206-3f5a-5005-b495-0d762f13fee9', '1f1aee8f-3217-5175-a43d-d7adbb8547f3', 3, 'Why does a polymorphic base class need a virtual destructor?', 'single', '[{"id":"a","text":"It does not"},{"id":"b","text":"So deleting a derived object through a base pointer runs the derived destructor too"},{"id":"c","text":"To make it abstract"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('183f8206-3f5a-5005-b495-0d762f13fee9', '{b}', 'Without it, only the base destructor runs: undefined behaviour.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('90c92b1d-a66d-5fb4-9c8e-bc3a875a64df', '1f1aee8f-3217-5175-a43d-d7adbb8547f3', 4, 'What does `override` do?', 'single', '[{"id":"a","text":"Makes the function faster"},{"id":"b","text":"Asks the compiler to check that the function really overrides a virtual base function"},{"id":"c","text":"Hides the base class"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('90c92b1d-a66d-5fb4-9c8e-bc3a875a64df', '{b}', 'A typo in the name or signature then becomes a compile error instead of a silent bug.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('46f3fa82-0bbb-505f-915a-20fed159a7da', '1f1aee8f-3217-5175-a43d-d7adbb8547f3', 5, 'How do you store circles and squares together in one container?', 'single', '[{"id":"a","text":"std::vector<Shape>"},{"id":"b","text":"std::vector<std::unique_ptr<Shape>>"},{"id":"c","text":"Two separate vectors only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('46f3fa82-0bbb-505f-915a-20fed159a7da', '{b}', 'Storing Shape by value would slice off the derived parts.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e1614136-665f-562f-88a1-019763b3c660', 'b6b9eaea-d7f4-5d2d-8754-0e44b264377f', 'cpp-operator-overloading', 'Operator overloading', 'Give your own types natural operators - arithmetic, comparison with the spaceship operator, compound assignment, stream output with <<, indexing with [] and function-call objects - and know when not to.', $sk$Built-in types have natural operators: you add numbers with `+`, compare them with `<` and print them with `<<`. **Operator overloading** lets your own types use the same syntax. A `Money` type can be added with `+`, a `Vector2` can be multiplied by a number, a `Date` can be compared with `<`, and any of them can be printed with `std::cout <<`. Used well, it makes code read like the problem it solves. Used badly (a `+` that deletes files), it makes code baffling, so this page also covers the rules of good taste.
+
+## Arithmetic operators
+
+An overloaded operator is a function named `operator` followed by the symbol:
+
+```cpp
+#include <iostream>
+
+struct Vector2 {
+    double x = 0;
+    double y = 0;
+};
+
+Vector2 operator+(const Vector2& a, const Vector2& b) {
+    return {a.x + b.x, a.y + b.y};
+}
+
+Vector2 operator-(const Vector2& a, const Vector2& b) {
+    return {a.x - b.x, a.y - b.y};
+}
+
+Vector2 operator*(const Vector2& v, double k) {
+    return {v.x * k, v.y * k};
+}
+
+Vector2 operator*(double k, const Vector2& v) {
+    return v * k;
+}
+
+int main() {
+    Vector2 position{2, 3};
+    Vector2 velocity{1, -0.5};
+    Vector2 next = position + velocity * 2;
+    Vector2 back = 0.5 * (next - position);
+    std::cout << next.x << ", " << next.y << " | " << back.x << ", " << back.y << "\n";
+    return 0;
+}
+```
+
+```text
+4, 2 | 1, -0.5
+```
+
+`position + velocity * 2` calls `operator*` and then `operator+`, following the usual precedence. Both `v * 2` and `2 * v` work because both versions are defined.
+
+## Compound assignment and the canonical pattern
+
+Operators like `+=` change the left operand and return a reference to it. A common, tidy pattern implements `+=` as a member and builds `+` from it:
+
+```cpp
+#include <iostream>
+
+class Money {
+public:
+    explicit Money(long long cents = 0) : cents_(cents) {}
+
+    Money& operator+=(const Money& other) {
+        cents_ += other.cents_;
+        return *this;
+    }
+    Money& operator-=(const Money& other) {
+        cents_ -= other.cents_;
+        return *this;
+    }
+    long long cents() const { return cents_; }
+
+private:
+    long long cents_;
+};
+
+Money operator+(Money a, const Money& b) { return a += b; }
+Money operator-(Money a, const Money& b) { return a -= b; }
+
+int main() {
+    Money wallet(1050);
+    wallet += Money(250);
+    Money after_lunch = wallet - Money(899);
+    std::cout << wallet.cents() << " " << after_lunch.cents() << "\n";
+    return 0;
+}
+```
+
+```text
+1300 401
+```
+
+Storing money as whole cents avoids floating-point rounding errors, a real-world best practice.
+
+## Printing with operator<<
+
+To print an object with `std::cout <<`, overload `operator<<` for `std::ostream`. It takes the stream by reference, prints, and returns the stream so calls can be chained:
+
+```cpp
+#include <iomanip>
+#include <iostream>
+
+class Money {
+public:
+    explicit Money(long long cents = 0) : cents_(cents) {}
+    friend std::ostream& operator<<(std::ostream& out, const Money& m) {
+        long long abs_cents = m.cents_ < 0 ? -m.cents_ : m.cents_;
+        if (m.cents_ < 0) out << "-";
+        return out << "$" << abs_cents / 100 << "." << std::setw(2) << std::setfill('0') << abs_cents % 100
+                   << std::setfill(' ');
+    }
+private:
+    long long cents_;
+};
+
+int main() {
+    std::cout << Money(1050) << " " << Money(7) << " " << Money(-1999) << "\n";
+    return 0;
+}
+```
+
+```text
+$10.50 $0.07 -$19.99
+```
+
+It is a `friend` so it can read the private `cents_`, and a non-member because the stream, not the `Money`, is on the left of `<<`.
+
+## Comparisons: == and the spaceship operator
+
+C++20 makes comparisons easy. Defaulting `operator==` compares all members; defaulting `operator<=>` (the "three-way comparison" or spaceship operator) generates `<`, `<=`, `>` and `>=`:
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+struct Date {
+    int year = 0;
+    int month = 0;
+    int day = 0;
+    bool operator==(const Date&) const = default;
+    auto operator<=>(const Date&) const = default;
+};
+
+int main() {
+    std::vector<Date> dates = {{2026, 3, 15}, {2025, 12, 1}, {2026, 1, 20}};
+    std::sort(dates.begin(), dates.end());
+    for (const Date& d : dates) {
+        std::cout << d.year << "-" << d.month << "-" << d.day << "\n";
+    }
+    std::cout << std::boolalpha << (dates[0] < dates[1]) << " " << (dates[0] == Date{2025, 12, 1}) << "\n";
+    return 0;
+}
+```
+
+```text
+2025-12-1
+2026-1-20
+2026-3-15
+true true
+```
+
+The members are compared in declaration order (year, then month, then day), which is exactly right for dates. Because `<` exists, `std::sort` works without a custom comparator.
+
+When the default order is not what you want, write `operator<=>` or `operator<` yourself, comparing the members that matter.
+
+## Indexing with operator[]
+
+A class that holds a collection can offer `[]` for natural access. Provide both a non-const version (for changing) and a const version (for reading):
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+class Grid {
+public:
+    Grid(int rows, int cols) : cols_(cols), cells_(rows * cols, '.') {}
+    char& operator()(int r, int c) { return cells_.at(r * cols_ + c); }
+    char operator()(int r, int c) const { return cells_.at(r * cols_ + c); }
+    char& operator[](std::size_t i) { return cells_.at(i); }
+    int cols() const { return cols_; }
+    std::size_t size() const { return cells_.size(); }
+private:
+    int cols_;
+    std::vector<char> cells_;
+};
+
+int main() {
+    Grid g(2, 4);
+    g(0, 1) = 'X';
+    g(1, 3) = 'O';
+    g[4] = '#';
+    for (std::size_t i = 0; i < g.size(); i++) {
+        std::cout << g[i];
+        if ((i + 1) % g.cols() == 0) std::cout << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+.X..
+#..O
+```
+
+`operator()` (the function-call operator) is used here for two-dimensional access, `g(r, c)`. (C++23 also allows `operator[]` with several arguments.)
+
+## Function objects
+
+A class with `operator()` can be **called** like a function. Such **function objects** (functors) can carry state, and before lambdas existed they were the standard way to customise algorithms:
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+class InRange {
+public:
+    InRange(int low, int high) : low_(low), high_(high) {}
+    bool operator()(int x) const { return x >= low_ && x <= high_; }
+private:
+    int low_, high_;
+};
+
+int main() {
+    std::vector<int> ages = {12, 17, 25, 34, 45, 61, 70};
+    InRange working_age(18, 65);
+    std::cout << std::count_if(ages.begin(), ages.end(), working_age) << " of working age\n";
+    std::cout << std::boolalpha << working_age(30) << "\n";
+    return 0;
+}
+```
+
+```text
+4 of working age
+true
+```
+
+A lambda is really a compiler-generated function object, which is why the two can be used interchangeably.
+
+## Rules of good taste
+
+- **Keep the usual meaning.** `+` should add or combine, `==` should test equality. Surprising operators make code unreadable.
+- **Be consistent.** If you provide `+`, provide `+=`; if `==`, also `!=` (C++20 generates `!=` from `==` automatically).
+- **Return the right thing.** Arithmetic operators return a new value; compound assignments return `*this` by reference; `<<` returns the stream.
+- **Do not overload** `&&`, `||` or the comma operator: the overloads lose short-circuit evaluation and surprise readers.
+- **Prefer non-member functions** for symmetric binary operators such as `+` and `==`, so conversions work on both sides.
+
+## Common mistakes
+
+- **Returning by value from `+=`** instead of a reference to `*this`.
+- **Forgetting the const version** of `operator[]`, so it cannot be used on `const` objects.
+- **Printing with a member `operator<<`**, which would require `obj << std::cout`.
+- **Operators with unexpected meanings.**
+- **Comparing floating-point members** with defaulted `==` and expecting tolerance.
+
+## Summary
+
+- `operatorX` functions let your types use built-in operator syntax.
+- Implement `+=` as a member returning `*this`, and build `+` from it.
+- Overload `operator<<` (usually a friend) to print objects with streams.
+- `= default` for `operator==` and `operator<=>` generates all comparisons in C++20.
+- `operator[]` and `operator()` give indexing and callable objects; keep every operator's meaning natural.$sk$, 11, 35, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('b201d8e1-1091-5d00-a572-c9ea476bcdc1', 'e1614136-665f-562f-88a1-019763b3c660', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9421b1ed-ccc9-5ab5-b1a8-7c96aa0978ec', 'b201d8e1-1091-5d00-a572-c9ea476bcdc1', 1, 'What does overloading operator+ for a Money class allow?', 'single', '[{"id":"a","text":"Money values can be added with a + b"},{"id":"b","text":"Money values become ints"},{"id":"c","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9421b1ed-ccc9-5ab5-b1a8-7c96aa0978ec', '{a}', 'The operator calls your function, so the syntax reads naturally.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('af1e1416-8bbd-5650-b9ab-c0cb4bab03fb', 'b201d8e1-1091-5d00-a572-c9ea476bcdc1', 2, 'Why is operator<< for printing usually a non-member (friend) function?', 'single', '[{"id":"a","text":"It is faster"},{"id":"b","text":"The left operand is the stream, not your object"},{"id":"c","text":"Members cannot return references"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('af1e1416-8bbd-5650-b9ab-c0cb4bab03fb', '{b}', 'std::cout << obj calls operator<<(std::ostream&, const Obj&).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2c7eaf45-676e-5c26-968d-ea73a4745794', 'b201d8e1-1091-5d00-a572-c9ea476bcdc1', 3, 'What does `auto operator<=>(const T&) const = default;` give you?', 'single', '[{"id":"a","text":"Only =="},{"id":"b","text":"<, <=, > and >= generated from the members"},{"id":"c","text":"Addition"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2c7eaf45-676e-5c26-968d-ea73a4745794', '{b}', 'Add bool operator==(const T&) const = default; for == and !=.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d6df44ef-1b11-596d-b4d5-6871a4839d28', 'b201d8e1-1091-5d00-a572-c9ea476bcdc1', 4, 'What should operator+= return?', 'single', '[{"id":"a","text":"void"},{"id":"b","text":"A reference to *this"},{"id":"c","text":"A new object"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d6df44ef-1b11-596d-b4d5-6871a4839d28', '{b}', 'Returning *this allows chaining, matching built-in types.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('23dc7ce9-530d-586e-bf25-fa564d3c6502', 'b6b9eaea-d7f4-5d2d-8754-0e44b264377f', 'cpp-enums', 'Enumerations', 'Name a fixed set of options with enum class, use them in switch statements, convert to and from numbers and text, choose the underlying type, and model states and bit flags.', $sk$Many values come from a small, fixed set of options: the days of the week, the status of an order (pending, paid, shipped, delivered), a traffic light colour, a difficulty level. You could use integers (`0` for pending, `1` for paid...) or strings, but integers are meaningless to readers and strings are easy to misspell. An **enumeration** defines a new type whose only values are the names you list. The compiler then catches typos and invalid values for you.
+
+## enum class
+
+```cpp
+#include <iostream>
+
+enum class OrderStatus { Pending, Paid, Shipped, Delivered, Cancelled };
+
+int main() {
+    OrderStatus status = OrderStatus::Paid;
+    if (status == OrderStatus::Paid) {
+        std::cout << "Ready to ship\n";
+    }
+    status = OrderStatus::Shipped;
+    std::cout << std::boolalpha << (status == OrderStatus::Delivered) << "\n";
+    return 0;
+}
+```
+
+```text
+Ready to ship
+false
+```
+
+- `enum class OrderStatus { ... };` defines the type and its values (the **enumerators**).
+- Values are written with the type name: `OrderStatus::Paid`. That avoids clashes: another enum can also have a `Pending`.
+- A variable of type `OrderStatus` can only hold one of these values (unless you force a cast).
+
+## enum class with switch
+
+Enumerations and `switch` go together naturally. With warnings on, the compiler even reports cases you forgot to handle:
+
+```cpp
+#include <iostream>
+#include <string>
+
+enum class OrderStatus { Pending, Paid, Shipped, Delivered, Cancelled };
+
+std::string describe(OrderStatus s) {
+    switch (s) {
+        case OrderStatus::Pending:   return "waiting for payment";
+        case OrderStatus::Paid:      return "paid, preparing";
+        case OrderStatus::Shipped:   return "on its way";
+        case OrderStatus::Delivered: return "delivered";
+        case OrderStatus::Cancelled: return "cancelled";
+    }
+    return "unknown";
+}
+
+int main() {
+    for (OrderStatus s : {OrderStatus::Pending, OrderStatus::Shipped, OrderStatus::Cancelled}) {
+        std::cout << describe(s) << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+waiting for payment
+on its way
+cancelled
+```
+
+If you later add `OrderStatus::Refunded` and forget to update `describe`, `-Wall` warns: "enumeration value 'Refunded' not handled in switch". That is one of the biggest advantages of enums over integer codes. The final `return` covers invalid values forced in with casts.
+
+## Underlying values
+
+Each enumerator is stored as an integer. By default the first is 0 and each next one is one more, but you can set values yourself:
+
+```cpp
+#include <iostream>
+
+enum class HttpStatus { Ok = 200, Created = 201, NotFound = 404, ServerError = 500 };
+enum class Level { Low, Medium, High };
+
+int main() {
+    std::cout << static_cast<int>(HttpStatus::NotFound) << "\n";
+    std::cout << static_cast<int>(Level::Low) << " " << static_cast<int>(Level::High) << "\n";
+    HttpStatus s = static_cast<HttpStatus>(201);
+    std::cout << std::boolalpha << (s == HttpStatus::Created) << "\n";
+    return 0;
+}
+```
+
+```text
+404
+0 2
+true
+```
+
+An `enum class` never converts to or from `int` silently; you must use `static_cast`. This prevents mistakes like comparing a status with a random number. When converting **from** an integer (for example, data read from a file), check that the number is a valid value first.
+
+### Choosing the underlying type
+
+You can choose the integer type used for storage, which matters when saving many values or matching a file format:
+
+```cpp
+#include <cstdint>
+#include <iostream>
+
+enum class Direction : std::uint8_t { North, East, South, West };
+
+int main() {
+    std::cout << sizeof(Direction) << " byte\n";
+    Direction d = Direction::South;
+    auto next = static_cast<Direction>((static_cast<int>(d) + 1) % 4);
+    std::cout << static_cast<int>(next) << " (West)\n";
+    return 0;
+}
+```
+
+```text
+1 byte
+3 (West)
+```
+
+Turning right is "next value, wrapping around after West", done with arithmetic on the underlying numbers.
+
+## Converting enums to text
+
+C++ has no built-in way to turn an enumerator into its name. The usual solutions are a `switch` (as in `describe` above) or a lookup array indexed by the value:
+
+```cpp
+#include <array>
+#include <iostream>
+#include <string_view>
+
+enum class Weekday { Mon, Tue, Wed, Thu, Fri, Sat, Sun };
+
+constexpr std::array<std::string_view, 7> weekday_names = {
+    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+
+std::string_view name(Weekday d) {
+    return weekday_names[static_cast<std::size_t>(d)];
+}
+
+bool is_weekend(Weekday d) {
+    return d == Weekday::Sat || d == Weekday::Sun;
+}
+
+int main() {
+    for (int i = 0; i < 7; i++) {
+        auto d = static_cast<Weekday>(i);
+        std::cout << name(d) << (is_weekend(d) ? " (weekend)" : "") << "\n";
+    }
+    return 0;
+}
+```
+
+```text
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday (weekend)
+Sunday (weekend)
+```
+
+### Text to enum
+
+Reading an option from a user or a file means converting back, with a fallback for unknown text:
+
+```cpp
+#include <iostream>
+#include <optional>
+#include <string>
+
+enum class Difficulty { Easy, Normal, Hard };
+
+std::optional<Difficulty> parse_difficulty(const std::string& text) {
+    if (text == "easy") return Difficulty::Easy;
+    if (text == "normal") return Difficulty::Normal;
+    if (text == "hard") return Difficulty::Hard;
+    return std::nullopt;
+}
+
+int main() {
+    for (std::string input : {"hard", "medium"}) {
+        if (auto d = parse_difficulty(input)) {
+            std::cout << input << " -> level " << static_cast<int>(*d) << "\n";
+        } else {
+            std::cout << input << " -> unknown difficulty\n";
+        }
+    }
+    return 0;
+}
+```
+
+```text
+hard -> level 2
+medium -> unknown difficulty
+```
+
+`std::optional` holds either a value or nothing (the modern C++ page explains it).
+
+## Enums inside classes: modelling state
+
+Enums are ideal for an object's **state**, combined with methods that only allow valid changes. This is a small **state machine**:
+
+```cpp
+#include <iostream>
+#include <string>
+
+class Order {
+public:
+    enum class Status { Pending, Paid, Shipped, Cancelled };
+
+    bool pay() { return move_to(Status::Paid, status_ == Status::Pending); }
+    bool ship() { return move_to(Status::Shipped, status_ == Status::Paid); }
+    bool cancel() { return move_to(Status::Cancelled, status_ != Status::Shipped); }
+    Status status() const { return status_; }
+
+private:
+    bool move_to(Status next, bool allowed) {
+        if (allowed) status_ = next;
+        return allowed;
+    }
+    Status status_ = Status::Pending;
+};
+
+int main() {
+    Order o;
+    std::cout << std::boolalpha;
+    std::cout << "ship before paying: " << o.ship() << "\n";
+    std::cout << "pay: " << o.pay() << "\n";
+    std::cout << "ship: " << o.ship() << "\n";
+    std::cout << "cancel after shipping: " << o.cancel() << "\n";
+    std::cout << "shipped: " << (o.status() == Order::Status::Shipped) << "\n";
+    return 0;
+}
+```
+
+```text
+ship before paying: false
+pay: true
+ship: true
+cancel after shipping: false
+shipped: true
+```
+
+The order cannot be shipped before it is paid, or cancelled after shipping: the class enforces the business rules.
+
+## Plain enums
+
+Older code uses plain `enum` without `class`. Its names leak into the surrounding scope and convert silently to `int`:
+
+```cpp
+enum Color { Red, Green, Blue };   // Red, Green, Blue are now global names
+int x = Green + 5;                 // compiles: Green silently becomes 1
+```
+
+That causes name clashes and bugs, so prefer `enum class` in new code. You will still see plain enums in C libraries and for **bit flags**, where combining values with `|` is the point.
+
+## Common mistakes
+
+- **Using integer or string codes** where an enum would be clearer and checked.
+- **Forgetting a case in a switch**: keep warnings on.
+- **Casting arbitrary integers to an enum** without validating them.
+- **Plain `enum`** in new code, with leaking names and silent conversions.
+- **Relying on underlying values** that may change if someone reorders the list; set explicit values when they are stored in files or databases.
+
+## Summary
+
+- `enum class Name { A, B, C };` defines a type with a fixed set of named values, used as `Name::A`.
+- Enums pair well with `switch`; the compiler warns about unhandled values.
+- Values start at 0 by default; set them explicitly and choose the underlying type when needed.
+- Convert to and from integers with `static_cast`, and to text with a switch or lookup array.
+- Enums model states cleanly; prefer `enum class` over plain `enum`.$sk$, 9, 36, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('aaea47b6-ffab-5858-aab1-7f7b50cb84e9', '23dc7ce9-530d-586e-bf25-fa564d3c6502', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7b46c195-1002-5f3c-a478-c3f1b4201a6f', 'aaea47b6-ffab-5858-aab1-7f7b50cb84e9', 1, 'Why prefer `enum class` over a plain `enum`?', 'single', '[{"id":"a","text":"It is faster"},{"id":"b","text":"Its names are scoped and it does not convert silently to int"},{"id":"c","text":"It can hold strings"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7b46c195-1002-5f3c-a478-c3f1b4201a6f', '{b}', 'Color::Red cannot clash with another Red and cannot be compared with numbers by accident.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2c5c1fd4-62cd-5d96-9f22-186e4a025fe8', 'aaea47b6-ffab-5858-aab1-7f7b50cb84e9', 2, 'How do you get the number behind `Color::Green` in an enum class?', 'single', '[{"id":"a","text":"Color::Green.value"},{"id":"b","text":"static_cast<int>(Color::Green)"},{"id":"c","text":"int(Color)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2c5c1fd4-62cd-5d96-9f22-186e4a025fe8', '{b}', 'Conversion to int must be explicit.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b31afef3-d64a-51c7-8431-f1697210231f', 'aaea47b6-ffab-5858-aab1-7f7b50cb84e9', 3, 'What is the value of the first enumerator if none is given?', 'single', '[{"id":"a","text":"1"},{"id":"b","text":"0"},{"id":"c","text":"Undefined"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b31afef3-d64a-51c7-8431-f1697210231f', '{b}', 'Values start at 0 and go up by 1 unless set.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cef4bbbe-0fbb-57fd-a209-3cb378959a20', 'aaea47b6-ffab-5858-aab1-7f7b50cb84e9', 4, 'Why is an enum better than an int code like 0, 1, 2 for order status?', 'single', '[{"id":"a","text":"It uses less memory"},{"id":"b","text":"Names are readable and the compiler rejects invalid values"},{"id":"c","text":"Ints cannot be compared"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cef4bbbe-0fbb-57fd-a209-3cb378959a20', '{b}', 'OrderStatus::Shipped explains itself; 7 does not.') on conflict do nothing;
