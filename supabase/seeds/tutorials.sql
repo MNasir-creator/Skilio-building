@@ -13120,7 +13120,7 @@ insert into public.activity_skills (activity_type, activity_id, skill_id, is_pri
 insert into public.modules (id, course_id, title, position) select '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', c.id, 'Getting started', 1 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '1c66baac-5d1a-511c-8844-1a80fe62e832', c.id, 'Getting data', 2 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', c.id, 'Exploring data', 3 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select '33d96119-eb9c-5f66-9afd-187b338ba9b6', c.id, 'Working with data', 4 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '03797383-9097-5067-b5f0-50b317954c81', c.id, 'Cleaning data', 4 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '22b98527-c50e-5f40-9a5f-4ac8a46b9380', c.id, 'Analysis', 5 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cbfab682-bdca-557e-87c9-ff08494640c5', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-intro', 'Pandas introduction', 'What Pandas is, why analysts use it, and a first taste of loading, exploring and summarising a table in a few lines.', $sk$**Pandas** is the most popular Python library for working with **tables of data**: the kind of data you would otherwise keep in a spreadsheet. With a few lines of code you can load a file with millions of rows, clean up messy values, combine tables, and answer questions such as "which city had the highest sales last month?". Data analysts, scientists, engineers and finance teams use Pandas every day, and it is often the first tool a company expects a data candidate to know.
 
@@ -16574,68 +16574,1575 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('77d3dbd9-e235-5265-82cd-74c1ebabaa5a', '{a}', 'groupby(["a", "b"]) produces an index with two levels.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8410939d-1afb-54a3-9039-6cb07f6b385d', 'd13c44cf-24a6-570f-818c-d267bea007f5', 5, 'Why might a unique index be useful?', 'single', '[{"id":"a","text":"It looks nicer"},{"id":"b","text":"Each label points to exactly one row, so lookups and alignment are reliable"},{"id":"c","text":"It saves memory always"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8410939d-1afb-54a3-9039-6cb07f6b385d', '{b}', 'Duplicate labels make loc return several rows and can make alignment surprising.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a07ce59f-9098-5ba6-9161-4edbd6b033ee', '33d96119-eb9c-5f66-9afd-187b338ba9b6', 'pandas-cleaning', 'Pandas cleaning data', 'Missing values, duplicates, wrong types and renaming.', $sk$Real data is messy. Cleaning usually takes more time than the analysis itself.
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a07ce59f-9098-5ba6-9161-4edbd6b033ee', '03797383-9097-5067-b5f0-50b317954c81', 'pandas-cleaning', 'Handling missing data', 'Find, count, drop and fill missing values (NaN) - with constants, statistics, forward fill and interpolation - and decide what is right for your analysis.', $sk$Real datasets have gaps: a customer skipped a form field, a sensor was offline for an hour, a value was lost when two systems were combined. In Pandas, a missing value usually appears as **`NaN`** ("not a number"), or as `None` / `NaT` (missing date) depending on the column type. Missing values affect counts, averages and charts, so every analysis needs a deliberate decision about them. This page shows how to find them, and the main strategies for dealing with them: drop, fill or leave them and let calculations skip them.
+
+The examples use this small table of student records:
 
 ```python
-import pandas as pd
 import numpy as np
+import pandas as pd
 
-df = pd.DataFrame({
-    "name": ["Ali", "Sara", "Sara", "Omar"],
-    "age": [23, np.nan, np.nan, 40],
-    "salary": ["50000", "62000", "62000", "n/a"],
+students = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara", "Eman"],
+    "city": ["Lahore", None, "Karachi", "Lahore", None],
+    "age": [24, 31, np.nan, 22, 28],
+    "score": [88.0, np.nan, 95.0, np.nan, 70.0],
 })
+print(students)
+```
+
+```text
+    name     city   age  score
+0  Amina   Lahore  24.0   88.0
+1  Bilal      NaN  31.0    NaN
+2   Chen  Karachi   NaN   95.0
+3   Dara   Lahore  22.0    NaN
+4   Eman      NaN  28.0   70.0
 ```
 
 ## Finding missing values
 
+`isna()` marks each missing cell as `True`; `notna()` does the opposite. Summing per column counts them:
+
 ```python
-print(df.isna().sum())
+import numpy as np
+import pandas as pd
+
+students = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara", "Eman"],
+    "city": ["Lahore", None, "Karachi", "Lahore", None],
+    "age": [24, 31, np.nan, 22, 28],
+    "score": [88.0, np.nan, 95.0, np.nan, 70.0],
+})
+print(students.isna().sum())
+print((students.isna().mean() * 100).round(0))
+print(students[students["score"].isna()]["name"].tolist())
 ```
 
 ```text
-name      0
-age       2
-salary    0
+name     0
+city     2
+age      1
+score    2
 dtype: int64
+name      0.0
+city     40.0
+age      20.0
+score    40.0
+dtype: float64
+['Bilal', 'Dara']
 ```
 
-## Handling missing values
+The second line gives the **percentage** missing per column, which guides the decision: 2% missing is a small problem, 60% missing may make a column useless.
+
+## Calculations skip missing values
+
+Pandas statistics ignore `NaN` by default, which is usually what you want:
 
 ```python
-df_dropped = df.dropna()                  # remove rows with any missing value
-df["age"] = df["age"].fillna(df["age"].median())  # or fill them in
+import numpy as np
+import pandas as pd
+
+scores = pd.Series([88.0, np.nan, 95.0, np.nan, 70.0])
+print(scores.mean())
+print(scores.count(), len(scores))
+print(scores.sum())
 ```
 
-Choose carefully: dropping rows loses data; filling can hide problems.
-
-## Duplicates
-
-```python
-print(df.duplicated().sum())   # 1
-df = df.drop_duplicates()
+```text
+84.33333333333333
+3 5
+253.0
 ```
 
-## Fixing types
+`count()` counts only present values, while `len()` counts all rows. Be aware that the average is now an average of three students, not five; whether that is fair depends on why the values are missing.
 
-`salary` is text, and `"n/a"` is not a number. `to_numeric` with `errors="coerce"` turns bad values into missing values:
+## Dropping missing values
+
+`dropna()` removes rows with any missing value. Options control what "missing" means:
 
 ```python
-df["salary"] = pd.to_numeric(df["salary"], errors="coerce")
-print(df["salary"].dtype)   # float64
+import numpy as np
+import pandas as pd
+
+students = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara", "Eman"],
+    "city": ["Lahore", None, "Karachi", "Lahore", None],
+    "age": [24, 31, np.nan, 22, 28],
+    "score": [88.0, np.nan, 95.0, np.nan, 70.0],
+})
+print(students.dropna())
+print(students.dropna(subset=["score"]))
+print(students.dropna(thresh=3))
 ```
 
-## Renaming and tidying text
+```text
+    name    city   age  score
+0  Amina  Lahore  24.0   88.0
+    name     city   age  score
+0  Amina   Lahore  24.0   88.0
+2   Chen  Karachi   NaN   95.0
+4   Eman      NaN  28.0   70.0
+    name     city   age  score
+0  Amina   Lahore  24.0   88.0
+2   Chen  Karachi   NaN   95.0
+3   Dara   Lahore  22.0    NaN
+4   Eman      NaN  28.0   70.0
+```
+
+- With no options, any gap removes the row: here only Amina survives, which throws away most of the data.
+- `subset=["score"]` only looks at the columns that matter for your question.
+- `thresh=3` keeps rows with at least 3 present values.
+
+`dropna(axis=1)` drops **columns** with missing values instead, which is useful for columns that are mostly empty.
+
+## Filling with a constant
+
+`fillna` replaces missing values. A dictionary sets a different fill value per column:
 
 ```python
-df = df.rename(columns={"salary": "salary_pkr"})
-df["name"] = df["name"].str.strip().str.title()
-```$sk$, 8, 14, 'published', true) on conflict do nothing;
+import numpy as np
+import pandas as pd
+
+students = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen"],
+    "city": ["Lahore", None, "Karachi"],
+    "score": [88.0, np.nan, 95.0],
+})
+print(students.fillna({"city": "Unknown", "score": 0}))
+```
+
+```text
+    name     city  score
+0  Amina   Lahore   88.0
+1  Bilal  Unknown    0.0
+2   Chen  Karachi   95.0
+```
+
+Filling text with a label such as "Unknown" is often sensible: it keeps the rows and makes the gaps visible in group summaries. Filling **numbers** with 0, however, can badly distort averages: a missing score is not a score of zero.
+
+## Filling with a statistic
+
+A common choice for numbers is the mean or median of the column. The median is less affected by extreme values:
+
+```python
+import numpy as np
+import pandas as pd
+
+ages = pd.Series([24, 31, np.nan, 22, 28, np.nan, 65])
+print(ages.fillna(ages.median()).tolist())
+```
+
+```text
+[24.0, 31.0, 28.0, 22.0, 28.0, 28.0, 65.0]
+```
+
+Even better, fill with the statistic of a similar **group**, for example the median age of people in the same city, using `groupby().transform()`:
+
+```python
+import numpy as np
+import pandas as pd
+
+people = pd.DataFrame({
+    "city": ["Lahore", "Lahore", "Lahore", "Karachi", "Karachi"],
+    "age": [24, np.nan, 30, 40, np.nan],
+})
+people["age_filled"] = people["age"].fillna(people.groupby("city")["age"].transform("median"))
+print(people)
+```
+
+```text
+      city   age  age_filled
+0   Lahore  24.0        24.0
+1   Lahore   NaN        27.0
+2   Lahore  30.0        30.0
+3  Karachi  40.0        40.0
+4  Karachi   NaN        40.0
+```
+
+Each missing age was filled with its own city's median. The grouping pages explain `transform` in detail.
+
+## Forward fill, backward fill and interpolation
+
+For data in time order, filling from neighbouring values usually makes more sense. `ffill` carries the last known value forward; `bfill` uses the next one; `interpolate` draws a straight line between known values:
+
+```python
+import numpy as np
+import pandas as pd
+
+readings = pd.Series(
+    [20.0, np.nan, np.nan, 26.0, np.nan],
+    index=["09:00", "10:00", "11:00", "12:00", "13:00"],
+)
+print(pd.DataFrame({
+    "raw": readings,
+    "ffill": readings.ffill(),
+    "bfill": readings.bfill(),
+    "interpolate": readings.interpolate(),
+}))
+```
+
+```text
+        raw  ffill  bfill  interpolate
+09:00  20.0   20.0   20.0         20.0
+10:00   NaN   20.0   26.0         22.0
+11:00   NaN   20.0   26.0         24.0
+12:00  26.0   26.0   26.0         26.0
+13:00   NaN   26.0    NaN         26.0
+```
+
+Notice that the last value cannot be back-filled (there is nothing after it), and interpolation keeps the last known value at the end.
+
+## Values that mean "missing" but are not NaN
+
+Data often uses its own codes for missing values: empty strings, `"N/A"`, `"-"`, `0` or `-1`. Pandas does not know they are missing, so they distort results silently. Convert them to `NaN` first:
+
+```python
+import numpy as np
+import pandas as pd
+
+raw = pd.DataFrame({"city": ["Lahore", "", "N/A", "Karachi"], "age": [24, -1, 31, 0]})
+clean = raw.replace({"city": {"": np.nan, "N/A": np.nan}, "age": {-1: np.nan, 0: np.nan}})
+print(clean)
+print(clean.isna().sum().to_dict())
+```
+
+```text
+      city   age
+0   Lahore  24.0
+1      NaN   NaN
+2      NaN  31.0
+3  Karachi   NaN
+{'city': 2, 'age': 2}
+```
+
+When reading files, `na_values` in `read_csv` does this at load time.
+
+## Missing values in grouping and counting
+
+By default, `groupby` and `value_counts` leave out rows whose key is missing. Use `dropna=False` to see them:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", None, "Lahore", None], "units": [1, 2, 3, 4]})
+print(df.groupby("city")["units"].sum())
+print(df.groupby("city", dropna=False)["units"].sum())
+```
+
+```text
+city
+Lahore    4
+Name: units, dtype: int64
+city
+Lahore    4
+NaN       6
+Name: units, dtype: int64
+```
+
+More than half of the units (6 of 10) belonged to unknown cities. Without `dropna=False`, a report would silently miss them.
+
+## Choosing a strategy
+
+| Situation | Reasonable choice |
+|---|---|
+| A few rows missing a value you need | drop those rows (`subset=`) |
+| A text category is missing | fill with "Unknown" |
+| A number is missing at random | fill with the median (overall or per group), or leave as NaN |
+| Readings over time | forward fill or interpolate |
+| A column is mostly empty | drop the column, or ask where the data went |
+
+Whatever you choose, **record it**: a sentence in your report such as "8% of ages were missing and were filled with the city median" lets others judge your results.
+
+## Common mistakes
+
+- **Filling numbers with 0** without thinking, which drags averages down.
+- **`dropna()` without `subset`**, which can delete most of your data.
+- **Not converting missing codes** like `""`, `"N/A"` or `-1` to `NaN`.
+- **Comparing with `== np.nan`**, which is always False. Use `isna()`.
+
+## Summary
+
+- Missing values appear as `NaN`, `None` or `NaT`; find them with `isna()` and count with `isna().sum()`.
+- Statistics skip missing values; `count()` counts only present values.
+- `dropna(subset=..., thresh=..., axis=...)` removes rows or columns.
+- `fillna` fills with constants, statistics or per-group values (`groupby().transform`).
+- `ffill`, `bfill` and `interpolate` fill ordered data from neighbours.
+- Convert custom missing codes with `replace`, use `dropna=False` in groupby, and document your choice.$sk$, 13, 14, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('cbc93ae3-04d0-5029-9433-fabc99c7be82', 'a07ce59f-9098-5ba6-9161-4edbd6b033ee', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 1, 'Which method counts missing values in each column?', 'single', '[{"id":"a","text":"df.missing()"},{"id":"b","text":"df.isna().sum()"},{"id":"c","text":"df.count_null()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', '{b}', 'isna() marks missing cells as True; sum() counts them per column.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('54c89ba4-cc12-57c6-a47f-1a39e75e9e2b', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 2, 'What does `df.drop_duplicates()` do?', 'single', '[{"id":"a","text":"Removes rows that are exact copies of an earlier row"},{"id":"b","text":"Removes every row with a missing value"},{"id":"c","text":"Removes duplicate columns"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('54c89ba4-cc12-57c6-a47f-1a39e75e9e2b', '{a}', 'drop_duplicates() keeps the first occurrence of each repeated row.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 1, 'What does `df.dropna()` do by default?', 'single', '[{"id":"a","text":"Drops columns with any missing value"},{"id":"b","text":"Drops rows with any missing value"},{"id":"c","text":"Fills missing values with 0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', '{b}', 'dropna removes rows that have at least one missing value; use subset= or axis=1 to change that.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('54c89ba4-cc12-57c6-a47f-1a39e75e9e2b', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 2, 'How do you fill missing ages with the average age?', 'single', '[{"id":"a","text":"df[\"age\"].fillna(df[\"age\"].mean())"},{"id":"b","text":"df.fill(\"age\", mean)"},{"id":"c","text":"df[\"age\"].mean().fillna()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('54c89ba4-cc12-57c6-a47f-1a39e75e9e2b', '{a}', 'Calculate the mean (which ignores NaN) and pass it to fillna.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2c328489-bfeb-58f8-9ef3-ba78bc50b62e', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 3, 'What does forward fill (ffill) do?', 'single', '[{"id":"a","text":"Fills gaps with the next valid value"},{"id":"b","text":"Fills gaps with the previous valid value"},{"id":"c","text":"Fills with zeros"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2c328489-bfeb-58f8-9ef3-ba78bc50b62e', '{b}', 'ffill carries the last known value forward, useful for readings that stay the same until they change.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5c2dcd3d-83c5-57f5-a537-643ef7270a5d', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 4, 'Does `df["price"].mean()` include NaN values?', 'single', '[{"id":"a","text":"Yes, so the result is NaN"},{"id":"b","text":"No, missing values are skipped"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5c2dcd3d-83c5-57f5-a537-643ef7270a5d', '{b}', 'Pandas statistics skip missing values by default (skipna=True).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e7312bb3-7507-5c8b-96b9-0c724de16588', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 5, 'Which statement about missing data is best practice?', 'single', '[{"id":"a","text":"Always fill with 0"},{"id":"b","text":"Always drop the rows"},{"id":"c","text":"Choose based on what the missing value means and how much data is missing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e7312bb3-7507-5c8b-96b9-0c724de16588', '{c}', 'Dropping or filling changes your results; the right choice depends on the data and the question.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b4509ddc-dbfb-51a3-b535-72abc5714cfc', '03797383-9097-5067-b5f0-50b317954c81', 'pandas-duplicates', 'Removing duplicates', 'Find and remove duplicate rows, decide which copy to keep, deduplicate on key columns, and check that IDs are really unique.', $sk$Duplicate rows creep into data all the time: a form submitted twice, the same file imported twice, records merged from two systems that both had the same customer. Duplicates inflate counts and totals, so a report might say you had 120 orders when there were really 100. Pandas makes duplicates easy to find and remove, but you still need to decide **what counts as a duplicate** and **which copy to keep**. This page covers both.
+
+## Finding exact duplicates
+
+`duplicated()` marks each row that is an exact copy of an **earlier** row:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order_id": [101, 102, 102, 103, 104, 104],
+    "customer": ["Amina", "Bilal", "Bilal", "Chen", "Dara", "Dara"],
+    "total": [45.0, 12.5, 12.5, 80.0, 30.0, 35.0],
+})
+print(orders.duplicated())
+print(orders.duplicated().sum(), "exact duplicate rows")
+print(orders[orders.duplicated(keep=False)])
+```
+
+```text
+0    False
+1    False
+2     True
+3    False
+4    False
+5    False
+dtype: bool
+1 exact duplicate rows
+   order_id customer  total
+1       102    Bilal   12.5
+2       102    Bilal   12.5
+```
+
+- The first occurrence is `False`; only the repeats are `True`.
+- `keep=False` marks **every** member of a duplicate group, which is the best way to look at them side by side.
+
+Notice that the two Dara rows are **not** exact duplicates: their totals differ. Whether they are "the same order" is a question about your data, not about Pandas.
+
+## Removing exact duplicates
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order_id": [101, 102, 102, 103],
+    "customer": ["Amina", "Bilal", "Bilal", "Chen"],
+    "total": [45.0, 12.5, 12.5, 80.0],
+})
+clean = orders.drop_duplicates()
+print(clean)
+print(len(orders), "->", len(clean))
+```
+
+```text
+   order_id customer  total
+0       101    Amina   45.0
+1       102    Bilal   12.5
+3       103     Chen   80.0
+4 -> 3
+```
+
+Add `ignore_index=True` to renumber the remaining rows.
+
+## Duplicates on key columns
+
+Often only some columns identify a record. An order ID should appear once, whatever the other columns say. `subset` limits the comparison to those columns:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order_id": [101, 102, 102, 103, 104, 104],
+    "customer": ["Amina", "Bilal", "Bilal", "Chen", "Dara", "Dara"],
+    "total": [45.0, 12.5, 12.5, 80.0, 30.0, 35.0],
+})
+print(orders.duplicated(subset=["order_id"]).sum())
+print(orders.drop_duplicates(subset=["order_id"]))
+```
+
+```text
+2
+   order_id customer  total
+0       101    Amina   45.0
+1       102    Bilal   12.5
+3       103     Chen   80.0
+4       104     Dara   30.0
+```
+
+## Choosing which copy to keep
+
+`keep="first"` (the default) keeps the earliest row; `keep="last"` keeps the latest. Combined with sorting, this answers questions such as "keep each customer's most recent address":
+
+```python
+import pandas as pd
+
+updates = pd.DataFrame({
+    "customer": ["Amina", "Bilal", "Amina", "Bilal", "Chen"],
+    "city": ["Lahore", "Karachi", "Islamabad", "Karachi", "Multan"],
+    "updated": pd.to_datetime(["2026-01-05", "2026-02-10", "2026-06-20", "2026-03-01", "2026-04-11"]),
+})
+latest = updates.sort_values("updated").drop_duplicates(subset="customer", keep="last")
+print(latest.sort_values("customer"))
+```
+
+```text
+  customer       city    updated
+2    Amina  Islamabad 2026-06-20
+3    Bilal    Karachi 2026-03-01
+4     Chen     Multan 2026-04-11
+```
+
+Amina moved from Lahore to Islamabad, and only her newest record remains. The same idea with `keep="first"` after sorting by a score would keep the **best** result per person.
+
+## Duplicates hiding behind messy text
+
+Duplicates are not always exact. Extra spaces, different capital letters or punctuation make the same value look different. Clean the text first, then deduplicate:
+
+```python
+import pandas as pd
+
+contacts = pd.DataFrame({
+    "name": ["Amina Khan", "amina khan ", "Bilal Ahmed", "BILAL AHMED"],
+    "email": ["Amina@Example.com", "amina@example.com", "bilal@example.com", "bilal@example.com "],
+})
+print(contacts.duplicated(subset=["email"]).sum())
+contacts["email_key"] = contacts["email"].str.strip().str.lower()
+print(contacts.duplicated(subset=["email_key"]).sum())
+print(contacts.drop_duplicates(subset=["email_key"])[["name", "email"]])
+```
+
+```text
+0
+2
+          name              email
+0   Amina Khan  Amina@Example.com
+2  Bilal Ahmed  bilal@example.com
+```
+
+Before cleaning, no duplicates were found; after normalising the emails, both pairs were caught.
+
+## Counting duplicates per key
+
+To see how often each key repeats, count with `value_counts` and keep the counts above 1:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({"order_id": [101, 102, 102, 103, 104, 104, 104]})
+counts = orders["order_id"].value_counts()
+print(counts[counts > 1])
+```
+
+```text
+order_id
+104    3
+102    2
+Name: count, dtype: int64
+```
+
+## Checking that a key is unique
+
+After cleaning, confirm that a column really identifies each row. This catches problems before a merge multiplies rows unexpectedly:
+
+```python
+import pandas as pd
+
+customers = pd.DataFrame({"customer_id": [1, 2, 3, 3], "name": ["A", "B", "C", "C2"]})
+print(customers["customer_id"].is_unique)
+customers = customers.drop_duplicates(subset="customer_id")
+assert customers["customer_id"].is_unique
+print("customer_id is unique:", customers["customer_id"].is_unique)
+```
+
+```text
+False
+customer_id is unique: True
+```
+
+An `assert` like this, placed in a data-cleaning script, stops the script early with a clear message if a later data file breaks the rule.
+
+## Duplicate columns and values within a column
+
+`duplicated` also works on a single Series, and `nunique` compares the number of distinct values with the length:
+
+```python
+import pandas as pd
+
+codes = pd.Series(["A1", "B2", "A1", "C3"])
+print(codes.duplicated().tolist())
+print(codes.nunique(), "distinct out of", len(codes))
+print(codes.drop_duplicates().tolist())
+```
+
+```text
+[False, False, True, False]
+3 distinct out of 4
+['A1', 'B2', 'C3']
+```
+
+## Common mistakes
+
+- **Removing rows that only look similar**, such as two real orders with the same amount on the same day. Deduplicate on a true identifier when one exists.
+- **Forgetting to sort before `keep="last"`**, so "last" means "last in the file" rather than "most recent".
+- **Not cleaning text first**, so case and spaces hide duplicates.
+- **Checking for duplicates after merging** instead of before: duplicate keys make a merge multiply rows.
+
+## Summary
+
+- `duplicated()` marks repeats; `keep=False` shows every copy; `.sum()` counts them.
+- `drop_duplicates()` removes them; `subset=` chooses the key columns.
+- `keep="first"` or `"last"`, after sorting, decides which copy survives.
+- Normalise text (strip, lower) before deduplicating.
+- `value_counts` shows repeated keys; `is_unique` (with `assert`) guards key columns.$sk$, 9, 15, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('c29ca6ae-8719-57a7-bd3c-1ed9c6977a39', 'b4509ddc-dbfb-51a3-b535-72abc5714cfc', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('19279913-d684-5ff8-8b52-88c93430e548', 'c29ca6ae-8719-57a7-bd3c-1ed9c6977a39', 1, 'What does `df.duplicated()` return?', 'single', '[{"id":"a","text":"The duplicate rows"},{"id":"b","text":"True or False for each row, marking repeats of an earlier row"},{"id":"c","text":"The number of duplicates"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('19279913-d684-5ff8-8b52-88c93430e548', '{b}', 'duplicated() is a boolean mask; the first occurrence is False and later copies are True.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cc2da7ce-c87c-507b-8326-af552c23ac1f', 'c29ca6ae-8719-57a7-bd3c-1ed9c6977a39', 2, 'What does `drop_duplicates(subset=["email"])` do?', 'single', '[{"id":"a","text":"Removes the email column"},{"id":"b","text":"Keeps one row per email address"},{"id":"c","text":"Removes rows with missing emails"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cc2da7ce-c87c-507b-8326-af552c23ac1f', '{b}', 'subset decides which columns must match for rows to count as duplicates.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fbac4145-ffc4-546a-bb26-a25666aef860', 'c29ca6ae-8719-57a7-bd3c-1ed9c6977a39', 3, 'How do you keep the most recent record for each customer?', 'single', '[{"id":"a","text":"Sort by date, then drop_duplicates(subset=\"customer\", keep=\"last\")"},{"id":"b","text":"drop_duplicates() only"},{"id":"c","text":"dropna()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fbac4145-ffc4-546a-bb26-a25666aef860', '{a}', 'Sorting first makes "last" mean "latest".') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0f7e6d00-b47c-553b-8376-64f2e4a9e9d2', 'c29ca6ae-8719-57a7-bd3c-1ed9c6977a39', 4, 'What does `keep=False` do?', 'single', '[{"id":"a","text":"Keeps all rows"},{"id":"b","text":"Marks or removes every copy, including the first"},{"id":"c","text":"Keeps nothing at all"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0f7e6d00-b47c-553b-8376-64f2e4a9e9d2', '{b}', 'With keep=False, all members of a duplicate group are flagged.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('07a1cd4e-f52a-58bf-a872-7cbfbde16a90', 'c29ca6ae-8719-57a7-bd3c-1ed9c6977a39', 5, 'Why might "Lahore" and "lahore " not be detected as duplicates?', 'single', '[{"id":"a","text":"Pandas ignores text"},{"id":"b","text":"They differ in case and spacing, so clean the text first"},{"id":"c","text":"Duplicates only work on numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('07a1cd4e-f52a-58bf-a872-7cbfbde16a90', '{b}', 'Normalise text (strip, lower) before checking for duplicates.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('01580b00-98e2-53dd-9a6b-9f845a1c9708', '03797383-9097-5067-b5f0-50b317954c81', 'pandas-data-types', 'Fixing data types', 'Check and convert column types with astype, to_numeric and to_datetime, handle bad values, and save memory with category and smaller types.', $sk$Every column has a **dtype** (data type), and it decides what you can do with the column. Numbers can be added and averaged, dates can be compared and grouped by month, text can be searched. When data is loaded, Pandas guesses the types, and the guess is often wrong for messy files: a price column with one `"N/A"` becomes text, an ID loses its leading zeros, dates stay as plain text. Fixing types is a core cleaning step, and this page shows the tools for it.
+
+## Checking types
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "order_id": ["001", "002", "003"],
+    "price": ["12.50", "8", "N/A"],
+    "qty": [3, 1, 2],
+    "ordered": ["2026-12-01", "2026-12-03", "2026-12-04"],
+    "paid": ["yes", "no", "yes"],
+})
+print(df.dtypes)
+```
+
+```text
+order_id      str
+price         str
+qty         int64
+ordered       str
+paid          str
+dtype: object
+```
+
+Only `qty` came out as a number. `price` is text because of `"N/A"`, `ordered` is text, and `paid` is yes/no text. The signs of a wrong type are easy to spot once you know them:
+
+```python
+import pandas as pd
+
+prices = pd.Series(["12.50", "8", "3"])
+print(prices.sum())
+print(prices.max())
+```
+
+```text
+12.5083
+8
+```
+
+Adding text joins it together, and the "maximum" is chosen alphabetically, so `"8"` beats `"12.50"`.
+
+## astype: direct conversion
+
+`astype` converts a column when every value is valid for the new type:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"qty": ["3", "1", "2"], "price": [12.5, 8.0, 3.0]})
+df["qty"] = df["qty"].astype(int)
+df["price_text"] = df["price"].astype(str)
+print(df.dtypes)
+print(df["qty"].sum())
+```
+
+```text
+qty             int64
+price         float64
+price_text        str
+dtype: object
+6
+```
+
+If even one value cannot be converted, `astype` raises an error, which is safe but stops your script.
+
+## to_numeric: numbers from messy text
+
+`pd.to_numeric` is more flexible. With `errors="coerce"`, invalid values become `NaN` instead of stopping the program, so you can see and handle them:
+
+```python
+import pandas as pd
+
+raw = pd.Series(["12.50", "8", "N/A", "3,5", " 7 "])
+numbers = pd.to_numeric(raw, errors="coerce")
+print(numbers)
+print("could not convert:", raw[numbers.isna()].tolist())
+```
+
+```text
+0    12.5
+1     8.0
+2     NaN
+3     NaN
+4     7.0
+dtype: float64
+could not convert: ['N/A', '3,5']
+```
+
+Always look at what failed: here `"3,5"` used a decimal comma. Fix such patterns with string methods first, then convert:
+
+```python
+import pandas as pd
+
+raw = pd.Series(["12.50", "8", "N/A", "3,5", " 7 ", "Rs 1,200"])
+cleaned = (
+    raw.str.strip()
+    .str.replace("Rs ", "", regex=False)
+    .str.replace(r"^(\d+),(\d)$", r"\1.\2", regex=True)   # 3,5 -> 3.5
+    .str.replace(",", "", regex=False)                     # 1,200 -> 1200
+)
+print(pd.to_numeric(cleaned, errors="coerce").tolist())
+```
+
+```text
+[12.5, 8.0, nan, 3.5, 7.0, 1200.0]
+```
+
+## to_datetime: real dates
+
+```python
+import pandas as pd
+
+raw = pd.Series(["2026-12-01", "2026-12-03", "not a date"])
+dates = pd.to_datetime(raw, errors="coerce")
+print(dates)
+print(dates.dt.day_name().tolist())
+```
+
+```text
+0   2026-12-01
+1   2026-12-03
+2          NaT
+dtype: datetime64[us]
+['Tuesday', 'Thursday', nan]
+```
+
+For formats such as `01/12/2026`, tell Pandas the format so days and months are not mixed up: `pd.to_datetime(s, format="%d/%m/%Y")`. The dates page covers this in detail.
+
+## Booleans from text
+
+Yes/no style text should become real `True`/`False` values. `map` with a dictionary is clear and catches unexpected values (they become `NaN`):
+
+```python
+import pandas as pd
+
+paid = pd.Series(["yes", "no", "Yes", "Y", "maybe"])
+as_bool = paid.str.lower().map({"yes": True, "y": True, "no": False, "n": False})
+print(as_bool.tolist())
+```
+
+```text
+[True, False, True, True, nan]
+```
+
+Do not use `astype(bool)` for this: every non-empty string, including `"no"`, would become `True`.
+
+## Whole numbers with missing values
+
+`NaN` is a float, so an integer column with a gap becomes `float64`, and IDs print as `101.0`. Pandas has **nullable** types, written with a capital letter, that allow missing values while keeping integers:
+
+```python
+import pandas as pd
+
+ids = pd.Series([101, None, 103])
+print(ids)
+print(ids.astype("Int64"))
+```
+
+```text
+0    101.0
+1      NaN
+2    103.0
+dtype: float64
+0     101
+1    <NA>
+2     103
+dtype: Int64
+```
+
+`<NA>` is Pandas' missing marker for nullable types. There are nullable versions of booleans (`"boolean"`) as well.
+
+## Text that should stay text
+
+Codes with leading zeros (postcodes, phone numbers, product codes) must stay text. If Pandas turned them into numbers while loading, the zeros are already gone; prevent it with `dtype=str` in `read_csv`, or repair them with `zfill` when the length is fixed:
+
+```python
+import pandas as pd
+
+postcodes = pd.Series([5400, 54000, 75500])
+print(postcodes.astype(str).str.zfill(5).tolist())
+```
+
+```text
+['05400', '54000', '75500']
+```
+
+## The category type
+
+A column with a few distinct labels repeated many times (cities, product types, grades) can use the `category` dtype. Each label is stored once, which saves memory and speeds up grouping:
+
+```python
+import pandas as pd
+
+cities = pd.Series(["Lahore", "Karachi", "Multan"] * 100_000)
+print(round(cities.memory_usage(deep=True) / 1e6, 1), "MB as text")
+as_cat = cities.astype("category")
+print(round(as_cat.memory_usage(deep=True) / 1e6, 1), "MB as category")
+print(as_cat.cat.categories.tolist())
+```
+
+```text
+4.3 MB as text
+0.3 MB as category
+['Karachi', 'Lahore', 'Multan']
+```
+
+An **ordered** category also gives a meaningful sort order, such as S < M < L < XL (see the sorting page).
+
+## Smaller number types
+
+For very large data, `pd.to_numeric(..., downcast=...)` picks the smallest type that fits the values:
+
+```python
+import pandas as pd
+
+counts = pd.Series(range(1000))
+print(counts.dtype, counts.memory_usage())
+small = pd.to_numeric(counts, downcast="integer")
+print(small.dtype, small.memory_usage())
+```
+
+```text
+int64 8132
+int16 2132
+```
+
+## Converting many columns at once
+
+Pass a dictionary to `astype` to convert several columns in one go:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"qty": ["3", "1"], "price": ["12.5", "8"], "city": ["Lahore", "Karachi"]})
+df = df.astype({"qty": "int64", "price": "float64", "city": "category"})
+print(df.dtypes)
+```
+
+```text
+qty         int64
+price     float64
+city     category
+dtype: object
+```
+
+## Common mistakes
+
+- **Analysing before checking `dtypes`**, so sums join text and maximums are alphabetical.
+- **Using `astype` on messy data**, which stops at the first bad value. Use `to_numeric(..., errors="coerce")` and inspect the failures.
+- **`astype(bool)` on yes/no text**, which makes everything True.
+- **Turning codes into numbers**, which loses leading zeros.
+
+## Summary
+
+- Check types with `df.dtypes`; text in a numeric column is the most common problem.
+- `astype` converts clean data; `to_numeric` and `to_datetime` with `errors="coerce"` handle messy data.
+- Map yes/no text to booleans with a dictionary.
+- Nullable types (`"Int64"`, `"boolean"`) keep integers and booleans with missing values.
+- Keep codes as text; use `category` and `downcast` to save memory.$sk$, 11, 16, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cf3fc0db-be39-590c-a3e5-9bc75510980e', '01580b00-98e2-53dd-9a6b-9f845a1c9708', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a7fa5e2e-d211-5c72-884c-0a25956916d6', 'cf3fc0db-be39-590c-a3e5-9bc75510980e', 1, 'Why does `df["price"].sum()` join text instead of adding numbers?', 'single', '[{"id":"a","text":"Pandas is broken"},{"id":"b","text":"The column holds text, not numbers, so it must be converted first"},{"id":"c","text":"sum only works on integers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a7fa5e2e-d211-5c72-884c-0a25956916d6', '{b}', 'If dtypes shows a text type for price, convert it with pd.to_numeric.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('333cacf8-d903-59dd-9da1-36246bf3643e', 'cf3fc0db-be39-590c-a3e5-9bc75510980e', 2, 'What does `pd.to_numeric(s, errors="coerce")` do with "abc"?', 'single', '[{"id":"a","text":"Raises an error"},{"id":"b","text":"Turns it into NaN"},{"id":"c","text":"Turns it into 0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('333cacf8-d903-59dd-9da1-36246bf3643e', '{b}', 'coerce converts invalid values to NaN so you can find and handle them.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('dbae7938-f3fb-5981-b6fb-a4b556b2721d', 'cf3fc0db-be39-590c-a3e5-9bc75510980e', 3, 'Which dtype is best for a column with a few repeated labels such as city names?', 'single', '[{"id":"a","text":"float64"},{"id":"b","text":"category"},{"id":"c","text":"datetime64"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('dbae7938-f3fb-5981-b6fb-a4b556b2721d', '{b}', 'category stores each distinct label once, saving memory and speeding up grouping.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a6f49458-a4a5-57d8-bd23-7d9294a81111', 'cf3fc0db-be39-590c-a3e5-9bc75510980e', 4, 'Why can''t a column of whole numbers with missing values be int64?', 'single', '[{"id":"a","text":"It can"},{"id":"b","text":"NaN is a float, so Pandas uses float64; use the nullable Int64 type instead"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a6f49458-a4a5-57d8-bd23-7d9294a81111', '{b}', 'The capitalised Int64 dtype supports missing values (shown as <NA>).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e5137432-a93b-5247-9471-0c7182ba4a29', 'cf3fc0db-be39-590c-a3e5-9bc75510980e', 5, 'Which function converts text such as "2026-12-01" into real dates?', 'single', '[{"id":"a","text":"pd.to_date"},{"id":"b","text":"pd.to_datetime"},{"id":"c","text":"astype(\"date\")"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e5137432-a93b-5247-9471-0c7182ba4a29', '{b}', 'pd.to_datetime parses text into datetime values.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('3cacf4d2-37e2-5120-93ed-0fa82582551d', '03797383-9097-5067-b5f0-50b317954c81', 'pandas-text-columns', 'Working with text columns', 'Clean and analyse text with the .str accessor - strip, case, replace, split, extract with patterns, contains and length.', $sk$Text columns are where data is messiest. Names typed by hand have extra spaces and random capitals, cities are spelled three different ways, product codes hide numbers inside letters, and addresses squeeze several fields into one. Pandas gives every text column a **`.str` accessor** that applies Python's string methods (and more) to all values at once. This page shows the operations you will use to clean and analyse real text data.
+
+## The .str accessor
+
+Any string method you know from Python can be used on a whole column through `.str`:
+
+```python
+import pandas as pd
+
+names = pd.Series(["  amina KHAN", "Bilal ahmed  ", "chen   wei"])
+print(names.str.strip().tolist())
+print(names.str.strip().str.title().tolist())
+print(names.str.len().tolist())
+```
+
+```text
+['amina KHAN', 'Bilal ahmed', 'chen   wei']
+['Amina Khan', 'Bilal Ahmed', 'Chen   Wei']
+[12, 13, 10]
+```
+
+Methods can be chained, each step applying to every value. Missing values are skipped and stay missing, so `.str` never crashes on gaps.
+
+## Cleaning whitespace and case
+
+A standard clean-up for categories such as cities: strip the ends, collapse repeated spaces, and fix the case.
+
+```python
+import pandas as pd
+
+cities = pd.Series(["Lahore", " lahore", "LAHORE ", "Karachi", "karachi", "Multan  "])
+print(cities.value_counts())
+clean = cities.str.strip().str.replace(r"\s+", " ", regex=True).str.title()
+print(clean.value_counts())
+```
+
+```text
+Lahore      1
+ lahore     1
+LAHORE      1
+Karachi     1
+karachi     1
+Multan      1
+Name: count, dtype: int64
+Lahore     3
+Karachi    2
+Multan     1
+Name: count, dtype: int64
+```
+
+Before cleaning, the "same" city appeared as several different values; afterwards the counts are correct. This is one of the most valuable cleaning steps in practice.
+
+## Replacing text
+
+`str.replace` replaces text in every value. With `regex=True` the pattern is a regular expression; with `regex=False` it is plain text:
+
+```python
+import pandas as pd
+
+phones = pd.Series(["0300-1234567", "(0321) 765 4321", "0333.1112222"])
+digits = phones.str.replace(r"\D", "", regex=True)
+print(digits.tolist())
+print(pd.Series(["Rs. 1,200", "Rs. 850"]).str.replace("Rs. ", "", regex=False).tolist())
+```
+
+```text
+['03001234567', '03217654321', '03331112222']
+['1,200', '850']
+```
+
+`\D` means "any character that is not a digit", so the first line keeps only the digits. To change whole values (rather than parts of them), use `replace` on the Series with a dictionary: `s.replace({"KHI": "Karachi"})`.
+
+## Splitting into parts
+
+`str.split` breaks each value into a list. With `expand=True` the pieces become separate columns:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"full_name": ["Amina Khan", "Bilal Ahmed Qureshi", "Chen Wei"]})
+parts = df["full_name"].str.split(" ", n=1, expand=True)
+df["first"] = parts[0]
+df["last"] = parts[1]
+print(df)
+```
+
+```text
+             full_name  first           last
+0           Amina Khan  Amina           Khan
+1  Bilal Ahmed Qureshi  Bilal  Ahmed Qureshi
+2             Chen Wei   Chen            Wei
+```
+
+`n=1` splits only at the first space, so "Ahmed Qureshi" stays together as the last name.
+
+`str[...]` indexes into each string or list, which gives quick access to parts:
+
+```python
+import pandas as pd
+
+codes = pd.Series(["PK-LHE-001", "PK-KHI-017", "AE-DXB-003"])
+print(codes.str[:2].tolist())
+print(codes.str.split("-").str[1].tolist())
+```
+
+```text
+['PK', 'PK', 'AE']
+['LHE', 'KHI', 'DXB']
+```
+
+## Extracting with patterns
+
+`str.extract` pulls out the parts of each value that match a regular expression **group** (brackets). Named groups become column names:
+
+```python
+import pandas as pd
+
+products = pd.Series(["Notebook A5 (pack of 3)", "Pen blue (pack of 10)", "Bag large"])
+print(products.str.extract(r"pack of (\d+)"))
+
+log = pd.Series(["2026-12-01 ERROR disk full", "2026-12-02 INFO started", "2026-12-02 WARN slow"])
+print(log.str.extract(r"(?P<date>\S+) (?P<level>[A-Z]+) (?P<message>.*)"))
+```
+
+```text
+     0
+0    3
+1   10
+2  NaN
+         date  level    message
+0  2026-12-01  ERROR  disk full
+1  2026-12-02   INFO    started
+2  2026-12-02   WARN       slow
+```
+
+Values without a match give `NaN`, which is easy to find and handle. `str.extractall` returns every match, not only the first.
+
+## Testing text: contains, startswith, endswith, match
+
+These return boolean masks, ideal for filtering:
+
+```python
+import pandas as pd
+
+emails = pd.Series(["amina@uni.edu.pk", "bilal@gmail.com", "chen@company.com", "dara@uni.edu.pk"])
+print(emails.str.endswith(".edu.pk").tolist())
+print(emails[emails.str.contains("@uni")].tolist())
+print(emails.str.contains(r"^[a-d]", regex=True).sum())
+```
+
+```text
+[True, False, False, True]
+['amina@uni.edu.pk', 'dara@uni.edu.pk']
+4
+```
+
+`str.contains` uses regular expressions by default. For literal text containing `.`, `+` or brackets, add `regex=False`.
+
+## Counting and finding
+
+```python
+import pandas as pd
+
+reviews = pd.Series(["great course, great tutor", "good", "great value"])
+print(reviews.str.count("great").tolist())
+print(reviews.str.find("value").tolist())
+print(reviews.str.split().str.len().tolist())
+```
+
+```text
+[2, 0, 1]
+[-1, -1, 6]
+[4, 1, 2]
+```
+
+The last line counts words: split into lists, then take each list's length.
+
+## Padding and formatting
+
+```python
+import pandas as pd
+
+ids = pd.Series(["7", "42", "305"])
+print(ids.str.zfill(5).tolist())
+print(("ID-" + ids.str.zfill(3)).tolist())
+```
+
+```text
+['00007', '00042', '00305']
+['ID-007', 'ID-042', 'ID-305']
+```
+
+Joining columns of text with `+` works value by value; numbers must first be converted with `.astype(str)`.
+
+## Combining text into one value
+
+`str.cat` joins all values of a column, or joins columns row by row with a separator:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Karachi"], "country": ["PK", "PK"]})
+print(df["city"].str.cat(sep=", "))
+print(df["city"].str.cat(df["country"], sep=" / ").tolist())
+```
+
+```text
+Lahore, Karachi
+['Lahore / PK', 'Karachi / PK']
+```
+
+## A cleaning recipe
+
+Putting it together on a messy survey column:
+
+```python
+import pandas as pd
+
+answers = pd.Series(["  Data Science", "data-science", "DATA SCIENCE ", "Web Dev", "web development", None])
+clean = (
+    answers.str.strip()
+    .str.lower()
+    .str.replace("-", " ", regex=False)
+    .replace({"web dev": "web development"})
+    .str.title()
+)
+print(clean.value_counts(dropna=False))
+```
+
+```text
+Data Science       3
+Web Development    2
+NaN                1
+Name: count, dtype: int64
+```
+
+## Common mistakes
+
+- **Calling string methods without `.str`**: `df["name"].upper()` raises an `AttributeError`.
+- **Forgetting `regex=False`** when replacing or searching for text with special characters.
+- **Not cleaning categories** before counting or grouping, so one city appears as several.
+- **Using `.str` on a numeric column**: convert it with `.astype(str)` first.
+
+## Summary
+
+- `.str` applies string methods to every value; missing values stay missing.
+- Clean categories with `strip`, `lower`/`title` and `replace(r"\s+", " ")` before counting.
+- `str.split(expand=True)` and `str[...]` take values apart; `str.extract` pulls out pattern groups.
+- `contains`, `startswith` and `endswith` build masks for filtering.
+- `count`, `find`, `len`, `zfill` and `cat` count, locate, measure, pad and join text.$sk$, 12, 17, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('746d00bd-7266-5738-897e-dcd068bff97c', '3cacf4d2-37e2-5120-93ed-0fa82582551d', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3b3676a6-7391-567e-8823-1ffe3d2c6324', '746d00bd-7266-5738-897e-dcd068bff97c', 1, 'How do you use string methods on every value of a text column?', 'single', '[{"id":"a","text":"df[\"name\"].upper()"},{"id":"b","text":"df[\"name\"].str.upper()"},{"id":"c","text":"str.upper(df[\"name\"])"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3b3676a6-7391-567e-8823-1ffe3d2c6324', '{b}', 'Text methods live under the .str accessor and apply to every value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d0ebb2e2-da71-5e8e-a792-b25d531ee3a8', '746d00bd-7266-5738-897e-dcd068bff97c', 2, 'What does `s.str.split(",", expand=True)` return?', 'single', '[{"id":"a","text":"A list"},{"id":"b","text":"A DataFrame with one column per piece"},{"id":"c","text":"A single string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d0ebb2e2-da71-5e8e-a792-b25d531ee3a8', '{b}', 'expand=True spreads the pieces into separate columns.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fd31e691-5bfa-5e68-8869-3701c53ea988', '746d00bd-7266-5738-897e-dcd068bff97c', 3, 'What does `s.str.extract(r"(\d+)")` do?', 'single', '[{"id":"a","text":"Deletes digits"},{"id":"b","text":"Pulls out the first group of digits from each value"},{"id":"c","text":"Counts digits"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fd31e691-5bfa-5e68-8869-3701c53ea988', '{b}', 'extract returns the captured regex group(s) as new column(s).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('75d906ac-3bf4-53e0-b318-55f8df495ddc', '746d00bd-7266-5738-897e-dcd068bff97c', 4, 'What happens to missing values (NaN) in .str methods?', 'single', '[{"id":"a","text":"They cause an error"},{"id":"b","text":"They stay missing"},{"id":"c","text":"They become empty strings"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('75d906ac-3bf4-53e0-b318-55f8df495ddc', '{b}', 'String methods skip missing values and leave them as NaN.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('837036e4-6586-5a57-8bd4-5fa5327de792', '746d00bd-7266-5738-897e-dcd068bff97c', 5, 'Which method checks whether each value contains some text?', 'single', '[{"id":"a","text":"s.str.has()"},{"id":"b","text":"s.str.contains()"},{"id":"c","text":"s.contains()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('837036e4-6586-5a57-8bd4-5fa5327de792', '{b}', 'str.contains returns a boolean mask, ideal for filtering.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2ad0bc30-ffd1-5224-ab3a-08eb9bcf48fd', '03797383-9097-5067-b5f0-50b317954c81', 'pandas-dates', 'Working with dates', 'Parse dates with to_datetime, read their parts with .dt, calculate durations, filter by date ranges and group by month or weekday.', $sk$Dates are central to most business data: when an order was placed, when a subscription started, when a sensor reading was taken. Questions like "sales per month", "average delivery time" or "which weekday is busiest" all depend on dates being real **datetime** values, not text. Pandas has excellent date support: it parses many formats, exposes every part of a date through the `.dt` accessor, and makes durations and date ranges easy. This page covers what you need for everyday analysis; the time series page goes further.
+
+## From text to datetime
+
+`pd.to_datetime` turns text into datetime values:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order": [1, 2, 3, 4],
+    "ordered": ["2026-11-28", "2026-12-01", "2026-12-06", "2027-01-15"],
+    "delivered": ["2026-12-02", "2026-12-03", "2026-12-12", "2027-01-18"],
+})
+orders["ordered"] = pd.to_datetime(orders["ordered"])
+orders["delivered"] = pd.to_datetime(orders["delivered"])
+print(orders.dtypes)
+```
+
+```text
+order                 int64
+ordered      datetime64[us]
+delivered    datetime64[us]
+dtype: object
+```
+
+ISO format (year-month-day) is read without help. For other formats, give the format explicitly. This matters because `01/12/2026` means 1 December in most of the world but 12 January in the United States:
+
+```python
+import pandas as pd
+
+raw = pd.Series(["01/12/2026", "15/12/2026"])
+print(pd.to_datetime(raw, format="%d/%m/%Y").tolist())
+print(pd.to_datetime(pd.Series(["Dec 5, 2026", "Jan 20, 2027"]), format="%b %d, %Y").tolist())
+```
+
+```text
+[Timestamp('2026-12-01 00:00:00'), Timestamp('2026-12-15 00:00:00')]
+[Timestamp('2026-12-05 00:00:00'), Timestamp('2027-01-20 00:00:00')]
+```
+
+The format codes are the same as in Python's `strftime` (see the Python dates page). With `errors="coerce"`, values that do not match become `NaT` ("not a time"), Pandas' missing date.
+
+## Date parts with .dt
+
+Once a column is datetime, `.dt` gives its parts:
+
+```python
+import pandas as pd
+
+d = pd.Series(pd.to_datetime(["2026-11-28", "2026-12-01", "2026-12-06", "2027-01-15"]))
+parts = pd.DataFrame({
+    "date": d,
+    "year": d.dt.year,
+    "month": d.dt.month,
+    "day": d.dt.day,
+    "weekday": d.dt.day_name(),
+    "week": d.dt.isocalendar().week,
+    "quarter": d.dt.quarter,
+})
+print(parts)
+```
+
+```text
+        date  year  month  day   weekday  week  quarter
+0 2026-11-28  2026     11   28  Saturday    48        4
+1 2026-12-01  2026     12    1   Tuesday    49        4
+2 2026-12-06  2026     12    6    Sunday    49        4
+3 2027-01-15  2027      1   15    Friday     2        1
+```
+
+`dt.dayofweek` gives 0 for Monday to 6 for Sunday, which makes a weekend flag easy: `d.dt.dayofweek >= 5`.
+
+## Durations
+
+Subtracting dates gives **timedeltas** (durations). `.dt.days` converts them to whole days:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "ordered": pd.to_datetime(["2026-11-28", "2026-12-01", "2026-12-06", "2027-01-15"]),
+    "delivered": pd.to_datetime(["2026-12-02", "2026-12-03", "2026-12-12", "2027-01-18"]),
+})
+orders["delivery_days"] = (orders["delivered"] - orders["ordered"]).dt.days
+print(orders)
+print("average:", orders["delivery_days"].mean(), "days")
+```
+
+```text
+     ordered  delivered  delivery_days
+0 2026-11-28 2026-12-02              4
+1 2026-12-01 2026-12-03              2
+2 2026-12-06 2026-12-12              6
+3 2027-01-15 2027-01-18              3
+average: 3.75 days
+```
+
+Adding a fixed duration uses `pd.Timedelta`; adding calendar months uses `pd.DateOffset`, which knows that months have different lengths:
+
+```python
+import pandas as pd
+
+start = pd.Series(pd.to_datetime(["2026-01-31", "2026-12-01"]))
+print((start + pd.Timedelta(days=30)).dt.date.tolist())
+print((start + pd.DateOffset(months=1)).dt.date.tolist())
+```
+
+```text
+[datetime.date(2026, 3, 2), datetime.date(2026, 12, 31)]
+[datetime.date(2026, 2, 28), datetime.date(2027, 1, 1)]
+```
+
+## Filtering by date
+
+Datetime columns compare naturally with date strings:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order": [1, 2, 3, 4],
+    "ordered": pd.to_datetime(["2026-11-28", "2026-12-01", "2026-12-06", "2027-01-15"]),
+})
+december = orders[(orders["ordered"] >= "2026-12-01") & (orders["ordered"] < "2027-01-01")]
+print(december)
+print(orders[orders["ordered"].dt.month == 12]["order"].tolist())
+print(orders[orders["ordered"].between("2026-11-30", "2026-12-31")]["order"].tolist())
+```
+
+```text
+   order    ordered
+1      2 2026-12-01
+2      3 2026-12-06
+[2, 3]
+[2, 3]
+```
+
+Using "on or after the 1st and before the 1st of next month" avoids surprises with times of day.
+
+## Grouping by month, week or weekday
+
+Monthly reports are one of the most common tasks in analysis. `dt.to_period("M")` turns each date into its year-month, which groups perfectly:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "date": pd.to_datetime(["2026-11-03", "2026-11-20", "2026-12-01", "2026-12-15", "2026-12-28", "2027-01-04"]),
+    "revenue": [120, 80, 200, 150, 90, 60],
+})
+monthly = sales.groupby(sales["date"].dt.to_period("M"))["revenue"].sum()
+print(monthly)
+by_weekday = sales.groupby(sales["date"].dt.day_name())["revenue"].sum()
+print(by_weekday.sort_values(ascending=False))
+```
+
+```text
+date
+2026-11    200
+2026-12    440
+2027-01     60
+Freq: M, Name: revenue, dtype: int64
+date
+Tuesday    470
+Monday     150
+Friday      80
+Name: revenue, dtype: int64
+```
+
+Use `"W"` for weeks and `"Q"` for quarters. The time series page shows `resample`, which does the same on a date index and also fills in empty periods.
+
+## Ranges of dates
+
+`pd.date_range` creates a sequence of dates, useful for building calendars or checking for missing days:
+
+```python
+import pandas as pd
+
+print(pd.date_range("2026-12-01", periods=4, freq="D").date.tolist())
+print(pd.date_range("2026-12-01", "2027-03-01", freq="MS").date.tolist())
+logged = pd.to_datetime(["2026-12-01", "2026-12-02", "2026-12-04"])
+all_days = pd.date_range("2026-12-01", "2026-12-04", freq="D")
+print(all_days.difference(logged).date.tolist())
+```
+
+```text
+[datetime.date(2026, 12, 1), datetime.date(2026, 12, 2), datetime.date(2026, 12, 3), datetime.date(2026, 12, 4)]
+[datetime.date(2026, 12, 1), datetime.date(2027, 1, 1), datetime.date(2027, 2, 1), datetime.date(2027, 3, 1)]
+[datetime.date(2026, 12, 3)]
+```
+
+`"MS"` means "month start". The last line finds the day with no log entry.
+
+## Formatting dates as text
+
+For reports, turn dates back into readable text with `dt.strftime`:
+
+```python
+import pandas as pd
+
+d = pd.Series(pd.to_datetime(["2026-12-01", "2027-01-15"]))
+print(d.dt.strftime("%d %b %Y").tolist())
+print(d.dt.strftime("%A, %d %B").tolist())
+```
+
+```text
+['01 Dec 2026', '15 Jan 2027']
+['Tuesday, 01 December', 'Friday, 15 January']
+```
+
+Only do this at the very end: once a date is text, you lose sorting and date maths.
+
+## Time zones
+
+Timestamps from servers are often in UTC. `tz_localize` says which zone a naive time is in, and `tz_convert` changes it:
+
+```python
+import pandas as pd
+
+utc = pd.Series(pd.to_datetime(["2026-12-01 09:00", "2026-12-01 18:30"])).dt.tz_localize("UTC")
+local = utc.dt.tz_convert("Asia/Karachi")
+print(local.dt.strftime("%Y-%m-%d %H:%M %Z").tolist())
+```
+
+```text
+['2026-12-01 14:00 PKT', '2026-12-01 23:30 PKT']
+```
+
+## Common mistakes
+
+- **Leaving dates as text**, so sorting and maths behave strangely. Check `dtypes`.
+- **Not giving a format** for day-first dates, which can silently swap days and months.
+- **Adding plain numbers to dates.** Use `pd.Timedelta` or `pd.DateOffset`.
+- **Formatting dates as text too early**, losing date features.
+
+## Summary
+
+- `pd.to_datetime(col, format=..., errors="coerce")` parses dates; `NaT` marks missing ones.
+- `.dt` gives parts: `year`, `month`, `day`, `day_name()`, `quarter`, `dayofweek`.
+- Subtracting dates gives durations; `.dt.days` turns them into numbers.
+- Add `pd.Timedelta(days=n)` or `pd.DateOffset(months=n)`.
+- Filter with comparisons; group with `dt.to_period("M")` or `day_name()`.
+- `date_range` builds calendars; `strftime` formats for reports; `tz_localize`/`tz_convert` handle zones.$sk$, 12, 18, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d4dc287d-e82f-55b6-85df-78e57e437612', '2ad0bc30-ffd1-5224-ab3a-08eb9bcf48fd', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3d8252f8-a925-57d9-8fb7-77dc049e0546', 'd4dc287d-e82f-55b6-85df-78e57e437612', 1, 'Which accessor gives the parts of a datetime column, such as the month?', 'single', '[{"id":"a","text":".str"},{"id":"b","text":".dt"},{"id":"c","text":".date"},{"id":"d","text":".time"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3d8252f8-a925-57d9-8fb7-77dc049e0546', '{b}', 'df["date"].dt.month, .dt.year, .dt.day_name() and so on.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f322f88d-2d7d-5d33-abd5-1427ebabdf4f', 'd4dc287d-e82f-55b6-85df-78e57e437612', 2, 'Why pass `format="%d/%m/%Y"` to to_datetime?', 'single', '[{"id":"a","text":"To make it slower"},{"id":"b","text":"So 01/12/2026 is read as 1 December, not 12 January"},{"id":"c","text":"It is required for every date"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f322f88d-2d7d-5d33-abd5-1427ebabdf4f', '{b}', 'An explicit format removes ambiguity between day-first and month-first dates.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ba8530d7-6f00-5540-995a-9c35ded25c2e', 'd4dc287d-e82f-55b6-85df-78e57e437612', 3, 'What is the result of subtracting two datetime columns?', 'single', '[{"id":"a","text":"A number of days"},{"id":"b","text":"A timedelta column (durations)"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ba8530d7-6f00-5540-995a-9c35ded25c2e', '{b}', 'Use .dt.days to turn the durations into whole days.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c9bfca00-87eb-5885-91a9-3bbe9d193fd1', 'd4dc287d-e82f-55b6-85df-78e57e437612', 4, 'How do you add 30 days to every date in a column?', 'single', '[{"id":"a","text":"df[\"d\"] + 30"},{"id":"b","text":"df[\"d\"] + pd.Timedelta(days=30)"},{"id":"c","text":"df[\"d\"].add_days(30)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c9bfca00-87eb-5885-91a9-3bbe9d193fd1', '{b}', 'Add a Timedelta (or pd.DateOffset for months).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('69d000ab-0dcb-56de-86ab-5ec0f0f62406', 'd4dc287d-e82f-55b6-85df-78e57e437612', 5, 'What does `df["d"].dt.to_period("M")` produce?', 'single', '[{"id":"a","text":"The month number"},{"id":"b","text":"A year-month period such as 2026-12, ideal for grouping"},{"id":"c","text":"The last day of the month"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('69d000ab-0dcb-56de-86ab-5ec0f0f62406', '{b}', 'Periods represent whole months (or weeks, quarters), perfect for monthly reports.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a40edc13-8c19-571d-9dc1-d3129181bc12', '03797383-9097-5067-b5f0-50b317954c81', 'pandas-apply-map', 'apply, map and replace', 'Run your own functions on values, rows and columns with map and apply, swap values with replace, and know when a vectorised version is better.', $sk$Pandas has a built-in method for most jobs, but sometimes you need your **own** logic: a special pricing rule, a custom category, a calculation that depends on several columns. The tools for this are `map` (value by value), `apply` (per value, per row or per column) and `replace` (swap specific values). They are flexible and easy to understand. They are also slower than vectorised operations, so this page also shows how to tell when a faster alternative exists.
+
+## map: transform each value of a Series
+
+`map` accepts a **dictionary** (lookup) or a **function** (calculation):
+
+```python
+import pandas as pd
+
+codes = pd.Series(["LHE", "KHI", "ISB", "XYZ"])
+print(codes.map({"LHE": "Lahore", "KHI": "Karachi", "ISB": "Islamabad"}).tolist())
+
+prices = pd.Series([1200, 850, 4300])
+print(prices.map(lambda p: f"Rs {p:,}").tolist())
+```
+
+```text
+['Lahore', 'Karachi', 'Islamabad', nan]
+['Rs 1,200', 'Rs 850', 'Rs 4,300']
+```
+
+With a dictionary, values that are not keys become `NaN` (`"XYZ"` here). That is useful: it shows exactly which codes your mapping is missing.
+
+## replace: swap specific values
+
+`replace` changes only the values you list and leaves everything else as it was:
+
+```python
+import pandas as pd
+
+cities = pd.Series(["LHE", "Karachi", "ISB", "Multan"])
+print(cities.replace({"LHE": "Lahore", "ISB": "Islamabad"}).tolist())
+print(pd.Series([0, 5, -1, 3]).replace([0, -1], 999).tolist())
+```
+
+```text
+['Lahore', 'Karachi', 'Islamabad', 'Multan']
+[999, 5, 999, 3]
+```
+
+Use `map` when every value must be translated (and you want to spot unknown ones); use `replace` to fix a few specific values.
+
+## apply on a Series
+
+`Series.apply` calls a function on each value. It is like `map` with a function, and is convenient for longer logic written with `def`:
+
+```python
+import pandas as pd
+
+def shipping_band(weight_kg):
+    if weight_kg <= 1:
+        return "small"
+    if weight_kg <= 5:
+        return "medium"
+    return "large"
+
+weights = pd.Series([0.4, 2.5, 7.0, 1.0])
+print(weights.apply(shipping_band).tolist())
+```
+
+```text
+['small', 'medium', 'large', 'small']
+```
+
+## apply on rows: axis=1
+
+When the logic needs **several columns** of the same row, use `DataFrame.apply(func, axis=1)`. The function receives each row as a Series, indexed by column name:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "customer": ["Amina", "Bilal", "Chen"],
+    "total": [4500, 1200, 9800],
+    "member": [True, False, True],
+})
+
+def discount(row):
+    if row["member"] and row["total"] >= 5000:
+        return 0.15
+    if row["member"]:
+        return 0.05
+    return 0.0
+
+orders["discount"] = orders.apply(discount, axis=1)
+orders["to_pay"] = orders["total"] * (1 - orders["discount"])
+print(orders)
+```
+
+```text
+  customer  total  member  discount  to_pay
+0    Amina   4500    True      0.05  4275.0
+1    Bilal   1200   False      0.00  1200.0
+2     Chen   9800    True      0.15  8330.0
+```
+
+## apply on columns: axis=0
+
+With the default `axis=0`, the function receives each **column**. This is handy for column-wise summaries that no built-in method covers:
+
+```python
+import pandas as pd
+
+scores = pd.DataFrame({"python": [88, 72, 95], "sql": [75, 90, 60], "excel": [80, 85, 70]})
+print(scores.apply(lambda col: col.max() - col.min()))
+print(scores.apply(lambda col: (col >= 75).mean()).round(2))
+```
+
+```text
+python    23
+sql       30
+excel     15
+dtype: int64
+python    0.67
+sql       0.67
+excel     0.67
+dtype: float64
+```
+
+The second line gives the share of students scoring at least 75 in each subject.
+
+## Prefer vectorised versions when they exist
+
+`apply` runs a Python function once per row, which is slow for large data. Most rules can be written with column operations, `np.where`, `np.select`, `clip` or the `.str` and `.dt` accessors. The discount rule above, vectorised:
+
+```python
+import numpy as np
+import pandas as pd
+
+orders = pd.DataFrame({
+    "customer": ["Amina", "Bilal", "Chen"],
+    "total": [4500, 1200, 9800],
+    "member": [True, False, True],
+})
+orders["discount"] = np.select(
+    [orders["member"] & (orders["total"] >= 5000), orders["member"]],
+    [0.15, 0.05],
+    default=0.0,
+)
+print(orders)
+```
+
+```text
+  customer  total  member  discount
+0    Amina   4500    True      0.05
+1    Bilal   1200   False      0.00
+2     Chen   9800    True      0.15
+```
+
+The difference in speed is easy to measure:
+
+```python
+import time
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"a": np.arange(200_000), "b": np.arange(200_000)})
+
+start = time.perf_counter()
+slow = df.apply(lambda r: r["a"] + r["b"], axis=1)
+t_apply = time.perf_counter() - start
+
+start = time.perf_counter()
+fast = df["a"] + df["b"]
+t_vector = time.perf_counter() - start
+
+print(slow.equals(fast), t_vector < t_apply)
+```
+
+```text
+True True
+```
+
+Both give the same result, but the vectorised version is typically hundreds of times faster. (The exact times depend on your computer, so only the comparison is printed.)
+
+A good rule: start with a vectorised expression; reach for `apply` when the logic is genuinely complex, the data is small, or readability matters more than speed.
+
+## DataFrame.map: every single cell
+
+`DataFrame.map` applies a function to every cell of a DataFrame, which is handy for formatting a whole table:
+
+```python
+import pandas as pd
+
+table = pd.DataFrame({"jan": [1234.5, 99.0], "feb": [2210.25, 150.0]}, index=["Lahore", "Karachi"])
+print(table.map(lambda v: f"{v:,.0f}"))
+```
+
+```text
+           jan    feb
+Lahore   1,234  2,210
+Karachi     99    150
+```
+
+(In older Pandas versions this method was called `applymap`.)
+
+## pipe: your own steps in a chain
+
+`pipe` passes the whole DataFrame to a function, so custom steps fit into a method chain:
+
+```python
+import pandas as pd
+
+def drop_test_orders(df):
+    return df[~df["customer"].str.startswith("test")]
+
+def add_revenue(df, tax=0.0):
+    return df.assign(revenue=df["units"] * df["price"] * (1 + tax))
+
+orders = pd.DataFrame({
+    "customer": ["Amina", "test-user", "Chen"],
+    "units": [2, 5, 1],
+    "price": [100.0, 100.0, 250.0],
+})
+result = orders.pipe(drop_test_orders).pipe(add_revenue, tax=0.17)
+print(result)
+```
+
+```text
+  customer  units  price  revenue
+0    Amina      2  100.0    234.0
+2     Chen      1  250.0    292.5
+```
+
+Naming each step as a function makes a cleaning pipeline easy to read, test and reuse.
+
+## Common mistakes
+
+- **Forgetting `axis=1`** when the function needs a row: without it, the function receives whole columns.
+- **Using `map` with an incomplete dictionary**, then not noticing the new `NaN` values.
+- **Using `apply` for simple arithmetic** that a column expression does faster.
+- **Returning nothing from the function**, which fills the column with `None`.
+
+## Summary
+
+- `Series.map` translates values with a dictionary or a function; unknown keys give `NaN`.
+- `replace` swaps specific values and keeps the rest.
+- `Series.apply` runs a function per value; `DataFrame.apply(axis=1)` per row; `axis=0` per column.
+- Vectorised expressions, `np.where` and `np.select` are far faster; prefer them for big data.
+- `DataFrame.map` formats every cell; `pipe` puts your own functions into method chains.$sk$, 11, 19, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('e14df021-8170-540c-85d7-8db4cae69ec2', 'a40edc13-8c19-571d-9dc1-d3129181bc12', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ef6004ba-294f-5827-974d-b57ee9513422', 'e14df021-8170-540c-85d7-8db4cae69ec2', 1, 'What does `s.map({"M": "Male", "F": "Female"})` do to a value not in the dictionary?', 'single', '[{"id":"a","text":"Leaves it unchanged"},{"id":"b","text":"Turns it into NaN"},{"id":"c","text":"Raises an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ef6004ba-294f-5827-974d-b57ee9513422', '{b}', 'map with a dictionary returns NaN for keys it does not know. replace leaves them unchanged.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a9429b75-1b29-521c-bd1e-f8c1184ebe17', 'e14df021-8170-540c-85d7-8db4cae69ec2', 2, 'What does `df.apply(func, axis=1)` pass to func?', 'single', '[{"id":"a","text":"Each column"},{"id":"b","text":"Each row, as a Series"},{"id":"c","text":"Each single value"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a9429b75-1b29-521c-bd1e-f8c1184ebe17', '{b}', 'axis=1 means row by row; the default axis=0 passes each column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7b3aac1a-7835-584d-a44b-88b85579cbce', 'e14df021-8170-540c-85d7-8db4cae69ec2', 3, 'Why is a vectorised expression usually better than apply?', 'single', '[{"id":"a","text":"It is shorter and much faster"},{"id":"b","text":"apply does not work on numbers"},{"id":"c","text":"There is no difference"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7b3aac1a-7835-584d-a44b-88b85579cbce', '{a}', 'apply calls a Python function once per value or row, which is slow on large data.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('452ac18d-f05c-53f4-81cd-8eb1e8a0b2ca', 'e14df021-8170-540c-85d7-8db4cae69ec2', 4, 'Which method changes only the values you list and leaves the rest alone?', 'single', '[{"id":"a","text":"map"},{"id":"b","text":"replace"},{"id":"c","text":"astype"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('452ac18d-f05c-53f4-81cd-8eb1e8a0b2ca', '{b}', 'replace swaps listed values and keeps all others unchanged.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e9ffa5b2-d12f-5bd6-81fd-031b36a15d9f', 'e14df021-8170-540c-85d7-8db4cae69ec2', 5, 'What does `pipe` do in a method chain?', 'single', '[{"id":"a","text":"Saves to a file"},{"id":"b","text":"Passes the whole DataFrame to your function so you can use it inside a chain"},{"id":"c","text":"Runs code in parallel"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e9ffa5b2-d12f-5bd6-81fd-031b36a15d9f', '{b}', 'df.pipe(f) is the same as f(df), but it fits in a chain of methods.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b4888c09-4b34-5e2c-ad43-4ca9e8c88287', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-groupby', 'Pandas grouping and aggregating', 'groupby, agg and pivot tables.', $sk$**Grouping** answers questions like "total sales per city" or "average score per class".
 
 ```python
@@ -16700,7 +18207,7 @@ Quetta    400     0
 ```python
 totals = sales.groupby("city", as_index=False)["amount"].sum()
 print(totals.sort_values("amount", ascending=False))
-```$sk$, 8, 15, 'published', true) on conflict do nothing;
+```$sk$, 8, 20, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('05ff03d5-6337-5eae-975d-54530318872e', 'b4888c09-4b34-5e2c-ad43-4ca9e8c88287', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '05ff03d5-6337-5eae-975d-54530318872e', 1, 'What does `df.groupby("city")["amount"].sum()` return?', 'single', '[{"id":"a","text":"The total amount for each city"},{"id":"b","text":"The number of cities"},{"id":"c","text":"The largest amount"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '{a}', 'groupby splits rows by city, then sum() totals amount within each group.') on conflict do nothing;
@@ -16767,7 +18274,7 @@ year = pd.concat([jan, feb], ignore_index=True)
 print(year)
 ```
 
-You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 16, 'published', true) on conflict do nothing;
+You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 21, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('7a62dcbf-646d-54c9-afc5-c6c4961e7727', '667f2418-2a77-593c-bd28-903f5dc4e920', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 1, 'Which `how` keeps every row from the left table, even without a match?', 'single', '[{"id":"a","text":"inner"},{"id":"b","text":"left"},{"id":"c","text":"right"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '{b}', 'A left join keeps all rows from the left table; missing matches become NaN.') on conflict do nothing;
