@@ -10,6 +10,7 @@ const LABELS: Record<string, string> = {
   cpp: "C++",
   "cpp-error": "C++",
   bash: "Terminal",
+  cmake: "CMake",
   text: "Output",
 };
 

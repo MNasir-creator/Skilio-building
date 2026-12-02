@@ -2,7 +2,8 @@
 
 A ```python block is run on its own in a fresh interpreter (with a time limit).
 A ```cpp block that contains a main function is compiled with g++ (C++20,
-warnings are errors) and run. Shorter C++ fragments without main are skipped.
+warnings are errors) and run. Shorter C++ fragments without main are skipped,
+and so are files of multi-file examples (blocks that include a local "header.h").
 If the next block is ```text, the printed output must match it exactly
 (trailing spaces ignored). ```python-error blocks are skipped on purpose;
 a ```cpp-error program must fail to compile. ```console blocks show sample
@@ -50,7 +51,7 @@ def main() -> int:
             for i, (lang, code) in enumerate(found):
                 if lang not in RUNNABLE:
                     continue
-                if lang.startswith("cpp") and "int main" not in code:
+                if lang.startswith("cpp") and ("int main" not in code or '#include "' in code):
                     continue
                 expected = found[i + 1][1] if i + 1 < len(found) and found[i + 1][0] == "text" else None
                 where = f"{folder.name}/{page.name} block {i + 1}"
