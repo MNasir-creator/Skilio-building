@@ -13115,7 +13115,7 @@ insert into public.quiz_answer_keys (question_id, correct_option_ids, explanatio
 
 -- Pandas tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('38de7108-6b19-594e-9f3f-e3ec5d4b3efd', 'pandas', 'Pandas', 'Load, clean, join and summarise tables of data the way analysts do at work.', 3, 'published', true) on conflict do nothing;
-insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select 'd97aee33-80f1-5dee-97cf-4ef61fad0384', p.id, 'pandas-tutorial', 'Pandas tutorial', 'Series, DataFrames, reading files, selecting, cleaning, grouping and merging.', 1, 'published', true from public.learning_paths p where p.slug = 'pandas' on conflict do nothing;
+insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select 'd97aee33-80f1-5dee-97cf-4ef61fad0384', p.id, 'pandas-tutorial', 'Pandas tutorial', 'Series, DataFrames, files, cleaning, grouping, merging, time series and charts, ending with a full sales project.', 1, 'published', true from public.learning_paths p where p.slug = 'pandas' on conflict do nothing;
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'pandas' where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', c.id, 'Getting started', 1 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '1c66baac-5d1a-511c-8844-1a80fe62e832', c.id, 'Getting data', 2 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
@@ -19277,73 +19277,2510 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c833a941-87e6-54bf-b151-df3e5e305aad', '{a}', 'normalize="index" makes each row sum to 1.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e7f78967-7cb7-50cb-99fc-7922d8684138', '2f619a38-1c5c-5432-9836-897ba3e8377e', 5, 'What does `fill_value=0` do in pivot_table?', 'single', '[{"id":"a","text":"Removes empty rows"},{"id":"b","text":"Shows 0 instead of NaN for combinations with no data"},{"id":"c","text":"Starts counting at 0"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e7f78967-7cb7-50cb-99fc-7922d8684138', '{b}', 'Missing combinations become 0, which is usually right for sums and counts.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('667f2418-2a77-593c-bd28-903f5dc4e920', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-merging', 'Pandas merging and joining', 'Combine tables with merge and concat.', $sk$Data often lives in several tables. **merge** joins them on a shared column, like SQL joins.
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b18d1de8-20e5-50cb-be9f-a5b1ce353b59', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-reshape', 'Reshaping data - melt, pivot, stack', 'Switch between wide and long tables with melt, pivot, stack and unstack, explode list columns, and understand tidy data.', $sk$The same information can be laid out in different **shapes**. A spreadsheet from finance might have one row per product and one column per month (**wide** format). A database export might have one row per product per month (**long** format). Humans often find wide tables easier to read; Pandas, plotting libraries and most analysis steps work best with long, "tidy" data. Switching between the two is called **reshaping**, and it is a daily task for analysts.
+
+## Wide versus long
+
+```python
+import pandas as pd
+
+wide = pd.DataFrame({
+    "product": ["pen", "book", "bag"],
+    "Jan": [120, 30, 12],
+    "Feb": [100, 45, 15],
+    "Mar": [140, 38, 9],
+})
+print(wide)
+```
+
+```text
+  product  Jan  Feb  Mar
+0     pen  120  100  140
+1    book   30   45   38
+2     bag   12   15    9
+```
+
+This wide table is easy to read, but asking "which month sold the most in total?" or "plot sales over time" is awkward, because the months are column names rather than values.
+
+## Tidy data
+
+A table is **tidy** when:
+
+1. each **variable** is a column (product, month, units);
+2. each **observation** is a row (one product in one month);
+3. each value has its own cell.
+
+Tidy data works smoothly with `groupby`, filtering and plotting, which is why reshaping to long format is so common.
+
+## melt: wide to long
+
+`melt` keeps some identifier columns (`id_vars`) and turns the remaining columns into two: one for the old column names and one for their values:
+
+```python
+import pandas as pd
+
+wide = pd.DataFrame({
+    "product": ["pen", "book", "bag"],
+    "Jan": [120, 30, 12],
+    "Feb": [100, 45, 15],
+    "Mar": [140, 38, 9],
+})
+long = wide.melt(id_vars="product", var_name="month", value_name="units")
+print(long)
+print(long.groupby("month", sort=False)["units"].sum())
+```
+
+```text
+  product month  units
+0     pen   Jan    120
+1    book   Jan     30
+2     bag   Jan     12
+3     pen   Feb    100
+4    book   Feb     45
+5     bag   Feb     15
+6     pen   Mar    140
+7    book   Mar     38
+8     bag   Mar      9
+month
+Jan    162
+Feb    160
+Mar    187
+Name: units, dtype: int64
+```
+
+Now monthly totals are a simple `groupby`, and the data is ready for a line chart with one line per product. `sort=False` keeps the months in their original order instead of alphabetical.
+
+`value_vars` lets you melt only some columns:
+
+```python
+import pandas as pd
+
+wide = pd.DataFrame({"product": ["pen", "book"], "Jan": [120, 30], "Feb": [100, 45], "notes": ["", "new"]})
+print(wide.melt(id_vars="product", value_vars=["Jan", "Feb"], var_name="month", value_name="units"))
+```
+
+```text
+  product month  units
+0     pen   Jan    120
+1    book   Jan     30
+2     pen   Feb    100
+3    book   Feb     45
+```
+
+## pivot: long to wide
+
+`pivot` is the reverse: choose which column becomes the rows, which becomes the columns and which fills the cells:
+
+```python
+import pandas as pd
+
+long = pd.DataFrame({
+    "product": ["pen", "pen", "book", "book"],
+    "month": ["Jan", "Feb", "Jan", "Feb"],
+    "units": [120, 100, 30, 45],
+})
+wide = long.pivot(index="product", columns="month", values="units")
+print(wide)
+print(wide[["Jan", "Feb"]])
+```
+
+```text
+month    Feb  Jan
+product          
+book      45   30
+pen      100  120
+month    Jan  Feb
+product          
+book      30   45
+pen      120  100
+```
+
+Column order follows alphabetical order; select the columns in the order you want, as in the last line. If some product-month pair appeared twice, `pivot` would raise an error; use `pivot_table` with an `aggfunc` to combine them (pivot tables page).
+
+## stack and unstack
+
+`stack` and `unstack` move labels between the index and the columns. `unstack` takes the inner level of a row index and spreads it across the columns; `stack` folds columns back into the row index:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Lahore", "Karachi", "Karachi"],
+    "product": ["pen", "book", "pen", "book"],
+    "units": [10, 5, 12, 3],
+})
+s = sales.set_index(["city", "product"])["units"]
+print(s)
+table = s.unstack()
+print(table)
+print(table.stack())
+```
+
+```text
+city     product
+Lahore   pen        10
+         book        5
+Karachi  pen        12
+         book        3
+Name: units, dtype: int64
+product  book  pen
+city              
+Karachi     3   12
+Lahore      5   10
+city     product
+Karachi  book        3
+         pen        12
+Lahore   book        5
+         pen        10
+dtype: int64
+```
+
+They are especially useful right after a `groupby` with several keys, as on the groupby page.
+
+## Splitting one column into several variables
+
+Sometimes several variables are hidden in column names, such as `sales_2025` and `sales_2026`. Melt first, then split the name:
+
+```python
+import pandas as pd
+
+wide = pd.DataFrame({
+    "city": ["Lahore", "Karachi"],
+    "sales_2025": [100, 80],
+    "sales_2026": [130, 95],
+    "returns_2026": [4, 2],
+})
+long = wide.melt(id_vars="city", var_name="measure_year", value_name="value")
+long[["measure", "year"]] = long["measure_year"].str.split("_", expand=True)
+print(long.drop(columns="measure_year"))
+```
+
+```text
+      city  value  measure  year
+0   Lahore    100    sales  2025
+1  Karachi     80    sales  2025
+2   Lahore    130    sales  2026
+3  Karachi     95    sales  2026
+4   Lahore      4  returns  2026
+5  Karachi      2  returns  2026
+```
+
+`pd.wide_to_long` can do this in one call for regular naming patterns, but melt plus split is easier to understand and adapt.
+
+## explode: one row per list item
+
+When a column contains **lists** (common with JSON and survey data where people tick several options), `explode` gives each item its own row:
+
+```python
+import pandas as pd
+
+learners = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen"],
+    "skills": [["python", "sql"], ["excel"], ["python", "pandas", "sql"]],
+})
+by_skill = learners.explode("skills")
+print(by_skill)
+print(by_skill["skills"].value_counts())
+```
+
+```text
+    name  skills
+0  Amina  python
+0  Amina     sql
+1  Bilal   excel
+2   Chen  python
+2   Chen  pandas
+2   Chen     sql
+skills
+python    2
+sql       2
+excel     1
+pandas    1
+Name: count, dtype: int64
+```
+
+If the lists arrive as text such as `"python,sql"`, split them first with `str.split(",")`.
+
+## Transposing
+
+For a quick swap of rows and columns, `.T` transposes the whole table:
+
+```python
+import pandas as pd
+
+summary = pd.DataFrame({"mean": [12.5, 30.0], "max": [20, 45]}, index=["units", "price"])
+print(summary.T)
+```
+
+```text
+      units  price
+mean   12.5   30.0
+max    20.0   45.0
+```
+
+## Choosing a shape
+
+| Task | Best shape |
+|---|---|
+| Group, filter, plot over time | long (tidy) |
+| Show a report to people | wide (pivot) |
+| Compare months side by side | wide |
+| Store in a database | long |
+
+A typical workflow is: load wide data, `melt` it to long, analyse, then `pivot` the result to wide for the final report.
+
+## Common mistakes
+
+- **Analysing wide data with loops over columns** instead of melting it first.
+- **Using `pivot` when combinations repeat**, which raises an error; use `pivot_table`.
+- **Losing month order** after reshaping: use `sort=False`, select columns in order, or use real dates.
+- **Forgetting `id_vars` in `melt`**, which melts the identifier columns too.
+
+## Summary
+
+- Wide tables have one column per category; long (tidy) tables have one row per observation.
+- `melt(id_vars, var_name, value_name)` goes from wide to long; `pivot(index, columns, values)` goes back.
+- `stack` / `unstack` move labels between the index and the columns.
+- Split combined column names after melting; `explode` expands list columns into rows.
+- Analyse in long format, present in wide format.$sk$, 11, 24, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('84147107-e612-553f-b23c-14bf261b0165', 'b18d1de8-20e5-50cb-be9f-a5b1ce353b59', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c3980b4f-247c-54dd-9802-ef5bd590482b', '84147107-e612-553f-b23c-14bf261b0165', 1, 'What does melt do?', 'single', '[{"id":"a","text":"Joins two tables"},{"id":"b","text":"Turns wide columns into long rows (one row per value)"},{"id":"c","text":"Removes duplicates"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c3980b4f-247c-54dd-9802-ef5bd590482b', '{b}', 'melt unpivots: columns such as Jan, Feb, Mar become values in a single month column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5ffaea60-65b6-5f79-9eac-5f1a67fa17d3', '84147107-e612-553f-b23c-14bf261b0165', 2, 'Which shape do groupby, plotting and most analysis tools prefer?', 'single', '[{"id":"a","text":"Wide (one column per month)"},{"id":"b","text":"Long / tidy (one row per observation)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5ffaea60-65b6-5f79-9eac-5f1a67fa17d3', '{b}', 'Tidy data has one row per observation and one column per variable.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f19276c5-174b-5c57-9c12-1c84f85c9dd4', '84147107-e612-553f-b23c-14bf261b0165', 3, 'What is the reverse of melt?', 'single', '[{"id":"a","text":"pivot"},{"id":"b","text":"explode"},{"id":"c","text":"concat"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f19276c5-174b-5c57-9c12-1c84f85c9dd4', '{a}', 'pivot (or pivot_table) turns long data back into wide data.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9faa7560-4560-5eab-9e5c-26848e3545bf', '84147107-e612-553f-b23c-14bf261b0165', 4, 'What does `unstack()` do to a Series with a two-level index?', 'single', '[{"id":"a","text":"Sorts it"},{"id":"b","text":"Moves the inner index level into columns"},{"id":"c","text":"Removes a level"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9faa7560-4560-5eab-9e5c-26848e3545bf', '{b}', 'unstack turns the last index level into columns; stack does the opposite.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b4338337-7ef6-52a8-a020-7587bf3e633b', '84147107-e612-553f-b23c-14bf261b0165', 5, 'What does `explode("tags")` do when tags holds lists?', 'single', '[{"id":"a","text":"Deletes the lists"},{"id":"b","text":"Gives each list item its own row"},{"id":"c","text":"Joins the lists into text"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b4338337-7ef6-52a8-a020-7587bf3e633b', '{b}', 'explode creates one row per list element, repeating the other columns.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('667f2418-2a77-593c-bd28-903f5dc4e920', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-merging', 'Merging and joining tables', 'Combine tables on matching keys with merge - inner, left, right and outer joins, different key names, many-to-one checks and the indicator column.', $sk$Real data is spread across several tables: orders in one, customers in another, products in a third. To answer "how much did customers in Lahore spend on books?", you need to **combine** them using the keys they share, such as a customer ID. In databases this is called a **join**; in Pandas it is `merge`. Merging is one of the most powerful steps in analysis and also one of the easiest to get subtly wrong, so this page covers both how to merge and how to check that a merge did what you intended.
+
+The examples use three small tables:
 
 ```python
 import pandas as pd
 
 orders = pd.DataFrame({
-    "order_id": [1, 2, 3, 4],
-    "customer_id": [10, 11, 10, 12],
-    "amount": [500, 300, 700, 200],
+    "order_id": [1, 2, 3, 4, 5],
+    "customer_id": [10, 11, 10, 12, 99],
+    "product": ["pen", "book", "bag", "pen", "book"],
+    "total": [15.0, 36.0, 25.0, 12.0, 24.0],
 })
 customers = pd.DataFrame({
-    "customer_id": [10, 11, 13],
-    "name": ["Ali", "Sara", "Omar"],
+    "customer_id": [10, 11, 12, 13],
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan"],
 })
-```
-
-## Inner join (default)
-
-Keeps only rows with a match in both tables:
-
-```python
-print(pd.merge(orders, customers, on="customer_id"))
+print(orders)
+print(customers)
 ```
 
 ```text
-   order_id  customer_id  amount  name
-0         1           10     500   Ali
-1         3           10     700   Ali
-2         2           11     300  Sara
+   order_id  customer_id product  total
+0         1           10     pen   15.0
+1         2           11    book   36.0
+2         3           10     bag   25.0
+3         4           12     pen   12.0
+4         5           99    book   24.0
+   customer_id   name     city
+0           10  Amina   Lahore
+1           11  Bilal  Karachi
+2           12   Chen   Lahore
+3           13   Dara   Multan
 ```
 
-Customer 12 has no name and customer 13 has no orders, so both disappear.
+Notice two "problems" that real data always has: order 5 belongs to customer 99, who is not in the customer table, and customer 13 (Dara) has no orders.
 
-## Left join
+## An inner join (the default)
 
-Keeps every order, even without a matching customer:
+`merge` matches rows where the key columns are equal:
 
 ```python
-print(pd.merge(orders, customers, on="customer_id", how="left"))
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order_id": [1, 2, 3, 4, 5],
+    "customer_id": [10, 11, 10, 12, 99],
+    "total": [15.0, 36.0, 25.0, 12.0, 24.0],
+})
+customers = pd.DataFrame({
+    "customer_id": [10, 11, 12, 13],
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan"],
+})
+merged = orders.merge(customers, on="customer_id")
+print(merged)
 ```
 
-Rows without a match get `NaN` in the `name` column.
+```text
+   order_id  customer_id  total   name     city
+0         1           10   15.0  Amina   Lahore
+1         2           11   36.0  Bilal  Karachi
+2         3           10   25.0  Amina   Lahore
+3         4           12   12.0   Chen   Lahore
+```
 
-| `how`     | Keeps                               |
-|-----------|-------------------------------------|
-| `inner`   | only matches                        |
-| `left`    | all rows of the left table          |
-| `right`   | all rows of the right table         |
-| `outer`   | all rows of both                    |
+An **inner** join keeps only rows whose key appears in **both** tables. Order 5 (unknown customer) and Dara (no orders) are gone. That may be what you want, or it may silently lose data, which is why you should always know which kind of join you are using.
 
-## Stacking tables
+## The four join types
 
-`concat` puts tables with the same columns on top of each other:
+`how` chooses the join type:
 
 ```python
-jan = pd.DataFrame({"city": ["Lahore"], "amount": [1200]})
-feb = pd.DataFrame({"city": ["Lahore"], "amount": [700]})
-year = pd.concat([jan, feb], ignore_index=True)
-print(year)
+import pandas as pd
+
+orders = pd.DataFrame({"order_id": [1, 2, 3, 4, 5], "customer_id": [10, 11, 10, 12, 99]})
+customers = pd.DataFrame({"customer_id": [10, 11, 12, 13], "name": ["Amina", "Bilal", "Chen", "Dara"]})
+for how in ["inner", "left", "right", "outer"]:
+    result = orders.merge(customers, on="customer_id", how=how)
+    print(how, len(result), "rows")
+print(orders.merge(customers, on="customer_id", how="left"))
+print(orders.merge(customers, on="customer_id", how="outer"))
 ```
 
-You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 24, 'published', true) on conflict do nothing;
+```text
+inner 4 rows
+left 5 rows
+right 5 rows
+outer 6 rows
+   order_id  customer_id   name
+0         1           10  Amina
+1         2           11  Bilal
+2         3           10  Amina
+3         4           12   Chen
+4         5           99    NaN
+   order_id  customer_id   name
+0       1.0           10  Amina
+1       3.0           10  Amina
+2       2.0           11  Bilal
+3       4.0           12   Chen
+4       NaN           13   Dara
+5       5.0           99    NaN
+```
+
+| how | keeps |
+|---|---|
+| `inner` | keys in both tables |
+| `left` | every left row; missing right values become NaN |
+| `right` | every right row |
+| `outer` | every row from both |
+
+The most common choice in analysis is **left**: keep all your main records (orders) and add details from a lookup table (customers) where available.
+
+## Keys with different names
+
+When the key has different names in the two tables, use `left_on` and `right_on`:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({"order_id": [1, 2], "cust": [10, 11], "total": [15.0, 36.0]})
+customers = pd.DataFrame({"id": [10, 11], "name": ["Amina", "Bilal"]})
+merged = orders.merge(customers, left_on="cust", right_on="id", how="left").drop(columns="id")
+print(merged)
+```
+
+```text
+   order_id  cust  total   name
+0         1    10   15.0  Amina
+1         2    11   36.0  Bilal
+```
+
+## Several key columns
+
+Some records are identified by a combination, such as city and month:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({"city": ["Lahore", "Lahore", "Karachi"], "month": ["Nov", "Dec", "Dec"], "revenue": [100, 140, 90]})
+targets = pd.DataFrame({"city": ["Lahore", "Lahore", "Karachi"], "month": ["Nov", "Dec", "Dec"], "target": [120, 130, 100]})
+both = sales.merge(targets, on=["city", "month"])
+both["hit_target"] = both["revenue"] >= both["target"]
+print(both)
+```
+
+```text
+      city month  revenue  target  hit_target
+0   Lahore   Nov      100     120       False
+1   Lahore   Dec      140     130        True
+2  Karachi   Dec       90     100       False
+```
+
+## Overlapping column names
+
+If both tables have a non-key column with the same name, Pandas adds suffixes `_x` and `_y`. Choose clearer ones with `suffixes`:
+
+```python
+import pandas as pd
+
+this_year = pd.DataFrame({"city": ["Lahore", "Karachi"], "revenue": [140, 90]})
+last_year = pd.DataFrame({"city": ["Lahore", "Karachi"], "revenue": [120, 95]})
+compare = this_year.merge(last_year, on="city", suffixes=("_2026", "_2025"))
+compare["growth_pct"] = ((compare["revenue_2026"] / compare["revenue_2025"] - 1) * 100).round(1)
+print(compare)
+```
+
+```text
+      city  revenue_2026  revenue_2025  growth_pct
+0   Lahore           140           120        16.7
+1  Karachi            90            95        -5.3
+```
+
+## Checking a merge
+
+Merges can quietly go wrong. Three checks catch most problems.
+
+### 1. Count rows before and after
+
+With a left join on a lookup table, the number of rows should not change. If it grows, the lookup table has **duplicate keys**, and each order was matched more than once:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({"order_id": [1, 2, 3], "customer_id": [10, 11, 10]})
+customers = pd.DataFrame({"customer_id": [10, 10, 11], "name": ["Amina", "Amina K.", "Bilal"]})
+merged = orders.merge(customers, on="customer_id", how="left")
+print(len(orders), "->", len(merged))
+```
+
+```text
+3 -> 5
+```
+
+Order totals would now be double-counted.
+
+### 2. Let Pandas validate the relationship
+
+`validate` raises an error when the keys break the expected relationship, so the problem cannot slip through:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({"order_id": [1, 2, 3], "customer_id": [10, 11, 10]})
+customers = pd.DataFrame({"customer_id": [10, 10, 11], "name": ["Amina", "Amina K.", "Bilal"]})
+try:
+    orders.merge(customers, on="customer_id", how="left", validate="many_to_one")
+except Exception as error:
+    print(type(error).__name__)
+```
+
+```text
+MergeError
+```
+
+`"one_to_one"`, `"one_to_many"` and `"many_to_one"` are the options. Adding `validate` to important merges is a cheap safety net.
+
+### 3. Find unmatched rows with indicator
+
+`indicator=True` adds a `_merge` column showing where each row came from:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({"order_id": [1, 2, 3, 4, 5], "customer_id": [10, 11, 10, 12, 99]})
+customers = pd.DataFrame({"customer_id": [10, 11, 12, 13], "name": ["Amina", "Bilal", "Chen", "Dara"]})
+check = orders.merge(customers, on="customer_id", how="outer", indicator=True)
+print(check["_merge"].value_counts())
+print(check[check["_merge"] != "both"])
+```
+
+```text
+_merge
+both          4
+left_only     1
+right_only    1
+Name: count, dtype: int64
+   order_id  customer_id  name      _merge
+4       NaN           13  Dara  right_only
+5       5.0           99   NaN   left_only
+```
+
+This shows at once that order 5 has an unknown customer and that Dara has never ordered: both useful findings in their own right.
+
+## Merging on the index: join
+
+`join` is a shortcut for merging on the index, handy when the lookup table is indexed by its key:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({"customer_id": [10, 11, 10], "total": [15.0, 36.0, 25.0]})
+customers = pd.DataFrame({"name": ["Amina", "Bilal"]}, index=pd.Index([10, 11], name="customer_id"))
+print(orders.join(customers, on="customer_id"))
+```
+
+```text
+   customer_id  total   name
+0           10   15.0  Amina
+1           11   36.0  Bilal
+2           10   25.0  Amina
+```
+
+## A full example: revenue per city
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order_id": [1, 2, 3, 4, 5],
+    "customer_id": [10, 11, 10, 12, 99],
+    "total": [15.0, 36.0, 25.0, 12.0, 24.0],
+})
+customers = pd.DataFrame({
+    "customer_id": [10, 11, 12, 13],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan"],
+})
+report = (
+    orders.merge(customers, on="customer_id", how="left", validate="many_to_one")
+    .fillna({"city": "Unknown"})
+    .groupby("city")["total"].sum()
+    .sort_values(ascending=False)
+)
+print(report)
+```
+
+```text
+city
+Lahore     52.0
+Karachi    36.0
+Unknown    24.0
+Name: total, dtype: float64
+```
+
+The left join keeps every order, `validate` guards against duplicates, and the unknown customer's order stays visible as "Unknown" instead of disappearing.
+
+## Common mistakes
+
+- **Using the default inner join** without noticing that unmatched rows were dropped.
+- **Duplicate keys in a lookup table**, which multiply rows and inflate totals. Check counts or use `validate`.
+- **Keys with different types** (`10` versus `"10"`): they never match. Convert both to the same type first.
+- **Keys with stray spaces or different case** in text: clean them before merging.
+
+## Summary
+
+- `merge(other, on=key, how=...)` combines tables on matching keys.
+- `inner` keeps matches; `left` keeps all left rows; `right` all right rows; `outer` everything.
+- `left_on` / `right_on` handle different key names; a list of keys handles combined keys; `suffixes` names overlapping columns.
+- Check merges: compare row counts, use `validate`, and inspect `indicator=True`.
+- `join` merges on the index; clean and align key types before merging.$sk$, 13, 25, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('7a62dcbf-646d-54c9-afc5-c6c4961e7727', '667f2418-2a77-593c-bd28-903f5dc4e920', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 1, 'Which `how` keeps every row from the left table, even without a match?', 'single', '[{"id":"a","text":"inner"},{"id":"b","text":"left"},{"id":"c","text":"right"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '{b}', 'A left join keeps all rows from the left table; missing matches become NaN.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('36d80939-6b15-56b6-a3e8-9412592571c7', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 2, 'Which function stacks two tables with the same columns on top of each other?', 'single', '[{"id":"a","text":"pd.merge()"},{"id":"b","text":"pd.concat()"},{"id":"c","text":"pd.stack()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('36d80939-6b15-56b6-a3e8-9412592571c7', '{b}', 'concat() appends rows (or columns); merge() joins on matching keys.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 1, 'Which join keeps every row of the left table, even without a match?', 'single', '[{"id":"a","text":"inner"},{"id":"b","text":"left"},{"id":"c","text":"right"},{"id":"d","text":"cross"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '{b}', 'A left join keeps all left rows; unmatched right-side columns become NaN.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('36d80939-6b15-56b6-a3e8-9412592571c7', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 2, 'What does an inner join keep?', 'single', '[{"id":"a","text":"All rows from both tables"},{"id":"b","text":"Only rows whose key appears in both tables"},{"id":"c","text":"Only the left table"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('36d80939-6b15-56b6-a3e8-9412592571c7', '{b}', 'inner is the default: only matching keys survive.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('491305ce-b9a2-509b-bac2-06c82abf60f9', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 3, 'The key is called customer_id on the left and id on the right. What do you pass?', 'single', '[{"id":"a","text":"on=\"id\""},{"id":"b","text":"left_on=\"customer_id\", right_on=\"id\""},{"id":"c","text":"key=[\"customer_id\", \"id\"]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('491305ce-b9a2-509b-bac2-06c82abf60f9', '{b}', 'left_on and right_on name the key in each table.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d282b215-7656-5881-8317-c36b006470f7', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 4, 'What does `validate="many_to_one"` check?', 'single', '[{"id":"a","text":"That both tables have many rows"},{"id":"b","text":"That each key appears only once in the right table"},{"id":"c","text":"That the merge is fast"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d282b215-7656-5881-8317-c36b006470f7', '{b}', 'It raises an error if the lookup table has duplicate keys, which would multiply rows.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c743f488-776f-57a7-8d02-38861974370a', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 5, 'What does `indicator=True` add?', 'single', '[{"id":"a","text":"A row number"},{"id":"b","text":"A _merge column saying left_only, right_only or both"},{"id":"c","text":"Totals"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c743f488-776f-57a7-8d02-38861974370a', '{b}', 'It shows where each row came from, perfect for finding unmatched records.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b23ede50-2a35-50a0-98c3-98c3735dbb09', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-concat', 'Combining tables with concat', 'Stack tables on top of each other or side by side with concat, load many files at once, label where rows came from and avoid duplicate index labels.', $sk$Data often arrives in pieces: one file per month, one export per shop, one sheet per region. Before you can analyse it, you need to put the pieces together into one table. When the pieces share the same columns and you simply want to **stack** them, the tool is `pd.concat`. This page shows how to stack rows, place tables side by side, keep track of where each row came from, and load a whole folder of files at once.
+
+## Stacking rows
+
+`pd.concat` takes a **list** of DataFrames and stacks them:
+
+```python
+import pandas as pd
+
+jan = pd.DataFrame({"product": ["pen", "book"], "units": [120, 30]})
+feb = pd.DataFrame({"product": ["pen", "bag"], "units": [100, 15]})
+both = pd.concat([jan, feb])
+print(both)
+```
+
+```text
+  product  units
+0     pen    120
+1    book     30
+0     pen    100
+1     bag     15
+```
+
+The rows are all there, but look at the index: `0, 1, 0, 1`. Each piece kept its own labels, so the labels now repeat. That breaks `loc` lookups and can cause confusing results later.
+
+## A fresh index with ignore_index
+
+`ignore_index=True` throws the old labels away and numbers the rows again:
+
+```python
+import pandas as pd
+
+jan = pd.DataFrame({"product": ["pen", "book"], "units": [120, 30]})
+feb = pd.DataFrame({"product": ["pen", "bag"], "units": [100, 15]})
+both = pd.concat([jan, feb], ignore_index=True)
+print(both)
+print(both.index.is_unique)
+```
+
+```text
+  product  units
+0     pen    120
+1    book     30
+2     pen    100
+3     bag     15
+True
+```
+
+Use it whenever the old index carried no meaning, which is the usual case for row numbers.
+
+## Remembering where rows came from
+
+After stacking, you often need to know which piece a row came from. The simplest way is to add a column to each piece before stacking, using `assign`:
+
+```python
+import pandas as pd
+
+jan = pd.DataFrame({"product": ["pen", "book"], "units": [120, 30]})
+feb = pd.DataFrame({"product": ["pen", "bag"], "units": [100, 15]})
+sales = pd.concat([jan.assign(month="Jan"), feb.assign(month="Feb")], ignore_index=True)
+print(sales)
+print(sales.groupby("month", sort=False)["units"].sum())
+```
+
+```text
+  product  units month
+0     pen    120   Jan
+1    book     30   Jan
+2     pen    100   Feb
+3     bag     15   Feb
+month
+Jan    150
+Feb    115
+Name: units, dtype: int64
+```
+
+Another way is `keys`, which adds an outer index level with a label per piece:
+
+```python
+import pandas as pd
+
+jan = pd.DataFrame({"product": ["pen", "book"], "units": [120, 30]})
+feb = pd.DataFrame({"product": ["pen", "bag"], "units": [100, 15]})
+sales = pd.concat([jan, feb], keys=["Jan", "Feb"], names=["month", "row"])
+print(sales)
+print(sales.reset_index(level="month").reset_index(drop=True))
+```
+
+```text
+          product  units
+month row               
+Jan   0       pen    120
+      1      book     30
+Feb   0       pen    100
+      1       bag     15
+  month product  units
+0   Jan     pen    120
+1   Jan    book     30
+2   Feb     pen    100
+3   Feb     bag     15
+```
+
+The `assign` style is easier to read and gives a normal column straight away, so it is the one most analysts reach for.
+
+## Columns that do not match
+
+Pieces from different sources rarely line up perfectly. By default `concat` keeps **every** column, filling gaps with `NaN`:
+
+```python
+import pandas as pd
+
+shop_a = pd.DataFrame({"product": ["pen"], "units": [10], "price": [1.5]})
+shop_b = pd.DataFrame({"product": ["book"], "units": [3], "discount": [0.1]})
+print(pd.concat([shop_a, shop_b], ignore_index=True))
+print(pd.concat([shop_a, shop_b], ignore_index=True, join="inner"))
+```
+
+```text
+  product  units  price  discount
+0     pen     10    1.5       NaN
+1    book      3    NaN       0.1
+  product  units
+0     pen     10
+1    book      3
+```
+
+`join="inner"` keeps only the columns that every piece shares. Before stacking real files, compare their columns; a column called `Units` in one file and `units` in another will quietly become two half-empty columns:
+
+```python
+import pandas as pd
+
+shop_a = pd.DataFrame({"product": ["pen"], "units": [10]})
+shop_b = pd.DataFrame({"Product": ["book"], "Units": [3]})
+print(pd.concat([shop_a, shop_b], ignore_index=True))
+shop_b.columns = shop_b.columns.str.lower()
+print(pd.concat([shop_a, shop_b], ignore_index=True))
+```
+
+```text
+  product  units Product  Units
+0     pen   10.0     NaN    NaN
+1     NaN    NaN    book    3.0
+  product  units
+0     pen     10
+1    book      3
+```
+
+Cleaning the column names first (as on the cleaning page) fixes it.
+
+## Side by side: axis=1
+
+`axis=1` places tables next to each other, lining rows up by their **index labels**:
+
+```python
+import pandas as pd
+
+units = pd.DataFrame({"units": [120, 30, 12]}, index=["pen", "book", "bag"])
+prices = pd.DataFrame({"price": [1.5, 12.0]}, index=["pen", "book"])
+print(pd.concat([units, prices], axis=1))
+```
+
+```text
+      units  price
+pen     120    1.5
+book     30   12.0
+bag      12    NaN
+```
+
+Rows are matched by label, not by position, so `bag` gets `NaN` for its missing price. This is handy for putting several Series together into one table:
+
+```python
+import pandas as pd
+
+scores = pd.Series([70, 85, 90], index=["Amina", "Bilal", "Chen"], name="maths")
+english = pd.Series([88, 72, 95], index=["Amina", "Bilal", "Chen"], name="english")
+report = pd.concat([scores, english], axis=1)
+report["average"] = report.mean(axis=1)
+print(report)
+```
+
+```text
+       maths  english  average
+Amina     70       88     79.0
+Bilal     85       72     78.5
+Chen      90       95     92.5
+```
+
+When the rows should be matched on a **column** such as a customer ID, use `merge` instead (previous page).
+
+## concat versus merge
+
+| You want to | Use |
+|---|---|
+| Stack months, shops or files with the same columns | `concat` |
+| Put Series or tables side by side on the same index | `concat(axis=1)` |
+| Match rows by a key column (orders to customers) | `merge` |
+
+## Loading a folder of files
+
+A very common real task: twelve monthly CSV files, one table wanted. Read each file into a list, then call `concat` **once**. This example writes three small files first so it runs anywhere:
+
+```python
+import pandas as pd
+from pathlib import Path
+
+folder = Path("monthly")
+folder.mkdir(exist_ok=True)
+for month, units in [("2026-01", [5, 7]), ("2026-02", [6, 2]), ("2026-03", [9, 4])]:
+    pd.DataFrame({"product": ["pen", "book"], "units": units}).to_csv(folder / f"sales_{month}.csv", index=False)
+
+pieces = []
+for path in sorted(folder.glob("sales_*.csv")):
+    piece = pd.read_csv(path)
+    piece["month"] = path.stem.removeprefix("sales_")
+    pieces.append(piece)
+
+sales = pd.concat(pieces, ignore_index=True)
+print(sales)
+print(sales.pivot_table(index="product", columns="month", values="units", aggfunc="sum"))
+```
+
+```text
+  product  units    month
+0     pen      5  2026-01
+1    book      7  2026-01
+2     pen      6  2026-02
+3    book      2  2026-02
+4     pen      9  2026-03
+5    book      4  2026-03
+month    2026-01  2026-02  2026-03
+product                           
+book           7        2        4
+pen            5        6        9
+```
+
+The pattern has three parts:
+
+1. `sorted(folder.glob(...))` finds the files in a predictable order.
+2. Each file is read and labelled with its source (here, the month from the file name).
+3. One `concat` at the end builds the table.
+
+### Why not concat inside the loop?
+
+It is tempting to write `sales = pd.concat([sales, piece])` on every pass. That works, but every call copies the **whole** growing table, so a loop over hundreds of files gets slower and slower. Appending to a Python list is cheap; concatenate once at the end.
+
+## Adding a few rows
+
+To add a handful of new rows, build them as a small DataFrame and concatenate:
+
+```python
+import pandas as pd
+
+products = pd.DataFrame({"product": ["pen", "book"], "price": [1.5, 12.0]})
+new_rows = pd.DataFrame([{"product": "bag", "price": 25.0}, {"product": "ruler", "price": 2.0}])
+products = pd.concat([products, new_rows], ignore_index=True)
+print(products)
+```
+
+```text
+  product  price
+0     pen    1.5
+1    book   12.0
+2     bag   25.0
+3   ruler    2.0
+```
+
+Older tutorials use `df.append(...)`; that method was removed from Pandas, so `concat` is the way now.
+
+## Checking the result
+
+After stacking, run a few quick checks:
+
+```python
+import pandas as pd
+
+jan = pd.DataFrame({"product": ["pen", "book"], "units": [120, 30]})
+feb = pd.DataFrame({"product": ["pen", "book"], "units": [100, "45"]})
+sales = pd.concat([jan, feb], ignore_index=True)
+print(len(sales) == len(jan) + len(feb))
+print(sales.dtypes)
+print(sales.duplicated().sum())
+```
+
+```text
+True
+product       str
+units      object
+dtype: object
+0
+```
+
+The row count adds up, but `units` became `object` because one file stored a number as text. Spotting that now saves a confusing error later; fix it with `pd.to_numeric` (data types page).
+
+## Common mistakes
+
+- **Forgetting `ignore_index=True`**, leaving repeated index labels.
+- **Passing tables without a list**: write `pd.concat([a, b])`, not `pd.concat(a, b)`.
+- **Mismatched column names** that turn into extra half-empty columns.
+- **Concatenating in a loop** instead of collecting a list first.
+- **Using `concat` when you need `merge`**, so rows are glued by position instead of matched by key.
+
+## Summary
+
+- `pd.concat([a, b])` stacks tables; `ignore_index=True` renumbers the rows.
+- Label each piece with `assign` (or `keys`) so you know where rows came from.
+- Mismatched columns become `NaN`; `join="inner"` keeps shared columns only. Clean names first.
+- `axis=1` places tables side by side, aligned on the index.
+- Read many files into a list and call `concat` once; then check row counts and types.$sk$, 10, 26, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('99a0bcaf-b385-587f-ab9c-bc14d1ed63e1', 'b23ede50-2a35-50a0-98c3-98c3735dbb09', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b509ac48-a83b-5556-907f-8075345c27cb', '99a0bcaf-b385-587f-ab9c-bc14d1ed63e1', 1, 'What does `pd.concat([jan, feb])` do by default?', 'single', '[{"id":"a","text":"Joins on a key"},{"id":"b","text":"Stacks the rows of feb under the rows of jan"},{"id":"c","text":"Places the tables side by side"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b509ac48-a83b-5556-907f-8075345c27cb', '{b}', 'concat stacks along axis 0 (rows) by default.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ea5060b5-4fb8-54fa-bf57-d0861b3bb2a5', '99a0bcaf-b385-587f-ab9c-bc14d1ed63e1', 2, 'What does `ignore_index=True` do?', 'single', '[{"id":"a","text":"Drops the index column"},{"id":"b","text":"Builds a fresh 0, 1, 2... index instead of keeping the old labels"},{"id":"c","text":"Ignores columns that differ"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ea5060b5-4fb8-54fa-bf57-d0861b3bb2a5', '{b}', 'Without it, the original labels repeat (0, 1, 0, 1...).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d05dc7db-683b-5f3c-8f64-ecd2a487b9fb', '99a0bcaf-b385-587f-ab9c-bc14d1ed63e1', 3, 'If one table has a column the other lacks, what happens?', 'single', '[{"id":"a","text":"An error"},{"id":"b","text":"The column is kept and missing values become NaN"},{"id":"c","text":"The column is dropped"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d05dc7db-683b-5f3c-8f64-ecd2a487b9fb', '{b}', 'concat uses an outer join on columns by default; join="inner" keeps only shared columns.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1a62082e-f50e-5618-a2ce-0dcab8f38f05', '99a0bcaf-b385-587f-ab9c-bc14d1ed63e1', 4, 'When should you use merge instead of concat?', 'single', '[{"id":"a","text":"When rows must be matched on a key such as customer_id"},{"id":"b","text":"When tables have the same columns"},{"id":"c","text":"Never"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1a62082e-f50e-5618-a2ce-0dcab8f38f05', '{a}', 'concat glues tables by position or label; merge matches rows by key values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1b2c2831-4b86-5e05-87c8-1e2136be9fb4', '99a0bcaf-b385-587f-ab9c-bc14d1ed63e1', 5, 'Why is concatenating inside a loop, one table at a time, a bad idea?', 'single', '[{"id":"a","text":"It gives wrong results"},{"id":"b","text":"It is slow, because the whole table is copied every time"},{"id":"c","text":"It is not allowed"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1b2c2831-4b86-5e05-87c8-1e2136be9fb4', '{b}', 'Collect the tables in a list and call concat once.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e3f196a7-7cac-50ef-b8fa-7f3c3126e673', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-time-series', 'Time series - resampling and rolling windows', 'Work with data over time - a date index, slicing by date, resample to days, weeks and months, rolling averages, shift and percentage change, and filling gaps in dates.', $sk$Sales per day, visitors per hour, temperatures per minute, share prices per second: a great deal of real data is a **time series**, values recorded over time. Questions about it sound like "what is the weekly trend?", "how did this month compare with last month?" and "smooth out the daily noise so I can see the direction". Pandas was originally built for financial time series, so it has excellent tools for exactly these questions. This page builds on the dates page: you should be comfortable with `pd.to_datetime` and the `.dt` accessor.
+
+## A date index
+
+Time series tools work best when the dates are the **index**. Here are 30 days of visits to a learning site, with a weekly pattern and a slow upward trend:
+
+```python
+import pandas as pd
+
+dates = pd.date_range("2026-03-01", periods=30, freq="D")
+visits = [100 + day * 2 + (25 if date.dayofweek >= 5 else 0) for day, date in enumerate(dates)]
+traffic = pd.DataFrame({"visits": visits}, index=dates)
+traffic.index.name = "date"
+print(traffic.head(8))
+print(traffic.index.min(), "to", traffic.index.max())
+```
+
+```text
+            visits
+date              
+2026-03-01     125
+2026-03-02     102
+2026-03-03     104
+2026-03-04     106
+2026-03-05     108
+2026-03-06     110
+2026-03-07     137
+2026-03-08     139
+2026-03-01 00:00:00 to 2026-03-30 00:00:00
+```
+
+`pd.date_range` creates evenly spaced dates; `freq="D"` means daily. Weekends (day of week 5 and 6) get extra visits here.
+
+If your dates are in a column, as they usually are after reading a file, convert and move them into the index:
+
+```python
+import pandas as pd
+
+raw = pd.DataFrame({"date": ["2026-03-02", "2026-03-01", "2026-03-03"], "visits": [104, 100, 106]})
+raw["date"] = pd.to_datetime(raw["date"])
+ts = raw.set_index("date").sort_index()
+print(ts)
+```
+
+```text
+            visits
+date              
+2026-03-01     100
+2026-03-02     104
+2026-03-03     106
+```
+
+Always `sort_index()`: many time tools assume the dates are in order.
+
+## Selecting by date
+
+With a date index, `loc` accepts date strings, including **partial** ones:
+
+```python
+import pandas as pd
+
+dates = pd.date_range("2026-03-01", periods=60, freq="D")
+ts = pd.DataFrame({"visits": range(100, 160)}, index=dates)
+print(ts.loc["2026-03-05"])
+print(ts.loc["2026-03-28":"2026-04-02"])
+print(len(ts.loc["2026-04"]), "days in April")
+```
+
+```text
+visits    104
+Name: 2026-03-05 00:00:00, dtype: int64
+            visits
+2026-03-28     127
+2026-03-29     128
+2026-03-30     129
+2026-03-31     130
+2026-04-01     131
+2026-04-02     132
+29 days in April
+```
+
+`"2026-04"` selects the whole month, and a slice between two dates includes **both** ends.
+
+## Resampling: changing the time unit
+
+`resample` is `groupby` for time. It groups rows into regular buckets (weeks, months, hours) and aggregates each one:
+
+```python
+import pandas as pd
+
+dates = pd.date_range("2026-03-01", periods=30, freq="D")
+visits = [100 + day * 2 + (25 if date.dayofweek >= 5 else 0) for day, date in enumerate(dates)]
+traffic = pd.DataFrame({"visits": visits}, index=dates)
+weekly = traffic.resample("W-SUN").sum()
+print(weekly)
+print(traffic.resample("W-SUN")["visits"].agg(["sum", "mean", "max"]).round(1))
+```
+
+```text
+            visits
+2026-03-01     125
+2026-03-08     806
+2026-03-15     904
+2026-03-22    1002
+2026-03-29    1100
+2026-04-05     158
+             sum   mean  max
+2026-03-01   125  125.0  125
+2026-03-08   806  115.1  139
+2026-03-15   904  129.1  153
+2026-03-22  1002  143.1  167
+2026-03-29  1100  157.1  181
+2026-04-05   158  158.0  158
+```
+
+`"W-SUN"` means weeks ending on Sunday, each labelled with its last day. Notice the first and last "weeks" hold only one day each, so their totals are not comparable with full weeks: a classic trap when reporting.
+
+Common frequency codes:
+
+| Code | Bucket |
+|---|---|
+| `"h"` | hour |
+| `"D"` | day |
+| `"W-MON"`, `"W-SUN"` | week ending on that day |
+| `"MS"` / `"ME"` | month, labelled by start / end |
+| `"QS"` / `"QE"` | quarter |
+| `"YS"` / `"YE"` | year |
+
+### Monthly totals from individual orders
+
+Resampling also works on irregular data, such as individual orders at random times:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "time": pd.to_datetime(["2026-01-03 10:15", "2026-01-20 16:40", "2026-02-02 09:05",
+                            "2026-02-14 12:00", "2026-02-14 18:30", "2026-04-07 11:20"]),
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0],
+}).set_index("time")
+monthly = orders.resample("MS")["revenue"].agg(["count", "sum"])
+print(monthly)
+```
+
+```text
+            count   sum
+time                   
+2026-01-01      2  51.0
+2026-02-01      3  90.0
+2026-03-01      0   0.0
+2026-04-01      1  25.0
+```
+
+March had no orders, yet it still appears with a count of 0. Unlike `groupby`, `resample` produces **every** period in the range, so gaps are visible instead of silently missing.
+
+### Without a date index
+
+If you prefer to keep the dates as a column, `resample(on=...)` or `groupby(pd.Grouper(...))` do the same job:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "time": pd.to_datetime(["2026-01-03", "2026-01-20", "2026-02-02", "2026-02-14"]),
+    "city": ["Lahore", "Karachi", "Lahore", "Lahore"],
+    "revenue": [15.0, 36.0, 60.0, 12.0],
+})
+print(orders.resample("MS", on="time")["revenue"].sum())
+print(orders.groupby([pd.Grouper(key="time", freq="MS"), "city"])["revenue"].sum())
+```
+
+```text
+time
+2026-01-01    51.0
+2026-02-01    72.0
+Freq: MS, Name: revenue, dtype: float64
+time        city   
+2026-01-01  Karachi    36.0
+            Lahore     15.0
+2026-02-01  Lahore     72.0
+Name: revenue, dtype: float64
+```
+
+The second form groups by month **and** city at the same time.
+
+## Rolling windows: smoothing noise
+
+Daily numbers jump around. A **moving average** replaces each value with the average of the last few, which reveals the trend:
+
+```python
+import pandas as pd
+
+dates = pd.date_range("2026-03-01", periods=14, freq="D")
+visits = [100 + day * 2 + (25 if date.dayofweek >= 5 else 0) for day, date in enumerate(dates)]
+traffic = pd.DataFrame({"visits": visits}, index=dates)
+traffic["avg_7d"] = traffic["visits"].rolling(7).mean().round(1)
+print(traffic)
+```
+
+```text
+            visits  avg_7d
+2026-03-01     125     NaN
+2026-03-02     102     NaN
+2026-03-03     104     NaN
+2026-03-04     106     NaN
+2026-03-05     108     NaN
+2026-03-06     110     NaN
+2026-03-07     137   113.1
+2026-03-08     139   115.1
+2026-03-09     116   117.1
+2026-03-10     118   119.1
+2026-03-11     120   121.1
+2026-03-12     122   123.1
+2026-03-13     124   125.1
+2026-03-14     151   127.1
+```
+
+The first six rows are `NaN` because a 7-day window needs seven values. After that, the weekend bumps disappear and the steady rise of 2 visits a day is clear. A 7-day window is the usual choice for daily data, because it always contains exactly one of each weekday.
+
+Useful options:
+
+```python
+import pandas as pd
+
+s = pd.Series([10, 12, 11, 30, 13, 12], index=pd.date_range("2026-03-01", periods=6))
+print(s.rolling(3, min_periods=1).mean().round(1).tolist())
+print(s.rolling(3, center=True).median().tolist())
+print(s.rolling("3D").sum().tolist())
+print(s.expanding().max().tolist())
+```
+
+```text
+[10.0, 11.0, 11.0, 17.7, 18.0, 18.3]
+[nan, 11.0, 12.0, 13.0, 13.0, nan]
+[10.0, 22.0, 33.0, 53.0, 54.0, 55.0]
+[10.0, 12.0, 12.0, 30.0, 30.0, 30.0]
+```
+
+- `min_periods=1` starts averaging as soon as there is one value.
+- `center=True` puts the window around each point; a rolling **median** ignores the one-day spike of 30.
+- A time window such as `"3D"` covers three calendar days, which handles missing days correctly.
+- `expanding()` grows from the start: a running maximum, total or average.
+
+## Comparing with earlier periods: shift and pct_change
+
+`shift` moves values down by a number of rows, lining each row up with an earlier one:
+
+```python
+import pandas as pd
+
+monthly = pd.DataFrame(
+    {"revenue": [1200, 1350, 1290, 1600]},
+    index=pd.date_range("2026-01-01", periods=4, freq="MS"),
+)
+monthly["previous"] = monthly["revenue"].shift(1)
+monthly["change"] = monthly["revenue"].diff()
+monthly["change_pct"] = (monthly["revenue"].pct_change() * 100).round(1)
+print(monthly)
+```
+
+```text
+            revenue  previous  change  change_pct
+2026-01-01     1200       NaN     NaN         NaN
+2026-02-01     1350    1200.0   150.0        12.5
+2026-03-01     1290    1350.0   -60.0        -4.4
+2026-04-01     1600    1290.0   310.0        24.0
+```
+
+- `shift(1)` puts last month's value on this month's row.
+- `diff()` is the difference from the previous row.
+- `pct_change()` is the relative change: Feb was 12.5% up on Jan.
+
+For "same week last year" comparisons, shift by the matching number of periods, for example `shift(52)` on weekly data or `shift(12)` on monthly data.
+
+## Missing dates
+
+Real data has gaps: no orders on a holiday, a sensor offline for a few hours. `asfreq` puts every expected date back, so gaps become visible, and then you decide how to fill them:
+
+```python
+import pandas as pd
+
+readings = pd.Series(
+    [20.0, 21.0, 24.0, 23.0],
+    index=pd.to_datetime(["2026-03-01", "2026-03-02", "2026-03-05", "2026-03-06"]),
+)
+full = readings.asfreq("D")
+print(full)
+print(full.interpolate().tolist())
+print(full.ffill().tolist())
+print(full.fillna(0).tolist())
+```
+
+```text
+2026-03-01    20.0
+2026-03-02    21.0
+2026-03-03     NaN
+2026-03-04     NaN
+2026-03-05    24.0
+2026-03-06    23.0
+Freq: D, dtype: float64
+[20.0, 21.0, 22.0, 23.0, 24.0, 23.0]
+[20.0, 21.0, 21.0, 21.0, 24.0, 23.0]
+[20.0, 21.0, 0.0, 0.0, 24.0, 23.0]
+```
+
+Choose the filling method by meaning:
+
+- **Measurements** such as temperature: `interpolate()` draws a straight line between known values.
+- **States** such as a price that stays until it changes: `ffill()` carries the last value forward.
+- **Counts** such as sales: a missing day often really means 0, so `fillna(0)`.
+
+## A complete example: weekly report
+
+```python
+import pandas as pd
+
+dates = pd.date_range("2026-03-02", periods=28, freq="D")
+visits = [100 + day * 2 + (25 if date.dayofweek >= 5 else 0) for day, date in enumerate(dates)]
+traffic = pd.DataFrame({"visits": visits}, index=dates)
+report = traffic.resample("W-SUN")["visits"].agg(days="count", total="sum", daily_avg="mean")
+report["growth_pct"] = (report["total"].pct_change() * 100).round(1)
+report.index = report.index.strftime("week to %d %b")
+print(report.round(1))
+```
+
+```text
+                days  total  daily_avg  growth_pct
+week to 08 Mar     7    792      113.1         NaN
+week to 15 Mar     7    890      127.1        12.4
+week to 22 Mar     7    988      141.1        11.0
+week to 29 Mar     7   1086      155.1         9.9
+```
+
+Starting on a Monday gives four full weeks, so the totals are fair to compare, and growth is reported week on week.
+
+## Common mistakes
+
+- **Dates stored as text**, so `resample` and date slicing fail. Convert with `pd.to_datetime`.
+- **Unsorted dates**, which break slicing and rolling windows. Call `sort_index()`.
+- **Comparing partial periods** (a 2-day week against a 7-day week).
+- **Rolling windows over missing days** counted by rows: use a time window like `"7D"` or fill the dates first.
+- **Filling every gap with 0**, which is wrong for measurements such as temperature.
+
+## Summary
+
+- Put dates in a sorted `DatetimeIndex`; select periods with `loc` and partial date strings.
+- `resample(freq).agg(...)` changes the time unit and shows empty periods.
+- `rolling(n).mean()` smooths noise; `expanding()` gives running totals and maxima.
+- `shift`, `diff` and `pct_change` compare each period with earlier ones.
+- `asfreq` reveals missing dates; fill them with `interpolate`, `ffill` or `0` depending on what the values mean.$sk$, 13, 27, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('bf10cb88-7dca-5ffc-8084-31836fb43c0a', 'e3f196a7-7cac-50ef-b8fa-7f3c3126e673', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('61edea69-98d4-5f7b-91be-41fb3452ccf9', 'bf10cb88-7dca-5ffc-8084-31836fb43c0a', 1, 'What does `df.resample("MS").sum()` do with a date index?', 'single', '[{"id":"a","text":"Sorts by month"},{"id":"b","text":"Adds up the values for each calendar month"},{"id":"c","text":"Picks one random day per month"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('61edea69-98d4-5f7b-91be-41fb3452ccf9', '{b}', 'resample groups rows into time buckets (here months, labelled by their start) and aggregates each bucket.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b71bf492-4524-5992-9a7c-194e461cd06b', 'bf10cb88-7dca-5ffc-8084-31836fb43c0a', 2, 'What does `rolling(7).mean()` give for daily data?', 'single', '[{"id":"a","text":"The mean of the whole column"},{"id":"b","text":"A 7-day moving average"},{"id":"c","text":"Every 7th value"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b71bf492-4524-5992-9a7c-194e461cd06b', '{b}', 'Each value is the average of that day and the 6 days before it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d60be013-078f-5ea2-afe8-949ffcdbc2ae', 'bf10cb88-7dca-5ffc-8084-31836fb43c0a', 3, 'Why are the first values of a rolling(7) average NaN?', 'single', '[{"id":"a","text":"A bug"},{"id":"b","text":"There are not yet 7 values to average"},{"id":"c","text":"The data is not sorted"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d60be013-078f-5ea2-afe8-949ffcdbc2ae', '{b}', 'The window needs 7 values; min_periods lets it start earlier.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3bd274e3-84db-55ef-8bfe-595037fd8664', 'bf10cb88-7dca-5ffc-8084-31836fb43c0a', 4, 'What does `pct_change()` calculate?', 'single', '[{"id":"a","text":"The share of the total"},{"id":"b","text":"The percentage change from the previous row"},{"id":"c","text":"The percentile"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3bd274e3-84db-55ef-8bfe-595037fd8664', '{b}', '(this value / previous value) - 1, e.g. 0.1 for +10%.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7009c3b1-d2ae-5195-a87a-a9fb88dfaf85', 'bf10cb88-7dca-5ffc-8084-31836fb43c0a', 5, 'With a date index, what does `df.loc["2026-03"]` return?', 'single', '[{"id":"a","text":"An error"},{"id":"b","text":"All rows in March 2026"},{"id":"c","text":"The row for 3 March"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7009c3b1-d2ae-5195-a87a-a9fb88dfaf85', '{b}', 'Partial date strings select whole periods.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('9212f418-e5e7-5953-98c2-a742b3ee4824', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-binning', 'Binning and categories - cut and qcut', 'Turn numbers into groups such as age bands, price ranges and grades with cut and qcut, use ordered categories, and build simple segments for analysis.', $sk$Numbers are precise, but people think in groups: "children, adults and seniors", "cheap, mid-range and premium", "grades A to F", "top 25% of customers". Turning a numeric column into groups like these is called **binning**. It makes summaries easier to read, lets you compare segments, and is a common step before building reports and charts. Pandas has two tools: `pd.cut` for ranges you choose, and `pd.qcut` for groups of equal size.
+
+## cut: ranges you choose
+
+Give `cut` the values and the **edges** of the bins:
+
+```python
+import pandas as pd
+
+ages = pd.Series([15, 22, 37, 45, 61, 70, 29, 18])
+groups = pd.cut(ages, bins=[0, 18, 30, 50, 120])
+print(pd.DataFrame({"age": ages, "group": groups}))
+```
+
+```text
+   age      group
+0   15    (0, 18]
+1   22   (18, 30]
+2   37   (30, 50]
+3   45   (30, 50]
+4   61  (50, 120]
+5   70  (50, 120]
+6   29   (18, 30]
+7   18    (0, 18]
+```
+
+Each label like `(18, 30]` is an **interval**: the round bracket means "not including" and the square bracket means "including". So `(18, 30]` is "more than 18, up to and including 30", and age 18 falls into `(0, 18]`.
+
+### Readable labels
+
+Intervals are exact but not friendly. `labels` gives each bin a name (one label per bin, so one fewer than the edges):
+
+```python
+import pandas as pd
+
+ages = pd.Series([15, 22, 37, 45, 61, 70, 29, 18])
+bands = pd.cut(ages, bins=[0, 17, 29, 49, 120], labels=["under 18", "18-29", "30-49", "50+"])
+print(bands.tolist())
+print(bands.value_counts(sort=False))
+```
+
+```text
+['under 18', '18-29', '30-49', '30-49', '50+', '50+', '18-29', '18-29']
+under 18    1
+18-29       3
+30-49       2
+50+         2
+Name: count, dtype: int64
+```
+
+The edges were chosen so the labels are honest: `(17, 29]` contains ages 18 to 29 for whole-number ages.
+
+### Including the left edge instead
+
+Sometimes the natural rule is "from this value up to, but not including, the next", for example grade boundaries where 50 is already a pass. `right=False` flips the brackets:
+
+```python
+import pandas as pd
+
+scores = pd.Series([49, 50, 64, 65, 79, 80, 100])
+grades = pd.cut(scores, bins=[0, 50, 65, 80, 101], labels=["F", "C", "B", "A"], right=False)
+print(pd.DataFrame({"score": scores, "grade": grades}))
+```
+
+```text
+   score grade
+0     49     F
+1     50     C
+2     64     C
+3     65     B
+4     79     B
+5     80     A
+6    100     A
+```
+
+Now 50 is a C and 80 is an A. The last edge is 101 so that a perfect 100 is still inside a bin.
+
+### Values outside the bins
+
+Any value outside the edges becomes `NaN`, which can hide data silently:
+
+```python
+import pandas as pd
+
+prices = pd.Series([5, 25, 80, 250, -1])
+print(pd.cut(prices, bins=[0, 20, 100]).tolist())
+bands = pd.cut(prices, bins=[0, 20, 100, float("inf")], labels=["budget", "mid", "premium"])
+print(bands.tolist())
+print(bands.isna().sum(), "price(s) outside every bin")
+```
+
+```text
+[Interval(0.0, 20.0, closed='right'), Interval(20.0, 100.0, closed='right'), Interval(20.0, 100.0, closed='right'), nan, nan]
+['budget', 'mid', 'mid', 'premium', nan]
+1 price(s) outside every bin
+```
+
+Using `float("inf")` as the last edge catches every large value. The `-1` is still outside, which is useful: a negative price is a data error you want to notice, not hide.
+
+### Equal-width bins
+
+Instead of edges, you can ask for a number of bins of equal width between the minimum and maximum. This is how histograms work:
+
+```python
+import pandas as pd
+
+minutes = pd.Series([3, 8, 12, 15, 22, 27, 31, 44, 58, 60])
+print(pd.cut(minutes, bins=3).value_counts(sort=False))
+```
+
+```text
+(2.943, 22.0]    5
+(22.0, 41.0]     2
+(41.0, 60.0]     3
+Name: count, dtype: int64
+```
+
+The edges are calculated for you (slightly widened so the minimum fits). Equal widths are good for exploring a distribution; for reports, round edges you choose yourself are easier to read.
+
+## qcut: groups of equal size
+
+`qcut` uses **quantiles**: it chooses the edges so that each group holds about the same number of rows. It answers questions like "who are our top 25% of customers?":
+
+```python
+import pandas as pd
+
+spend = pd.Series([12, 25, 30, 45, 60, 80, 120, 150, 300, 900],
+                  index=[f"c{i}" for i in range(1, 11)])
+quartile = pd.qcut(spend, q=4, labels=["Q1 low", "Q2", "Q3", "Q4 top"])
+print(quartile.value_counts(sort=False))
+print(spend[quartile == "Q4 top"])
+print(pd.qcut(spend, q=4).cat.categories)
+```
+
+```text
+Q1 low    3
+Q2        2
+Q3        2
+Q4 top    3
+Name: count, dtype: int64
+c8     150
+c9     300
+c10    900
+dtype: int64
+IntervalIndex([(11.999, 33.75], (33.75, 70.0], (70.0, 142.5], (142.5, 900.0]], dtype='interval[float64, right]')
+```
+
+Each quartile has two or three customers, even though the spending values are very uneven. The last line shows the edges `qcut` chose: the top quartile starts above 142.5.
+
+`q` can also be a list of quantiles, for example `[0, 0.5, 0.9, 1]` for "bottom half, next 40%, top 10%".
+
+### cut or qcut?
+
+| Question | Tool |
+|---|---|
+| Fixed, meaningful ranges (ages, grades, price bands) | `cut` with your edges |
+| Explore the distribution | `cut` with a number of bins |
+| Rank into equal-sized groups (quartiles, deciles, top 10%) | `qcut` |
+
+When many values are identical, `qcut` may not be able to make distinct edges and raises an error; `duplicates="drop"` merges those groups.
+
+## Categories: what cut returns
+
+The result of `cut` and `qcut` is a **categorical** column. It stores each label once and remembers that the bins have an **order**:
+
+```python
+import pandas as pd
+
+prices = pd.Series([5, 250, 25, 80, 12])
+bands = pd.cut(prices, bins=[0, 20, 100, float("inf")], labels=["budget", "mid", "premium"])
+print(bands.dtype)
+print(bands.cat.categories.tolist(), bands.cat.ordered)
+print(bands.sort_values().tolist())
+print((bands >= "mid").tolist())
+```
+
+```text
+category
+['budget', 'mid', 'premium'] True
+['budget', 'budget', 'mid', 'mid', 'premium']
+[False, True, True, True, False]
+```
+
+Sorting follows the bin order (`budget < mid < premium`), not the alphabet, and comparisons such as `>= "mid"` work.
+
+### Making your own ordered categories
+
+The same idea fixes columns that already contain text such as sizes or ratings, which otherwise sort alphabetically:
+
+```python
+import pandas as pd
+
+shirts = pd.DataFrame({"size": ["M", "XL", "S", "L", "M", "S"], "sold": [5, 2, 7, 3, 4, 6]})
+print(shirts.sort_values("size")["size"].tolist())
+sizes = pd.CategoricalDtype(["S", "M", "L", "XL"], ordered=True)
+shirts["size"] = shirts["size"].astype(sizes)
+print(shirts.sort_values("size")["size"].tolist())
+print(shirts.groupby("size", observed=False)["sold"].sum())
+```
+
+```text
+['L', 'M', 'M', 'S', 'S', 'XL']
+['S', 'S', 'M', 'M', 'L', 'XL']
+size
+S     13
+M      9
+L      3
+XL     2
+Name: sold, dtype: int64
+```
+
+`observed=False` makes the group results include every category, even ones with no rows, which keeps reports consistent from month to month.
+
+## Binning in analysis
+
+Bins shine when combined with `groupby` or `crosstab`:
+
+```python
+import pandas as pd
+
+learners = pd.DataFrame({
+    "age": [16, 19, 24, 28, 33, 41, 47, 52, 58, 63],
+    "hours": [12, 30, 25, 18, 10, 14, 6, 9, 4, 7],
+    "finished": [True, True, True, False, False, True, False, True, False, False],
+})
+learners["band"] = pd.cut(learners["age"], bins=[0, 17, 29, 49, 120],
+                          labels=["under 18", "18-29", "30-49", "50+"])
+summary = learners.groupby("band", observed=False).agg(
+    learners=("age", "size"),
+    avg_hours=("hours", "mean"),
+    finish_rate=("finished", "mean"),
+).round(2)
+print(summary)
+```
+
+```text
+          learners  avg_hours  finish_rate
+band                                      
+under 18         1      12.00         1.00
+18-29            3      24.33         0.67
+30-49            3      10.00         0.33
+50+              3       6.67         0.33
+```
+
+The table shows at a glance that learners under 30 finish far more often than older ones, and the 18-29 band studies the most hours: the kind of finding that numeric ages alone would hide.
+
+### Bins to segments with conditions
+
+When groups depend on **several** columns, `cut` is not enough. Use `numpy.select` with a list of conditions, checked in order:
+
+```python
+import numpy as np
+import pandas as pd
+
+customers = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "orders": [12, 1, 6, 0],
+    "spend": [640, 45, 150, 0],
+})
+conditions = [
+    (customers["orders"] >= 10) & (customers["spend"] >= 500),
+    customers["orders"] >= 5,
+    customers["orders"] >= 1,
+]
+customers["segment"] = np.select(conditions, ["loyal", "regular", "new"], default="inactive")
+print(customers)
+```
+
+```text
+    name  orders  spend   segment
+0  Amina      12    640     loyal
+1  Bilal       1     45       new
+2   Chen       6    150   regular
+3   Dara       0      0  inactive
+```
+
+The first matching condition wins, so put the most specific rule first.
+
+## Common mistakes
+
+- **Edges that miss values**, which silently become `NaN`. Use `float("inf")` and count `isna()`.
+- **Wrong edge inclusion**: decide whether 50 belongs to the lower or upper bin, and use `right=False` if needed.
+- **A label count that does not match**: there must be one label fewer than edges.
+- **Using `cut` when you want equal-sized groups**, or `qcut` when ranges must be meaningful.
+- **Sizes or ratings sorted alphabetically**: make them ordered categories.
+
+## Summary
+
+- `pd.cut(values, bins=[...], labels=[...])` groups numbers into ranges you choose; `right=False` includes the left edge.
+- `pd.cut(values, bins=n)` makes `n` equal-width bins for exploring.
+- `pd.qcut(values, q=4)` makes groups with equal numbers of rows, such as quartiles.
+- Results are ordered categories that sort and compare in bin order; build your own with `CategoricalDtype`.
+- Combine bins with `groupby` to compare segments; use `np.select` for rules across several columns.$sk$, 11, 28, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('80652d4a-e4a2-50d7-af58-3cdabe98d661', '9212f418-e5e7-5953-98c2-a742b3ee4824', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1e43156f-f8d1-549a-918d-ea8bce31defc', '80652d4a-e4a2-50d7-af58-3cdabe98d661', 1, 'What is the difference between cut and qcut?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"cut uses the edges you choose; qcut makes groups with (about) equal numbers of rows"},{"id":"c","text":"qcut only works on text"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1e43156f-f8d1-549a-918d-ea8bce31defc', '{b}', 'cut: fixed ranges such as 0-18, 18-30. qcut: quantiles, such as four groups of equal size.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('99e9d9f8-bbeb-5a5a-84f4-3ca7a0b27a26', '80652d4a-e4a2-50d7-af58-3cdabe98d661', 2, 'With `bins=[0, 50, 100]`, which bin does the value 50 go into by default?', 'single', '[{"id":"a","text":"(0, 50]"},{"id":"b","text":"(50, 100]"},{"id":"c","text":"Neither"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('99e9d9f8-bbeb-5a5a-84f4-3ca7a0b27a26', '{a}', 'Bins include their right edge by default; right=False switches that.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1d792aa5-6ca0-589f-8aef-227e249e09a7', '80652d4a-e4a2-50d7-af58-3cdabe98d661', 3, 'What happens to a value outside all the bins?', 'single', '[{"id":"a","text":"It goes into the nearest bin"},{"id":"b","text":"It becomes NaN"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1d792aa5-6ca0-589f-8aef-227e249e09a7', '{b}', 'Use edges that cover all values, for example float("inf") as the last edge.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('89d0993d-74aa-558e-8be2-50f8df2a2402', '80652d4a-e4a2-50d7-af58-3cdabe98d661', 4, 'Why are the results of cut a Categorical with an order?', 'single', '[{"id":"a","text":"To save memory and keep bins in logical order when sorting and grouping"},{"id":"b","text":"Because numbers are not allowed"},{"id":"c","text":"It is random"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('89d0993d-74aa-558e-8be2-50f8df2a2402', '{a}', 'Ordered categories sort as low < medium < high instead of alphabetically.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c72275f0-ad0c-5e3f-9ec3-313737d95016', '80652d4a-e4a2-50d7-af58-3cdabe98d661', 5, 'Which call gives four groups with the same number of customers?', 'single', '[{"id":"a","text":"pd.cut(spend, 4)"},{"id":"b","text":"pd.qcut(spend, 4)"},{"id":"c","text":"spend.groupby(4)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c72275f0-ad0c-5e3f-9ec3-313737d95016', '{b}', 'qcut with 4 creates quartiles.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('0d146093-31d8-585b-8146-649073bcd3e2', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-plotting', 'Charts from DataFrames', 'Draw line, bar, histogram, box and scatter charts straight from Pandas with matplotlib, add titles and labels, and pick the right chart for the question.', $sk$A table of numbers tells you the facts; a chart tells you the story. A rising line, one bar much taller than the rest, a cluster of points: patterns that take a minute to find in a table jump out of a chart in a second. Every DataFrame and Series has a `.plot` method that draws charts with **matplotlib**, Python's standard charting library, so you can go from data to picture in one line. This page shows the main chart types, how to make them clear, and how to choose the right one.
+
+> **Where to run these examples.** Charts need a place to appear. In Jupyter notebooks they show up under the cell automatically; in a script, call `plt.show()` or save the chart to a file. The examples here save PNG files with `savefig` and print a short check, so they also run in the "Try it yourself" box, which shows text output only. To see the pictures, run them on your own computer after `pip install pandas matplotlib`.
+
+## Your first chart: a line
+
+A line chart is the natural choice for values over time:
+
+```python
+import pandas as pd
+
+monthly = pd.DataFrame(
+    {"revenue": [1200, 1350, 1290, 1600, 1720, 1650]},
+    index=pd.date_range("2026-01-01", periods=6, freq="MS"),
+)
+ax = monthly.plot(title="Monthly revenue")
+ax.figure.savefig("revenue.png")
+print(type(ax).__name__, "->", ax.get_title())
+```
+
+```text
+Axes -> Monthly revenue
+```
+
+`plot()` with no arguments draws a line for each numeric column, using the index as the x axis. It returns an **Axes** object, the area of the chart, which you use to add labels or save the figure.
+
+## Titles, labels and size
+
+A chart someone else reads needs a title, axis labels with units, and a sensible size:
+
+```python
+import pandas as pd
+
+monthly = pd.DataFrame(
+    {"revenue": [1200, 1350, 1290, 1600, 1720, 1650],
+     "costs": [900, 950, 1000, 1100, 1150, 1180]},
+    index=pd.date_range("2026-01-01", periods=6, freq="MS"),
+)
+ax = monthly.plot(figsize=(8, 4), marker="o", title="Revenue and costs, first half of 2026")
+ax.set_xlabel("Month")
+ax.set_ylabel("Amount (USD)")
+ax.set_ylim(bottom=0)
+ax.grid(alpha=0.3)
+ax.figure.tight_layout()
+ax.figure.savefig("revenue_costs.png", dpi=150)
+print(ax.get_ylabel(), "| lines:", len(ax.get_lines()), "| legend:", [t.get_text() for t in ax.get_legend().get_texts()])
+```
+
+```text
+Amount (USD) | lines: 2 | legend: ['revenue', 'costs']
+```
+
+- `figsize=(width, height)` is in inches; `dpi` sets the resolution of the saved file.
+- `marker="o"` puts a dot on each data point.
+- `set_ylim(bottom=0)` starts the y axis at zero. Without it, small changes can look dramatic.
+- `tight_layout()` stops labels from being cut off.
+
+## Bar charts: comparing categories
+
+Bars compare amounts across categories. Sort first, so the order carries meaning:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Islamabad"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 40.0],
+})
+by_city = orders.groupby("city")["revenue"].sum().sort_values()
+ax = by_city.plot(kind="barh", title="Revenue by city", color="seagreen")
+ax.set_xlabel("Revenue (USD)")
+ax.set_ylabel("")
+ax.figure.tight_layout()
+ax.figure.savefig("by_city.png")
+print(by_city)
+```
+
+```text
+city
+Multan        12.0
+Islamabad     40.0
+Karachi       54.0
+Lahore       100.0
+Name: revenue, dtype: float64
+```
+
+Horizontal bars (`barh`) leave room for long names and put the largest value at the top when the data is sorted ascending. Use `kind="bar"` for vertical bars when there are only a few short labels.
+
+### Grouped and stacked bars
+
+A table with several columns gives one bar per column within each category:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Lahore", "Karachi", "Multan"],
+    "product": ["pen", "book", "book", "bag", "pen", "bag"],
+    "revenue": [15.0, 36.0, 60.0, 50.0, 18.0, 25.0],
+})
+table = sales.pivot_table(index="city", columns="product", values="revenue", aggfunc="sum", fill_value=0)
+ax = table.plot(kind="bar", stacked=True, rot=0, title="Revenue by city and product")
+ax.set_ylabel("Revenue (USD)")
+ax.figure.savefig("stacked.png")
+print(table)
+print("bars drawn:", len(ax.patches))
+```
+
+```text
+product   bag  book   pen
+city                     
+Karachi   0.0  36.0  18.0
+Lahore   50.0  60.0  15.0
+Multan   25.0   0.0   0.0
+bars drawn: 9
+```
+
+`stacked=True` stacks the products on top of each other, so the full bar shows the city total and the pieces show the mix. Leave it out to draw grouped bars side by side. `rot=0` keeps the city names horizontal.
+
+## Histograms: how values are spread
+
+A histogram shows the **distribution** of one numeric column: how many values fall into each range:
+
+```python
+import pandas as pd
+
+minutes = pd.Series([3, 8, 9, 12, 14, 15, 15, 16, 18, 21, 22, 25, 31, 44, 58])
+ax = minutes.plot(kind="hist", bins=6, edgecolor="white", title="Time spent per lesson")
+ax.set_xlabel("Minutes")
+ax.figure.savefig("hist.png")
+heights = [int(p.get_height()) for p in ax.patches]
+print("rows per bin:", heights, "| total:", sum(heights))
+```
+
+```text
+rows per bin: [4, 6, 2, 1, 1, 1] | total: 15
+```
+
+Most lessons take 10 to 20 minutes, with a long tail of slow ones to the right. The number of `bins` changes the picture, so try a few values; too few hides the shape and too many makes it noisy.
+
+## Box plots: comparing distributions
+
+A box plot summarises a distribution in one shape: the box covers the middle half of the values, the line inside is the median, and dots mark outliers. Box plots are ideal for comparing groups. With `by`, Pandas returns one Axes per column, so pick the `score` panel to add labels:
+
+```python
+import pandas as pd
+
+scores = pd.DataFrame({
+    "course": ["Python"] * 5 + ["Pandas"] * 5,
+    "score": [55, 68, 72, 80, 95, 60, 62, 65, 70, 99],
+})
+axes = scores.plot(kind="box", column="score", by="course")
+ax = axes["score"]
+ax.set_title("Scores by course")
+ax.set_ylabel("Score")
+ax.figure.savefig("box.png")
+print(scores.groupby("course")["score"].describe()[["min", "25%", "50%", "75%", "max"]])
+```
+
+```text
+         min   25%   50%   75%   max
+course                              
+Pandas  60.0  62.0  65.0  70.0  99.0
+Python  55.0  68.0  72.0  80.0  95.0
+```
+
+The printed table holds the same five numbers the boxes draw. Pandas' scores are tightly packed apart from one very high result, while Python's are spread more evenly.
+
+## Scatter plots: two numbers together
+
+A scatter plot draws one point per row, with one column on each axis. It shows whether two measurements move together:
+
+```python
+import pandas as pd
+
+learners = pd.DataFrame({
+    "hours": [2, 4, 5, 7, 8, 10, 12, 14, 15, 18],
+    "score": [48, 55, 52, 63, 66, 70, 74, 79, 77, 88],
+})
+ax = learners.plot(kind="scatter", x="hours", y="score", title="Study hours and final score")
+ax.set_xlabel("Hours studied")
+ax.set_ylabel("Final score")
+ax.figure.savefig("scatter.png")
+print("correlation:", round(learners["hours"].corr(learners["score"]), 2))
+```
+
+```text
+correlation: 0.98
+```
+
+The points rise from left to right and the correlation is close to 1, a strong positive relationship. Remember that correlation does not prove cause: motivated learners may both study more and score higher.
+
+## Several charts in one figure
+
+`subplots=True` draws each column in its own panel, sharing the x axis, which is clearer than one crowded chart when columns have different scales:
+
+```python
+import pandas as pd
+
+daily = pd.DataFrame(
+    {"visits": [120, 135, 128, 150, 160, 155, 170],
+     "signups": [4, 6, 5, 9, 8, 7, 11]},
+    index=pd.date_range("2026-03-02", periods=7, freq="D"),
+)
+axes = daily.plot(subplots=True, figsize=(7, 5), title=["Visits", "Sign-ups"], legend=False)
+axes[0].figure.tight_layout()
+axes[0].figure.savefig("panels.png")
+print(len(axes), "panels:", [a.get_title() for a in axes])
+```
+
+```text
+2 panels: ['Visits', 'Sign-ups']
+```
+
+## Choosing the right chart
+
+| Question | Chart | Pandas |
+|---|---|---|
+| How does it change over time? | Line | `plot()` |
+| Which category is biggest? | Bar (sorted) | `plot(kind="barh")` |
+| What is the mix within each group? | Stacked bar | `plot(kind="bar", stacked=True)` |
+| How are values spread? | Histogram | `plot(kind="hist")` |
+| How do groups compare in spread? | Box plot | `plot(kind="box", by=...)` |
+| Do two numbers move together? | Scatter | `plot(kind="scatter", x=..., y=...)` |
+
+Pie charts exist (`kind="pie"`) but are hard to read when slices are similar; a sorted bar chart almost always works better.
+
+## Making charts honest and clear
+
+- **Start bar charts at zero.** Bars that start at 1,000 exaggerate small differences.
+- **Label units** on the axes: USD, minutes, %.
+- **Sort categories** by value unless they have a natural order (months, sizes).
+- **One message per chart.** Say it in the title: "Lahore brings in half of revenue" is better than "Revenue by city".
+- **Fewer colours.** Highlight the one bar that matters and keep the rest grey.
+
+## Common mistakes
+
+- **Plotting unsorted dates**, which draws a line that jumps back and forth. Sort the index first.
+- **Plotting text columns**: only numeric columns are drawn; convert types first.
+- **Charts with no labels or units.**
+- **Too many lines** in one chart: use `subplots=True` or show only the top few.
+- **Forgetting to save or show**: in a script, call `plt.show()` or `savefig`.
+
+## Summary
+
+- `df.plot()` draws charts with matplotlib and returns an Axes for labels, limits and saving.
+- `kind` picks the chart: `"line"`, `"bar"`, `"barh"`, `"hist"`, `"box"`, `"scatter"`, `"pie"`.
+- Add a title, axis labels with units and a zero baseline; `tight_layout()` and `savefig` finish the job.
+- Pick the chart from the question: time → line, categories → bar, spread → histogram or box, relationship → scatter.$sk$, 12, 29, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d7eb6577-7c7d-5855-8a4e-de3911feabbe', '0d146093-31d8-585b-8146-649073bcd3e2', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('50d8f301-b207-5a55-a4d6-d23c06aafdaf', 'd7eb6577-7c7d-5855-8a4e-de3911feabbe', 1, 'Which chart best shows how a value changes over time?', 'single', '[{"id":"a","text":"Pie chart"},{"id":"b","text":"Line chart"},{"id":"c","text":"Scatter plot"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('50d8f301-b207-5a55-a4d6-d23c06aafdaf', '{b}', 'A line connects values in time order, so trends are easy to see.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fc20a851-a1fa-5b08-bab3-1532af3e7203', 'd7eb6577-7c7d-5855-8a4e-de3911feabbe', 2, 'What does `df.plot(kind="barh")` draw?', 'single', '[{"id":"a","text":"Vertical bars"},{"id":"b","text":"Horizontal bars"},{"id":"c","text":"A histogram"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fc20a851-a1fa-5b08-bab3-1532af3e7203', '{b}', 'barh means horizontal bars, which leave room for long category names.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f1ac17eb-99bf-51f9-8124-e12c70daddf5', 'd7eb6577-7c7d-5855-8a4e-de3911feabbe', 3, 'Which chart shows the distribution of one numeric column?', 'single', '[{"id":"a","text":"Histogram"},{"id":"b","text":"Line chart"},{"id":"c","text":"Stacked bar"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f1ac17eb-99bf-51f9-8124-e12c70daddf5', '{a}', 'A histogram counts how many values fall in each range (bin).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('33204e0e-0eee-5d9c-ad15-549e78ad1787', 'd7eb6577-7c7d-5855-8a4e-de3911feabbe', 4, 'What does `df.plot(kind="scatter", x="hours", y="score")` help you see?', 'single', '[{"id":"a","text":"Totals per group"},{"id":"b","text":"Whether two numeric columns move together"},{"id":"c","text":"Missing values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('33204e0e-0eee-5d9c-ad15-549e78ad1787', '{b}', 'Each point is one row; a rising cloud suggests a positive relationship.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b5f01ac6-54f1-5d04-b896-c2721bd590a0', 'd7eb6577-7c7d-5855-8a4e-de3911feabbe', 5, 'How do you save a chart to a file?', 'single', '[{"id":"a","text":"df.save(\"chart.png\")"},{"id":"b","text":"ax.figure.savefig(\"chart.png\")"},{"id":"c","text":"plt.export()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b5f01ac6-54f1-5d04-b896-c2721bd590a0', '{b}', 'plot returns an Axes; its figure has savefig.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e5d5f378-b893-506d-b1ce-157416d4b4f8', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-project', 'Project: analyse a shop''s sales', 'A complete analysis from raw file to answers - load, inspect, clean, enrich, merge, group, compare over time and write a short report with your findings.', $sk$This page brings the whole course together in one realistic project. You are the new analyst at a small online stationery shop. The owner sends you an export of last quarter's orders and asks four questions:
+
+1. How much did we sell each month, and is it growing?
+2. Which products and categories bring in the most money?
+3. Which cities should we focus on?
+4. Who are our best customers?
+
+The data is messy, as real exports always are. You will follow the same workflow professional analysts use: **load → inspect → clean → enrich → analyse → report**. Each step uses tools from earlier pages, which are named as you go. Every example starts by loading the data, so you can run any of them on its own.
+
+## Step 1: Load the data
+
+The orders arrive as CSV text. Here it is built into the code with `io.StringIO`, so the example runs anywhere; with a real file you would write `pd.read_csv("orders.csv")` (reading files page).
+
+```python
+import io
+import pandas as pd
+
+ORDERS_CSV = """order_id,date,customer,city,product_code,quantity,unit_price
+1001,2026-01-04,Amina,Lahore,PEN-01,10,1.50
+1002,2026-01-09,bilal ,karachi,NB-02,3,4.00
+1003,2026-01-15,Chen,Lahore,BAG-01,1,25.00
+1004,2026-01-21,Dara,Multan,PEN-01,,1.50
+1005,2026-01-28,Amina,Lahore,NB-02,5,4.00
+1006,2026-02-03,Eman,Islamabad,BAG-01,2,25.00
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1008,2026-02-14,Chen,lahore,NB-02,6,4.00
+1009,2026-02-19,Faisal,Karachi,BAG-01,1,25.00
+1010,2026-02-25,Amina,Lahore,PEN-02,15,0.80
+1011,2026-03-02,Dara,Multan,NB-02,4,4.00
+1012,2026-03-08,Eman,Islamabad,PEN-01,12,1.50
+1013,2026-03-12,Bilal,Karachi,BAG-01,2,25.00
+1014,2026-03-18,Gul,Lahore,NB-02,10,4.00
+1015,2026-03-24,Amina,Lahore,BAG-01,1,25.00
+1016,2026-03-30,Faisal,Karachi,PEN-01,-5,1.50
+"""
+orders = pd.read_csv(io.StringIO(ORDERS_CSV))
+print(orders.shape)
+print(orders.head())
+```
+
+```text
+(17, 7)
+   order_id        date customer     city product_code  quantity  unit_price
+0      1001  2026-01-04    Amina   Lahore       PEN-01      10.0         1.5
+1      1002  2026-01-09   bilal   karachi        NB-02       3.0         4.0
+2      1003  2026-01-15     Chen   Lahore       BAG-01       1.0        25.0
+3      1004  2026-01-21     Dara   Multan       PEN-01       NaN         1.5
+4      1005  2026-01-28    Amina   Lahore        NB-02       5.0         4.0
+```
+
+17 rows and 7 columns. The product table, which the shop keeps separately, has the product names and categories:
+
+```python
+import pandas as pd
+
+products = pd.DataFrame({
+    "product_code": ["PEN-01", "PEN-02", "NB-02", "BAG-01"],
+    "product": ["Gel pen", "Pencil", "Notebook A5", "School bag"],
+    "category": ["Writing", "Writing", "Paper", "Bags"],
+})
+print(products)
+```
+
+```text
+  product_code      product category
+0       PEN-01      Gel pen  Writing
+1       PEN-02       Pencil  Writing
+2        NB-02  Notebook A5    Paper
+3       BAG-01   School bag     Bags
+```
+
+## Step 2: Inspect before touching anything
+
+Look at types, missing values, duplicates and odd values (inspecting page). The examples from here on load the data with a short helper, `load_orders()`, which holds exactly the CSV text from step 1:
+
+```python
+import io
+import pandas as pd
+
+def load_orders():
+    return pd.read_csv(io.StringIO("""order_id,date,customer,city,product_code,quantity,unit_price
+1001,2026-01-04,Amina,Lahore,PEN-01,10,1.50
+1002,2026-01-09,bilal ,karachi,NB-02,3,4.00
+1003,2026-01-15,Chen,Lahore,BAG-01,1,25.00
+1004,2026-01-21,Dara,Multan,PEN-01,,1.50
+1005,2026-01-28,Amina,Lahore,NB-02,5,4.00
+1006,2026-02-03,Eman,Islamabad,BAG-01,2,25.00
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1008,2026-02-14,Chen,lahore,NB-02,6,4.00
+1009,2026-02-19,Faisal,Karachi,BAG-01,1,25.00
+1010,2026-02-25,Amina,Lahore,PEN-02,15,0.80
+1011,2026-03-02,Dara,Multan,NB-02,4,4.00
+1012,2026-03-08,Eman,Islamabad,PEN-01,12,1.50
+1013,2026-03-12,Bilal,Karachi,BAG-01,2,25.00
+1014,2026-03-18,Gul,Lahore,NB-02,10,4.00
+1015,2026-03-24,Amina,Lahore,BAG-01,1,25.00
+1016,2026-03-30,Faisal,Karachi,PEN-01,-5,1.50
+"""))
+
+orders = load_orders()
+print(orders.dtypes)
+print("missing:", orders.isna().sum()[lambda s: s > 0].to_dict())
+print("duplicate rows:", orders.duplicated().sum())
+print("cities:", sorted(orders["city"].unique().tolist()))
+print("customers:", sorted(orders["customer"].unique().tolist()))
+print(orders["quantity"].describe()[["min", "max"]])
+```
+
+```text
+order_id          int64
+date                str
+customer            str
+city                str
+product_code        str
+quantity        float64
+unit_price      float64
+dtype: object
+missing: {'quantity': 1}
+duplicate rows: 1
+cities: ['Islamabad', 'Karachi', 'Lahore', 'Multan', 'karachi', 'lahore']
+customers: ['Amina', 'Bilal', 'Chen', 'Dara', 'Eman', 'Faisal', 'Gul', 'bilal ']
+min    -5.0
+max    20.0
+Name: quantity, dtype: float64
+```
+
+Write down what you found. This list becomes your cleaning plan:
+
+- `date` is text (`str`), not a date.
+- One `quantity` is missing (order 1004), and one is **negative** (order 1016, probably a return).
+- Order 1007 appears **twice**: a duplicate from the export.
+- Names and cities have inconsistent case and stray spaces: `bilal `, `karachi`, `lahore`.
+- `quantity` is a float only because of the missing value.
+
+## Step 3: Clean
+
+Apply each fix in one clear block, and keep a note of every decision, because each one changes the final numbers (cleaning, duplicates, text and data types pages):
+
+```python
+import io
+import pandas as pd
+
+def load_orders():
+    return pd.read_csv(io.StringIO("""order_id,date,customer,city,product_code,quantity,unit_price
+1001,2026-01-04,Amina,Lahore,PEN-01,10,1.50
+1002,2026-01-09,bilal ,karachi,NB-02,3,4.00
+1003,2026-01-15,Chen,Lahore,BAG-01,1,25.00
+1004,2026-01-21,Dara,Multan,PEN-01,,1.50
+1005,2026-01-28,Amina,Lahore,NB-02,5,4.00
+1006,2026-02-03,Eman,Islamabad,BAG-01,2,25.00
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1008,2026-02-14,Chen,lahore,NB-02,6,4.00
+1009,2026-02-19,Faisal,Karachi,BAG-01,1,25.00
+1010,2026-02-25,Amina,Lahore,PEN-02,15,0.80
+1011,2026-03-02,Dara,Multan,NB-02,4,4.00
+1012,2026-03-08,Eman,Islamabad,PEN-01,12,1.50
+1013,2026-03-12,Bilal,Karachi,BAG-01,2,25.00
+1014,2026-03-18,Gul,Lahore,NB-02,10,4.00
+1015,2026-03-24,Amina,Lahore,BAG-01,1,25.00
+1016,2026-03-30,Faisal,Karachi,PEN-01,-5,1.50
+"""))
+
+def clean(raw):
+    df = raw.drop_duplicates().copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df["customer"] = df["customer"].str.strip().str.title()
+    df["city"] = df["city"].str.strip().str.title()
+    df = df.dropna(subset=["quantity"])
+    df = df[df["quantity"] > 0]
+    df["quantity"] = df["quantity"].astype(int)
+    return df.reset_index(drop=True)
+
+raw = load_orders()
+orders = clean(raw)
+print(len(raw), "rows in,", len(orders), "rows out")
+print(orders.dtypes)
+print(sorted(orders["city"].unique().tolist()))
+```
+
+```text
+17 rows in, 14 rows out
+order_id                 int64
+date            datetime64[us]
+customer                   str
+city                       str
+product_code               str
+quantity                 int64
+unit_price             float64
+dtype: object
+['Islamabad', 'Karachi', 'Lahore', 'Multan']
+```
+
+The cleaning decisions, ready for the report:
+
+| Issue | Decision | Rows |
+|---|---|---|
+| Duplicate order 1007 | removed the copy | 1 |
+| Missing quantity (1004) | removed; cannot calculate revenue | 1 |
+| Negative quantity (1016) | removed; returns are analysed separately | 1 |
+| Case and spaces in names | standardised | (no rows lost) |
+
+Putting the steps in a `clean` function means you can rerun them on next quarter's file unchanged.
+
+## Step 4: Enrich: revenue, months and product details
+
+Add the columns the questions need (adding columns and merging pages):
+
+```python
+import io
+import pandas as pd
+
+def load_orders():
+    return pd.read_csv(io.StringIO("""order_id,date,customer,city,product_code,quantity,unit_price
+1001,2026-01-04,Amina,Lahore,PEN-01,10,1.50
+1002,2026-01-09,bilal ,karachi,NB-02,3,4.00
+1003,2026-01-15,Chen,Lahore,BAG-01,1,25.00
+1004,2026-01-21,Dara,Multan,PEN-01,,1.50
+1005,2026-01-28,Amina,Lahore,NB-02,5,4.00
+1006,2026-02-03,Eman,Islamabad,BAG-01,2,25.00
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1008,2026-02-14,Chen,lahore,NB-02,6,4.00
+1009,2026-02-19,Faisal,Karachi,BAG-01,1,25.00
+1010,2026-02-25,Amina,Lahore,PEN-02,15,0.80
+1011,2026-03-02,Dara,Multan,NB-02,4,4.00
+1012,2026-03-08,Eman,Islamabad,PEN-01,12,1.50
+1013,2026-03-12,Bilal,Karachi,BAG-01,2,25.00
+1014,2026-03-18,Gul,Lahore,NB-02,10,4.00
+1015,2026-03-24,Amina,Lahore,BAG-01,1,25.00
+1016,2026-03-30,Faisal,Karachi,PEN-01,-5,1.50
+"""))
+
+def clean(raw):
+    df = raw.drop_duplicates().copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df["customer"] = df["customer"].str.strip().str.title()
+    df["city"] = df["city"].str.strip().str.title()
+    df = df.dropna(subset=["quantity"])
+    df = df[df["quantity"] > 0]
+    df["quantity"] = df["quantity"].astype(int)
+    return df.reset_index(drop=True)
+
+products = pd.DataFrame({
+    "product_code": ["PEN-01", "PEN-02", "NB-02", "BAG-01"],
+    "product": ["Gel pen", "Pencil", "Notebook A5", "School bag"],
+    "category": ["Writing", "Writing", "Paper", "Bags"],
+})
+
+orders = clean(load_orders())
+orders["revenue"] = orders["quantity"] * orders["unit_price"]
+orders["month"] = orders["date"].dt.to_period("M")
+enriched = orders.merge(products, on="product_code", how="left", validate="many_to_one")
+print(len(orders), "->", len(enriched), "rows | unmatched products:", enriched["product"].isna().sum())
+print(enriched[["order_id", "month", "customer", "product", "category", "revenue"]].head(6))
+print("total revenue:", enriched["revenue"].sum())
+```
+
+```text
+14 -> 14 rows | unmatched products: 0
+   order_id    month customer      product category  revenue
+0      1001  2026-01    Amina      Gel pen  Writing     15.0
+1      1002  2026-01    Bilal  Notebook A5    Paper     12.0
+2      1003  2026-01     Chen   School bag     Bags     25.0
+3      1005  2026-01    Amina  Notebook A5    Paper     20.0
+4      1006  2026-02     Eman   School bag     Bags     50.0
+5      1007  2026-02    Bilal       Pencil  Writing     16.0
+total revenue: 348.0
+```
+
+The row count did not change and every product matched, so the merge is safe. Total revenue for the quarter is 348.0.
+
+## Step 5: Analyse
+
+The remaining examples need the same setup, so it is wrapped into one function, `build()`, which returns the enriched table. Each block below repeats it so the block can run on its own.
+
+### Question 1: sales per month and growth
+
+```python
+import io
+import pandas as pd
+
+def build():
+    raw = pd.read_csv(io.StringIO("""order_id,date,customer,city,product_code,quantity,unit_price
+1001,2026-01-04,Amina,Lahore,PEN-01,10,1.50
+1002,2026-01-09,bilal ,karachi,NB-02,3,4.00
+1003,2026-01-15,Chen,Lahore,BAG-01,1,25.00
+1004,2026-01-21,Dara,Multan,PEN-01,,1.50
+1005,2026-01-28,Amina,Lahore,NB-02,5,4.00
+1006,2026-02-03,Eman,Islamabad,BAG-01,2,25.00
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1008,2026-02-14,Chen,lahore,NB-02,6,4.00
+1009,2026-02-19,Faisal,Karachi,BAG-01,1,25.00
+1010,2026-02-25,Amina,Lahore,PEN-02,15,0.80
+1011,2026-03-02,Dara,Multan,NB-02,4,4.00
+1012,2026-03-08,Eman,Islamabad,PEN-01,12,1.50
+1013,2026-03-12,Bilal,Karachi,BAG-01,2,25.00
+1014,2026-03-18,Gul,Lahore,NB-02,10,4.00
+1015,2026-03-24,Amina,Lahore,BAG-01,1,25.00
+1016,2026-03-30,Faisal,Karachi,PEN-01,-5,1.50
+"""))
+    df = raw.drop_duplicates().copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df["customer"] = df["customer"].str.strip().str.title()
+    df["city"] = df["city"].str.strip().str.title()
+    df = df.dropna(subset=["quantity"])
+    df = df[df["quantity"] > 0].reset_index(drop=True)
+    df["quantity"] = df["quantity"].astype(int)
+    df["revenue"] = df["quantity"] * df["unit_price"]
+    df["month"] = df["date"].dt.to_period("M")
+    products = pd.DataFrame({
+        "product_code": ["PEN-01", "PEN-02", "NB-02", "BAG-01"],
+        "product": ["Gel pen", "Pencil", "Notebook A5", "School bag"],
+        "category": ["Writing", "Writing", "Paper", "Bags"],
+    })
+    return df.merge(products, on="product_code", how="left", validate="many_to_one")
+
+sales = build()
+monthly = sales.groupby("month").agg(orders=("order_id", "size"), revenue=("revenue", "sum"))
+monthly["avg_order"] = (monthly["revenue"] / monthly["orders"]).round(2)
+monthly["growth_pct"] = (monthly["revenue"].pct_change() * 100).round(1)
+print(monthly)
+```
+
+```text
+         orders  revenue  avg_order  growth_pct
+month                                          
+2026-01       4     72.0       18.0         NaN
+2026-02       5    127.0       25.4        76.4
+2026-03       5    149.0       29.8        17.3
+```
+
+Revenue grew every month, most strongly in February (+76.4%), and the average order value rose too, from 18.0 in January to 29.8 in March (groupby, aggregation and time series pages).
+
+### Question 2: products and categories
+
+```python
+import io
+import pandas as pd
+
+def build():
+    raw = pd.read_csv(io.StringIO("""order_id,date,customer,city,product_code,quantity,unit_price
+1001,2026-01-04,Amina,Lahore,PEN-01,10,1.50
+1002,2026-01-09,bilal ,karachi,NB-02,3,4.00
+1003,2026-01-15,Chen,Lahore,BAG-01,1,25.00
+1004,2026-01-21,Dara,Multan,PEN-01,,1.50
+1005,2026-01-28,Amina,Lahore,NB-02,5,4.00
+1006,2026-02-03,Eman,Islamabad,BAG-01,2,25.00
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1008,2026-02-14,Chen,lahore,NB-02,6,4.00
+1009,2026-02-19,Faisal,Karachi,BAG-01,1,25.00
+1010,2026-02-25,Amina,Lahore,PEN-02,15,0.80
+1011,2026-03-02,Dara,Multan,NB-02,4,4.00
+1012,2026-03-08,Eman,Islamabad,PEN-01,12,1.50
+1013,2026-03-12,Bilal,Karachi,BAG-01,2,25.00
+1014,2026-03-18,Gul,Lahore,NB-02,10,4.00
+1015,2026-03-24,Amina,Lahore,BAG-01,1,25.00
+1016,2026-03-30,Faisal,Karachi,PEN-01,-5,1.50
+"""))
+    df = raw.drop_duplicates().copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df["customer"] = df["customer"].str.strip().str.title()
+    df["city"] = df["city"].str.strip().str.title()
+    df = df.dropna(subset=["quantity"])
+    df = df[df["quantity"] > 0].reset_index(drop=True)
+    df["quantity"] = df["quantity"].astype(int)
+    df["revenue"] = df["quantity"] * df["unit_price"]
+    df["month"] = df["date"].dt.to_period("M")
+    products = pd.DataFrame({
+        "product_code": ["PEN-01", "PEN-02", "NB-02", "BAG-01"],
+        "product": ["Gel pen", "Pencil", "Notebook A5", "School bag"],
+        "category": ["Writing", "Writing", "Paper", "Bags"],
+    })
+    return df.merge(products, on="product_code", how="left", validate="many_to_one")
+
+sales = build()
+by_product = (
+    sales.groupby(["category", "product"])
+    .agg(units=("quantity", "sum"), revenue=("revenue", "sum"))
+    .sort_values("revenue", ascending=False)
+)
+by_product["share_pct"] = (by_product["revenue"] / by_product["revenue"].sum() * 100).round(1)
+print(by_product)
+print(sales.pivot_table(index="category", columns="month", values="revenue", aggfunc="sum", fill_value=0))
+```
+
+```text
+                      units  revenue  share_pct
+category product                               
+Bags     School bag       7    175.0       50.3
+Paper    Notebook A5     28    112.0       32.2
+Writing  Gel pen         22     33.0        9.5
+         Pencil          35     28.0        8.0
+month     2026-01  2026-02  2026-03
+category                           
+Bags         25.0     75.0     75.0
+Paper        32.0     24.0     56.0
+Writing      15.0     28.0     18.0
+```
+
+School bags are only 7 of the 92 units sold but **50.3%** of revenue. Pens and pencils sell in large numbers (57 units) but bring in only 17.5% of the money (pivot tables page).
+
+### Question 3: cities
+
+```python
+import io
+import pandas as pd
+
+def build():
+    raw = pd.read_csv(io.StringIO("""order_id,date,customer,city,product_code,quantity,unit_price
+1001,2026-01-04,Amina,Lahore,PEN-01,10,1.50
+1002,2026-01-09,bilal ,karachi,NB-02,3,4.00
+1003,2026-01-15,Chen,Lahore,BAG-01,1,25.00
+1004,2026-01-21,Dara,Multan,PEN-01,,1.50
+1005,2026-01-28,Amina,Lahore,NB-02,5,4.00
+1006,2026-02-03,Eman,Islamabad,BAG-01,2,25.00
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1008,2026-02-14,Chen,lahore,NB-02,6,4.00
+1009,2026-02-19,Faisal,Karachi,BAG-01,1,25.00
+1010,2026-02-25,Amina,Lahore,PEN-02,15,0.80
+1011,2026-03-02,Dara,Multan,NB-02,4,4.00
+1012,2026-03-08,Eman,Islamabad,PEN-01,12,1.50
+1013,2026-03-12,Bilal,Karachi,BAG-01,2,25.00
+1014,2026-03-18,Gul,Lahore,NB-02,10,4.00
+1015,2026-03-24,Amina,Lahore,BAG-01,1,25.00
+1016,2026-03-30,Faisal,Karachi,PEN-01,-5,1.50
+"""))
+    df = raw.drop_duplicates().copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df["customer"] = df["customer"].str.strip().str.title()
+    df["city"] = df["city"].str.strip().str.title()
+    df = df.dropna(subset=["quantity"])
+    df = df[df["quantity"] > 0].reset_index(drop=True)
+    df["quantity"] = df["quantity"].astype(int)
+    df["revenue"] = df["quantity"] * df["unit_price"]
+    df["month"] = df["date"].dt.to_period("M")
+    products = pd.DataFrame({
+        "product_code": ["PEN-01", "PEN-02", "NB-02", "BAG-01"],
+        "product": ["Gel pen", "Pencil", "Notebook A5", "School bag"],
+        "category": ["Writing", "Writing", "Paper", "Bags"],
+    })
+    return df.merge(products, on="product_code", how="left", validate="many_to_one")
+
+sales = build()
+cities = sales.groupby("city").agg(
+    customers=("customer", "nunique"),
+    orders=("order_id", "size"),
+    revenue=("revenue", "sum"),
+)
+cities["revenue_per_customer"] = (cities["revenue"] / cities["customers"]).round(2)
+cities["share_pct"] = (cities["revenue"] / cities["revenue"].sum() * 100).round(1)
+print(cities.sort_values("revenue", ascending=False))
+```
+
+```text
+           customers  orders  revenue  revenue_per_customer  share_pct
+city                                                                  
+Lahore             3       7    161.0                 53.67       46.3
+Karachi            2       4    103.0                 51.50       29.6
+Islamabad          1       2     68.0                 68.00       19.5
+Multan             1       1     16.0                 16.00        4.6
+```
+
+Lahore brings in the most revenue overall, but Islamabad earns the most **per customer**, from a single customer. Karachi is a solid second.
+
+### Question 4: best customers
+
+```python
+import io
+import pandas as pd
+
+def build():
+    raw = pd.read_csv(io.StringIO("""order_id,date,customer,city,product_code,quantity,unit_price
+1001,2026-01-04,Amina,Lahore,PEN-01,10,1.50
+1002,2026-01-09,bilal ,karachi,NB-02,3,4.00
+1003,2026-01-15,Chen,Lahore,BAG-01,1,25.00
+1004,2026-01-21,Dara,Multan,PEN-01,,1.50
+1005,2026-01-28,Amina,Lahore,NB-02,5,4.00
+1006,2026-02-03,Eman,Islamabad,BAG-01,2,25.00
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1008,2026-02-14,Chen,lahore,NB-02,6,4.00
+1009,2026-02-19,Faisal,Karachi,BAG-01,1,25.00
+1010,2026-02-25,Amina,Lahore,PEN-02,15,0.80
+1011,2026-03-02,Dara,Multan,NB-02,4,4.00
+1012,2026-03-08,Eman,Islamabad,PEN-01,12,1.50
+1013,2026-03-12,Bilal,Karachi,BAG-01,2,25.00
+1014,2026-03-18,Gul,Lahore,NB-02,10,4.00
+1015,2026-03-24,Amina,Lahore,BAG-01,1,25.00
+1016,2026-03-30,Faisal,Karachi,PEN-01,-5,1.50
+"""))
+    df = raw.drop_duplicates().copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df["customer"] = df["customer"].str.strip().str.title()
+    df["city"] = df["city"].str.strip().str.title()
+    df = df.dropna(subset=["quantity"])
+    df = df[df["quantity"] > 0].reset_index(drop=True)
+    df["quantity"] = df["quantity"].astype(int)
+    df["revenue"] = df["quantity"] * df["unit_price"]
+    df["month"] = df["date"].dt.to_period("M")
+    products = pd.DataFrame({
+        "product_code": ["PEN-01", "PEN-02", "NB-02", "BAG-01"],
+        "product": ["Gel pen", "Pencil", "Notebook A5", "School bag"],
+        "category": ["Writing", "Writing", "Paper", "Bags"],
+    })
+    return df.merge(products, on="product_code", how="left", validate="many_to_one")
+
+sales = build()
+end = pd.Timestamp("2026-03-31")
+customers = sales.groupby("customer").agg(
+    orders=("order_id", "size"),
+    spend=("revenue", "sum"),
+    last_order=("date", "max"),
+)
+customers["days_since_last"] = (end - customers["last_order"]).dt.days
+customers["segment"] = pd.cut(customers["spend"], bins=[0, 20, 50, float("inf")],
+                              labels=["low", "medium", "high"])
+print(customers.sort_values("spend", ascending=False).drop(columns="last_order"))
+print(customers["segment"].value_counts(sort=False))
+```
+
+```text
+          orders  spend  days_since_last segment
+customer                                        
+Bilal          3   78.0               19    high
+Amina          4   72.0                7    high
+Eman           2   68.0               23    high
+Chen           2   49.0               45  medium
+Gul            1   40.0               13  medium
+Faisal         1   25.0               40  medium
+Dara           1   16.0               29     low
+segment
+low       1
+medium    3
+high      3
+Name: count, dtype: int64
+```
+
+Bilal and Amina are the top spenders, and Amina orders most often (4 times) and most recently. Chen has not ordered for 45 days and Faisal for 40: candidates for a reminder email (binning page).
+
+## Step 6: Write the report
+
+Analysis is only useful when someone can act on it. A good report is short: the answers, the numbers behind them, and what you did to the data. Pandas can produce the key numbers directly:
+
+```python
+import io
+import pandas as pd
+
+def build():
+    raw = pd.read_csv(io.StringIO("""order_id,date,customer,city,product_code,quantity,unit_price
+1001,2026-01-04,Amina,Lahore,PEN-01,10,1.50
+1002,2026-01-09,bilal ,karachi,NB-02,3,4.00
+1003,2026-01-15,Chen,Lahore,BAG-01,1,25.00
+1004,2026-01-21,Dara,Multan,PEN-01,,1.50
+1005,2026-01-28,Amina,Lahore,NB-02,5,4.00
+1006,2026-02-03,Eman,Islamabad,BAG-01,2,25.00
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1007,2026-02-10,Bilal,Karachi,PEN-02,20,0.80
+1008,2026-02-14,Chen,lahore,NB-02,6,4.00
+1009,2026-02-19,Faisal,Karachi,BAG-01,1,25.00
+1010,2026-02-25,Amina,Lahore,PEN-02,15,0.80
+1011,2026-03-02,Dara,Multan,NB-02,4,4.00
+1012,2026-03-08,Eman,Islamabad,PEN-01,12,1.50
+1013,2026-03-12,Bilal,Karachi,BAG-01,2,25.00
+1014,2026-03-18,Gul,Lahore,NB-02,10,4.00
+1015,2026-03-24,Amina,Lahore,BAG-01,1,25.00
+1016,2026-03-30,Faisal,Karachi,PEN-01,-5,1.50
+"""))
+    df = raw.drop_duplicates().copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df["customer"] = df["customer"].str.strip().str.title()
+    df["city"] = df["city"].str.strip().str.title()
+    df = df.dropna(subset=["quantity"])
+    df = df[df["quantity"] > 0].reset_index(drop=True)
+    df["quantity"] = df["quantity"].astype(int)
+    df["revenue"] = df["quantity"] * df["unit_price"]
+    df["month"] = df["date"].dt.to_period("M")
+    products = pd.DataFrame({
+        "product_code": ["PEN-01", "PEN-02", "NB-02", "BAG-01"],
+        "product": ["Gel pen", "Pencil", "Notebook A5", "School bag"],
+        "category": ["Writing", "Writing", "Paper", "Bags"],
+    })
+    return df.merge(products, on="product_code", how="left", validate="many_to_one")
+
+sales = build()
+monthly = sales.groupby("month")["revenue"].sum()
+growth = (monthly.iloc[-1] / monthly.iloc[0] - 1) * 100
+top_category = sales.groupby("category")["revenue"].sum().idxmax()
+top_city = sales.groupby("city")["revenue"].sum().idxmax()
+top_customer = sales.groupby("customer")["revenue"].sum().idxmax()
+
+print("Q1 2026 SALES REPORT")
+print(f"- Revenue: {sales['revenue'].sum():.2f} from {len(sales)} orders by {sales['customer'].nunique()} customers.")
+print(f"- Monthly revenue grew {growth:.0f}% from {monthly.index[0]} to {monthly.index[-1]}.")
+print(f"- {top_category} is the top category; {top_city} the top city; {top_customer} the top customer.")
+print("- Data notes: removed 1 duplicate order, 1 order with no quantity and 1 return.")
+
+sales.groupby("month")[["quantity", "revenue"]].sum().to_csv("monthly_summary.csv")
+print(open("monthly_summary.csv").read().strip())
+```
+
+```text
+Q1 2026 SALES REPORT
+- Revenue: 348.00 from 14 orders by 7 customers.
+- Monthly revenue grew 107% from 2026-01 to 2026-03.
+- Bags is the top category; Lahore the top city; Bilal the top customer.
+- Data notes: removed 1 duplicate order, 1 order with no quantity and 1 return.
+month,quantity,revenue
+2026-01,19,72.0
+2026-02,44,127.0
+2026-03,29,149.0
+```
+
+The last lines save the monthly table to a CSV file for the owner's spreadsheet (writing files page).
+
+## Recommendations
+
+Based on the numbers, a sensible short report to the owner would say:
+
+1. **Sales are growing:** revenue rose every month and more than doubled (+107%) from January to March.
+2. **Bags drive revenue:** they are half of all revenue (50.3%). Keep them in stock and feature them first.
+3. **Pens and pencils sell in volume, not value:** consider bundles (a notebook plus pens) to raise the order value.
+4. **Lahore is the biggest market; Karachi is close behind.** Islamabad has one high-value customer and may be worth testing with ads.
+5. **Win back quiet customers** such as Chen and Faisal, who have not ordered for over five weeks, with a reminder or a discount.
+6. **Data quality:** the export contains duplicates and returns recorded as negative quantities. Ask for returns in a separate file.
+
+Notice that every recommendation is backed by a number you calculated, and the report says what was removed from the data.
+
+## Extend the project
+
+Try these on your own, using the same data:
+
+- Count how many customers ordered in more than one month (`groupby("customer")["month"].nunique()`).
+- Analyse the removed return (order 1016) separately: which product and city?
+- Draw a stacked bar chart of revenue by month and category (charts page).
+- Rewrite the steps as functions `load`, `clean`, `enrich` and `report`, so next quarter's file needs no changes.
+
+## Summary
+
+- Real analysis follows a workflow: **load → inspect → clean → enrich → analyse → report**.
+- Inspect first and turn what you find into a written cleaning plan.
+- Record every cleaning decision, because each one changes the results.
+- Check merges with row counts and `validate`.
+- Answer the questions with `groupby`, pivot tables, time comparisons and bins.
+- Finish with a short report: findings, supporting numbers, data notes and next steps.
+
+Congratulations on finishing the Pandas course! You can now load, clean, reshape, combine, summarise and chart real data, which are the everyday skills of a data analyst.$sk$, 18, 30, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('10ac014a-5631-5011-9bb6-7a2fe9e592ee', 'e5d5f378-b893-506d-b1ce-157416d4b4f8', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5c1bde40-6315-582d-84c3-22962b35756c', '10ac014a-5631-5011-9bb6-7a2fe9e592ee', 1, 'What should you do first with a new data file?', 'single', '[{"id":"a","text":"Build charts"},{"id":"b","text":"Inspect it: shape, types, missing values and a few rows"},{"id":"c","text":"Delete odd rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5c1bde40-6315-582d-84c3-22962b35756c', '{b}', 'You cannot clean or analyse what you have not looked at.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('237dbd88-41b4-59e3-b526-ae674ff9fa90', '10ac014a-5631-5011-9bb6-7a2fe9e592ee', 2, 'Why did the project merge with how="left" and validate="many_to_one"?', 'single', '[{"id":"a","text":"To keep every order and make sure each product appears once in the product table"},{"id":"b","text":"To make it faster"},{"id":"c","text":"To remove duplicates"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('237dbd88-41b4-59e3-b526-ae674ff9fa90', '{a}', 'A left join keeps all orders; validate stops a duplicated product from multiplying rows.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2cbe711d-77a3-59cb-9aab-4da50af8b7f6', '10ac014a-5631-5011-9bb6-7a2fe9e592ee', 3, 'Why was the duplicate order removed before calculating revenue?', 'single', '[{"id":"a","text":"It looked untidy"},{"id":"b","text":"Counting it twice would overstate revenue"},{"id":"c","text":"Pandas cannot handle duplicates"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2cbe711d-77a3-59cb-9aab-4da50af8b7f6', '{b}', 'Cleaning decisions change the numbers, so they come before the analysis.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('da09ef65-e4c7-5bf7-8bab-b8013dc6645c', '10ac014a-5631-5011-9bb6-7a2fe9e592ee', 4, 'What makes a good final report?', 'single', '[{"id":"a","text":"Every table you made"},{"id":"b","text":"A few clear findings with the numbers that support them and the cleaning decisions you made"},{"id":"c","text":"Only charts"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('da09ef65-e4c7-5bf7-8bab-b8013dc6645c', '{b}', 'Readers want answers and to know how far they can trust them.') on conflict do nothing;
 
 -- C++ tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('94613894-91fd-519c-ae9e-09263390e493', 'cpp', 'C++', 'A fast, compiled language for systems, games and performance-critical code.', 4, 'published', true) on conflict do nothing;
