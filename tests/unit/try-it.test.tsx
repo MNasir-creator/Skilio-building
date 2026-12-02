@@ -63,11 +63,13 @@ describe("Code block labels", () => {
         <CodeBlock language="text">42</CodeBlock>
         <CodeBlock language="console">Age: 30</CodeBlock>
         <CodeBlock language="cmake">project(App CXX)</CodeBlock>
+        <CodeBlock language="csv">name,score</CodeBlock>
       </>,
     );
     expect(screen.getAllByText("C++ example")).toHaveLength(2);
     expect(screen.getByText("Output")).toBeTruthy();
     expect(screen.getByText("CMake example")).toBeTruthy();
+    expect(screen.getByText("CSV example")).toBeTruthy();
     expect(screen.getByText("Example run (you type the input)")).toBeTruthy();
     expect(screen.getByLabelText("Example run (you type the input)")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Try it/ })).toBeNull();

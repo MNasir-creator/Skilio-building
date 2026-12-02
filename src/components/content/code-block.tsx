@@ -11,6 +11,7 @@ const LABELS: Record<string, string> = {
   "cpp-error": "C++",
   bash: "Terminal",
   cmake: "CMake",
+  csv: "CSV",
   text: "Output",
 };
 
