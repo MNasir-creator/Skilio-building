@@ -15465,6 +15465,1115 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('df7cf38f-fc5f-50f4-9d5c-c50a5cdcf4b5', '{b}', '":" means all rows; 0 is the first column position.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('00faed0d-a80b-5370-804e-df817a55ff52', 'aa07c854-22ec-5c52-b679-02277881374d', 5, 'How do you change the price of every row where city is "Quetta"?', 'single', '[{"id":"a","text":"df[df.city == \"Quetta\"][\"price\"] = 5"},{"id":"b","text":"df.loc[df[\"city\"] == \"Quetta\", \"price\"] = 5"},{"id":"c","text":"df.price.Quetta = 5"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('00faed0d-a80b-5370-804e-df817a55ff52', '{b}', 'Use one .loc call with the row condition and the column; chained brackets do not change df.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('33a00921-226b-5fa5-ab86-d03fc450b683', '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', 'pandas-filtering', 'Filtering rows', 'Keep only the rows you need with boolean masks, several conditions, isin, between, text matches and query().', $sk$**Filtering** means keeping only the rows that match a condition: orders over 100, customers from Lahore, sensors that reported an error. It is how you focus an analysis on what matters. In Pandas, filtering is done with **boolean masks**: a Series of True and False values, one per row. Put a mask inside square brackets and only the True rows remain. Once you understand masks, every kind of filter is just a different way of building one.
+
+The examples use this order table:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order": [1, 2, 3, 4, 5, 6, 7],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta", "Karachi", "Lahore"],
+    "product": ["pen", "Notebook", "book", "pen", "bag", "notebook pro", "bag"],
+    "units": [10, 3, 5, 8, 1, 12, 2],
+    "total": [15.0, 36.0, 60.0, 12.0, 25.0, 30.0, 50.0],
+})
+print(orders)
+```
+
+```text
+   order     city       product  units  total
+0      1   Lahore           pen     10   15.0
+1      2  Karachi      Notebook      3   36.0
+2      3   Lahore          book      5   60.0
+3      4   Multan           pen      8   12.0
+4      5   Quetta           bag      1   25.0
+5      6  Karachi  notebook pro     12   30.0
+6      7   Lahore           bag      2   50.0
+```
+
+## A single condition
+
+A comparison on a column returns a mask:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+    "total": [15.0, 36.0, 60.0, 12.0, 25.0],
+})
+mask = orders["total"] > 20
+print(mask)
+print(orders[mask])
+```
+
+```text
+0    False
+1     True
+2     True
+3    False
+4     True
+Name: total, dtype: bool
+      city  total
+1  Karachi   36.0
+2   Lahore   60.0
+4   Quetta   25.0
+```
+
+Usually you write the condition directly inside the brackets: `orders[orders["total"] > 20]`. Read it as "orders where total is greater than 20".
+
+## Several conditions: &, | and ~
+
+Combine masks with `&` (and), `|` (or) and `~` (not). Wrap **every** condition in brackets:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta", "Karachi", "Lahore"],
+    "units": [10, 3, 5, 8, 1, 12, 2],
+    "total": [15.0, 36.0, 60.0, 12.0, 25.0, 30.0, 50.0],
+})
+print(orders[(orders["city"] == "Lahore") & (orders["total"] >= 50)])
+print(orders[(orders["units"] >= 10) | (orders["total"] >= 50)])
+print(orders[~(orders["city"] == "Lahore")])
+```
+
+```text
+     city  units  total
+2  Lahore      5   60.0
+6  Lahore      2   50.0
+      city  units  total
+0   Lahore     10   15.0
+2   Lahore      5   60.0
+5  Karachi     12   30.0
+6   Lahore      2   50.0
+      city  units  total
+1  Karachi      3   36.0
+3   Multan      8   12.0
+4   Quetta      1   25.0
+5  Karachi     12   30.0
+```
+
+Python's words `and`, `or` and `not` do **not** work with masks; they raise `ValueError: The truth value of a Series is ambiguous`. Use the symbols.
+
+For complex filters, name the masks. It makes the code read like the business rule:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta", "Karachi", "Lahore"],
+    "units": [10, 3, 5, 8, 1, 12, 2],
+    "total": [15.0, 36.0, 60.0, 12.0, 25.0, 30.0, 50.0],
+})
+big_order = orders["total"] >= 30
+bulk = orders["units"] >= 10
+priority = big_order | bulk
+print(orders[priority])
+print(priority.sum(), "priority orders")
+```
+
+```text
+      city  units  total
+0   Lahore     10   15.0
+1  Karachi      3   36.0
+2   Lahore      5   60.0
+5  Karachi     12   30.0
+6   Lahore      2   50.0
+5 priority orders
+```
+
+Summing a mask counts its True values, a quick way to answer "how many rows match?".
+
+## isin: one of several values
+
+`isin` replaces long chains of `|`:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+    "total": [15.0, 36.0, 60.0, 12.0, 25.0],
+})
+north = ["Lahore", "Multan"]
+print(orders[orders["city"].isin(north)])
+print(orders[~orders["city"].isin(north)])
+```
+
+```text
+     city  total
+0  Lahore   15.0
+2  Lahore   60.0
+3  Multan   12.0
+      city  total
+1  Karachi   36.0
+4   Quetta   25.0
+```
+
+## between: ranges
+
+`between(low, high)` keeps values in a range, **including** both ends by default:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order": [1, 2, 3, 4, 5],
+    "units": [10, 3, 5, 8, 1],
+})
+print(orders[orders["units"].between(3, 8)])
+print(orders[orders["units"].between(3, 8, inclusive="neither")])
+```
+
+```text
+   order  units
+1      2      3
+2      3      5
+3      4      8
+   order  units
+2      3      5
+```
+
+## Filtering text
+
+Text columns have `.str` methods that return masks: `contains`, `startswith`, `endswith`, and more. `case=False` ignores capital letters:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "product": ["pen", "Notebook", "book", "pen", "bag", "notebook pro", "bag"],
+    "total": [15.0, 36.0, 60.0, 12.0, 25.0, 30.0, 50.0],
+})
+print(orders[orders["product"].str.contains("book", case=False)])
+print(orders[orders["product"].str.startswith("b")])
+```
+
+```text
+        product  total
+1      Notebook   36.0
+2          book   60.0
+5  notebook pro   30.0
+  product  total
+2    book   60.0
+4     bag   25.0
+6     bag   50.0
+```
+
+`str.contains` treats its argument as a regular expression by default; pass `regex=False` to search for text containing symbols like `.` or `(` literally.
+
+## Missing values in filters
+
+Comparisons with missing values (`NaN`) are always False, so rows with missing data quietly disappear from filters. Use `isna` and `notna` to select them on purpose:
+
+```python
+import pandas as pd
+
+people = pd.DataFrame({"name": ["Amina", "Bilal", "Chen"], "age": [24, None, 31]})
+print(people[people["age"] > 20])
+print(people[people["age"].isna()])
+```
+
+```text
+    name   age
+0  Amina  24.0
+2   Chen  31.0
+    name  age
+1  Bilal  NaN
+```
+
+Bilal is missing from the first result because his age is unknown. If that matters, handle missing values before filtering (see the cleaning page).
+
+## query(): filters as text
+
+`query` lets you write conditions as a readable string, using column names directly and the words `and`, `or`, `not`. Use `@` to refer to Python variables:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta", "Karachi", "Lahore"],
+    "units": [10, 3, 5, 8, 1, 12, 2],
+    "total": [15.0, 36.0, 60.0, 12.0, 25.0, 30.0, 50.0],
+})
+minimum = 30
+print(orders.query("city == 'Lahore' and total >= @minimum"))
+print(orders.query("city in ['Karachi', 'Quetta'] or units > 9"))
+```
+
+```text
+     city  units  total
+2  Lahore      5   60.0
+6  Lahore      2   50.0
+      city  units  total
+0   Lahore     10   15.0
+1  Karachi      3   36.0
+4   Quetta      1   25.0
+5  Karachi     12   30.0
+```
+
+`query` is popular for its readability, especially in notebooks. Column names with spaces must be wrapped in backticks inside the string: `` `unit price` > 5 ``.
+
+## Filtering and selecting columns together
+
+`.loc` filters rows and picks columns in one step:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order": [1, 2, 3, 4, 5],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+    "total": [15.0, 36.0, 60.0, 12.0, 25.0],
+})
+print(orders.loc[orders["total"] > 20, ["order", "total"]])
+```
+
+```text
+   order  total
+1      2   36.0
+2      3   60.0
+4      5   25.0
+```
+
+## Top and bottom rows
+
+To get "the 3 biggest orders", use `nlargest` and `nsmallest` instead of a filter:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order": [1, 2, 3, 4, 5, 6, 7],
+    "total": [15.0, 36.0, 60.0, 12.0, 25.0, 30.0, 50.0],
+})
+print(orders.nlargest(3, "total"))
+print(orders.nsmallest(2, "total")["order"].tolist())
+```
+
+```text
+   order  total
+2      3   60.0
+6      7   50.0
+1      2   36.0
+[4, 1]
+```
+
+## Common mistakes
+
+- **Using `and` / `or`** instead of `&` / `|`.
+- **Missing brackets** around each condition in a combined filter.
+- **Chained comparisons** like `3 < df["units"] < 8`, which do not work on a Series; use `between`.
+- **Forgetting that NaN never matches**, so rows silently disappear from filters.
+- **Changing a filtered result** expecting the original to change. Use `df.loc[mask, col] = value`.
+
+## Summary
+
+- A boolean mask (one True/False per row) inside `[]` keeps the True rows.
+- Combine masks with `&`, `|`, `~`, wrapping each condition in brackets.
+- `isin` matches a list of values; `between` matches a range; `.str` methods match text.
+- `isna` / `notna` select missing or present values; `query` writes filters as text.
+- `nlargest` / `nsmallest` get top and bottom rows; `mask.sum()` counts matches.$sk$, 12, 10, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('9703913b-5e9a-574a-b956-ca4b4c385bea', '33a00921-226b-5fa5-ab86-d03fc450b683', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8dc643ae-0af9-5a9c-993b-ef9a5e6739ba', '9703913b-5e9a-574a-b956-ca4b4c385bea', 1, 'Which operator combines two conditions so that both must be true?', 'single', '[{"id":"a","text":"and"},{"id":"b","text":"&"},{"id":"c","text":"&&"},{"id":"d","text":"+"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8dc643ae-0af9-5a9c-993b-ef9a5e6739ba', '{b}', 'In Pandas use & (and), | (or) and ~ (not), with brackets around each condition.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b64fd74-0735-55de-97d2-da8a6a1ead58', '9703913b-5e9a-574a-b956-ca4b4c385bea', 2, 'Why do conditions need brackets, as in `(df.a > 1) & (df.b < 5)`?', 'single', '[{"id":"a","text":"Style only"},{"id":"b","text":"& is applied before > and <, so without brackets the expression is evaluated in the wrong order"},{"id":"c","text":"Brackets make it faster"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b64fd74-0735-55de-97d2-da8a6a1ead58', '{b}', '& binds more tightly than comparisons, so always wrap each comparison.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cdc256e8-582d-5476-9a11-8f6fd13cfef2', '9703913b-5e9a-574a-b956-ca4b4c385bea', 3, 'What does `df[df["city"].isin(["Lahore", "Multan"])]` return?', 'single', '[{"id":"a","text":"Rows where city is Lahore or Multan"},{"id":"b","text":"Rows where city is both"},{"id":"c","text":"A list of cities"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cdc256e8-582d-5476-9a11-8f6fd13cfef2', '{a}', 'isin checks membership in a list of allowed values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e0b6e2b1-234e-5c19-b4fc-207882944bad', '9703913b-5e9a-574a-b956-ca4b4c385bea', 4, 'What does `~` do in a filter?', 'single', '[{"id":"a","text":"Approximately equal"},{"id":"b","text":"Negates the condition (not)"},{"id":"c","text":"Rounds values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e0b6e2b1-234e-5c19-b4fc-207882944bad', '{b}', '~mask keeps the rows where mask is False.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8371cf6f-3162-5f10-9188-b853ec1da5e8', '9703913b-5e9a-574a-b956-ca4b4c385bea', 5, 'Which call keeps rows where units is from 5 to 10 inclusive?', 'single', '[{"id":"a","text":"df[df.units.between(5, 10)]"},{"id":"b","text":"df[5 < df.units < 10]"},{"id":"c","text":"df.between(\"units\", 5, 10)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8371cf6f-3162-5f10-9188-b853ec1da5e8', '{a}', 'between includes both ends by default; chained comparisons do not work on a Series.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('9c073581-c6bb-5284-9f65-624807fd6b04', '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', 'pandas-sorting', 'Sorting and ranking', 'Order rows with sort_values and sort_index, sort by several columns, handle missing values, rank results and find top items per group.', $sk$Sorting answers some of the most common questions in analysis: which products sold best, which customers spent least, which days were hottest. It also makes tables easier for people to read. Pandas sorts by column values with `sort_values` and by row labels with `sort_index`, and it can rank values for leaderboards. This page shows how, including sorting by several columns at once and finding the top items within each group.
+
+## Sorting by one column
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Multan", "Quetta", "Lahore"],
+    "product": ["pen", "book", "pen", "bag", "book"],
+    "total": [15.0, 36.0, 12.0, 25.0, 60.0],
+})
+print(df.sort_values("total"))
+print(df.sort_values("total", ascending=False))
+```
+
+```text
+      city product  total
+2   Multan     pen   12.0
+0   Lahore     pen   15.0
+3   Quetta     bag   25.0
+1  Karachi    book   36.0
+4   Lahore    book   60.0
+      city product  total
+4   Lahore    book   60.0
+1  Karachi    book   36.0
+3   Quetta     bag   25.0
+0   Lahore     pen   15.0
+2   Multan     pen   12.0
+```
+
+The index labels travel with their rows, so you can always see where a row came from. Add `ignore_index=True` to renumber the result 0, 1, 2, ...
+
+`sort_values` returns a **new** DataFrame. To keep the order, assign the result: `df = df.sort_values("total")`.
+
+## Sorting by several columns
+
+Pass a list of columns. Rows are sorted by the first column, and ties are broken by the next one. A matching list for `ascending` sets each direction:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Multan", "Karachi", "Lahore"],
+    "product": ["pen", "book", "pen", "bag", "book"],
+    "total": [15.0, 36.0, 12.0, 25.0, 60.0],
+})
+print(df.sort_values(["city", "total"], ascending=[True, False], ignore_index=True))
+```
+
+```text
+      city product  total
+0  Karachi    book   36.0
+1  Karachi     bag   25.0
+2   Lahore    book   60.0
+3   Lahore     pen   15.0
+4   Multan     pen   12.0
+```
+
+Cities are A to Z, and within each city the biggest total comes first.
+
+## Text sorting and custom keys
+
+Text sorts by character codes, so capital letters come before lower-case ones. The `key` argument applies a function to the column before comparing, just like `key=` in Python's `sorted`:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"name": ["zara", "Ali", "bilal", "Chen"]})
+print(df.sort_values("name")["name"].tolist())
+print(df.sort_values("name", key=lambda s: s.str.lower())["name"].tolist())
+```
+
+```text
+['Ali', 'Chen', 'bilal', 'zara']
+['Ali', 'bilal', 'Chen', 'zara']
+```
+
+For a custom order that is not alphabetical (sizes S, M, L, XL; or days of the week), make the column **categorical** with the order you want:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"size": ["L", "S", "XL", "M", "S"], "sold": [5, 9, 2, 7, 3]})
+df["size"] = pd.Categorical(df["size"], categories=["S", "M", "L", "XL"], ordered=True)
+print(df.sort_values("size"))
+```
+
+```text
+  size  sold
+1    S     9
+4    S     3
+3    M     7
+0    L     5
+2   XL     2
+```
+
+## Missing values
+
+Missing values go **last** by default, whichever direction you sort. `na_position="first"` brings them to the top, which is handy when you want to inspect them:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"student": ["Amina", "Bilal", "Chen"], "score": [88, None, 95]})
+print(df.sort_values("score", ascending=False))
+print(df.sort_values("score", na_position="first"))
+```
+
+```text
+  student  score
+2    Chen   95.0
+0   Amina   88.0
+1   Bilal    NaN
+  student  score
+1   Bilal    NaN
+0   Amina   88.0
+2    Chen   95.0
+```
+
+## Sorting by the index
+
+`sort_index` orders rows by their labels, which is common after grouping or when the index is a date:
+
+```python
+import pandas as pd
+
+temps = pd.Series({"2026-12-03": 19, "2026-12-01": 22, "2026-12-02": 24})
+print(temps.sort_index())
+```
+
+```text
+2026-12-01    22
+2026-12-02    24
+2026-12-03    19
+dtype: int64
+```
+
+`sort_index(axis=1)` sorts the **columns** by name instead.
+
+## Ranking
+
+`rank` gives each value its position in the order, which is perfect for leaderboards. The `method` decides what happens with ties:
+
+```python
+import pandas as pd
+
+scores = pd.DataFrame({
+    "student": ["Amina", "Bilal", "Chen", "Dara", "Eman"],
+    "score": [88, 95, 88, 70, 95],
+})
+scores["rank_min"] = scores["score"].rank(ascending=False, method="min").astype(int)
+scores["rank_dense"] = scores["score"].rank(ascending=False, method="dense").astype(int)
+print(scores.sort_values("rank_min"))
+```
+
+```text
+  student  score  rank_min  rank_dense
+1   Bilal     95         1           1
+4    Eman     95         1           1
+2    Chen     88         3           2
+0   Amina     88         3           2
+3    Dara     70         5           3
+```
+
+- `method="min"`: tied values share the best rank, and the next rank is skipped (1, 1, 3), like sports results.
+- `method="dense"`: ties share a rank and no numbers are skipped (1, 1, 2).
+
+`rank(pct=True)` gives percentile ranks between 0 and 1.
+
+## Top items per group
+
+Combining sorting with grouping finds "the best item in each category". Sort first, then take the first rows of each group:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Karachi", "Lahore", "Multan"],
+    "product": ["pen", "book", "book", "bag", "bag", "pen"],
+    "total": [15.0, 36.0, 60.0, 25.0, 50.0, 12.0],
+})
+best = df.sort_values("total", ascending=False).groupby("city").head(1)
+print(best.sort_values("city"))
+top2 = df.sort_values("total", ascending=False).groupby("city").head(2)
+print(top2.sort_values(["city", "total"], ascending=[True, False]))
+```
+
+```text
+      city product  total
+1  Karachi    book   36.0
+2   Lahore    book   60.0
+5   Multan     pen   12.0
+      city product  total
+1  Karachi    book   36.0
+3  Karachi     bag   25.0
+2   Lahore    book   60.0
+4   Lahore     bag   50.0
+5   Multan     pen   12.0
+```
+
+Grouping has its own page later; this pattern is worth remembering as it comes up constantly.
+
+## Common mistakes
+
+- **Not assigning the result**, then wondering why the order did not change.
+- **Sorting by several columns** with separate `sort_values` calls in a row: the second sort undoes the first. Use one call with a list.
+- **Alphabetical sorting of sizes or weekdays.** Use an ordered `Categorical`.
+- **Expecting `rank` to return integers.** It returns floats; use `astype(int)` when there are no gaps.
+
+## Summary
+
+- `sort_values(col, ascending=...)` sorts by values; pass lists for several columns and directions.
+- Sorting returns a new DataFrame; `ignore_index=True` renumbers the rows.
+- `key=` customises comparisons; ordered categoricals give custom orders.
+- Missing values go last unless `na_position="first"`.
+- `sort_index` sorts by labels; `rank` builds leaderboards; sort plus `groupby().head(n)` gives top items per group.$sk$, 9, 11, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('6cbb6cb3-e10f-5dfc-8de8-66b0e32bd3a0', '9c073581-c6bb-5284-9f65-624807fd6b04', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7521b43c-0e91-5dde-9c1f-5345b563824a', '6cbb6cb3-e10f-5dfc-8de8-66b0e32bd3a0', 1, 'How do you sort a DataFrame by the total column, largest first?', 'single', '[{"id":"a","text":"df.sort(\"total\")"},{"id":"b","text":"df.sort_values(\"total\", ascending=False)"},{"id":"c","text":"df.order_by(\"total\")"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7521b43c-0e91-5dde-9c1f-5345b563824a', '{b}', 'sort_values sorts by column values; ascending=False puts the largest first.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6f40910f-c72d-5334-a0f0-dedeeac11781', '6cbb6cb3-e10f-5dfc-8de8-66b0e32bd3a0', 2, 'Does sort_values change the original DataFrame?', 'single', '[{"id":"a","text":"Yes, always"},{"id":"b","text":"No, it returns a sorted copy; assign it to keep the result"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6f40910f-c72d-5334-a0f0-dedeeac11781', '{b}', 'Write df = df.sort_values(...) to keep the new order.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('16f6f486-7469-5586-9ea7-e001d17d1429', '6cbb6cb3-e10f-5dfc-8de8-66b0e32bd3a0', 3, 'How do you sort by city A-Z, then by total largest first?', 'single', '[{"id":"a","text":"sort_values([\"city\", \"total\"], ascending=[True, False])"},{"id":"b","text":"sort_values(\"city\").sort_values(\"total\")"},{"id":"c","text":"sort_values(\"city\", \"total\")"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('16f6f486-7469-5586-9ea7-e001d17d1429', '{a}', 'Pass a list of columns and a matching list of directions.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b1402f7-1d3c-516f-8015-6a7d9d74f529', '6cbb6cb3-e10f-5dfc-8de8-66b0e32bd3a0', 4, 'Where do missing values go by default when sorting?', 'single', '[{"id":"a","text":"First"},{"id":"b","text":"Last"},{"id":"c","text":"They are removed"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b1402f7-1d3c-516f-8015-6a7d9d74f529', '{b}', 'na_position="last" is the default; use na_position="first" to change it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('65ad8af3-bafa-5ff6-a0fe-3c6badea9ee5', '6cbb6cb3-e10f-5dfc-8de8-66b0e32bd3a0', 5, 'What does `rank(ascending=False)` give the largest value?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"1"},{"id":"c","text":"The number of rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('65ad8af3-bafa-5ff6-a0fe-3c6badea9ee5', '{b}', 'With ascending=False, the largest value gets rank 1.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c7248f56-8c16-593b-b54e-0e3c42d4597f', '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', 'pandas-adding-columns', 'Adding and changing columns', 'Create calculated columns, conditional columns with where and np.select, rename and reorder columns, and chain changes with assign.', $sk$Raw data rarely contains every value you need. A sales table has units and prices but no revenue; a list of birthdays has no ages; scores have no grades. **Adding columns** that are calculated from existing ones is one of the most common steps in any analysis. Pandas makes it a one-line operation that runs on every row at once. This page also covers conditional columns, renaming, removing and reordering columns, and the `assign` method for clean, chained code.
+
+## A calculated column
+
+Assign the result of a calculation to a new column name:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "product": ["pen", "book", "bag"],
+    "units": [10, 3, 2],
+    "price": [1.5, 12.0, 25.0],
+})
+df["revenue"] = df["units"] * df["price"]
+df["revenue_with_tax"] = (df["revenue"] * 1.17).round(2)
+print(df)
+```
+
+```text
+  product  units  price  revenue  revenue_with_tax
+0     pen     10    1.5     15.0             17.55
+1    book      3   12.0     36.0             42.12
+2     bag      2   25.0     50.0             58.50
+```
+
+The calculation runs for every row, with no loop. If the name already exists, the column is replaced.
+
+You can also add a constant, or build a column from text:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"first": ["Amina", "Bilal"], "last": ["Khan", "Ahmed"]})
+df["country"] = "PK"
+df["full_name"] = df["first"] + " " + df["last"]
+df["initials"] = df["first"].str[0] + df["last"].str[0]
+print(df)
+```
+
+```text
+   first   last country    full_name initials
+0  Amina   Khan      PK   Amina Khan       AK
+1  Bilal  Ahmed      PK  Bilal Ahmed       BA
+```
+
+## Conditional columns with np.where
+
+`np.where(condition, value_if_true, value_if_false)` picks one of two values for each row:
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"student": ["Amina", "Bilal", "Chen", "Dara"], "score": [88, 45, 72, 50]})
+df["result"] = np.where(df["score"] >= 50, "pass", "fail")
+print(df)
+```
+
+```text
+  student  score result
+0   Amina     88   pass
+1   Bilal     45   fail
+2    Chen     72   pass
+3    Dara     50   pass
+```
+
+## Several outcomes with np.select
+
+For more than two outcomes, `np.select` takes a list of conditions and a list of values. The first matching condition wins, and `default` covers everything else:
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"student": ["Amina", "Bilal", "Chen", "Dara"], "score": [88, 45, 72, 50]})
+conditions = [df["score"] >= 80, df["score"] >= 65, df["score"] >= 50]
+grades = ["A", "B", "C"]
+df["grade"] = np.select(conditions, grades, default="F")
+print(df)
+```
+
+```text
+  student  score grade
+0   Amina     88     A
+1   Bilal     45     F
+2    Chen     72     B
+3    Dara     50     C
+```
+
+Number ranges like this can also be handled with `pd.cut`, covered on the binning page.
+
+## Mapping values
+
+`map` with a dictionary translates codes into labels (values not in the dictionary become `NaN`):
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"code": ["LHE", "KHI", "ISB", "LHE"]})
+names = {"LHE": "Lahore", "KHI": "Karachi", "ISB": "Islamabad"}
+df["city"] = df["code"].map(names)
+print(df)
+```
+
+```text
+  code       city
+0  LHE     Lahore
+1  KHI    Karachi
+2  ISB  Islamabad
+3  LHE     Lahore
+```
+
+## Changing values in place
+
+Use `.loc` with a condition to change only some rows:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"product": ["pen", "book", "bag"], "price": [1.5, 12.0, 25.0]})
+df.loc[df["price"] > 10, "price"] = df["price"] * 0.9
+print(df)
+```
+
+```text
+  product  price
+0     pen    1.5
+1    book   10.8
+2     bag   22.5
+```
+
+`clip` limits values to a range, which is handy for capping outliers:
+
+```python
+import pandas as pd
+
+scores = pd.Series([-5, 40, 85, 130])
+print(scores.clip(lower=0, upper=100).tolist())
+```
+
+```text
+[0, 40, 85, 100]
+```
+
+## Renaming columns
+
+`rename` takes a dictionary of old to new names. Messy headers can be cleaned for all columns at once through the `.columns.str` methods:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({" Order ID": [1, 2], "Unit Price ": [1.5, 12.0], "QTY": [10, 3]})
+df = df.rename(columns={"QTY": "units"})
+df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
+print(df.columns.tolist())
+```
+
+```text
+['order_id', 'unit_price', 'units']
+```
+
+Lower-case names with underscores (snake_case) are easiest to type and work with dot notation.
+
+## Removing and reordering columns
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"id": [1, 2], "temp": [22, 27], "notes": ["", ""], "city": ["Lahore", "Karachi"]})
+df = df.drop(columns=["notes"])
+df = df[["id", "city", "temp"]]
+print(df)
+moved = df.pop("temp")
+df.insert(1, "temp", moved)
+print(df.columns.tolist())
+```
+
+```text
+   id     city  temp
+0   1   Lahore    22
+1   2  Karachi    27
+['id', 'temp', 'city']
+```
+
+Selecting a list of columns is the simplest way to set the order. `pop` removes a column and returns it, and `insert` puts a column at a chosen position.
+
+## assign: adding columns in a chain
+
+`assign` returns a **new** DataFrame with extra columns, so you can chain several steps without repeating `df[...] =`. Inside `assign`, a `lambda` receives the DataFrame as it is at that step:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "product": ["pen", "book", "bag"],
+    "units": [10, 3, 2],
+    "price": [1.5, 12.0, 25.0],
+})
+report = (
+    sales
+    .assign(revenue=lambda d: d["units"] * d["price"])
+    .assign(share=lambda d: (d["revenue"] / d["revenue"].sum()).round(3))
+    .sort_values("revenue", ascending=False)
+)
+print(report)
+```
+
+```text
+  product  units  price  revenue  share
+2     bag      2   25.0     50.0  0.495
+1    book      3   12.0     36.0  0.356
+0     pen     10    1.5     15.0  0.149
+```
+
+This style, called **method chaining**, reads from top to bottom like a recipe. Many Pandas users prefer it because each step is visible and nothing is changed by accident.
+
+## Columns from dates
+
+Dates are a rich source of new columns. With a datetime column, the `.dt` accessor gives its parts (the dates page covers this fully):
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"ordered": pd.to_datetime(["2026-12-01", "2026-12-06", "2027-01-15"])})
+df["month"] = df["ordered"].dt.month
+df["weekday"] = df["ordered"].dt.day_name()
+df["is_weekend"] = df["ordered"].dt.dayofweek >= 5
+print(df)
+```
+
+```text
+     ordered  month  weekday  is_weekend
+0 2026-12-01     12  Tuesday       False
+1 2026-12-06     12   Sunday        True
+2 2027-01-15      1   Friday       False
+```
+
+## Avoid loops over rows
+
+It can be tempting to loop over rows with `iterrows()` and build a column value by value. It works, but it is slow and long. Almost every calculation can be written with column operations, `np.where`, `np.select`, `map` or the `.str` and `.dt` accessors. Reach for those first.
+
+## Common mistakes
+
+- **Forgetting to assign** the result of `rename`, `drop` or `assign`: they return new DataFrames.
+- **Using Python `if`** to choose values per row. Use `np.where` or `np.select`.
+- **Joining text and numbers with +**: convert numbers with `.astype(str)` first.
+- **Looping with `iterrows`** for something a vectorised expression can do.
+
+## Summary
+
+- `df["new"] = expression` adds a calculated column for every row.
+- `np.where` chooses between two values; `np.select` between many; `map` translates codes.
+- `df.loc[mask, col] = value` changes some rows; `clip` caps values.
+- `rename`, `drop`, `pop`, `insert` and column lists rename, remove and reorder columns.
+- `assign` adds columns in a chain, keeping each step readable.$sk$, 12, 12, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('1d22ef1d-1f8c-529e-bb0c-e46c45ad3e57', 'c7248f56-8c16-593b-b54e-0e3c42d4597f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5b7815eb-f927-5603-910a-0bbea289914b', '1d22ef1d-1f8c-529e-bb0c-e46c45ad3e57', 1, 'How do you add a column that multiplies price by units?', 'single', '[{"id":"a","text":"df.add(\"total\")"},{"id":"b","text":"df[\"total\"] = df[\"price\"] * df[\"units\"]"},{"id":"c","text":"df.total = price * units"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5b7815eb-f927-5603-910a-0bbea289914b', '{b}', 'Assigning a calculation on columns creates the new column for every row.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a88d824e-2e1d-5672-8d28-2e47dd45a4b9', '1d22ef1d-1f8c-529e-bb0c-e46c45ad3e57', 2, 'What does `np.where(df["units"] > 5, "bulk", "single")` produce?', 'single', '[{"id":"a","text":"The rows where units > 5"},{"id":"b","text":"\"bulk\" or \"single\" for every row depending on the condition"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a88d824e-2e1d-5672-8d28-2e47dd45a4b9', '{b}', 'np.where picks one of two values per row.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3d4a2fb9-9527-56cb-8f76-0b9557f9e529', '1d22ef1d-1f8c-529e-bb0c-e46c45ad3e57', 3, 'What does `df.rename(columns={"qty": "units"})` do?', 'single', '[{"id":"a","text":"Copies the qty column"},{"id":"b","text":"Returns a DataFrame with qty renamed to units"},{"id":"c","text":"Deletes qty"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3d4a2fb9-9527-56cb-8f76-0b9557f9e529', '{b}', 'rename returns a new DataFrame with the new names.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('72a50343-888b-57db-827b-610d35075ce7', '1d22ef1d-1f8c-529e-bb0c-e46c45ad3e57', 4, 'Why is assign() popular?', 'single', '[{"id":"a","text":"It is the only way to add columns"},{"id":"b","text":"It returns a new DataFrame, so several steps can be chained"},{"id":"c","text":"It is faster than []"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('72a50343-888b-57db-827b-610d35075ce7', '{b}', 'assign fits naturally into method chains.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('775e25f8-135d-5653-b75b-519d69114602', '1d22ef1d-1f8c-529e-bb0c-e46c45ad3e57', 5, 'Which tool chooses between more than two outcomes based on several conditions?', 'single', '[{"id":"a","text":"np.where"},{"id":"b","text":"np.select"},{"id":"c","text":"df.choose"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('775e25f8-135d-5653-b75b-519d69114602', '{b}', 'np.select takes a list of conditions and a list of matching values, plus a default.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('45b3bf6e-eb03-5f19-adbf-ac462620c982', '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', 'pandas-index', 'Working with the index', 'Understand row labels - set_index, reset_index, reindex, unique and duplicate labels, and multi-level indexes from grouping.', $sk$Every DataFrame and Series has an **index**: the labels on the left that identify each row. So far it has mostly been the default 0, 1, 2, ... But the index is more than numbering. Pandas uses it to **look up** rows with `.loc`, to **align** data when you combine tables, and to label the results of grouping. Choosing a good index makes code shorter and safer; misunderstanding it causes some of the most confusing Pandas bugs. This page explains how to set, reset and reshape the index.
+
+## The default index
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "code": ["PK", "IN", "BD", "LK"],
+    "country": ["Pakistan", "India", "Bangladesh", "Sri Lanka"],
+    "population_m": [241, 1438, 173, 22],
+})
+print(df)
+print(df.index)
+```
+
+```text
+  code     country  population_m
+0   PK    Pakistan           241
+1   IN       India          1438
+2   BD  Bangladesh           173
+3   LK   Sri Lanka            22
+RangeIndex(start=0, stop=4, step=1)
+```
+
+A `RangeIndex` is the memory-efficient default: just "0 to n-1".
+
+## set_index: a column becomes the labels
+
+When one column identifies each row, make it the index. Lookups then read naturally:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "code": ["PK", "IN", "BD", "LK"],
+    "country": ["Pakistan", "India", "Bangladesh", "Sri Lanka"],
+    "population_m": [241, 1438, 173, 22],
+})
+by_code = df.set_index("code")
+print(by_code)
+print(by_code.loc["BD", "country"])
+print(by_code.loc[["PK", "LK"], "population_m"].sum())
+```
+
+```text
+         country  population_m
+code                          
+PK      Pakistan           241
+IN         India          1438
+BD    Bangladesh           173
+LK     Sri Lanka            22
+Bangladesh
+263
+```
+
+## reset_index: labels back into a column
+
+`reset_index` does the opposite: the index becomes an ordinary column again and the rows are renumbered. `drop=True` throws the old labels away instead:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {"country": ["Pakistan", "India", "Bangladesh"], "population_m": [241, 1438, 173]},
+    index=pd.Index(["PK", "IN", "BD"], name="code"),
+)
+print(df.reset_index())
+top = df.sort_values("population_m", ascending=False)
+print(top.reset_index(drop=True))
+```
+
+```text
+  code     country  population_m
+0   PK    Pakistan           241
+1   IN       India          1438
+2   BD  Bangladesh           173
+      country  population_m
+0       India          1438
+1    Pakistan           241
+2  Bangladesh           173
+```
+
+`reset_index(drop=True)` is often used after sorting or filtering, when the old row numbers have no meaning and gaps like 0, 3, 7 would only confuse.
+
+## The index aligns data
+
+When you combine two Series or DataFrames, Pandas matches rows by **label**:
+
+```python
+import pandas as pd
+
+population = pd.Series({"PK": 241, "IN": 1438, "BD": 173})
+area = pd.Series({"BD": 148, "PK": 882, "IN": 3287})   # thousand km², different order
+density = (population * 1000 / area).round(0)
+print(density)
+```
+
+```text
+BD    1169.0
+IN     437.0
+PK     273.0
+dtype: float64
+```
+
+Even though `area` lists the countries in a different order, each population is divided by the right area. With plain Python lists, a different order would silently produce wrong answers.
+
+## reindex: conform to new labels
+
+`reindex` returns the data arranged in a given list of labels. Labels that did not exist get `NaN`, or a `fill_value` you choose. This is perfect for filling in missing days or categories:
+
+```python
+import pandas as pd
+
+sales = pd.Series({"Mon": 12, "Tue": 7, "Thu": 9})
+week = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+print(sales.reindex(week))
+print(sales.reindex(week, fill_value=0).tolist())
+```
+
+```text
+Mon    12.0
+Tue     7.0
+Wed     NaN
+Thu     9.0
+Fri     NaN
+dtype: float64
+[12, 7, 0, 9, 0]
+```
+
+## Naming and renaming the index
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"temp": [22, 27]}, index=["Lahore", "Karachi"])
+df.index.name = "city"
+print(df)
+print(df.rename(index={"Karachi": "KHI"}))
+```
+
+```text
+         temp
+city         
+Lahore     22
+Karachi    27
+        temp
+city        
+Lahore    22
+KHI       27
+```
+
+A named index becomes a properly named column when you `reset_index`.
+
+## Unique and duplicate labels
+
+Labels do not have to be unique, but duplicates make `.loc` return several rows and can make results surprising. Check with `is_unique`:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Karachi", "Lahore"], "units": [10, 3, 5]}).set_index("city")
+print(df.index.is_unique)
+print(df.loc["Lahore"])
+print(df.index.duplicated().tolist())
+```
+
+```text
+False
+        units
+city         
+Lahore     10
+Lahore      5
+[False, False, True]
+```
+
+If a column should identify rows uniquely (an order ID, an email), checking `is_unique` after `set_index` is a cheap data-quality test.
+
+## Dates as the index
+
+A datetime index unlocks time-based selection: whole months with a partial date string, and ranges of dates:
+
+```python
+import pandas as pd
+
+temps = pd.Series(
+    [22, 24, 19, 18, 25],
+    index=pd.to_datetime(["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"]),
+)
+print(temps.loc["2026-12"])
+print(temps.loc["2026-11-30":"2026-12-01"].tolist())
+```
+
+```text
+2026-12-01    19
+2026-12-02    18
+2026-12-03    25
+dtype: int64
+[24, 19]
+```
+
+The time series page builds on this.
+
+## MultiIndex: several levels
+
+Grouping by two columns produces an index with two **levels**, called a **MultiIndex**:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Lahore", "Karachi", "Karachi", "Lahore"],
+    "product": ["pen", "book", "pen", "book", "pen"],
+    "units": [10, 5, 3, 4, 7],
+})
+summary = sales.groupby(["city", "product"])["units"].sum()
+print(summary)
+print(summary.loc["Lahore"])
+print(summary.loc[("Karachi", "book")])
+```
+
+```text
+city     product
+Karachi  book        4
+         pen         3
+Lahore   book        5
+         pen        17
+Name: units, dtype: int64
+product
+book     5
+pen     17
+Name: units, dtype: int64
+4
+```
+
+Select the outer level with one label, or both levels with a tuple. Two common ways to make a MultiIndex easier to work with:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Lahore", "Karachi", "Karachi", "Lahore"],
+    "product": ["pen", "book", "pen", "book", "pen"],
+    "units": [10, 5, 3, 4, 7],
+})
+summary = sales.groupby(["city", "product"])["units"].sum()
+print(summary.reset_index())
+print(summary.unstack())
+```
+
+```text
+      city product  units
+0  Karachi    book      4
+1  Karachi     pen      3
+2   Lahore    book      5
+3   Lahore     pen     17
+product  book  pen
+city              
+Karachi     4    3
+Lahore      5   17
+```
+
+`reset_index` turns the levels back into columns (a "tidy" table); `unstack` moves the inner level into columns (a cross-table). The reshaping page goes further.
+
+## Common mistakes
+
+- **Using `.loc[0]` after sorting or filtering**, expecting the first row: labels move with their rows. Use `.iloc[0]` or reset the index.
+- **Forgetting that `set_index` and `reset_index` return new DataFrames.**
+- **Unexpected NaN after combining data**, because the labels do not match. Check both indexes.
+- **Duplicate labels** where you expected one row per key. Check `index.is_unique`.
+
+## Summary
+
+- The index labels rows; Pandas uses it for lookup, alignment and grouping results.
+- `set_index(col)` makes a column the labels; `reset_index()` moves them back (or drops them).
+- Operations align on labels, so order differences do not matter.
+- `reindex` conforms to a list of labels, filling gaps with NaN or `fill_value`.
+- `index.is_unique` checks for duplicates; a datetime index allows date-based slicing.
+- Grouping by several columns gives a MultiIndex; `reset_index` and `unstack` flatten it.$sk$, 11, 13, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d13c44cf-24a6-570f-818c-d267bea007f5', '45b3bf6e-eb03-5f19-adbf-ac462620c982', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('45edc6ea-3abf-5218-85fa-fc3cf7950c2b', 'd13c44cf-24a6-570f-818c-d267bea007f5', 1, 'What does `df.set_index("code")` do?', 'single', '[{"id":"a","text":"Sorts by code"},{"id":"b","text":"Uses the code column as the row labels"},{"id":"c","text":"Adds a column called index"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('45edc6ea-3abf-5218-85fa-fc3cf7950c2b', '{b}', 'set_index moves a column into the index.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6749a17f-1eb3-5633-af64-d043a3792371', 'd13c44cf-24a6-570f-818c-d267bea007f5', 2, 'What does `reset_index()` do?', 'single', '[{"id":"a","text":"Deletes the index"},{"id":"b","text":"Moves the index back into a normal column and numbers rows 0, 1, 2..."},{"id":"c","text":"Sorts the index"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6749a17f-1eb3-5633-af64-d043a3792371', '{b}', 'reset_index turns the labels back into a column; drop=True discards them instead.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ff30139e-cc00-5444-805b-7a1a9bb48292', 'd13c44cf-24a6-570f-818c-d267bea007f5', 3, 'What does `reindex(["a", "b", "z"])` give for a label that does not exist?', 'single', '[{"id":"a","text":"An error"},{"id":"b","text":"A row of NaN"},{"id":"c","text":"The row is skipped"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ff30139e-cc00-5444-805b-7a1a9bb48292', '{b}', 'reindex conforms to the new labels and fills unknown ones with NaN (or fill_value).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('77d3dbd9-e235-5265-82cd-74c1ebabaa5a', 'd13c44cf-24a6-570f-818c-d267bea007f5', 4, 'Where do you typically see a MultiIndex?', 'single', '[{"id":"a","text":"After grouping by two columns"},{"id":"b","text":"After reading a CSV"},{"id":"c","text":"After sorting"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('77d3dbd9-e235-5265-82cd-74c1ebabaa5a', '{a}', 'groupby(["a", "b"]) produces an index with two levels.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8410939d-1afb-54a3-9039-6cb07f6b385d', 'd13c44cf-24a6-570f-818c-d267bea007f5', 5, 'Why might a unique index be useful?', 'single', '[{"id":"a","text":"It looks nicer"},{"id":"b","text":"Each label points to exactly one row, so lookups and alignment are reliable"},{"id":"c","text":"It saves memory always"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8410939d-1afb-54a3-9039-6cb07f6b385d', '{b}', 'Duplicate labels make loc return several rows and can make alignment surprising.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a07ce59f-9098-5ba6-9161-4edbd6b033ee', '33d96119-eb9c-5f66-9afd-187b338ba9b6', 'pandas-cleaning', 'Pandas cleaning data', 'Missing values, duplicates, wrong types and renaming.', $sk$Real data is messy. Cleaning usually takes more time than the analysis itself.
 
 ```python
@@ -15521,7 +16630,7 @@ print(df["salary"].dtype)   # float64
 ```python
 df = df.rename(columns={"salary": "salary_pkr"})
 df["name"] = df["name"].str.strip().str.title()
-```$sk$, 8, 10, 'published', true) on conflict do nothing;
+```$sk$, 8, 14, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('cbc93ae3-04d0-5029-9433-fabc99c7be82', 'a07ce59f-9098-5ba6-9161-4edbd6b033ee', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 1, 'Which method counts missing values in each column?', 'single', '[{"id":"a","text":"df.missing()"},{"id":"b","text":"df.isna().sum()"},{"id":"c","text":"df.count_null()"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', '{b}', 'isna() marks missing cells as True; sum() counts them per column.') on conflict do nothing;
@@ -15591,7 +16700,7 @@ Quetta    400     0
 ```python
 totals = sales.groupby("city", as_index=False)["amount"].sum()
 print(totals.sort_values("amount", ascending=False))
-```$sk$, 8, 11, 'published', true) on conflict do nothing;
+```$sk$, 8, 15, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('05ff03d5-6337-5eae-975d-54530318872e', 'b4888c09-4b34-5e2c-ad43-4ca9e8c88287', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '05ff03d5-6337-5eae-975d-54530318872e', 1, 'What does `df.groupby("city")["amount"].sum()` return?', 'single', '[{"id":"a","text":"The total amount for each city"},{"id":"b","text":"The number of cities"},{"id":"c","text":"The largest amount"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '{a}', 'groupby splits rows by city, then sum() totals amount within each group.') on conflict do nothing;
@@ -15658,7 +16767,7 @@ year = pd.concat([jan, feb], ignore_index=True)
 print(year)
 ```
 
-You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 12, 'published', true) on conflict do nothing;
+You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 16, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('7a62dcbf-646d-54c9-afc5-c6c4961e7727', '667f2418-2a77-593c-bd28-903f5dc4e920', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 1, 'Which `how` keeps every row from the left table, even without a match?', 'single', '[{"id":"a","text":"inner"},{"id":"b","text":"left"},{"id":"c","text":"right"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '{b}', 'A left join keeps all rows from the left table; missing matches become NaN.') on conflict do nothing;
