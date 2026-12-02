@@ -16,6 +16,9 @@ import { EmptyState } from "@/components/states/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { getContentTree } from "@/server/admin-content";
 
+// "Update courses from content files" runs here and may take a while.
+export const maxDuration = 300;
+
 export const metadata: Metadata = { title: "Content" };
 
 export default async function AdminContentPage() {

@@ -5,6 +5,8 @@ import { Section } from "@/components/marketing/section";
 import { DifficultyBadge } from "@/components/problems/difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SitePhoto } from "@/components/marketing/site-photo";
+import { photos } from "@/config/photos";
 import { siteConfig } from "@/config/site";
 import { getHomeData, type HomeStats } from "@/server/home";
 
@@ -151,26 +153,29 @@ export default async function HomePage() {
         title="How it works"
         lead="Four steps, at your own pace. Every step builds on the one before."
       >
-        <ol className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, index) => (
-            <li key={step.title} className="flex flex-col gap-3">
-              <span
-                aria-hidden="true"
-                className="flex size-10 items-center justify-center rounded-full bg-secondary font-display text-lg font-bold text-secondary-foreground"
-              >
-                {index + 1}
-              </span>
-              <h3 className="text-2xl font-bold">{step.title}</h3>
-              <p className="text-muted-foreground">{step.text}</p>
-              <Link
-                href={step.href}
-                className="m-link mt-auto w-fit py-1 font-medium text-primary focus-visible:outline-none"
-              >
-                {step.link}
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <ol className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
+            {steps.map((step, index) => (
+              <li key={step.title} className="flex flex-col gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 items-center justify-center rounded-full bg-secondary font-display text-lg font-bold text-secondary-foreground"
+                >
+                  {index + 1}
+                </span>
+                <h3 className="text-2xl font-bold">{step.title}</h3>
+                <p className="text-muted-foreground">{step.text}</p>
+                <Link
+                  href={step.href}
+                  className="m-link mt-auto w-fit py-1 font-medium text-primary focus-visible:outline-none"
+                >
+                  {step.link}
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <SitePhoto photo={photos.learning} sizes="(min-width: 1024px) 480px, 100vw" />
+        </div>
       </Section>
 
       <Section
@@ -283,31 +288,34 @@ export default async function HomePage() {
         title="Hiring? Find people who have done the work"
         lead="Search learners by skill and level. Every portfolio shows which projects a mentor has reviewed, so you know what is proven."
       >
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <ul className="grid gap-6 sm:grid-cols-3 lg:max-w-3xl">
-            {[
-              {
-                title: "Search by skill",
-                text: "Filter by skill, level and job status to find a good match.",
-              },
-              {
-                title: "Ask in the app",
-                text: "Send a hire request. Contact details are shared once it is accepted.",
-              },
-              {
-                title: "Adults only",
-                text: "Learners under 18 never appear in search or hiring.",
-              },
-            ].map((item) => (
-              <li key={item.title} className="border-l-2 border-leaf pl-4">
-                <h3 className="text-lg font-bold">{item.title}</h3>
-                <p className="mt-1 text-muted-foreground">{item.text}</p>
-              </li>
-            ))}
-          </ul>
-          <Button asChild size="lg" className="h-12 w-fit rounded-full px-7 text-base">
-            <Link href="/talent">Find talent</Link>
-          </Button>
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div className="flex flex-col gap-10">
+            <ul className="grid gap-6">
+              {[
+                {
+                  title: "Search by skill",
+                  text: "Filter by skill, level and job status to find a good match.",
+                },
+                {
+                  title: "Ask in the app",
+                  text: "Send a hire request. Contact details are shared once it is accepted.",
+                },
+                {
+                  title: "Adults only",
+                  text: "Learners under 18 never appear in search or hiring.",
+                },
+              ].map((item) => (
+                <li key={item.title} className="border-l-2 border-leaf pl-4">
+                  <h3 className="text-lg font-bold">{item.title}</h3>
+                  <p className="mt-1 text-muted-foreground">{item.text}</p>
+                </li>
+              ))}
+            </ul>
+            <Button asChild size="lg" className="h-12 w-fit rounded-full px-7 text-base">
+              <Link href="/talent">Find talent</Link>
+            </Button>
+          </div>
+          <SitePhoto photo={photos.hiring} sizes="(min-width: 1024px) 560px, 100vw" />
         </div>
       </Section>
 

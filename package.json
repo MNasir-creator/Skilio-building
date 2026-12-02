@@ -22,7 +22,8 @@
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "content:build": "node scripts/build-tutorial-seed.mjs && node scripts/build-problem-seed.mjs && node scripts/build-project-seed.mjs && node scripts/build-grader-files.mjs",
     "test:grader": "vitest run --config vitest.grader.config.mts",
-    "grader:image": "docker build -t skilio-grader grader"
+    "grader:image": "docker build -t skilio-grader grader",
+    "content:check": "python3 scripts/check-tutorial-examples.py"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",

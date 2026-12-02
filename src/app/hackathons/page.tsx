@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SitePhoto } from "@/components/marketing/site-photo";
+import { photos } from "@/config/photos";
 import { Building2, Trophy } from "lucide-react";
 import { PhaseBadge, formatWhen } from "@/components/hackathons/hackathon-bits";
 import { EmptyState } from "@/components/states/empty-state";
@@ -47,6 +49,13 @@ export default async function HackathonsPage() {
           </Button>
         ) : null}
       </header>
+
+      <SitePhoto
+        photo={photos.hackathon}
+        sizes="(min-width: 1152px) 1104px, 100vw"
+        priority
+        className="mb-12 aspect-[21/9]"
+      />
 
       <section aria-labelledby="live-title" className="mb-12 flex flex-col gap-4">
         <h2 id="live-title" className="text-lg font-semibold">

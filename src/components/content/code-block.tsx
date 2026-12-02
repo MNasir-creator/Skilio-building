@@ -6,6 +6,7 @@ import { TryIt } from "@/components/content/try-it";
 
 const LABELS: Record<string, string> = {
   python: "Python",
+  "python-error": "Python",
   cpp: "C++",
   bash: "Terminal",
   text: "Output",
@@ -24,7 +25,7 @@ export function CodeBlock({
   const ref = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);
   const [tryCode, setTryCode] = useState<string | null>(null);
-  const canTry = tryIt && language === "python";
+  const canTry = tryIt && (language === "python" || language === "python-error");
   const label = (language && LABELS[language]) ?? (language ? language : "Code");
   const isOutput = language === "text";
 
@@ -81,7 +82,14 @@ export function CodeBlock({
         )}
       </div>
       {/* While trying, the editor takes the example's place. */}
-      <pre ref={ref} hidden={tryCode !== null}>
+      {/* Focusable so keyboard users can scroll long lines sideways. */}
+      <pre
+        ref={ref}
+        hidden={tryCode !== null}
+        tabIndex={0}
+        aria-label={isOutput ? "Output" : `${label} example code`}
+        className="focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+      >
         {children}
       </pre>
       {tryCode !== null ? <TryIt initialCode={tryCode} /> : null}

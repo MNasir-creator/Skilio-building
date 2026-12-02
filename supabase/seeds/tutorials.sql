@@ -8,704 +8,6640 @@ insert into public.courses (id, path_id, slug, title, summary, position, status,
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'python' where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', c.id, 'Getting started', 1 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '15b70a15-eb51-5883-a41f-a20cca734e15', c.id, 'Basics', 2 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', c.id, 'Collections', 3 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', c.id, 'Control flow', 4 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 5 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what it is used for and how a Python program runs.', $sk$**Python** is a popular programming language. It is easy to read, which makes it a good first language, and powerful enough for professional work.
+insert into public.modules (id, course_id, title, position) select '31e66a05-3bd1-5a37-884f-d8d29dd1db77', c.id, 'Strings', 3 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'b0d3e1e7-e327-5ded-bd74-1f3badf30073', c.id, 'Operators', 4 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', c.id, 'Collections', 5 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', c.id, 'Control flow', 6 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'c26236aa-114d-5c09-91a2-4897004af144', c.id, 'Functions', 7 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'ee4789de-850e-5697-8f3e-84a890e3704f', c.id, 'Modules', 8 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', c.id, 'Files and errors', 9 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', c.id, 'Classes', 10 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'be9236b0-22d0-5873-90f6-677ecb13543f', c.id, 'Advanced', 11 from public.courses c where c.slug = 'python-tutorial' on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('32d1b46a-4caf-55a7-92ec-5850215d7fbe', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-intro', 'Python introduction', 'What Python is, what people build with it, and how a Python program runs, line by line.', $sk$**Python** is a programming language: a way to give a computer exact instructions in words that people can read. It was created by Guido van Rossum and first released in 1991, and today it is one of the most used languages in the world. Schools teach it as a first language, scientists use it to analyse experiments, and companies use it to run websites, process data and train machine-learning models.
 
-## What can Python do?
+Python is popular for a simple reason: it is **easy to read**. A Python program often looks close to plain English, so you can spend your energy on the problem you are solving instead of on punctuation. At the same time it is **powerful enough for professional work**: the same language you learn in this course runs systems at large companies.
 
-- Analyse and visualise data (with libraries such as NumPy and Pandas)
-- Build web servers and APIs
-- Automate boring tasks, like renaming files or filling spreadsheets
-- Train machine-learning models
+In this course you will go from your very first line of code to writing classes, handling errors and building a small project. Every page has examples you can run with **Try it yourself**, and a short quiz at the end to check what you learned.
 
-## Your first line of Python
+## Your first program
+
+The classic first program shows a greeting on the screen:
 
 ```python
 print("Hello, World!")
 ```
 
-Output:
-
 ```text
 Hello, World!
 ```
 
-`print()` is a **function** that shows a value on the screen. You will use it on almost every page of this tutorial.
+`print()` is a **function**: a named action that Python already knows how to do. The text inside the brackets, in quotes, is what you want to show. Text in quotes is called a **string**.
 
-## How Python runs
-
-Python is an **interpreted** language. The interpreter reads your file and runs it **one line at a time, from top to bottom**:
+You can print as many lines as you like. Python runs them in order:
 
 ```python
-print("First")
-print("Second")
-print("Third")
+print("Welcome to Python.")
+print("This is line two.")
+print("And this is line three.")
 ```
 
 ```text
-First
-Second
-Third
+Welcome to Python.
+This is line two.
+And this is line three.
 ```
+
+## How Python runs your code
+
+A Python program is a list of **statements** (instructions). Python starts at the **top** and runs one statement at a time, going **down** the page. When it reaches the last line, the program ends.
+
+This matters because order changes the result. Here a value is stored first and used afterwards:
+
+```python
+name = "Amina"
+print("Hello,", name)
+print("Nice to meet you.")
+```
+
+```text
+Hello, Amina
+Nice to meet you.
+```
+
+If you swapped the first two lines, Python would try to print `name` before it exists, and stop with an error. Thinking "top to bottom, one line at a time" will help you read every program in this course.
+
+## Python can do maths
+
+Python works as a very fast calculator. You can print the result of a calculation directly:
+
+```python
+print(7 + 5)
+print(20 - 8)
+print(6 * 7)
+print(10 / 4)
+```
+
+```text
+12
+12
+42
+2.5
+```
+
+Notice that the numbers here have **no quotes**. `7 + 5` is a calculation, so Python works out `12`. If you write `"7 + 5"` in quotes, it is just text and Python prints it exactly as written:
+
+```python
+print("7 + 5")
+print(7 + 5)
+```
+
+```text
+7 + 5
+12
+```
+
+## Comments: notes for humans
+
+A **comment** starts with `#`. Python ignores everything after the `#` on that line, so comments are a place to explain your code to other people, or to yourself a month from now.
+
+```python
+# Work out the total price of three books
+price = 12
+count = 3
+print(price * count)  # 36
+```
+
+```text
+36
+```
+
+Good comments explain **why** you did something, not what every line does. You will see comments throughout this course; read them, they are part of the lesson.
+
+## What can you build with Python?
+
+Here are a few things people use Python for every day:
+
+- **Data analysis**: reading spreadsheets, cleaning messy data and finding patterns. The NumPy and Pandas courses on this site build on this Python course.
+- **Automation**: renaming hundreds of files, filling in reports, sending reminders or checking websites, so a computer does the boring parts of a job.
+- **Web development**: frameworks such as Django and Flask run the server side of websites.
+- **Machine learning and AI**: libraries such as scikit-learn and PyTorch are written for Python.
+- **Science and engineering**: physics simulations, biology research and financial models.
+
+One small program can already save time. This one works out how much a learner spends on coffee in a year:
+
+```python
+cups_per_day = 2
+price_per_cup = 1.5
+days_per_year = 365
+
+yearly_cost = cups_per_day * price_per_cup * days_per_year
+print("Coffee per year:", yearly_cost)
+```
+
+```text
+Coffee per year: 1095.0
+```
+
+## Python is a language with rules
+
+Like any language, Python has **grammar**, called **syntax**. If you break a rule, Python does not guess what you meant; it stops and shows an error message. That can feel strict at first, but error messages are helpful: they tell you which line has a problem and usually what kind of problem it is.
+
+For example, forgetting the closing quote of a string is a syntax error:
+
+```python-error
+print("Hello)
+# SyntaxError: unterminated string literal
+```
+
+Reading error messages calmly is one of the most important skills a programmer can learn. You will practise it on the **Python errors and exceptions** page later in this course.
+
+## How to use this course
+
+Each page follows the same pattern:
+
+1. A short explanation of one idea.
+2. Examples you can run. Press **Try it yourself** on any Python example to edit it and run it in your browser. Change numbers, change text, break it on purpose and see what happens: that is how programmers learn.
+3. A list of **common mistakes**, so you can avoid them.
+4. A **quiz**. Pass it to complete the page and earn XP.
+
+Running code in the browser is for practice and never changes your score. Your progress comes from quizzes and from coding problems that are checked on our servers.
+
+## Common mistakes
+
+- **Forgetting the quotes around text.** `print(Hello)` makes Python look for something called `Hello`, which does not exist. Write `print("Hello")`.
+- **Using curly "smart" quotes** copied from a word processor (“like this”). Python needs plain straight quotes: `"` or `'`.
+- **Mixing up capital letters.** Python is case-sensitive: `Print("Hi")` is an error, because the function is called `print` in lower case.
+- **Expecting quotes to calculate.** `"2 + 2"` is text. Remove the quotes to get the number `4`.
+
+## Summary
+
+- Python is an easy-to-read, general-purpose programming language used for data, automation, the web and AI.
+- `print()` shows values on the screen. Text goes in quotes; numbers and calculations do not.
+- Python runs a program from top to bottom, one statement at a time.
+- Comments start with `#` and are ignored by Python.
+- When you break a syntax rule, Python stops with an error message that tells you where to look.$sk$, 10, 1, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('ae97b951-fcc4-55c0-840e-241bbdfd702a', '32d1b46a-4caf-55a7-92ec-5850215d7fbe', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2d090429-5a76-5992-93ae-9b05ba632747', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 1, 'What does `print("Hello")` do?', 'single', '[{"id":"a","text":"Saves Hello to a file"},{"id":"b","text":"Shows Hello on the screen"},{"id":"c","text":"Sends Hello to a printer"},{"id":"d","text":"Creates a variable called Hello"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2d090429-5a76-5992-93ae-9b05ba632747', '{b}', 'print() writes text to the screen (the program''s output).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('34550468-6af0-594a-8735-8f39ddadeb54', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 2, 'In what order does Python run the lines of a simple program?', 'single', '[{"id":"a","text":"Bottom to top"},{"id":"b","text":"In a random order"},{"id":"c","text":"Top to bottom, one line at a time"},{"id":"d","text":"All lines at the same time"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('34550468-6af0-594a-8735-8f39ddadeb54', '{c}', 'Python reads a program from the first line to the last and runs each line in turn.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('44eaee48-fecd-5ffa-8466-5698e40525ac', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 3, 'Which of these are common uses of Python? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"Data analysis"},{"id":"b","text":"Automating boring tasks"},{"id":"c","text":"Web servers"},{"id":"d","text":"Machine learning"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('44eaee48-fecd-5ffa-8466-5698e40525ac', '{a,b,c,d}', 'Python is used for all of these, which is one reason it is so popular.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ce7631f7-154f-5266-96af-51f25f1e6bb2', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 4, 'Why is Python called an interpreted language?', 'single', '[{"id":"a","text":"It translates between human languages"},{"id":"b","text":"A program called the interpreter reads and runs your code directly"},{"id":"c","text":"It only runs inside a web browser"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ce7631f7-154f-5266-96af-51f25f1e6bb2', '{b}', 'You do not compile Python into a separate program first: the Python interpreter reads your file and runs it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('551cf49e-a4f2-5d7e-a224-1d6cfec821cc', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 5, 'What is `# This is a note` in a Python program?', 'single', '[{"id":"a","text":"An error"},{"id":"b","text":"A comment that Python ignores"},{"id":"c","text":"A heading"},{"id":"d","text":"A command that prints a note"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('551cf49e-a4f2-5d7e-a224-1d6cfec821cc', '{b}', 'Everything after # on a line is a comment: it is for people reading the code, and Python skips it.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d6dbb270-a681-50cb-b2bb-7672846b0713', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-get-started', 'Getting started with Python', 'Install Python, run code in the interactive shell and in a script file, and choose a code editor.', $sk$Before you write bigger programs, it helps to know **where** Python code runs and **how** to run it. This page shows the three places you will use most: the **Try it yourself** box on this site, the **interactive shell** on your own computer, and **script files** that you save and run again and again. None of this is hard, and you only need to set it up once.
+
+If you just want to learn, you can skip installing anything for now: every Python example on this site runs in your browser with **Try it yourself**. Come back to this page when you want Python on your own computer.
 
 ## Python versions
 
-This tutorial uses **Python 3**. Python 2 is no longer supported, so always install a 3.x version.$sk$, 5, 1, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('ae97b951-fcc4-55c0-840e-241bbdfd702a', '32d1b46a-4caf-55a7-92ec-5850215d7fbe', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2d090429-5a76-5992-93ae-9b05ba632747', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 1, 'How does Python run a program?', 'single', '[{"id":"a","text":"All lines at the same time"},{"id":"b","text":"One line at a time, from top to bottom"},{"id":"c","text":"From the last line to the first"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2d090429-5a76-5992-93ae-9b05ba632747', '{b}', 'Python is an interpreted language: it reads and runs your code line by line, from the top.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('34550468-6af0-594a-8735-8f39ddadeb54', 'ae97b951-fcc4-55c0-840e-241bbdfd702a', 2, 'Which of these is Python commonly used for? Choose all that apply.', 'multiple', '[{"id":"a","text":"Data analysis"},{"id":"b","text":"Web servers"},{"id":"c","text":"Automating tasks"},{"id":"d","text":"Only drawing pictures"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('34550468-6af0-594a-8735-8f39ddadeb54', '{a,b,c}', 'Python is a general-purpose language used for data, the web, automation and much more.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2dc87ac7-364d-552d-bde5-2fe0f7a32dd2', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-syntax', 'Python syntax and comments', 'Indentation, statements and comments.', $sk$## Indentation
+There have been two big families of Python: Python 2 and Python 3. Python 2 is retired and no longer updated. **Always use Python 3.** This course uses features from Python 3.10 and newer.
 
-Indentation means the spaces at the start of a line. In many languages it is only for readability. In Python it is **part of the syntax**: it shows which lines belong together.
+From Python itself you can ask for the version that is running your code:
 
 ```python
+import sys
+
+print(sys.version_info.major)
+```
+
+```text
+3
+```
+
+`import sys` loads a built-in **module** (a toolbox of extra features). You will learn about modules later; for now, notice that the major version is 3.
+
+## Installing Python
+
+- **Windows**: download the installer from python.org. On the first screen, tick **"Add python.exe to PATH"**, then click Install. Ticking that box lets you type `python` in a terminal.
+- **macOS**: download the installer from python.org, or install it with Homebrew (`brew install python`). On macOS the command is usually `python3`.
+- **Linux**: Python 3 is usually already installed. Try `python3 --version` in a terminal.
+
+To check that it worked, open a terminal (Command Prompt or PowerShell on Windows, Terminal on macOS and Linux) and type:
+
+```text
+python --version
+```
+
+You should see something like `Python 3.12.4`. If the command is not found, try `python3 --version`.
+
+## The interactive shell
+
+Type `python` (or `python3`) in a terminal and press Enter. You will see a prompt with three arrows, `>>>`. This is the **interactive shell**, also called the REPL (read, evaluate, print, loop). Type a line, press Enter, and Python runs it immediately:
+
+```text
+>>> 2 + 3
+5
+>>> "data" * 3
+'datadatadata'
+>>> print("Hi there")
+Hi there
+```
+
+The shell is ideal for quick experiments: checking how a function behaves, doing a calculation or testing a small idea. To leave it, type `exit()` and press Enter.
+
+One special thing about the shell: it **shows the value** of each expression automatically, even without `print()`. A script does not do that, as you will see below.
+
+## Script files
+
+For anything longer than a few lines, write your code in a **script file**: a plain text file whose name ends in `.py`, such as `hello.py`. Save it, then run it from a terminal in the same folder:
+
+```text
+python hello.py
+```
+
+A script runs from top to bottom, exactly like the examples on this site. It is how real programs are written, because you can save the file, change it, share it and run it again.
+
+Here is a small script that prints a short report:
+
+```python
+student = "Hassan"
+lessons_done = 12
+lessons_total = 50
+
+percent = lessons_done / lessons_total * 100
+print("Student:", student)
+print("Progress:", percent, "%")
+```
+
+```text
+Student: Hassan
+Progress: 24.0 %
+```
+
+## Why print() matters in scripts
+
+In the shell, typing `3 * 4` shows `12`. In a script, a line such as `3 * 4` is calculated and then thrown away, because nobody asked to show it. You must use `print()` to see results:
+
+```python
+3 * 4          # calculated, but nothing is shown
+print(3 * 4)   # this line shows the result
+```
+
+```text
+12
+```
+
+This is one of the most common surprises for beginners who move from the shell to a script. If your program runs without errors but shows nothing, check that you used `print()`.
+
+## Choosing a code editor
+
+You can write Python in any plain text editor, but a **code editor** makes life easier. It colours your code, points out mistakes and can run your program with one key. Popular free choices:
+
+- **Visual Studio Code** with the Python extension: works on every system and is the most common choice.
+- **PyCharm Community**: an editor made specially for Python.
+- **Thonny**: very simple, designed for beginners, with Python built in.
+- **Jupyter notebooks**: popular in data science; you run code in small cells and see tables and charts right below. You will meet notebook-style work in the Pandas course.
+
+Avoid word processors such as Microsoft Word: they change straight quotes into curly ones and add hidden formatting that Python cannot read.
+
+## Organising your work
+
+A few habits that save trouble later:
+
+- Make one folder for this course, for example `python-course`, and keep your scripts there.
+- Give files short, clear names with no spaces: `budget.py`, `word_count.py`.
+- Never call your own file `random.py`, `math.py` or another name that Python already uses for a module. Python may load your file instead of the real module and give strange errors.
+- Save before you run. Many "my change did nothing" moments are just an unsaved file.
+
+## Running code on this site
+
+Every Python example in this course has a **Try it yourself** button. It opens an editor right on the page where you can change the code and press **Run code**. It runs a real Python interpreter inside your browser, so the first run takes a few seconds while Python loads.
+
+Try it now with the program below. Change the name and the number of lessons, then run it again:
+
+```python
+name = "Layla"
+lessons_per_week = 4
+weeks = 6
+
+print(name, "will finish", lessons_per_week * weeks, "lessons in", weeks, "weeks.")
+```
+
+```text
+Layla will finish 24 lessons in 6 weeks.
+```
+
+## Common mistakes
+
+- **Typing Python code into the terminal prompt instead of the shell.** If you see an error like `'print' is not recognized`, you are talking to the terminal, not Python. Start the shell with `python` first, or put the code in a `.py` file.
+- **Typing `python hello.py` inside the shell.** The `>>>` prompt only understands Python code. Exit the shell first, then run the script from the terminal.
+- **Forgetting `print()` in scripts.** Values are only shown automatically in the shell.
+- **Running the script from the wrong folder.** If Python says it cannot find `hello.py`, move to the folder that contains the file (with `cd`) or give the full path.
+
+## Summary
+
+- Use Python 3. Check your version with `python --version` (or `python3 --version`).
+- The interactive shell (`>>>`) runs one line at a time and shows values automatically.
+- Scripts are `.py` files you run with `python file.py`; in a script you need `print()` to see results.
+- A code editor such as VS Code, PyCharm or Thonny makes writing Python easier.
+- On this site, **Try it yourself** runs Python in your browser for practice.$sk$, 10, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('56cf3722-db98-5e9f-84ff-92b8a8d8a747', 'd6dbb270-a681-50cb-b2bb-7672846b0713', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('374bb2af-939a-596e-9ebb-7663d25db394', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 1, 'What is the interactive shell (the >>> prompt) good for?', 'single', '[{"id":"a","text":"Writing long programs you want to keep"},{"id":"b","text":"Trying small pieces of code and seeing the result at once"},{"id":"c","text":"Installing Python"},{"id":"d","text":"Drawing pictures"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('374bb2af-939a-596e-9ebb-7663d25db394', '{b}', 'The shell runs each line as soon as you press Enter, which is perfect for quick experiments.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ed996878-a629-5cea-854a-37685a22b2ef', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 2, 'Which file extension do Python script files use?', 'single', '[{"id":"a","text":".python"},{"id":"b","text":".pt"},{"id":"c","text":".py"},{"id":"d","text":".exe"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ed996878-a629-5cea-854a-37685a22b2ef', '{c}', 'Python files end in .py, for example hello.py.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f9624412-c4cb-5b79-abcd-98e2398c0dc9', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 3, 'How do you run a script called report.py from a terminal?', 'single', '[{"id":"a","text":"run report"},{"id":"b","text":"python report.py"},{"id":"c","text":"open report.py"},{"id":"d","text":"report.py --python"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f9624412-c4cb-5b79-abcd-98e2398c0dc9', '{b}', 'Type python (or python3 on some systems) followed by the file name.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('10f85928-d4ef-5105-8174-66f5bc62412f', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 4, 'In the shell, typing `3 * 4` and pressing Enter shows 12. What happens if the same line is in a script without print()?', 'single', '[{"id":"a","text":"It also shows 12"},{"id":"b","text":"Nothing is shown"},{"id":"c","text":"It is an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('10f85928-d4ef-5105-8174-66f5bc62412f', '{b}', 'Only the interactive shell echoes values automatically. In a script you must call print() to see a result.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2e55fdd1-6c18-52d7-82e1-6cfd4da8d3f2', '56cf3722-db98-5e9f-84ff-92b8a8d8a747', 5, 'How can you check which version of Python is installed?', 'single', '[{"id":"a","text":"python --version"},{"id":"b","text":"python --help-me"},{"id":"c","text":"version python"},{"id":"d","text":"print(version)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2e55fdd1-6c18-52d7-82e1-6cfd4da8d3f2', '{a}', 'python --version (or python3 --version) prints the installed version, such as Python 3.12.4.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2dc87ac7-364d-552d-bde5-2fe0f7a32dd2', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-syntax', 'Python syntax and comments', 'The grammar of Python - statements, indentation, blocks, case sensitivity and comments.', $sk$Every language has rules about how sentences are put together. In English we start sentences with a capital letter and end them with a full stop. Python has its own rules, called **syntax**. They are short and consistent, and once you know them you can read almost any Python program. This page covers the rules you will use on every single page of this course.
+
+## Statements: one instruction per line
+
+A **statement** is one complete instruction, such as "store this value" or "print this". In Python, each statement usually goes on its own line:
+
+```python
+city = "Lahore"
+population = 13_000_000
+print(city)
+print(population)
+```
+
+```text
+Lahore
+13000000
+```
+
+You may have noticed `13_000_000`. Python lets you put underscores inside long numbers to make them easier to read. They do not change the value.
+
+Other languages often end each statement with a semicolon (`;`). Python does not need them. You *can* put two statements on one line with a semicolon, but it makes code harder to read, so professional Python code almost never does it.
+
+## Indentation: Python's way of grouping
+
+Some statements control other statements. An `if` statement, for example, decides whether a group of lines should run. Python needs to know **which** lines belong to that group. Many languages use curly braces `{ }` for this. Python uses **indentation**: the spaces at the start of a line.
+
+```python
+temperature = 31
+
+if temperature > 30:
+    print("It is hot today.")
+    print("Drink plenty of water.")
+
+print("Have a good day.")
+```
+
+```text
+It is hot today.
+Drink plenty of water.
+Have a good day.
+```
+
+The two indented lines form a **block**: they run only when the temperature is above 30. The last line is not indented, so it is outside the block and always runs. Change `temperature` to `20` with Try it yourself and you will see only the last line printed.
+
+The rules for indentation are simple:
+
+1. A line that starts a block ends with a **colon** `:`.
+2. Every line inside the block is indented by the **same** amount.
+3. The block ends when the indentation goes back.
+
+The Python style guide (called **PEP 8**) recommends **4 spaces** per level. Code editors insert 4 spaces automatically when you press Tab in a Python file.
+
+## Blocks inside blocks
+
+Blocks can contain other blocks. Each level is indented a further 4 spaces:
+
+```python
+score = 85
+submitted = True
+
+if submitted:
+    print("Your work was received.")
+    if score >= 80:
+        print("Excellent result!")
+    print("Thanks for submitting.")
+```
+
+```text
+Your work was received.
+Excellent result!
+Thanks for submitting.
+```
+
+Read the indentation like the outline of a document: the further right a line is, the deeper it is nested.
+
+## When indentation goes wrong
+
+Because indentation has meaning, getting it wrong is an error, not just untidy code. Here the second line should be indented:
+
+```python-error
 if 5 > 2:
-    print("Five is greater than two!")
+print("Five is greater than two")
+# IndentationError: expected an indented block after 'if' statement on line 1
 ```
 
-If you forget the indentation, Python stops with an error:
+And here two lines in the same block use different amounts of space:
 
-```python
+```python-error
 if 5 > 2:
-print("Five is greater than two!")  # IndentationError
+    print("Five is greater")
+      print("than two")
+# IndentationError: unexpected indent
 ```
 
-Use **four spaces** per level and be consistent inside a block.
+When you see `IndentationError`, look at the start of the line Python points to and make it line up with the lines around it.
 
-## One statement per line
+## Python is case-sensitive
 
-Each line usually holds one instruction, called a **statement**. You do not need a semicolon at the end.
+Upper-case and lower-case letters are **different** in Python. `total`, `Total` and `TOTAL` are three separate names:
 
 ```python
-x = 5
-y = 10
-print(x + y)
+total = 10
+Total = 20
+print(total)
+print(Total)
 ```
+
+```text
+10
+20
+```
+
+The same applies to Python's own words. The function is `print`, never `Print` or `PRINT`. Keywords such as `if`, `for` and `True` must be written exactly as shown.
 
 ## Comments
 
-A comment starts with `#`. Python ignores everything after it on that line.
+A **comment** begins with `#`. Python ignores the `#` and everything after it on that line.
 
 ```python
-# Work out the total price
-price = 250  # in rupees
-print(price * 3)
-```
+# Monthly budget for a student
+rent = 400      # paid on the 1st
+food = 150
+transport = 60
 
-Write comments that explain **why** the code does something, not what every line does.
-
-## Multi-line comments
-
-Python has no special syntax for multi-line comments. Put a `#` at the start of each line:
-
-```python
-# This program reads a list of sales
-# and prints the best month.
-```$sk$, 6, 2, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('3e5b3280-0430-5dfe-a3ad-61951b25d76e', '2dc87ac7-364d-552d-bde5-2fe0f7a32dd2', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4cdf7392-6ae6-5de2-9d4a-427c0a7021bc', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 1, 'What does Python use to group lines into a block?', 'single', '[{"id":"a","text":"Curly braces { }"},{"id":"b","text":"Indentation"},{"id":"c","text":"Semicolons"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4cdf7392-6ae6-5de2-9d4a-427c0a7021bc', '{b}', 'Python uses indentation (usually four spaces) to show which lines belong to a block.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5fa21e3f-b484-5ceb-855a-54358ebdb1fe', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 2, 'Which line is a comment?', 'single', '[{"id":"a","text":"print(''# not a comment'')"},{"id":"b","text":"# This is a comment"},{"id":"c","text":"// This is a comment"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5fa21e3f-b484-5ceb-855a-54358ebdb1fe', '{b}', 'Comments start with #. Inside quotes, # is just part of a string.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e0c6e24d-323c-5b04-95b5-6ebe4f49e503', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-variables', 'Python variables', 'Store values in names and follow the naming rules.', $sk$A **variable** is a name that points to a value. You create it the first time you assign to it with `=`.
-
-```python
-name = "Ayesha"
-age = 21
-print(name)
-print(age)
+print(rent + food + transport)
 ```
 
 ```text
-Ayesha
-21
+610
 ```
 
-## No type declarations
+Comments are for people. Use them to explain **why** a line exists or to give context that the code cannot show, for example where a number comes from. Do not repeat what the code already says: `x = 5  # set x to 5` adds nothing.
 
-You do not tell Python the type of a variable. It works it out, and a variable can later point to a value of another type:
+### Commenting out code
+
+Programmers often put `#` in front of a line to switch it off temporarily while testing:
 
 ```python
-x = 5       # x is an int
-x = "five"  # now x is a str
-print(x)
+print("This line runs.")
+# print("This line is switched off.")
+print("So does this one.")
 ```
+
+```text
+This line runs.
+So does this one.
+```
+
+### Multi-line notes
+
+Python has no special syntax for multi-line comments. Use a `#` at the start of each line:
+
+```python
+# This program calculates the average mark
+# for one student across three tests.
+marks = [72, 85, 90]
+print(sum(marks) / len(marks))
+```
+
+```text
+82.33333333333333
+```
+
+You will sometimes see text in triple quotes (`"""like this"""`) used as a comment. Strictly that is a string that Python creates and then ignores. Its proper use is the **docstring**, which describes a function; you will meet docstrings on the functions page.
+
+## Long lines
+
+PEP 8 suggests keeping lines shorter than about 79 characters, so code is easy to read side by side. Inside brackets, Python lets you continue a statement on the next line:
+
+```python
+monthly_costs = (
+    400   # rent
+    + 150 # food
+    + 60  # transport
+)
+print(monthly_costs)
+```
+
+```text
+610
+```
+
+Lists, function calls and anything else inside `()`, `[]` or `{}` can be split across lines in the same way.
+
+## Blank lines and spaces
+
+Blank lines do not change what a program does; they make it easier to read, like paragraphs in a text. Spaces around operators are also optional but recommended: `total = a + b` is easier to read than `total=a+b`. Following these small conventions makes your code look like everyone else's, which helps when you work in a team.
+
+## Common mistakes
+
+- **Mixing tabs and spaces.** They can look identical but Python treats them differently. Set your editor to insert 4 spaces when you press Tab.
+- **Forgetting the colon** at the end of `if`, `for`, `while`, `def` or `class` lines.
+- **Indenting a line by accident.** A random extra space at the start of a normal line gives `IndentationError: unexpected indent`.
+- **Writing keywords with capitals**, such as `If` or `true`. They must be `if` and `True`.
+
+## Summary
+
+- Each statement normally goes on its own line; no semicolons are needed.
+- A line that opens a block ends with `:`, and the block below is indented, usually by 4 spaces.
+- Indentation is part of the syntax: wrong indentation is an error.
+- Python is case-sensitive: `name` and `Name` are different.
+- Comments start with `#` and explain your code to people.
+- Inside brackets, a long statement can continue on the next line.$sk$, 12, 3, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('3e5b3280-0430-5dfe-a3ad-61951b25d76e', '2dc87ac7-364d-552d-bde5-2fe0f7a32dd2', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4cdf7392-6ae6-5de2-9d4a-427c0a7021bc', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 1, 'What does Python use to show which lines belong to a block (for example, inside an if)?', 'single', '[{"id":"a","text":"Curly braces { }"},{"id":"b","text":"Indentation (spaces at the start of the line)"},{"id":"c","text":"The word END"},{"id":"d","text":"Semicolons"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4cdf7392-6ae6-5de2-9d4a-427c0a7021bc', '{b}', 'Python uses indentation. Every line in a block must be indented by the same amount.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5fa21e3f-b484-5ceb-855a-54358ebdb1fe', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 2, 'How many spaces does the official Python style guide recommend for one level of indentation?', 'single', '[{"id":"a","text":"2"},{"id":"b","text":"3"},{"id":"c","text":"4"},{"id":"d","text":"8"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5fa21e3f-b484-5ceb-855a-54358ebdb1fe', '{c}', 'PEP 8, the Python style guide, recommends 4 spaces per level.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7cdc058c-9637-5279-aed0-a72df328fe80', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 3, 'Are `score` and `Score` the same name in Python?', 'single', '[{"id":"a","text":"Yes"},{"id":"b","text":"No, Python is case-sensitive"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7cdc058c-9637-5279-aed0-a72df328fe80', '{b}', 'Upper and lower case letters are different, so these are two separate names.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a76d07b1-3c18-58ad-a62f-f24bfad1db15', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 4, 'Which line is a comment?', 'single', '[{"id":"a","text":"// total"},{"id":"b","text":"<!-- total -->"},{"id":"c","text":"# total"},{"id":"d","text":"-- total"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a76d07b1-3c18-58ad-a62f-f24bfad1db15', '{c}', 'Python comments start with #.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e65efe38-f345-585f-98dc-c85cb98630bc', '3e5b3280-0430-5dfe-a3ad-61951b25d76e', 5, 'What must come at the end of a line that starts a block, such as `if x > 3`?', 'single', '[{"id":"a","text":"A semicolon ;"},{"id":"b","text":"A colon :"},{"id":"c","text":"A full stop ."},{"id":"d","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e65efe38-f345-585f-98dc-c85cb98630bc', '{b}', 'Lines that open a block (if, for, while, def, class...) end with a colon, and the block below is indented.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b95d2e66-c064-5d17-827c-2f13e7bd5e6e', '8ff1fd4d-a1e8-5c60-b3e5-9f0a2a51a694', 'python-output', 'Python output with print()', 'Show values clearly with print() - several values at once, separators, line endings and neat number formatting.', $sk$Almost every program needs to **show** something: a result, a message, a table or a warning. In Python the everyday tool for this is `print()`. You have already used it, but it can do much more than print one piece of text. This page shows how to print several values, control what goes between them and at the end of the line, and make numbers look neat. These skills make your programs' output clear and professional.
+
+## Printing several values
+
+Give `print()` several values separated by commas. It prints them on one line with a **space** between each:
+
+```python
+name = "Bilal"
+age = 27
+print("Name:", name, "Age:", age)
+```
+
+```text
+Name: Bilal Age: 27
+```
+
+You can mix text and numbers freely; `print()` converts each value to text for you. This is the easiest way to label a result.
+
+## Printing an empty line
+
+`print()` with nothing inside prints a blank line, which is useful to separate parts of your output:
+
+```python
+print("Report")
+print()
+print("Total: 42")
+```
+
+```text
+Report
+
+Total: 42
+```
+
+## Changing the separator with sep
+
+By default the separator is a space. The `sep` argument changes it:
+
+```python
+print("2026", "12", "01", sep="-")
+print("red", "green", "blue", sep=", ")
+print("a", "b", "c", sep="")
+```
+
+```text
+2026-12-01
+red, green, blue
+abc
+```
+
+`sep=""` (an empty string) puts nothing at all between the values.
+
+## Changing the line ending with end
+
+After the last value, `print()` normally adds a **new line**, so the next `print()` starts on a fresh line. The `end` argument changes what is added:
+
+```python
+print("Loading", end="")
+print("...", end="")
+print(" done")
+```
+
+```text
+Loading... done
+```
+
+This is handy when you want to build up one line step by step, for example in a loop:
+
+```python
+for number in [1, 2, 3, 4, 5]:
+    print(number, end=" ")
+print()
+```
+
+```text
+1 2 3 4 5
+```
+
+The final `print()` ends the line, so any later output starts on a new line.
+
+## Special characters: escape sequences
+
+Inside a string, a backslash `\` starts an **escape sequence**: a way to write characters you cannot easily type.
+
+| Sequence | Meaning |
+|---|---|
+| `\n` | new line |
+| `\t` | tab (a wide gap, useful for columns) |
+| `\\` | a real backslash |
+| `\"` | a double quote inside double quotes |
+
+```python
+print("Line one\nLine two")
+print("Item\tPrice")
+print("Pen\t1.20")
+print("She said \"hello\".")
+```
+
+```text
+Line one
+Line two
+Item	Price
+Pen	1.20
+She said "hello".
+```
+
+## Printing with f-strings
+
+An **f-string** is a string with the letter `f` before the opening quote. Inside it, anything in curly braces `{ }` is replaced by its value. It is the clearest way to mix text and values:
+
+```python
+product = "Notebook"
+price = 3.5
+quantity = 4
+print(f"{quantity} x {product} costs {price * quantity}")
+```
+
+```text
+4 x Notebook costs 14.0
+```
+
+You can put any expression inside the braces, including calculations. F-strings get their own page later in this course; here are the formatting tricks you will use most often in output.
+
+## Formatting numbers neatly
+
+Add a colon and a **format specification** after the value inside the braces.
+
+**Fixed decimal places** with `.2f` (two digits after the point), very useful for money:
+
+```python
+price = 4.5
+tax = price * 0.175
+print(f"Tax: {tax:.2f}")
+print(f"Total: {price + tax:.2f}")
+```
+
+```text
+Tax: 0.79
+Total: 5.29
+```
+
+**Thousands separators** with `,`:
+
+```python
+population = 13000000
+print(f"Population: {population:,}")
+```
+
+```text
+Population: 13,000,000
+```
+
+**Percentages** with `%`, which multiplies by 100 and adds the sign:
+
+```python
+completed = 0.4567
+print(f"Completed: {completed:.1%}")
+```
+
+```text
+Completed: 45.7%
+```
+
+## Lining up columns
+
+A number after the colon sets a **width**. Text lines up on the left by default and numbers on the right. Use `<`, `>` or `^` to choose left, right or centre:
+
+```python
+print(f"{'Item':<10}{'Qty':>5}{'Price':>8}")
+print(f"{'Apples':<10}{3:>5}{1.2:>8.2f}")
+print(f"{'Bread':<10}{1:>5}{2.5:>8.2f}")
+print(f"{'Milk':<10}{2:>5}{0.99:>8.2f}")
+```
+
+```text
+Item        Qty   Price
+Apples        3    1.20
+Bread         1    2.50
+Milk          2    0.99
+```
+
+With widths, a few lines of code produce a tidy table that is easy to read.
+
+## Printing to make debugging easier
+
+When a program does something unexpected, printing values is the quickest way to see what is going on. An f-string with `=` after the name prints both the name and the value:
+
+```python
+width = 12
+height = 7
+area = width * height
+print(f"{width=} {height=} {area=}")
+```
+
+```text
+width=12 height=7 area=84
+```
+
+This trick is perfect for checking your work; remember to remove such lines once the problem is solved.
+
+## Common mistakes
+
+- **Joining text and numbers with +.** `"Age: " + 27` is an error, because Python will not add text and a number. Use a comma (`print("Age:", 27)`) or an f-string (`f"Age: {27}"`).
+- **Forgetting the f** before an f-string. `"{name}"` prints the braces literally; `f"{name}"` prints the value.
+- **Using a single backslash in Windows paths**, such as `"C:\new"`: `\n` becomes a new line. Write `"C:\\new"` or use forward slashes.
+- **Expecting `round()` style output from `.2f`.** `.2f` changes how the number is **shown**, not the number itself.
+
+## Summary
+
+- `print(a, b, c)` prints values separated by spaces and ends with a new line.
+- `sep` sets the separator; `end` sets what comes after the last value.
+- Escape sequences such as `\n` and `\t` insert new lines and tabs.
+- F-strings (`f"...{value}..."`) mix text and values cleanly.
+- Format specifications like `:.2f`, `:,`, `:.1%` and `:>8` make numbers and tables neat.
+- `f"{name=}"` is a quick way to print a variable while debugging.$sk$, 10, 4, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 'b95d2e66-c064-5d17-827c-2f13e7bd5e6e', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('57f46505-162d-571c-a40b-591bcf7a8a95', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 1, 'What does `print("a", "b", "c")` show?', 'single', '[{"id":"a","text":"abc"},{"id":"b","text":"a b c"},{"id":"c","text":"a,b,c"},{"id":"d","text":"a\\nb\\nc"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('57f46505-162d-571c-a40b-591bcf7a8a95', '{b}', 'print() puts a space between values by default.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('20ebc51f-cbaa-55ec-91a4-0297cf012ca2', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 2, 'What does `print("a", "b", sep="-")` show?', 'single', '[{"id":"a","text":"a b"},{"id":"b","text":"a-b"},{"id":"c","text":"ab-"},{"id":"d","text":"-a-b"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('20ebc51f-cbaa-55ec-91a4-0297cf012ca2', '{b}', 'sep changes what goes between the values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fd28e5fb-6015-531c-87d4-a463910d7942', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 3, 'Which argument stops print() from starting a new line at the end?', 'single', '[{"id":"a","text":"sep=\"\""},{"id":"b","text":"end=\"\""},{"id":"c","text":"newline=False"},{"id":"d","text":"line=0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fd28e5fb-6015-531c-87d4-a463910d7942', '{b}', 'end is what print() adds after the last value. It is a new line by default.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2df5ae19-cc7b-5f6e-b7c4-d47b2304f5d7', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 4, 'What does `\n` inside a string mean?', 'single', '[{"id":"a","text":"The letter n"},{"id":"b","text":"A new line"},{"id":"c","text":"A tab"},{"id":"d","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2df5ae19-cc7b-5f6e-b7c4-d47b2304f5d7', '{b}', '\n is an escape sequence for a line break.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49509042-ce7c-523d-85f7-0413cffcde84', '0b348e29-05c4-5f2d-9d03-8533d4aa44b6', 5, 'What is shown by `print(f"{3.14159:.2f}")`?', 'single', '[{"id":"a","text":"3.14159"},{"id":"b","text":"3.1"},{"id":"c","text":"3.14"},{"id":"d","text":"3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49509042-ce7c-523d-85f7-0413cffcde84', '{c}', ':.2f formats the number with exactly 2 digits after the decimal point.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e0c6e24d-323c-5b04-95b5-6ebe4f49e503', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-variables', 'Python variables', 'Store values under names, change them, follow the naming rules and avoid the classic beginner traps.', $sk$A **variable** is a name that refers to a value. Think of it as a labelled box: you put something in, and later you use the label to get it back. Variables let a program remember things (a user's name, a running total, today's temperature) and use them again without typing the value each time. Nearly every line of real code uses variables, so it is worth understanding them well.
+
+## Creating a variable
+
+You create a variable by **assigning** a value to a name with a single equals sign:
+
+```python
+name = "Sara"
+age = 24
+height_m = 1.65
+
+print(name)
+print(age)
+print(height_m)
+```
+
+```text
+Sara
+24
+1.65
+```
+
+Read `age = 24` as "age **is set to** 24", not "age equals 24". The `=` sign does not compare anything; it stores the value on the right under the name on the left. There is no separate step to declare a variable: it exists as soon as you assign to it.
+
+## Using variables in calculations
+
+Once a value has a name, you can use the name anywhere you would use the value:
+
+```python
+price = 250
+quantity = 3
+discount = 50
+
+total = price * quantity - discount
+print("Total to pay:", total)
+```
+
+```text
+Total to pay: 700
+```
+
+This makes programs easier to read and to change. If the price changes, you edit one line and every calculation that uses `price` updates automatically.
+
+## Changing a variable
+
+A variable can be given a new value at any time. The old value is replaced:
+
+```python
+status = "draft"
+print(status)
+status = "published"
+print(status)
+```
+
+```text
+draft
+published
+```
+
+A very common pattern is to update a variable **based on its own value**:
+
+```python
+points = 10
+points = points + 5
+print(points)
+```
+
+```text
+15
+```
+
+Python first works out the right side (`10 + 5`), then stores the result back in `points`. Python has short forms for this, called **augmented assignment**:
+
+```python
+points = 10
+points += 5   # same as points = points + 5
+points -= 2   # subtract
+points *= 3   # multiply
+print(points)
+```
+
+```text
+39
+```
+
+## Variables do not have a fixed type
+
+In some languages you must say whether a variable holds a number or text, and it can never change. In Python a variable is just a name, and it can refer to any kind of value. The `type()` function tells you what kind of value a name refers to right now:
+
+```python
+value = 42
+print(type(value))
+value = "forty-two"
+print(type(value))
+```
+
+```text
+<class 'int'>
+<class 'str'>
+```
+
+This flexibility is convenient, but changing what kind of value a variable holds makes code confusing. Good practice is to keep each variable for one kind of thing.
 
 ## Naming rules
 
-- A name must start with a letter or an underscore `_`
-- It can contain letters, numbers and underscores only (`A-z`, `0-9`, `_`)
-- Names are case-sensitive: `age`, `Age` and `AGE` are three different variables
-- It cannot be a reserved word such as `if`, `for` or `class`
+Python enforces a few rules for names:
 
-```python
-my_score = 10      # good: snake_case
-_internal = True   # allowed
-# 2nd_score = 5    # error: starts with a digit
+- A name can contain **letters, digits and underscores** (`_`).
+- It **cannot start with a digit**: `player1` is fine, `1player` is not.
+- No spaces or hyphens: `total cost` and `total-cost` are errors.
+- Names are **case-sensitive**: `score` and `Score` are different variables.
+- You cannot use Python's **keywords** as names, such as `if`, `for`, `class`, `True` or `def`.
+
+```python-error
+2nd_place = "Ali"
+# SyntaxError: invalid decimal literal
 ```
 
-Python programmers write variable names in **snake_case**: lowercase words joined by underscores.
+## Naming style: snake_case
 
-## Many values at once
-
-```python
-x, y, z = 1, 2, 3
-a = b = c = 0
-print(x, y, z, a)
-```
-
-```text
-1 2 3 0
-```$sk$, 6, 3, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('993ed183-8132-57e3-8081-ff7771fb5f0b', 'e0c6e24d-323c-5b04-95b5-6ebe4f49e503', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('86afb8c5-069b-5d47-9ffa-c8ec11be3f03', '993ed183-8132-57e3-8081-ff7771fb5f0b', 1, 'Which variable name is valid in Python?', 'single', '[{"id":"a","text":"2nd_place"},{"id":"b","text":"my-score"},{"id":"c","text":"total_score"},{"id":"d","text":"class"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('86afb8c5-069b-5d47-9ffa-c8ec11be3f03', '{c}', 'Names may contain letters, digits and underscores, cannot start with a digit, and cannot be a reserved word like class.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('394c4c52-57b4-5264-a8e7-e58266b4e3bb', '993ed183-8132-57e3-8081-ff7771fb5f0b', 2, 'After `x = 5` and then `x = "five"`, what is `x`?', 'single', '[{"id":"a","text":"5"},{"id":"b","text":"\"five\""},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('394c4c52-57b4-5264-a8e7-e58266b4e3bb', '{b}', 'A variable can point to a new value of any type at any time.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('88baca7f-eeca-5124-8aa0-b5a0418213f1', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-data-types', 'Python data types', 'The built-in types and how to check a value''s type.', $sk$Every value in Python has a **type**. The type decides what you can do with the value.
-
-| Category  | Types                    | Example                  |
-|-----------|--------------------------|--------------------------|
-| Text      | `str`                    | `"Hello"`                |
-| Numbers   | `int`, `float`, `complex`| `20`, `20.5`, `1j`       |
-| Sequences | `list`, `tuple`, `range` | `[1, 2]`, `(1, 2)`       |
-| Mapping   | `dict`                   | `{"name": "Ali"}`        |
-| Sets      | `set`                    | `{1, 2, 3}`              |
-| Boolean   | `bool`                   | `True`, `False`          |
-| None      | `NoneType`               | `None`                   |
-
-## Checking a type
+Beyond the rules, Python programmers follow a style called **snake_case**: lower-case words joined by underscores.
 
 ```python
-x = 20.5
-print(type(x))
+first_name = "Omar"
+items_in_cart = 3
+average_score = 81.5
+print(first_name, items_in_cart, average_score)
 ```
 
 ```text
-<class 'float'>
+Omar 3 81.5
 ```
 
-## Setting a specific type
+Choose names that say what the value **means**. `total_price` is far clearer than `tp` or `x`. A good name is the cheapest documentation you can write.
 
-Use the type's name as a function to convert or create a value:
+Names in capital letters, such as `MAX_ATTEMPTS = 3`, are a convention for **constants**: values that should not change while the program runs. Python does not stop you changing them; the capitals are a message to other programmers.
+
+## Assigning several variables at once
+
+Python can assign several names in one line. The values are matched by position:
 
 ```python
-x = str(20)      # "20"
-y = int("7")     # 7
-z = float(3)     # 3.0
+x, y, z = 10, 20, 30
 print(x, y, z)
 ```
 
-You will meet each of these types in detail on the next pages.$sk$, 5, 4, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('923ceb20-951f-5f6d-9743-e376883b1084', '88baca7f-eeca-5124-8aa0-b5a0418213f1', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1f636640-0761-5da2-9fd3-fc84251261d5', '923ceb20-951f-5f6d-9743-e376883b1084', 1, 'What is the type of `[1, 2, 3]`?', 'single', '[{"id":"a","text":"tuple"},{"id":"b","text":"list"},{"id":"c","text":"set"},{"id":"d","text":"dict"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1f636640-0761-5da2-9fd3-fc84251261d5', '{b}', 'Square brackets create a list.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('43d4bdbc-0c52-5972-bbe2-9ac5cb4f8c42', '923ceb20-951f-5f6d-9743-e376883b1084', 2, 'Which function tells you the type of a value?', 'single', '[{"id":"a","text":"kind()"},{"id":"b","text":"type()"},{"id":"c","text":"typeof()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('43d4bdbc-0c52-5972-bbe2-9ac5cb4f8c42', '{b}', 'type(x) returns the type of x, for example <class ''int''>.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4f5949f4-1f24-53e6-b8f7-dce751513874', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-numbers', 'Python numbers and casting', 'int, float, arithmetic operators and converting between types.', $sk$Python has three number types: `int` (whole numbers), `float` (numbers with a decimal point) and `complex`.
+```text
+10 20 30
+```
+
+You can also give several names the same value:
 
 ```python
-a = 10      # int
-b = 2.5     # float
-c = -3      # int
-print(type(a), type(b))
+a = b = c = 0
+print(a, b, c)
+```
+
+```text
+0 0 0
+```
+
+A neat use of multiple assignment is **swapping** two values without a temporary variable:
+
+```python
+left = "first"
+right = "second"
+left, right = right, left
+print(left, right)
+```
+
+```text
+second first
+```
+
+## A variable must exist before you use it
+
+If you use a name that has not been assigned yet, Python stops with a `NameError`:
+
+```python-error
+print(total)
+total = 100
+# NameError: name 'total' is not defined
+```
+
+Remember that Python runs from top to bottom: assign first, then use. Spelling mistakes cause the same error, for example writing `totl` instead of `total`.
+
+## Deleting a variable
+
+`del` removes a name. You rarely need it, but it is good to recognise:
+
+```python-error
+temp = 30
+del temp
+print(temp)
+# NameError: name 'temp' is not defined
+```
+
+## A worked example
+
+Here variables make a small calculation easy to follow and easy to change:
+
+```python
+hours_per_lesson = 0.5
+lessons_per_week = 5
+weeks = 8
+
+total_hours = hours_per_lesson * lessons_per_week * weeks
+print(f"In {weeks} weeks you will study for {total_hours} hours.")
+```
+
+```text
+In 8 weeks you will study for 20.0 hours.
+```
+
+## Common mistakes
+
+- **Confusing `=` and `==`.** One equals sign assigns a value; two equals signs compare values (you will see them on the booleans page).
+- **Using a variable before assigning it**, or misspelling its name: both give `NameError`.
+- **Putting quotes around a variable name.** `print("name")` prints the word name; `print(name)` prints the value.
+- **Using names that hide built-in functions**, such as `list = [1, 2]` or `print = 5`. Afterwards the original function is no longer available in that program.
+
+## Summary
+
+- A variable is a name that refers to a value; create it with `name = value`.
+- The right side is worked out first, so `x = x + 1` increases `x` by one. Short forms: `+=`, `-=`, `*=`, `/=`.
+- Names use letters, digits and underscores, cannot start with a digit and are case-sensitive.
+- Use snake_case and meaningful names; use CAPITALS for constants.
+- `a, b = 1, 2` assigns several names at once and `a, b = b, a` swaps them.
+- Using a name before it is assigned gives a `NameError`.$sk$, 12, 5, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('993ed183-8132-57e3-8081-ff7771fb5f0b', 'e0c6e24d-323c-5b04-95b5-6ebe4f49e503', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('86afb8c5-069b-5d47-9ffa-c8ec11be3f03', '993ed183-8132-57e3-8081-ff7771fb5f0b', 1, 'What does `x = 5` do?', 'single', '[{"id":"a","text":"Checks whether x equals 5"},{"id":"b","text":"Stores the value 5 under the name x"},{"id":"c","text":"Prints 5"},{"id":"d","text":"Creates an error because x does not exist"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('86afb8c5-069b-5d47-9ffa-c8ec11be3f03', '{b}', 'A single = is assignment: it gives the name x the value 5.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('394c4c52-57b4-5264-a8e7-e58266b4e3bb', '993ed183-8132-57e3-8081-ff7771fb5f0b', 2, 'Which of these are valid variable names? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"total_cost"},{"id":"b","text":"2nd_place"},{"id":"c","text":"_hidden"},{"id":"d","text":"my-name"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('394c4c52-57b4-5264-a8e7-e58266b4e3bb', '{a,c}', 'Names may contain letters, digits and underscores but cannot start with a digit; a hyphen is not allowed.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('90429f03-67c7-513a-a996-3326e0439854', '993ed183-8132-57e3-8081-ff7771fb5f0b', 3, 'After `a = 3` and `a = a + 2`, what is `a`?', 'single', '[{"id":"a","text":"3"},{"id":"b","text":"5"},{"id":"c","text":"a + 2"},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('90429f03-67c7-513a-a996-3326e0439854', '{b}', 'The right side is worked out first (3 + 2), then the result is stored back in a.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c13e27f5-4148-541c-be32-75896924109f', '993ed183-8132-57e3-8081-ff7771fb5f0b', 4, 'What does `x, y = 1, 2` do?', 'single', '[{"id":"a","text":"Stores 1 in x and 2 in y"},{"id":"b","text":"Stores (1, 2) in both"},{"id":"c","text":"Is an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c13e27f5-4148-541c-be32-75896924109f', '{a}', 'Multiple assignment gives each name the value in the same position.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6cf3df74-681b-5abd-bfa7-f445809cc87d', '993ed183-8132-57e3-8081-ff7771fb5f0b', 5, 'Which naming style does Python use for normal variables?', 'single', '[{"id":"a","text":"camelCase"},{"id":"b","text":"snake_case"},{"id":"c","text":"PascalCase"},{"id":"d","text":"UPPERCASE"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6cf3df74-681b-5abd-bfa7-f445809cc87d', '{b}', 'PEP 8 recommends lower case words joined by underscores, like total_price.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('88baca7f-eeca-5124-8aa0-b5a0418213f1', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-data-types', 'Python data types', 'The kinds of values Python works with - numbers, text, booleans, None and collections - and how to check them.', $sk$Every value in Python has a **type**. The type decides what the value is and what you can do with it. You can add two numbers, but you cannot sensibly divide a name by a date. Knowing the main types helps you predict what your code will do, read error messages and choose the right tool for each job. This page gives you a map of the types you will use most; later pages look at each one in detail.
+
+## The built-in types at a glance
+
+| Kind | Type name | Example |
+|---|---|---|
+| Whole number | `int` | `42`, `-7`, `0` |
+| Decimal number | `float` | `3.14`, `-0.5`, `2.0` |
+| Text | `str` | `"hello"`, `'Python'` |
+| True or false | `bool` | `True`, `False` |
+| No value | `NoneType` | `None` |
+| Ordered, changeable collection | `list` | `[1, 2, 3]` |
+| Ordered, fixed collection | `tuple` | `(1, 2, 3)` |
+| Collection of unique items | `set` | `{1, 2, 3}` |
+| Key-value pairs | `dict` | `{"name": "Ali", "age": 30}` |
+
+## Checking a type with type()
+
+The `type()` function tells you the type of any value:
+
+```python
+print(type(42))
+print(type(3.14))
+print(type("hello"))
+print(type(True))
+print(type(None))
+```
+
+```text
+<class 'int'>
+<class 'float'>
+<class 'str'>
+<class 'bool'>
+<class 'NoneType'>
+```
+
+The word `class` simply means "type" here. You will learn what classes are near the end of this course.
+
+## Numbers: int and float
+
+Python has two everyday number types. An `int` is a whole number of any size. A `float` has a decimal point:
+
+```python
+students = 32          # int
+average_mark = 71.4    # float
+big = 2 ** 100         # ints can be huge
+print(students, average_mark)
+print(big)
+```
+
+```text
+32 71.4
+1267650600228229401496703205376
+```
+
+Dividing with `/` always gives a float, even when the result is whole:
+
+```python
+print(10 / 2)
+print(type(10 / 2))
+```
+
+```text
+5.0
+<class 'float'>
+```
+
+The numbers page explains the details, including why `0.1 + 0.2` is not exactly `0.3`.
+
+## Text: str
+
+A **string** (`str`) is text: letters, digits, spaces, symbols, even emoji. Put it in single or double quotes; both mean the same thing:
+
+```python
+city = "Karachi"
+greeting = 'Hello'
+code = "A-17"
+print(greeting, city, code)
+```
+
+```text
+Hello Karachi A-17
+```
+
+A string that **looks** like a number is still text. `"42"` and `42` are different values:
+
+```python
+print("42" + "8")
+print(42 + 8)
+```
+
+```text
+428
+50
+```
+
+With strings, `+` joins text together; with numbers it adds. This difference causes many beginner bugs, especially with data typed in by users, which always arrives as text.
+
+## True and False: bool
+
+A `bool` (short for Boolean) has only two values, `True` and `False`, written with capital letters. Comparisons produce booleans, and they drive every decision a program makes:
+
+```python
+is_member = True
+age = 17
+print(age >= 18)
+print(is_member)
+```
+
+```text
+False
+True
+```
+
+## Nothing: None
+
+`None` is a special value that means "no value here". It is used for things that are missing or not decided yet:
+
+```python
+middle_name = None
+print(middle_name)
+print(middle_name is None)
+```
+
+```text
+None
+True
+```
+
+To check for `None`, use `is None` rather than `== None`; it is clearer and always correct.
+
+## Collections
+
+Collections hold several values in one variable. Each gets its own pages later; here is a first look:
+
+```python
+scores = [70, 85, 92]                  # list: ordered, can change
+point = (3, 4)                         # tuple: ordered, fixed
+tags = {"python", "data", "python"}    # set: unique items only
+person = {"name": "Zara", "age": 29}   # dict: look up by key
+
+print(scores[0])
+print(point)
+print(len(tags))
+print(person["name"])
+```
+
+```text
+70
+(3, 4)
+2
+Zara
+```
+
+Notice that the set kept only one `"python"`: sets throw away duplicates.
+
+## Mutable and immutable
+
+Some types can be **changed** after they are created (**mutable**); others cannot (**immutable**).
+
+- Mutable: `list`, `dict`, `set`
+- Immutable: `int`, `float`, `str`, `bool`, `tuple`, `None`
+
+```python
+colors = ["red", "green"]
+colors.append("blue")   # the same list now has three items
+print(colors)
+
+word = "cat"
+upper = word.upper()    # creates a NEW string; word is unchanged
+print(word, upper)
+```
+
+```text
+['red', 'green', 'blue']
+cat CAT
+```
+
+This matters when several names refer to the same list: changing it through one name changes what every name sees. You will see this in action on the lists page.
+
+## Checking a type with isinstance()
+
+`type()` is useful for exploring, but in real code you usually ask "is this value a number?" with `isinstance()`:
+
+```python
+value = 3.5
+print(isinstance(value, float))
+print(isinstance(value, (int, float)))   # either type is fine
+print(isinstance("3.5", float))
+```
+
+```text
+True
+True
+False
+```
+
+`isinstance` accepts a tuple of types, which is handy when several types are acceptable.
+
+## Converting between types
+
+You can convert values with functions named after the types: `int()`, `float()`, `str()` and `bool()`. This is called **casting**, and it has its own page next. A quick preview:
+
+```python
+print(int("25") + 5)
+print(str(25) + "5")
+print(float("2.5") * 2)
+```
+
+```text
+30
+255
+5.0
+```
+
+## Common mistakes
+
+- **Treating text digits as numbers.** `"5" + 3` is an error, and `"5" + "3"` is `"53"`. Convert with `int()` or `float()` first.
+- **Writing `true`, `false` or `none`** in lower case. Python needs `True`, `False` and `None`.
+- **Assuming `5 / 1` is an int.** Division with `/` always returns a float.
+- **Comparing with `== None`.** Prefer `is None`.
+
+## Summary
+
+- Every value has a type; check it with `type()` or `isinstance()`.
+- Numbers are `int` (whole) or `float` (decimal); text is `str`; `bool` is `True` or `False`; `None` means no value.
+- Collections: `list`, `tuple`, `set` and `dict`.
+- Lists, dicts and sets are mutable; numbers, strings and tuples are immutable.
+- The same-looking value can be different types: `42` is not `"42"`.$sk$, 12, 6, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('923ceb20-951f-5f6d-9743-e376883b1084', '88baca7f-eeca-5124-8aa0-b5a0418213f1', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1f636640-0761-5da2-9fd3-fc84251261d5', '923ceb20-951f-5f6d-9743-e376883b1084', 1, 'What is the type of `3.0`?', 'single', '[{"id":"a","text":"int"},{"id":"b","text":"float"},{"id":"c","text":"str"},{"id":"d","text":"bool"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1f636640-0761-5da2-9fd3-fc84251261d5', '{b}', 'A number with a decimal point is a float, even if the decimals are zero.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('43d4bdbc-0c52-5972-bbe2-9ac5cb4f8c42', '923ceb20-951f-5f6d-9743-e376883b1084', 2, 'What is the type of `"42"`?', 'single', '[{"id":"a","text":"int"},{"id":"b","text":"float"},{"id":"c","text":"str"},{"id":"d","text":"bool"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('43d4bdbc-0c52-5972-bbe2-9ac5cb4f8c42', '{c}', 'The quotes make it text (a string), even though it looks like a number.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6290802c-0849-5eee-a410-b6a7b914342b', '923ceb20-951f-5f6d-9743-e376883b1084', 3, 'Which value means ''no value'' in Python?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"\"\""},{"id":"c","text":"None"},{"id":"d","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6290802c-0849-5eee-a410-b6a7b914342b', '{c}', 'None is a special value that means nothing is there.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5ed24f61-52da-5fb9-a313-f2cb2a01394f', '923ceb20-951f-5f6d-9743-e376883b1084', 4, 'Which types can be changed after they are created (mutable)? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"list"},{"id":"b","text":"tuple"},{"id":"c","text":"dict"},{"id":"d","text":"str"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5ed24f61-52da-5fb9-a313-f2cb2a01394f', '{a,c}', 'Lists and dictionaries can be changed in place; tuples and strings cannot.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a27049df-8d61-5ea3-bf8a-af6b386e42d8', '923ceb20-951f-5f6d-9743-e376883b1084', 5, 'What does `isinstance(5, int)` return?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"},{"id":"c","text":"int"},{"id":"d","text":"5"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a27049df-8d61-5ea3-bf8a-af6b386e42d8', '{a}', 'isinstance checks whether a value is of a given type; 5 is an int.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4f5949f4-1f24-53e6-b8f7-dce751513874', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-numbers', 'Python numbers', 'Work with int and float - arithmetic, integer division, remainders, powers, rounding and the surprises of decimal numbers.', $sk$Numbers are at the heart of most programs: prices, scores, measurements, counts and percentages. Python makes numbers easy, but there are a few rules worth knowing so your results are always what you expect. This page covers the two main number types, all the arithmetic operators, rounding, useful built-in functions, and the famous surprise of decimal numbers.
+
+## int and float
+
+Python has two everyday number types:
+
+- `int`: whole numbers such as `0`, `42` and `-15`. They can be as large as you like.
+- `float`: numbers with a decimal point, such as `3.14`, `0.5` and `-2.0`.
+
+```python
+lessons = 50
+price = 9.99
+temperature = -4
+print(type(lessons), type(price), type(temperature))
+```
+
+```text
+<class 'int'> <class 'float'> <class 'int'>
+```
+
+Python picks the type from how you write the number: a decimal point makes it a float. When you mix an int and a float in a calculation, the result is a float:
+
+```python
+print(3 + 2.0)
+print(10 * 0.5)
+```
+
+```text
+5.0
+5.0
 ```
 
 ## Arithmetic operators
 
-| Operator | Name           | Example   | Result |
-|----------|----------------|-----------|--------|
-| `+`      | Addition       | `7 + 2`   | `9`    |
-| `-`      | Subtraction    | `7 - 2`   | `5`    |
-| `*`      | Multiplication | `7 * 2`   | `14`   |
-| `/`      | Division       | `7 / 2`   | `3.5`  |
-| `//`     | Floor division | `7 // 2`  | `3`    |
-| `%`      | Remainder      | `7 % 2`   | `1`    |
-| `**`     | Power          | `7 ** 2`  | `49`   |
-
-Note that `/` **always** returns a float, even for `8 / 2` (which is `4.0`).
-
-## Casting
-
-**Casting** means converting a value to another type:
+| Operator | Meaning | Example | Result |
+|---|---|---|---|
+| `+` | add | `7 + 3` | `10` |
+| `-` | subtract | `7 - 3` | `4` |
+| `*` | multiply | `7 * 3` | `21` |
+| `/` | divide | `7 / 2` | `3.5` |
+| `//` | floor division | `7 // 2` | `3` |
+| `%` | remainder (modulo) | `7 % 2` | `1` |
+| `**` | power | `7 ** 2` | `49` |
 
 ```python
-x = int(2.8)     # 2   (cuts off the decimal part)
-y = float("3")   # 3.0
-z = str(3.5)     # "3.5"
-print(x, y, z)
+print(7 + 3, 7 - 3, 7 * 3)
+print(7 / 2)
+print(7 // 2)
+print(7 % 2)
+print(7 ** 2)
 ```
 
-Input from users always arrives as text, so you often cast it:
+```text
+10 4 21
+3.5
+3
+1
+49
+```
+
+## Division in detail
+
+`/` is **true division**: it always returns a float, even if the answer is whole. `//` is **floor division**: it divides and rounds **down** to the nearest whole number. `%` gives the **remainder** left over.
+
+Floor division and remainder are perfect partners. Here they turn a number of minutes into hours and minutes:
 
 ```python
-age_text = "21"
-age = int(age_text)
-print(age + 1)  # 22
+total_minutes = 137
+hours = total_minutes // 60
+minutes = total_minutes % 60
+print(f"{hours} h {minutes} min")
+```
+
+```text
+2 h 17 min
+```
+
+The remainder is also the standard way to check whether a number is even (remainder 0 when divided by 2) or a multiple of something:
+
+```python
+for n in [10, 15, 22, 7]:
+    print(n, "even" if n % 2 == 0 else "odd")
+```
+
+```text
+10 even
+15 odd
+22 even
+7 odd
+```
+
+With negative numbers, `//` still rounds **down** (towards minus infinity), which can surprise you: `-7 // 2` is `-4`, not `-3`.
+
+```python
+print(-7 // 2)
+print(-7 % 2)
+```
+
+```text
+-4
+1
+```
+
+## Order of operations
+
+Python follows the usual maths rules: powers first, then multiplication and division, then addition and subtraction. Brackets come first of all and make your intention clear:
+
+```python
+print(2 + 3 * 4)
+print((2 + 3) * 4)
+print(2 ** 3 * 2)
+print(100 - 10 / 2)
+```
+
+```text
+14
+20
+16
+95.0
+```
+
+When a calculation has more than two operations, add brackets even if they are not strictly needed. Readers will thank you.
+
+## Useful built-in functions
+
+```python
+print(abs(-12))              # distance from zero
+print(max(4, 9, 2))          # largest
+print(min(4, 9, 2))          # smallest
+print(sum([10, 20, 30]))     # total of a list
+print(pow(2, 10))            # same as 2 ** 10
+print(divmod(137, 60))       # (floor division, remainder) together
+```
+
+```text
+12
+9
+2
+60
+1024
+(2, 17)
 ```
 
 ## Rounding
 
-```python
-print(round(3.14159, 2))  # 3.14
-print(abs(-7))            # 7
-```$sk$, 7, 5, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', '4f5949f4-1f24-53e6-b8f7-dce751513874', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0b002268-225e-5893-ba93-66161b46f4a3', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 1, 'What is `7 // 2`?', 'single', '[{"id":"a","text":"3.5"},{"id":"b","text":"3"},{"id":"c","text":"4"},{"id":"d","text":"1"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0b002268-225e-5893-ba93-66161b46f4a3', '{b}', '// is floor division: it divides and rounds down to a whole number.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2c932406-be3d-5ea5-aca4-30c5f563dc6b', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 2, 'What is `7 % 2`?', 'single', '[{"id":"a","text":"1"},{"id":"b","text":"3"},{"id":"c","text":"3.5"},{"id":"d","text":"0"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2c932406-be3d-5ea5-aca4-30c5f563dc6b', '{a}', '% gives the remainder after division. 7 = 2 × 3 + 1.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a76c00a5-f601-5b70-a204-9c981c0f32da', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 3, 'What does `int("42") + 1` give?', 'single', '[{"id":"a","text":"\"421\""},{"id":"b","text":"43"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a76c00a5-f601-5b70-a204-9c981c0f32da', '{b}', 'int() turns the string "42" into the number 42.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('1c965ed3-573c-5498-88ee-1e022faaf298', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-strings', 'Python strings', 'Create, slice, format and change text.', $sk$A **string** is text inside single or double quotes. Both work the same way.
+`round(number, digits)` rounds to a number of decimal places. Without `digits` it returns a whole number:
 
 ```python
-a = "Hello"
-b = 'Hello'
-print(a == b)  # True
+print(round(3.14159, 2))
+print(round(3.7))
+print(round(1234.5678, -2))
 ```
 
-## Length and indexing
+```text
+3.14
+4
+1200.0
+```
+
+A negative number of digits rounds to tens, hundreds and so on.
+
+Python rounds exact halves to the nearest **even** number ("banker's rounding"), which avoids bias when you round many values:
 
 ```python
-s = "Python"
-print(len(s))   # 6
-print(s[0])     # P   (first character)
-print(s[-1])    # n   (last character)
+print(round(0.5), round(1.5), round(2.5), round(3.5))
+```
+
+```text
+0 2 2 4
+```
+
+## The surprise of decimal numbers
+
+Computers store floats in binary (base 2). Just as 1/3 cannot be written exactly in decimal (0.3333...), most decimal fractions such as 0.1 cannot be stored exactly in binary. The result is tiny rounding errors:
+
+```python
+print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+```
+
+```text
+0.30000000000000004
+False
+```
+
+This is not a Python bug; every language that uses standard floats does the same. Two practical rules:
+
+1. **Format** floats when you show them: `f"{value:.2f}"`.
+2. **Compare** floats with a tolerance, using `math.isclose`:
+
+```python
+import math
+
+print(math.isclose(0.1 + 0.2, 0.3))
+```
+
+```text
+True
+```
+
+For money, where every cent must be exact, professionals often store amounts as whole cents in an `int`, or use the `decimal` module:
+
+```python
+from decimal import Decimal
+
+print(Decimal("0.10") + Decimal("0.20"))
+```
+
+```text
+0.30
+```
+
+## Big numbers and scientific notation
+
+Ints never overflow in Python, so you can calculate very large values exactly. Floats can be written in scientific notation with `e`:
+
+```python
+print(2 ** 64)
+light_speed = 3e8        # 3 x 10 to the power 8
+electron = 9.1e-31
+print(light_speed)
+print(electron)
+```
+
+```text
+18446744073709551616
+300000000.0
+9.1e-31
+```
+
+## Converting between int and float
+
+`int()` turns a float into an int by **cutting off** the decimal part (towards zero); it does not round. `float()` turns an int into a float:
+
+```python
+print(int(7.9))
+print(int(-7.9))
+print(float(7))
+```
+
+```text
+7
+-7
+7.0
+```
+
+## A worked example
+
+Splitting a restaurant bill between friends, with a tip, rounded to two decimal places:
+
+```python
+bill = 86.40
+tip_percent = 10
+people = 3
+
+total = bill * (1 + tip_percent / 100)
+each = total / people
+print(f"Total with tip: {total:.2f}")
+print(f"Each person pays: {each:.2f}")
+```
+
+```text
+Total with tip: 95.04
+Each person pays: 31.68
+```
+
+## Common mistakes
+
+- **Expecting `/` to give an int.** Use `//` when you want a whole-number result.
+- **Using `^` for powers.** In Python `^` is a bitwise operator; powers use `**`.
+- **Comparing floats with `==`.** Use `math.isclose()` or compare rounded values.
+- **Thinking `int()` rounds.** `int(2.9)` is `2`; use `round()` to round.
+
+## Summary
+
+- `int` is for whole numbers, `float` for decimals; mixing them gives a float.
+- Operators: `+ - * / // % **`. `/` always returns a float; `//` rounds down; `%` is the remainder.
+- Brackets control the order of operations.
+- `abs`, `max`, `min`, `sum`, `pow`, `divmod` and `round` are built in.
+- Floats have tiny rounding errors: format them for display and compare with `math.isclose`.$sk$, 12, 7, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', '4f5949f4-1f24-53e6-b8f7-dce751513874', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0b002268-225e-5893-ba93-66161b46f4a3', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 1, 'What is `17 // 5`?', 'single', '[{"id":"a","text":"3.4"},{"id":"b","text":"3"},{"id":"c","text":"2"},{"id":"d","text":"4"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0b002268-225e-5893-ba93-66161b46f4a3', '{b}', '// is floor division: it divides and drops the fractional part, giving 3.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2c932406-be3d-5ea5-aca4-30c5f563dc6b', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 2, 'What is `17 % 5`?', 'single', '[{"id":"a","text":"3"},{"id":"b","text":"2"},{"id":"c","text":"0.4"},{"id":"d","text":"12"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2c932406-be3d-5ea5-aca4-30c5f563dc6b', '{b}', '% gives the remainder: 17 = 3 x 5 + 2.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a76c00a5-f601-5b70-a204-9c981c0f32da', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 3, 'What is `2 ** 3`?', 'single', '[{"id":"a","text":"6"},{"id":"b","text":"8"},{"id":"c","text":"9"},{"id":"d","text":"23"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a76c00a5-f601-5b70-a204-9c981c0f32da', '{b}', '** raises to a power: 2 x 2 x 2 = 8.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('309ccaab-2636-5ed0-8a6c-87650b96d1af', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 4, 'Why does `0.1 + 0.2 == 0.3` give False?', 'single', '[{"id":"a","text":"Python has a bug"},{"id":"b","text":"Floats are stored in binary and cannot hold 0.1 exactly"},{"id":"c","text":"You must use int"},{"id":"d","text":"== cannot compare floats"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('309ccaab-2636-5ed0-8a6c-87650b96d1af', '{b}', 'Most decimal fractions cannot be stored exactly in binary, so tiny rounding errors appear.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('abcc6ffb-d006-5bbb-9130-39f64965aa8c', '2276e1b8-e4c7-5fe9-8496-3ab2c2ac2f5f', 5, 'What does `round(2.675, 2)` show, and why might it surprise you?', 'single', '[{"id":"a","text":"2.68, as expected"},{"id":"b","text":"2.67, because 2.675 is stored as slightly less than 2.675"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('abcc6ffb-d006-5bbb-9130-39f64965aa8c', '{b}', 'The float closest to 2.675 is a tiny bit smaller, so it rounds down to 2.67.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('1a243b27-0ce7-51f6-8962-338b9a8edc80', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-casting', 'Python type conversion (casting)', 'Convert values between int, float, str and bool safely, and handle text that is not a valid number.', $sk$Data does not always arrive in the type you need. A number typed into a form arrives as text. A value read from a file is text. A price may need to be shown inside a sentence. **Type conversion**, often called **casting**, turns a value of one type into another. Python gives you simple functions for this, named after the types: `int()`, `float()`, `str()` and `bool()`. This page shows how each one behaves and how to deal with values that cannot be converted.
+
+## Why conversion matters
+
+Python will not guess what you mean when types do not match. Adding a number to text is an error:
+
+```python-error
+age = "30"
+print(age + 1)
+# TypeError: can only concatenate str (not "int") to str
+```
+
+Convert first and everything works:
+
+```python
+age = "30"
+print(int(age) + 1)
+```
+
+```text
+31
+```
+
+## int(): to whole numbers
+
+`int()` converts text that contains a whole number, or a float, into an `int`:
+
+```python
+print(int("42"))
+print(int("  7  "))    # spaces around are fine
+print(int("-15"))
+print(int(9.99))       # cuts off the decimals
+```
+
+```text
+42
+7
+-15
+9
+```
+
+Remember that `int()` on a float **truncates** (drops the decimal part); it does not round. Use `round()` first if you want rounding:
+
+```python
+print(int(2.7), round(2.7))
+```
+
+```text
+2 3
+```
+
+`int()` refuses text with a decimal point or other characters:
+
+```python-error
+int("12.5")
+# ValueError: invalid literal for int() with base 10: '12.5'
+```
+
+To turn `"12.5"` into an int, go through `float()` first: `int(float("12.5"))` gives `12`.
+
+## float(): to decimal numbers
+
+`float()` converts ints and numeric text into floats:
+
+```python
+print(float("3.75"))
+print(float("10"))
+print(float(4))
+print(float("1e3"))
+```
+
+```text
+3.75
+10.0
+4.0
+1000.0
+```
+
+## str(): to text
+
+`str()` turns almost anything into text. You need it when joining values with `+`:
+
+```python
+score = 87
+message = "Your score is " + str(score) + " points."
+print(message)
+print(str(3.5) + "%")
+print(str(True))
+```
+
+```text
+Your score is 87 points.
+3.5%
+True
+```
+
+In practice, f-strings are usually simpler, because they convert values for you:
+
+```python
+score = 87
+print(f"Your score is {score} points.")
+```
+
+```text
+Your score is 87 points.
+```
+
+## bool(): truthy and falsy values
+
+`bool()` converts any value to `True` or `False`. The rule is easy to remember: **empty or zero is False; everything else is True**.
+
+```python
+print(bool(0), bool(0.0), bool(""), bool([]), bool(None))
+print(bool(5), bool(-1), bool("hi"), bool([0]), bool(" "))
+```
+
+```text
+False False False False False
+True True True True True
+```
+
+Values that count as `False` are called **falsy**; everything else is **truthy**. Python uses this in `if` statements, so you can write `if name:` to mean "if name is not empty":
+
+```python
+name = ""
+if name:
+    print("Hello,", name)
+else:
+    print("Please enter your name.")
+```
+
+```text
+Please enter your name.
+```
+
+A classic trap: the text `"False"` is a non-empty string, so it is truthy.
+
+```python
+print(bool("False"))
+print(bool("0"))
+```
+
+```text
+True
+True
+```
+
+To read yes/no answers from text, compare the text instead: `answer.lower() in ("yes", "y", "true")`.
+
+## Implicit conversion
+
+Sometimes Python converts for you, but only when nothing can be lost or confused. The main case is numbers: an int in a calculation with a float becomes a float, and booleans act as 1 and 0:
+
+```python
+print(5 + 2.5)
+print(True + True)
+print(sum([True, False, True, True]))
+```
+
+```text
+7.5
+2
+3
+```
+
+The last line is a neat trick: summing booleans counts how many are `True`.
+
+## Converting collections
+
+The collection types can be converted too. `list()` turns any collection, including a string, into a list. `set()` removes duplicates. `tuple()` makes a fixed version:
+
+```python
+print(list("abc"))
+print(list((1, 2, 3)))
+print(set([3, 1, 3, 2, 1]))
+print(tuple([1, 2]))
+```
+
+```text
+['a', 'b', 'c']
+[1, 2, 3]
+{1, 2, 3}
+(1, 2)
+```
+
+To convert a **list of strings** into numbers, apply `int()` to each item. A list comprehension (covered later) does this in one line:
+
+```python
+raw = ["10", "25", "7"]
+numbers = [int(x) for x in raw]
+print(numbers, sum(numbers))
+```
+
+```text
+[10, 25, 7] 42
+```
+
+## Handling text that is not a number
+
+Real data is messy. If a value might not be a valid number, catch the error with `try`/`except` (explained fully on the exceptions page):
+
+```python
+def to_number(text):
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+for value in ["3.5", "12", "abc", ""]:
+    print(repr(value), "->", to_number(value))
+```
+
+```text
+'3.5' -> 3.5
+'12' -> 12.0
+'abc' -> None
+'' -> None
+```
+
+`repr()` shows a value the way you would type it in code, with quotes around strings, which is useful when printing values that might be empty.
+
+For whole numbers only, the string method `isdigit()` is a quick check:
+
+```python
+print("2026".isdigit(), "20.5".isdigit(), "-3".isdigit())
+```
+
+```text
+True False False
+```
+
+Note that it returns `False` for decimals and negative numbers, so `try`/`except` is the more reliable approach.
+
+## A worked example
+
+Totalling prices that were read from a spreadsheet as text:
+
+```python
+prices = ["4.50", "12", "3.25", "0.99"]
+total = 0.0
+for p in prices:
+    total += float(p)
+print(f"Items: {len(prices)}, total: {total:.2f}")
+```
+
+```text
+Items: 4, total: 20.74
+```
+
+## Common mistakes
+
+- **Forgetting to convert input.** Anything typed by a user or read from a file is text until you convert it.
+- **Calling `int()` on decimal text.** Use `float()` (and then `int()` if you need a whole number).
+- **Using `bool("False")`** to read yes/no answers. It is always `True`; compare the text instead.
+- **Assuming `int()` rounds.** It truncates: `int(2.9)` is `2`.
+
+## Summary
+
+- `int()`, `float()`, `str()` and `bool()` convert between the basic types.
+- `int()` truncates floats and cannot read decimal text; `float()` reads decimal text.
+- Empty values, zero and `None` are falsy; everything else is truthy.
+- F-strings convert values to text automatically.
+- Wrap risky conversions in `try`/`except ValueError` when the data might be invalid.$sk$, 10, 8, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('77a4dcb1-519d-5c2e-8cc2-3711fea2d508', '1a243b27-0ce7-51f6-8962-338b9a8edc80', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6f3adf63-27cc-5e15-a65e-11af43ed3210', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 1, 'What is `int("12") + 3`?', 'single', '[{"id":"a","text":"\"123\""},{"id":"b","text":"15"},{"id":"c","text":"An error"},{"id":"d","text":"12.3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6f3adf63-27cc-5e15-a65e-11af43ed3210', '{b}', 'int("12") turns the text into the number 12, and 12 + 3 = 15.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1bc51547-c729-52fe-9fc7-0c1fd6b39096', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 2, 'What happens with `int("12.5")`?', 'single', '[{"id":"a","text":"12"},{"id":"b","text":"13"},{"id":"c","text":"12.5"},{"id":"d","text":"ValueError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1bc51547-c729-52fe-9fc7-0c1fd6b39096', '{d}', 'int() cannot read a decimal point in text. Use int(float("12.5")) or float("12.5").') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f063701c-ff07-57f8-b7ff-565b6d281751', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 3, 'What is `bool("False")`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f063701c-ff07-57f8-b7ff-565b6d281751', '{a}', 'Any non-empty string is truthy, even the text "False".') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f764f850-c4bd-5533-a7e2-f7dd4b338d52', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 4, 'Which values are falsy? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"0"},{"id":"b","text":"\"\""},{"id":"c","text":"[]"},{"id":"d","text":"\"0\""},{"id":"e","text":"None"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f764f850-c4bd-5533-a7e2-f7dd4b338d52', '{a,b,c,e}', 'Zero, empty collections, empty strings and None are falsy. "0" is a non-empty string, so it is truthy.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('77b31d54-a3ce-5729-8981-5efb29faeaaf', '77a4dcb1-519d-5c2e-8cc2-3711fea2d508', 5, 'How do you join the text "Age: " with the number 30?', 'single', '[{"id":"a","text":"\"Age: \" + 30"},{"id":"b","text":"\"Age: \" + str(30)"},{"id":"c","text":"\"Age: \" - 30"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('77b31d54-a3ce-5729-8981-5efb29faeaaf', '{b}', '+ only joins text with text, so convert the number with str() first (or use an f-string).') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('1c965ed3-573c-5498-88ee-1e022faaf298', '31e66a05-3bd1-5a37-884f-d8d29dd1db77', 'python-strings', 'Python strings', 'Create text values, join and repeat them, pick out characters with indexing and slicing, and loop over text.', $sk$Text is everywhere in programs: names, messages, file contents, web pages and data from spreadsheets. In Python, text is stored as a **string** (type `str`): a sequence of characters such as letters, digits, spaces and symbols. Strings are one of the types you will use most, so this page and the next two cover them in depth. Here you will learn to create strings, combine them, measure them and pick out the parts you need.
+
+## Creating strings
+
+Put text inside single quotes or double quotes. Both create exactly the same kind of value:
+
+```python
+first = "Ayesha"
+last = 'Khan'
+print(first, last)
+```
+
+```text
+Ayesha Khan
+```
+
+Having two kinds of quotes is useful when the text contains one of them:
+
+```python
+print("It's a sunny day.")
+print('She said "well done".')
+```
+
+```text
+It's a sunny day.
+She said "well done".
+```
+
+You can also escape a quote with a backslash: `'It\'s'`.
+
+## Multi-line strings
+
+Triple quotes (`"""` or `'''`) let a string span several lines. The line breaks are kept:
+
+```python
+address = """Skilio Learning
+12 Garden Road
+Lahore"""
+print(address)
+```
+
+```text
+Skilio Learning
+12 Garden Road
+Lahore
+```
+
+## Joining and repeating
+
+`+` joins (concatenates) strings and `*` repeats them:
+
+```python
+greeting = "Hello" + ", " + "world"
+line = "-" * 20
+print(greeting)
+print(line)
+print("ha" * 3)
+```
+
+```text
+Hello, world
+--------------------
+hahaha
+```
+
+`+` only works between strings. To include a number, convert it with `str()` or use an f-string.
+
+## Length with len()
+
+`len()` counts the characters in a string, including spaces and punctuation:
+
+```python
+print(len("Python"))
+print(len("data science"))
+print(len(""))
+```
+
+```text
+6
+12
+0
+```
+
+An empty string `""` has length 0. `len()` is often used to check input, for example that a password is long enough.
+
+## Indexing: one character at a time
+
+Each character has a position called an **index**. Indexes start at **0**, not 1:
+
+```text
+ P   y   t   h   o   n
+ 0   1   2   3   4   5
+-6  -5  -4  -3  -2  -1
+```
+
+Use square brackets to get the character at an index. Negative indexes count from the end, so `-1` is always the last character:
+
+```python
+word = "Python"
+print(word[0])
+print(word[3])
+print(word[-1])
+print(word[-2])
+```
+
+```text
+P
+h
+n
+o
+```
+
+Asking for an index that does not exist is an error:
+
+```python-error
+word = "Python"
+print(word[6])
+# IndexError: string index out of range
+```
+
+The last valid index is always `len(word) - 1`.
+
+## Slicing: several characters at once
+
+A **slice** takes a part of a string with `[start:stop]`. It includes `start` and stops **just before** `stop`:
+
+```python
+word = "Python"
+print(word[0:2])
+print(word[2:5])
+print(word[:3])     # from the start
+print(word[3:])     # to the end
+print(word[-3:])    # the last three
+```
+
+```text
+Py
+tho
+Pyt
+hon
+hon
+```
+
+A helpful way to remember: `word[:n]` is the first `n` characters, and `word[n:]` is everything after them. Together they always make the whole string.
+
+Slices never cause an index error; out-of-range positions are simply trimmed:
+
+```python
+print("Python"[2:100])
+print("Python"[10:])
+```
+
+```text
+thon
+
+```
+
+## Steps in slices
+
+A third number sets the **step**. A step of 2 takes every second character; a step of `-1` goes backwards, which reverses a string:
+
+```python
+letters = "abcdefgh"
+print(letters[::2])
+print(letters[1::2])
+print(letters[::-1])
+```
+
+```text
+aceg
+bdfh
+hgfedcba
+```
+
+Reversing makes a quick palindrome check:
+
+```python
+word = "level"
+print(word == word[::-1])
+```
+
+```text
+True
+```
+
+## Strings cannot be changed
+
+Strings are **immutable**: once created, their characters cannot be changed. Trying to assign to an index is an error:
+
+```python-error
+name = "cat"
+name[0] = "b"
+# TypeError: 'str' object does not support item assignment
+```
+
+Instead, build a **new** string and assign it to the name:
+
+```python
+name = "cat"
+name = "b" + name[1:]
+print(name)
+```
+
+```text
+bat
+```
+
+All string methods (next page) follow this rule too: they return a new string and leave the original unchanged.
+
+## Checking what a string contains
+
+The `in` operator checks whether one string appears inside another:
+
+```python
+email = "learner@skilio.example"
+print("@" in email)
+print("gmail" in email)
+print("#" not in email)
+```
+
+```text
+True
+False
+True
+```
+
+## Looping over a string
+
+A `for` loop visits each character in turn. Here it counts the vowels in a sentence:
+
+```python
+sentence = "Practice makes progress"
+vowels = 0
+for ch in sentence.lower():
+    if ch in "aeiou":
+        vowels += 1
+print("Vowels:", vowels)
+```
+
+```text
+Vowels: 7
+```
+
+## Comparing strings
+
+`==` checks whether two strings are exactly equal, including capital letters and spaces. `<` and `>` compare alphabetically (by character codes):
+
+```python
+print("apple" == "apple")
+print("Apple" == "apple")
+print("apple" < "banana")
+print("Zebra" < "apple")
+```
+
+```text
+True
+False
+True
+True
+```
+
+The last result is surprising: all capital letters come before all lower-case letters. To compare without caring about case, convert both sides with `.lower()` first.
+
+## Common mistakes
+
+- **Starting to count at 1.** The first character is index `0`; the last is `-1` or `len(s) - 1`.
+- **Forgetting that the stop index is excluded.** `s[0:3]` has three characters: indexes 0, 1 and 2.
+- **Trying to change a character** with `s[0] = "x"`. Create a new string instead.
+- **Joining a string and a number with `+`.** Use `str()` or an f-string.
+
+## Summary
+
+- Strings are text in single, double or triple quotes.
+- `+` joins strings, `*` repeats them and `len()` counts characters.
+- Index with `s[i]` (from 0; negative counts from the end).
+- Slice with `s[start:stop:step]`; the stop index is not included; `s[::-1]` reverses.
+- Strings are immutable: operations create new strings.
+- `in` checks for a substring, and `for ch in s` loops over characters.$sk$, 12, 9, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('351c2cee-b944-51c3-867f-315288ac1450', '1c965ed3-573c-5498-88ee-1e022faaf298', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '351c2cee-b944-51c3-867f-315288ac1450', 1, 'With `word = "Python"`, what is `word[0]`?', 'single', '[{"id":"a","text":"\"P\""},{"id":"b","text":"\"y\""},{"id":"c","text":"\"n\""},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '{a}', 'Indexes start at 0, so word[0] is the first character.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ab26a256-4740-5f55-866e-59cde5967835', '351c2cee-b944-51c3-867f-315288ac1450', 2, 'With `word = "Python"`, what is `word[-1]`?', 'single', '[{"id":"a","text":"\"P\""},{"id":"b","text":"\"o\""},{"id":"c","text":"\"n\""},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ab26a256-4740-5f55-866e-59cde5967835', '{c}', 'Negative indexes count from the end; -1 is the last character.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('be36dc56-ab2c-51bd-a324-08bc9e1d7403', '351c2cee-b944-51c3-867f-315288ac1450', 3, 'What is `"Python"[1:4]`?', 'single', '[{"id":"a","text":"\"Pyt\""},{"id":"b","text":"\"yth\""},{"id":"c","text":"\"ytho\""},{"id":"d","text":"\"tho\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('be36dc56-ab2c-51bd-a324-08bc9e1d7403', '{b}', 'A slice includes the start index and stops before the end index: positions 1, 2 and 3.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0a146300-383d-5a90-bb54-13888aceec20', '351c2cee-b944-51c3-867f-315288ac1450', 4, 'What is `len("data science")`?', 'single', '[{"id":"a","text":"11"},{"id":"b","text":"12"},{"id":"c","text":"2"},{"id":"d","text":"13"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0a146300-383d-5a90-bb54-13888aceec20', '{b}', 'The space counts as a character: 4 + 1 + 7 = 12.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('70519e48-73dc-5c17-ab8c-82f98589f946', '351c2cee-b944-51c3-867f-315288ac1450', 5, 'What happens with `word = "cat"; word[0] = "b"`?', 'single', '[{"id":"a","text":"word becomes \"bat\""},{"id":"b","text":"TypeError: strings cannot be changed"},{"id":"c","text":"word becomes \"bcat\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('70519e48-73dc-5c17-ab8c-82f98589f946', '{b}', 'Strings are immutable. Build a new string instead: "b" + word[1:].') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('f00310e9-e5c5-5bab-a880-b7df47239664', '31e66a05-3bd1-5a37-884f-d8d29dd1db77', 'python-string-methods', 'Python string methods', 'Clean, search, split, join and replace text with the most useful built-in string methods.', $sk$A **method** is a function that belongs to a value. You call it with a dot: `text.upper()`. Strings come with dozens of methods for the jobs you meet every day: tidying up user input, searching for words, splitting lines of data into fields and building neat output. This page covers the methods professionals use most. Remember one rule throughout: strings are immutable, so every method **returns a new string** and leaves the original as it was.
+
+## Changing case
+
+```python
+title = "learn Python the practical way"
+print(title.upper())
+print(title.lower())
+print(title.title())
+print(title.capitalize())
+print("Hello World".swapcase())
+```
+
+```text
+LEARN PYTHON THE PRACTICAL WAY
+learn python the practical way
+Learn Python The Practical Way
+Learn python the practical way
+hELLO wORLD
+```
+
+`lower()` is the standard way to compare text without caring about capitals:
+
+```python
+answer = "YES"
+print(answer.lower() == "yes")
+```
+
+```text
+True
+```
+
+Because methods return new strings, you must assign the result if you want to keep it:
+
+```python
+name = "zara"
+name.upper()          # result thrown away
+print(name)
+name = name.upper()   # result kept
+print(name)
+```
+
+```text
+zara
+ZARA
+```
+
+## Removing spaces with strip()
+
+Text from forms and files often has extra spaces or line breaks at the ends. `strip()` removes whitespace from both ends; `lstrip()` and `rstrip()` remove it from the left or right only:
+
+```python
+raw = "   learner@example.com \n"
+print(repr(raw.strip()))
+print(repr(raw.lstrip()))
+print(repr(raw.rstrip()))
+```
+
+```text
+'learner@example.com'
+'learner@example.com \n'
+'   learner@example.com'
+```
+
+You can also pass the characters to remove:
+
+```python
+print("***SALE***".strip("*"))
+print("0042".lstrip("0"))
+```
+
+```text
+SALE
+42
+```
+
+## Searching
+
+```python
+text = "Python is fun and Python is useful"
+print(text.count("Python"))
+print(text.find("fun"))
+print(text.find("Java"))
+print(text.startswith("Python"))
+print(text.endswith("useful"))
+```
+
+```text
+2
+10
+-1
+True
+True
+```
+
+- `count()` counts non-overlapping occurrences.
+- `find()` returns the index of the first match, or `-1` if there is none.
+- `index()` is like `find()` but raises a `ValueError` when nothing is found.
+- `startswith()` and `endswith()` check the beginning and end; both accept a tuple of options.
+
+```python
+filename = "report.PDF"
+print(filename.lower().endswith((".pdf", ".docx")))
+```
+
+```text
+True
+```
+
+## Replacing text
+
+`replace(old, new)` swaps every occurrence. An optional third argument limits how many are replaced:
+
+```python
+sentence = "I like cats. Cats are great."
+print(sentence.replace("cats", "dogs"))
+print(sentence.replace("a", "@", 2))
+print("2026/12/01".replace("/", "-"))
+```
+
+```text
+I like dogs. Cats are great.
+I like c@ts. C@ts are great.
+2026-12-01
+```
+
+Note that `replace` is case-sensitive: `"Cats"` with a capital C was not replaced in the first line.
+
+## Splitting text into a list
+
+`split()` breaks a string into a **list** of pieces. With no argument it splits on any run of whitespace, which is perfect for words:
+
+```python
+sentence = "  practice   makes progress "
+words = sentence.split()
+print(words)
+print(len(words))
+```
+
+```text
+['practice', 'makes', 'progress']
+3
+```
+
+Give a separator to split data such as comma-separated values:
+
+```python
+row = "Ali,29,Lahore,Data analyst"
+fields = row.split(",")
+print(fields)
+name, age, city, job = fields
+print(name, "works as a", job)
+```
+
+```text
+['Ali', '29', 'Lahore', 'Data analyst']
+Ali works as a Data analyst
+```
+
+`splitlines()` splits text into lines, and `maxsplit` limits the number of splits:
+
+```python
+log = "INFO start\nWARN low disk\nINFO done"
+for line in log.splitlines():
+    level, message = line.split(" ", maxsplit=1)
+    print(level, "|", message)
+```
+
+```text
+INFO | start
+WARN | low disk
+INFO | done
+```
+
+## Joining a list into text
+
+`join()` is the opposite of `split()`. It is called on the **separator** and takes a list of strings:
+
+```python
+words = ["learn", "build", "get hired"]
+print(", ".join(words))
+print(" -> ".join(words))
+print("".join(["a", "b", "c"]))
+```
+
+```text
+learn, build, get hired
+learn -> build -> get hired
+abc
+```
+
+All items must be strings. To join numbers, convert them first: `", ".join(str(n) for n in numbers)`.
+
+## Checking what kind of characters a string has
+
+These methods return `True` or `False`:
+
+```python
+print("2026".isdigit())
+print("Python".isalpha())
+print("abc123".isalnum())
+print("   ".isspace())
+print("hello".islower(), "HELLO".isupper())
+```
+
+```text
+True
+True
+True
+True
+True True
+```
+
+They are handy for simple input checks, such as "is this postcode all digits?"
+
+## Padding and aligning
+
+```python
+print("7".zfill(3))
+print("Total".ljust(10, ".") + "42")
+print("Total".rjust(10))
+print("Menu".center(14, "="))
+```
+
+```text
+007
+Total.....42
+     Total
+=====Menu=====
+```
+
+`zfill` pads numbers with leading zeros, which is useful for IDs and file names such as `photo_007.jpg`.
+
+## Chaining methods
+
+Because each method returns a string, you can call another method on the result. Read the chain from left to right:
+
+```python
+raw = "  Data SCIENCE basics  "
+slug = raw.strip().lower().replace(" ", "-")
+print(slug)
+```
+
+```text
+data-science-basics
+```
+
+This one line cleans text into a "slug", the kind used in web addresses.
+
+## A worked example: cleaning a list of names
+
+```python
+raw_names = ["  amina khan", "BILAL AHMED ", "sara  ali"]
+clean = []
+for raw in raw_names:
+    parts = raw.split()               # also collapses double spaces
+    clean.append(" ".join(parts).title())
+print(clean)
+```
+
+```text
+['Amina Khan', 'Bilal Ahmed', 'Sara Ali']
+```
+
+## Common mistakes
+
+- **Not assigning the result.** `text.strip()` on its own changes nothing; write `text = text.strip()`.
+- **Calling join on the list.** It is `", ".join(items)`, not `items.join(", ")`.
+- **Joining non-strings.** `", ".join([1, 2])` is a `TypeError`; convert the items to text first.
+- **Using `index()` when the text might be missing.** Use `find()` and check for `-1`, or use `in`.
+
+## Summary
+
+- Case: `upper()`, `lower()`, `title()`, `capitalize()`.
+- Cleaning: `strip()`, `lstrip()`, `rstrip()`, `replace()`.
+- Searching: `in`, `find()`, `index()`, `count()`, `startswith()`, `endswith()`.
+- Splitting and joining: `split()`, `splitlines()`, `separator.join(list)`.
+- Checks: `isdigit()`, `isalpha()`, `isalnum()`, `isspace()`.
+- Methods return new strings; assign the result to keep it, and chain methods for multi-step cleaning.$sk$, 14, 10, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('94362e93-e4a4-5cc5-b6e3-936ea8527ace', 'f00310e9-e5c5-5bab-a880-b7df47239664', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4dbc81c3-07ec-5b55-bccf-b90798612940', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 1, 'What is `"  hello  ".strip()`?', 'single', '[{"id":"a","text":"\"hello\""},{"id":"b","text":"\"  hello\""},{"id":"c","text":"\"hello  \""},{"id":"d","text":"\"  hello  \""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4dbc81c3-07ec-5b55-bccf-b90798612940', '{a}', 'strip() removes spaces (and other whitespace) from both ends.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('597e5e58-9120-5b1e-b634-d01f19dfabf2', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 2, 'What is `"a,b,c".split(",")`?', 'single', '[{"id":"a","text":"\"abc\""},{"id":"b","text":"[\"a\", \"b\", \"c\"]"},{"id":"c","text":"(\"a\", \"b\", \"c\")"},{"id":"d","text":"[\"a,b,c\"]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('597e5e58-9120-5b1e-b634-d01f19dfabf2', '{b}', 'split() breaks the text at each separator and returns a list of the pieces.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('29b8e4ff-404b-51b1-960e-080c39f62ab0', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 3, 'What is `"-".join(["2026", "12", "01"])`?', 'single', '[{"id":"a","text":"\"2026-12-01\""},{"id":"b","text":"\"-2026-12-01\""},{"id":"c","text":"[\"2026\", \"12\", \"01\"]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('29b8e4ff-404b-51b1-960e-080c39f62ab0', '{a}', 'join() puts the separator between the items of the list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5916ad62-cbf2-5a12-b49a-e117d5ae2603', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 4, 'After `name = "ali"` and `name.upper()`, what is `name`?', 'single', '[{"id":"a","text":"\"ALI\""},{"id":"b","text":"\"ali\""},{"id":"c","text":"\"Ali\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5916ad62-cbf2-5a12-b49a-e117d5ae2603', '{b}', 'String methods return a new string. name is unchanged unless you assign: name = name.upper().') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9902459a-34f1-5081-93e6-50857152bcfd', '94362e93-e4a4-5cc5-b6e3-936ea8527ace', 5, 'What does `"banana".find("x")` return?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"None"},{"id":"c","text":"-1"},{"id":"d","text":"ValueError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9902459a-34f1-5081-93e6-50857152bcfd', '{c}', 'find() returns -1 when the text is not found (index() would raise an error instead).') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d27225dc-efe2-5d5c-8434-770559d3c005', '31e66a05-3bd1-5a37-884f-d8d29dd1db77', 'python-string-formatting', 'Python string formatting (f-strings)', 'Build clear messages and reports with f-strings - expressions, number formats, alignment, dates and multi-line output.', $sk$Most programs end by **telling someone something**: a total, a summary, a message or a report. **F-strings** (formatted string literals) are Python's modern, readable way to put values inside text. You met them briefly on the output page; here you will learn everything you need for everyday work, from simple messages to neatly aligned tables. Once you are used to f-strings you will rarely join strings with `+` again.
+
+## The basics
+
+Put an `f` (or `F`) right before the opening quote. Inside the string, write any expression in curly braces `{ }`. Python works it out and inserts the result as text:
+
+```python
+name = "Fatima"
+lessons = 12
+print(f"{name} has finished {lessons} lessons.")
+```
+
+```text
+Fatima has finished 12 lessons.
+```
+
+There is no need to call `str()`: f-strings convert values for you.
+
+## Expressions inside the braces
+
+The braces can hold calculations, function calls, method calls and indexing:
+
+```python
+price = 40
+qty = 3
+items = ["pen", "book", "bag"]
+print(f"Total: {price * qty}")
+print(f"Items: {len(items)}, first: {items[0].upper()}")
+print(f"Is it expensive? {price * qty > 100}")
+```
+
+```text
+Total: 120
+Items: 3, first: PEN
+Is it expensive? True
+```
+
+Keep the expressions short. If a calculation is long, do it in a variable first and put the variable in the f-string; the code stays easier to read.
+
+## Quotes inside f-strings
+
+If you need a string inside the braces, use a different kind of quote from the one around the f-string:
+
+```python
+person = {"name": "Omar", "city": "Multan"}
+print(f"{person['name']} lives in {person['city']}.")
+```
+
+```text
+Omar lives in Multan.
+```
+
+## Format specifications
+
+After the expression, add a colon and a **format specification** to control how the value looks. The general shape is `{value:[fill][align][width][,][.precision][type]}`. You never need all the parts at once. The most useful ones are below.
+
+### Decimal places
+
+`.2f` means "fixed-point with 2 decimal places". It rounds the value for display:
+
+```python
+pi = 3.14159265
+print(f"{pi:.2f}")
+print(f"{pi:.4f}")
+print(f"{2/3:.3f}")
+print(f"{7:.2f}")
+```
+
+```text
+3.14
+3.1416
+0.667
+7.00
+```
+
+### Thousands separators
+
+A comma adds separators; combine it with decimal places for money:
+
+```python
+revenue = 1234567.891
+print(f"{revenue:,}")
+print(f"{revenue:,.2f}")
+print(f"{revenue:_.0f}")
+```
+
+```text
+1,234,567.891
+1,234,567.89
+1_234_568
+```
+
+### Percentages
+
+The `%` type multiplies by 100 and adds a percent sign:
+
+```python
+passed = 37
+total = 45
+rate = passed / total
+print(f"Pass rate: {rate:.1%}")
+print(f"Growth: {0.25:.0%}")
+```
+
+```text
+Pass rate: 82.2%
+Growth: 25%
+```
+
+### Signs and scientific notation
+
+```python
+change = 4.2
+print(f"{change:+.1f}")
+print(f"{-change:+.1f}")
+print(f"{123456789:.2e}")
+```
+
+```text
++4.2
+-4.2
+1.23e+08
+```
+
+`+` always shows the sign, which is handy for gains and losses.
+
+## Width and alignment
+
+A number sets the minimum **width**. `<` aligns left, `>` right and `^` centre. A character before the alignment sign is used to fill the space:
+
+```python
+print(f"[{'left':<10}]")
+print(f"[{'right':>10}]")
+print(f"[{'mid':^10}]")
+print(f"[{'mid':*^10}]")
+print(f"[{42:05}]")
+```
+
+```text
+[left      ]
+[     right]
+[   mid    ]
+[***mid****]
+[00042]
+```
+
+Widths make tables line up. Here is a small report:
+
+```python
+rows = [("Python", 50, 0.62), ("Pandas", 30, 0.41), ("C++", 50, 0.08)]
+print(f"{'Course':<8}{'Pages':>6}{'Done':>7}")
+for course, pages, done in rows:
+    print(f"{course:<8}{pages:>6}{done:>7.0%}")
+```
+
+```text
+Course   Pages   Done
+Python      50    62%
+Pandas      30    41%
+C++         50     8%
+```
+
+## Formatting dates
+
+Dates have their own format codes, used after the colon:
+
+```python
+from datetime import date
+
+start = date(2026, 12, 1)
+print(f"{start}")
+print(f"{start:%d/%m/%Y}")
+print(f"{start:%A %d %B %Y}")
+```
+
+```text
+2026-12-01
+01/12/2026
+Tuesday 01 December 2026
+```
+
+You will learn more about dates on the datetime page.
+
+## Debugging with =
+
+Adding `=` after an expression prints the expression itself followed by its value. It is a fast way to inspect variables:
+
+```python
+total = 120
+count = 7
+print(f"{total=}, {count=}, {total / count=:.2f}")
+```
+
+```text
+total=120, count=7, total / count=17.14
+```
+
+## Literal braces
+
+To show a real `{` or `}`, double it:
+
+```python
+key = "name"
+print(f"{{ {key} }}")
+```
+
+```text
+{ name }
+```
+
+## Multi-line f-strings
+
+Triple-quoted f-strings are useful for longer messages:
+
+```python
+learner = "Hamza"
+course = "Python"
+pages = 50
+message = f"""Hello {learner},
+
+You have enrolled in {course}.
+The course has {pages} pages. Good luck!"""
+print(message)
+```
+
+```text
+Hello Hamza,
+
+You have enrolled in Python.
+The course has 50 pages. Good luck!
+```
+
+## Other ways you may see
+
+Older code uses the `format()` method or the `%` operator. They do the same job; f-strings are simply easier to read. It is worth recognising them:
+
+```python
+name = "Sana"
+score = 91.456
+print("{} scored {:.1f}".format(name, score))
+print("%s scored %.1f" % (name, score))
+print(f"{name} scored {score:.1f}")
+```
+
+```text
+Sana scored 91.5
+Sana scored 91.5
+Sana scored 91.5
+```
+
+Use f-strings in new code.
+
+## Common mistakes
+
+- **Forgetting the `f`.** Without it, `"{name}"` is printed literally with the braces.
+- **Using the same quotes inside and outside.** Switch to the other kind of quote inside the braces.
+- **Formatting text as a number.** `f"{'5':.2f}"` is an error; convert with `float()` first.
+- **Rounding the data instead of the display.** `:.2f` only changes how the value looks; the variable keeps its full value.
+
+## Summary
+
+- `f"...{expression}..."` inserts values into text and converts them automatically.
+- After a colon, format specifications control the look: `.2f`, `,`, `.1%`, `+`, `e`.
+- Width and alignment (`<`, `>`, `^`, fill characters) build tidy tables.
+- Dates accept codes such as `%d/%m/%Y`.
+- `{value=}` prints the expression and its value for debugging; `{{` and `}}` give literal braces.$sk$, 12, 11, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('37389cba-5cda-5649-93a2-b48f7dc2c855', 'd27225dc-efe2-5d5c-8434-770559d3c005', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0a4bea00-c9f6-55e1-ba47-3d329372ffdd', '37389cba-5cda-5649-93a2-b48f7dc2c855', 1, 'With `name = "Ali"`, what does `f"Hi {name}!"` give?', 'single', '[{"id":"a","text":"\"Hi {name}!\""},{"id":"b","text":"\"Hi Ali!\""},{"id":"c","text":"\"Hi name!\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0a4bea00-c9f6-55e1-ba47-3d329372ffdd', '{b}', 'In an f-string, {name} is replaced by the value of name.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('960b035e-31ac-54a6-93b2-b7ab9da26689', '37389cba-5cda-5649-93a2-b48f7dc2c855', 2, 'What does `f"{1234567.891:,.2f}"` give?', 'single', '[{"id":"a","text":"\"1234567.89\""},{"id":"b","text":"\"1,234,567.89\""},{"id":"c","text":"\"1.234.567,89\""},{"id":"d","text":"\"1,234,567.891\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('960b035e-31ac-54a6-93b2-b7ab9da26689', '{b}', ', adds thousands separators and .2f keeps two decimal places.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3d2781e0-91c5-55ea-a3b8-0bfb4768f418', '37389cba-5cda-5649-93a2-b48f7dc2c855', 3, 'What does `f"{''ok'':>5}"` give?', 'single', '[{"id":"a","text":"\"ok   \""},{"id":"b","text":"\"   ok\""},{"id":"c","text":"\" ok  \""},{"id":"d","text":"\"ok\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3d2781e0-91c5-55ea-a3b8-0bfb4768f418', '{b}', '> aligns to the right inside a width of 5 characters.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b3933661-bea6-5a27-a701-c2bd16814956', '37389cba-5cda-5649-93a2-b48f7dc2c855', 4, 'How do you show a literal curly brace in an f-string?', 'single', '[{"id":"a","text":"\\{"},{"id":"b","text":"{{"},{"id":"c","text":"''{''"},{"id":"d","text":"It is not possible"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b3933661-bea6-5a27-a701-c2bd16814956', '{b}', 'Double the brace: f"{{" shows {.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0cfd4643-3e78-59d5-b3cd-63eac9019b05', '37389cba-5cda-5649-93a2-b48f7dc2c855', 5, 'What does `f"{0.25:.0%}"` give?', 'single', '[{"id":"a","text":"\"0.25%\""},{"id":"b","text":"\"25%\""},{"id":"c","text":"\"0%\""},{"id":"d","text":"\"25.0%\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0cfd4643-3e78-59d5-b3cd-63eac9019b05', '{b}', '% multiplies by 100 and adds a percent sign; .0 means no decimals.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c46ab156-0cd9-5e5e-9f4a-7267139c53af', 'b0d3e1e7-e327-5ded-bd74-1f3badf30073', 'python-booleans-operators', 'Python booleans and comparisons', 'True and False, comparison operators, and combining conditions with and, or and not.', $sk$Programs make decisions all the time: is the password correct, is the cart empty, did the student pass? Every decision comes down to a question with a yes-or-no answer. In Python those answers are **booleans**: the two values `True` and `False`. This page shows how to produce booleans by **comparing** values, and how to **combine** several conditions into one. These are the building blocks of the `if` statements and loops you will write next.
+
+## The two boolean values
+
+`True` and `False` are Python keywords and must start with a capital letter. They are values like any other, so you can store them in variables:
+
+```python
+is_logged_in = True
+has_paid = False
+print(is_logged_in, has_paid)
+print(type(is_logged_in))
+```
+
+```text
+True False
+<class 'bool'>
+```
+
+Name boolean variables like questions or states: `is_valid`, `has_access`, `can_edit`. Then the code reads naturally: `if has_access:`.
+
+## Comparison operators
+
+A comparison asks a question about two values and answers with `True` or `False`:
+
+| Operator | Meaning |
+|---|---|
+| `==` | equal to |
+| `!=` | not equal to |
+| `<` | less than |
+| `>` | greater than |
+| `<=` | less than or equal to |
+| `>=` | greater than or equal to |
+
+```python
+score = 72
+print(score == 72)
+print(score != 50)
+print(score > 80)
+print(score >= 72)
+print(score < 100)
+```
+
+```text
+True
+True
+False
+True
+True
+```
+
+Note the double equals sign. `=` assigns a value; `==` compares two values. Mixing them up is one of the most common mistakes in all programming languages.
+
+Comparisons work on text too. Strings are equal only if every character matches, including case:
+
+```python
+password = "Secret123"
+print(password == "secret123")
+print(password.lower() == "secret123")
+print(len(password) >= 8)
+```
+
+```text
+False
+True
+True
+```
+
+Numbers of different types compare by value, so `5 == 5.0` is `True`. Text and numbers are never equal: `"5" == 5` is `False`.
+
+```python
+print(5 == 5.0)
+print("5" == 5)
+```
+
+```text
+True
+False
+```
+
+## Chained comparisons
+
+Python lets you chain comparisons, just like in maths. `a < b < c` means "a is less than b, and b is less than c":
+
+```python
+age = 25
+print(18 <= age < 30)
+temperature = 41
+print(0 < temperature < 35)
+```
+
+```text
+True
+False
+```
+
+This is clearer than writing the two comparisons separately, and it is a Python favourite.
+
+## Logical operators: and, or, not
+
+To combine conditions, use the words `and`, `or` and `not`.
+
+- `and` is `True` only if **both** sides are `True`.
+- `or` is `True` if **at least one** side is `True`.
+- `not` flips `True` to `False` and `False` to `True`.
+
+```python
+has_ticket = True
+has_id = False
+print(has_ticket and has_id)
+print(has_ticket or has_id)
+print(not has_id)
+```
+
+```text
+False
+True
+True
+```
+
+Here is the complete picture for `and` and `or`, called a **truth table**:
+
+```python
+for a in [True, False]:
+    for b in [True, False]:
+        print(a, b, "| and:", a and b, "| or:", a or b)
+```
+
+```text
+True True | and: True | or: True
+True False | and: False | or: True
+False True | and: False | or: True
+False False | and: False | or: False
+```
+
+## Real conditions
+
+Combining comparisons lets you express real rules. A shop gives free delivery to members, or to anyone spending at least 50:
+
+```python
+total = 42
+is_member = True
+free_delivery = is_member or total >= 50
+print("Free delivery:", free_delivery)
+```
+
+```text
+Free delivery: True
+```
+
+A student passes a course if they score at least 50 **and** submit the project:
+
+```python
+score = 64
+submitted = False
+passed = score >= 50 and submitted
+print("Passed:", passed)
+```
+
+```text
+Passed: False
+```
+
+## Order of evaluation
+
+`not` is applied first, then `and`, then `or`. That means `a or b and c` is read as `a or (b and c)`. When you mix `and` with `or`, add brackets so nobody has to remember the rule:
+
+```python
+is_admin = False
+is_owner = True
+is_locked = True
+can_edit = is_admin or (is_owner and not is_locked)
+print(can_edit)
+```
+
+```text
+False
+```
+
+## Short-circuit evaluation
+
+Python stops evaluating as soon as it knows the answer. With `and`, if the left side is `False` the right side is never run; with `or`, if the left side is `True` the right side is skipped. This lets you guard against errors:
+
+```python
+items = []
+# The length check runs first, so items[0] is never touched when the list is empty.
+if len(items) > 0 and items[0] == "apple":
+    print("Starts with apple")
+else:
+    print("Empty or not apple")
+```
+
+```text
+Empty or not apple
+```
+
+## and and or return values, not just True and False
+
+Strictly, `and` and `or` return **one of their operands**. `or` returns the first truthy value (or the last value if none is truthy). This gives a neat way to supply a default:
+
+```python
+nickname = ""
+display_name = nickname or "Guest"
+print(display_name)
+```
+
+```text
+Guest
+```
+
+Because the empty string is falsy, `or` moves on and returns `"Guest"`. Be careful: `0` is falsy too, so `count or 10` would replace a real count of 0 with 10.
+
+## Membership and identity
+
+Two more operators produce booleans. `in` checks whether a value is inside a collection or a string. `is` checks whether two names refer to the very same object; use it with `None`:
+
+```python
+roles = ["learner", "mentor"]
+print("mentor" in roles)
+print("admin" not in roles)
+
+result = None
+print(result is None)
+```
+
+```text
+True
+True
+True
+```
+
+The operators page that comes next explains `in` and `is` in more detail.
+
+## Booleans are numbers too
+
+`True` behaves like `1` and `False` like `0` in calculations. Summing a list of booleans counts the `True` values:
+
+```python
+answers_correct = [True, False, True, True, False]
+print(sum(answers_correct), "out of", len(answers_correct))
+```
+
+```text
+3 out of 5
+```
+
+## Common mistakes
+
+- **Using `=` instead of `==`** in a comparison. Python reports a `SyntaxError` inside an `if`.
+- **Writing `true` or `false`** in lower case: they are not defined. Use `True` and `False`.
+- **Writing `x == 1 or 2`.** This does not mean "x is 1 or 2"; `2` is always truthy, so it is always `True`. Write `x == 1 or x == 2`, or better `x in (1, 2)`.
+- **Mixing `and` and `or` without brackets**, which makes the meaning unclear.
+
+## Summary
+
+- Booleans are `True` and `False`; comparisons produce them.
+- Comparison operators: `==`, `!=`, `<`, `>`, `<=`, `>=`; they can be chained (`0 < x < 10`).
+- `and` needs both sides true, `or` needs one, `not` flips the value.
+- Python short-circuits: it stops as soon as the answer is known.
+- `or` returns the first truthy value, which is handy for defaults.
+- `in`, `not in` and `is None` also produce booleans.$sk$, 12, 12, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 'c46ab156-0cd9-5e5e-9f4a-7267139c53af', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 1, 'What is `5 == 5.0`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '{a}', '== compares values, and the int 5 and the float 5.0 have the same value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('20eca634-564f-5408-9601-95653f498827', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 2, 'What is `True and False`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('20eca634-564f-5408-9601-95653f498827', '{b}', 'and is True only when both sides are True.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f3a0de0e-f7c3-5001-b627-d6fc642dc7ea', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 3, 'What is `not (3 > 2)`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f3a0de0e-f7c3-5001-b627-d6fc642dc7ea', '{b}', '3 > 2 is True, and not turns True into False.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c92922d8-fd3a-551f-b504-2970ea61ddcc', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 4, 'With `age = 25`, what is `18 <= age < 30`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c92922d8-fd3a-551f-b504-2970ea61ddcc', '{a}', 'Python allows chained comparisons: 18 <= 25 and 25 < 30 are both True.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6918e1a5-28c5-57d1-856d-50a15d806d04', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 5, 'What does `"" or "guest"` evaluate to?', 'single', '[{"id":"a","text":"\"\""},{"id":"b","text":"\"guest\""},{"id":"c","text":"True"},{"id":"d","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6918e1a5-28c5-57d1-856d-50a15d806d04', '{b}', 'or returns the first truthy value. The empty string is falsy, so the result is "guest".') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('687d6b6c-109c-5f7c-a05b-f71f8ff11dc8', 'b0d3e1e7-e327-5ded-bd74-1f3badf30073', 'python-operators', 'Python operators in depth', 'Assignment shortcuts, membership with in, identity with is, operator precedence and operators on text and lists.', $sk$An **operator** is a symbol or word that does something with values: `+` adds, `==` compares, `and` combines conditions. You have already used the most important ones. This page fills in the rest of the picture: shortcuts for updating variables, checking membership and identity, how Python decides which operator goes first, and how the same operator can mean different things for numbers, text and lists. Knowing these makes your code shorter and your reading of other people's code faster.
+
+## Operator groups
+
+| Group | Operators |
+|---|---|
+| Arithmetic | `+ - * / // % **` |
+| Assignment | `= += -= *= /= //= %= **=` |
+| Comparison | `== != < > <= >=` |
+| Logical | `and or not` |
+| Membership | `in`, `not in` |
+| Identity | `is`, `is not` |
+
+The arithmetic and comparison operators have their own pages. Here we focus on the others.
+
+## Assignment shortcuts
+
+Updating a variable based on its current value is so common that Python has a short form for every arithmetic operator:
+
+```python
+balance = 100
+balance += 50    # balance = balance + 50
+balance -= 30    # balance = balance - 30
+balance *= 2     # balance = balance * 2
+print(balance)
+balance /= 4     # always gives a float
+print(balance)
+```
+
+```text
+240
+60.0
+```
+
+```python
+seconds = 3725
+seconds %= 3600     # keep the remainder after full hours
+print(seconds)
+minutes = seconds // 60
+minutes **= 2
+print(minutes)
+```
+
+```text
+125
+4
+```
+
+The shortcuts also work for text and lists, which makes building up results easy:
+
+```python
+message = "Hello"
+message += ", world"
+print(message)
+
+shopping = ["milk"]
+shopping += ["bread", "eggs"]
+print(shopping)
+```
+
+```text
+Hello, world
+['milk', 'bread', 'eggs']
+```
+
+## Membership: in and not in
+
+`in` asks "is this value inside that collection?" It works with strings, lists, tuples, sets and dictionaries:
+
+```python
+print("data" in "data science")
+print(3 in [1, 2, 3])
+print("Lahore" in ("Karachi", "Lahore"))
+print("blue" not in {"red", "green"})
+```
+
+```text
+True
+True
+True
+True
+```
+
+With a dictionary, `in` checks the **keys**, not the values:
+
+```python
+stock = {"apples": 12, "pears": 0}
+print("pears" in stock)
+print(12 in stock)
+print(12 in stock.values())
+```
+
+```text
+True
+False
+True
+```
+
+`in` often replaces several `or` comparisons and reads much better:
+
+```python
+day = "Sat"
+is_weekend = day in ("Sat", "Sun")
+print(is_weekend)
+```
+
+```text
+True
+```
+
+## Identity: is and is not
+
+`==` asks "do these have the same **value**?" `is` asks "are these the **same object** in memory?" Two different lists can hold equal values without being the same list:
+
+```python
+a = [1, 2, 3]
+b = [1, 2, 3]
+c = a
+print(a == b)
+print(a is b)
+print(a is c)
+```
+
+```text
+True
+False
+True
+```
+
+`c = a` does not copy the list; it gives the same list a second name. That is why changing `c` would also change `a`. The lists page returns to this idea.
+
+In everyday code, use `is` for one job only: comparing with `None` (and occasionally `True` or `False`):
+
+```python
+result = None
+if result is None:
+    print("No result yet")
+```
+
+```text
+No result yet
+```
+
+Do not use `is` to compare numbers or strings. It may seem to work for small values because Python reuses some objects, but it is unreliable. Use `==`.
+
+## Operator precedence
+
+When an expression has several operators, Python follows an order of **precedence**, from highest to lowest:
+
+1. Brackets `( )`
+2. Power `**`
+3. Unary minus `-x`
+4. `* / // %`
+5. `+ -`
+6. Comparisons, `in`, `is`
+7. `not`
+8. `and`
+9. `or`
+
+```python
+print(2 + 3 * 2 ** 2)
+print((2 + 3) * 2 ** 2)
+print(-2 ** 2)
+print((-2) ** 2)
+```
+
+```text
+14
+20
+-4
+4
+```
+
+The third line surprises many people: `**` is applied before the minus sign, so `-2 ** 2` is `-(2 ** 2)`. Brackets make your meaning clear, so use them whenever an expression is not obvious at a glance.
+
+Comparisons are evaluated before `and` and `or`, so this works without brackets:
+
+```python
+age = 20
+member = False
+print(age >= 18 and not member)
+```
+
+```text
+True
+```
+
+## One operator, many meanings
+
+The same symbol can do different jobs for different types. This is called **operator overloading**:
+
+```python
+print(3 + 4)                 # add numbers
+print("3" + "4")             # join text
+print([3] + [4])             # join lists
+print(3 * 4)                 # multiply
+print("ab" * 3)              # repeat text
+print([0] * 4)               # repeat a list
+```
+
+```text
+7
+34
+[3, 4]
+12
+ababab
+[0, 0, 0, 0]
+```
+
+Mixing incompatible types is an error, which protects you from mistakes:
+
+```python-error
+print("Total: " + 5)
+# TypeError: can only concatenate str (not "int") to str
+```
+
+Later, on the special methods page, you will see how to give your own classes support for operators like `+` and `==`.
+
+## The walrus operator :=
+
+Python 3.8 added `:=`, nicknamed the **walrus operator**. It assigns a value **and** uses it in the same expression. It is handy when you want to keep a result that you are also testing:
+
+```python
+words = ["python", "pandas", "numpy", "cpp"]
+if (n := len(words)) > 3:
+    print(f"Long list: {n} words")
+```
+
+```text
+Long list: 4 words
+```
+
+You do not need it often, but you will see it in modern code.
+
+## Common mistakes
+
+- **Using `is` to compare values.** `x is 5` is unreliable; write `x == 5`.
+- **Forgetting that `/=` makes a float.** Use `//=` for whole-number division.
+- **Expecting `in` on a dictionary to search values.** It searches keys; use `.values()` for values.
+- **Trusting precedence you are unsure of.** Add brackets: they cost nothing and prevent bugs.
+
+## Summary
+
+- Assignment shortcuts (`+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `**=`) update a variable in place; they also work for text and lists.
+- `in` / `not in` test membership in strings, lists, tuples, sets and dictionary keys.
+- `is` / `is not` test identity; use them for `None`, and `==` for values.
+- Precedence: brackets, `**`, `* / // %`, `+ -`, comparisons, `not`, `and`, `or`.
+- Operators like `+` and `*` behave differently for numbers, text and lists.$sk$, 11, 13, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('9efc28b7-5372-5881-9364-10ec0e1d385c', '687d6b6c-109c-5f7c-a05b-f71f8ff11dc8', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('285767de-33f0-5e15-88f2-531622428fe1', '9efc28b7-5372-5881-9364-10ec0e1d385c', 1, 'After `x = 10` and `x //= 3`, what is x?', 'single', '[{"id":"a","text":"3.33"},{"id":"b","text":"3"},{"id":"c","text":"1"},{"id":"d","text":"30"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('285767de-33f0-5e15-88f2-531622428fe1', '{b}', 'x //= 3 means x = x // 3, which is 3.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49c8bdd0-efbe-58df-832b-fcdd1bcb182b', '9efc28b7-5372-5881-9364-10ec0e1d385c', 2, 'What is `"py" in "python"`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49c8bdd0-efbe-58df-832b-fcdd1bcb182b', '{a}', 'in checks whether the text appears inside the other string.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b7433d8-2f9f-5bcc-a572-814823be2fb5', '9efc28b7-5372-5881-9364-10ec0e1d385c', 3, 'Which operator should you use to check whether a value is None?', 'single', '[{"id":"a","text":"=="},{"id":"b","text":"is"},{"id":"c","text":"in"},{"id":"d","text":"="}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b7433d8-2f9f-5bcc-a572-814823be2fb5', '{b}', 'Use `value is None`. is checks identity, and there is only one None object.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('660bb5d1-2a32-54c2-92ed-1ef112e6ee9a', '9efc28b7-5372-5881-9364-10ec0e1d385c', 4, 'What is `2 + 3 * 2 ** 2`?', 'single', '[{"id":"a","text":"14"},{"id":"b","text":"100"},{"id":"c","text":"36"},{"id":"d","text":"20"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('660bb5d1-2a32-54c2-92ed-1ef112e6ee9a', '{a}', 'Power first (2**2 = 4), then multiply (3*4 = 12), then add: 2 + 12 = 14.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4dac72a4-b20b-51b0-bca1-8f72cbb6edb3', '9efc28b7-5372-5881-9364-10ec0e1d385c', 5, 'What is `[1, 2] * 2`?', 'single', '[{"id":"a","text":"[2, 4]"},{"id":"b","text":"[1, 2, 1, 2]"},{"id":"c","text":"An error"},{"id":"d","text":"[1, 2, 2]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4dac72a4-b20b-51b0-bca1-8f72cbb6edb3', '{b}', '* repeats a list: the items appear twice.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('753297cd-efa7-5ef0-b007-0f576d20ec57', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-lists', 'Python lists', 'Store many values in order, read them by index and slice, change them, loop over them and avoid the shared-list trap.', $sk$A **list** stores several values, in order, under one name. A shopping list, the marks of a class, the lines of a file, the rows of a spreadsheet: whenever you have "many of something", a list is usually the first tool to reach for. Lists are flexible: they can grow and shrink, hold any type of value and be changed in place. This page covers creating lists, reading from them, changing them and looping over them. The next page lists the most useful list methods.
+
+## Creating a list
+
+Write the items inside square brackets, separated by commas:
+
+```python
+fruits = ["apple", "banana", "cherry"]
+marks = [78, 92, 65, 88]
+mixed = ["Ali", 29, True, 4.5]
+empty = []
+print(fruits)
+print(marks)
+print(mixed)
+print(empty)
+```
+
+```text
+['apple', 'banana', 'cherry']
+[78, 92, 65, 88]
+['Ali', 29, True, 4.5]
+[]
+```
+
+Lists can hold different types at once, but in practice a list usually holds one kind of thing, which keeps your code simple.
+
+## Length
+
+`len()` gives the number of items:
+
+```python
+marks = [78, 92, 65, 88]
+print(len(marks))
+print(len([]))
+```
+
+```text
+4
+0
+```
+
+## Reading items by index
+
+Like strings, lists are indexed from **0**. Negative indexes count from the end:
+
+```python
+fruits = ["apple", "banana", "cherry", "date"]
+print(fruits[0])
+print(fruits[2])
+print(fruits[-1])
+print(fruits[-2])
+```
+
+```text
+apple
+cherry
+date
+cherry
+```
+
+An index that does not exist raises an `IndexError`:
+
+```python-error
+fruits = ["apple", "banana"]
+print(fruits[2])
+# IndexError: list index out of range
 ```
 
 ## Slicing
 
-`s[start:end]` returns the characters from `start` up to, but **not including**, `end`.
+Slices work exactly as they do for strings and return a **new list**:
 
 ```python
-s = "Python"
-print(s[1:4])  # yth
-print(s[:2])   # Py
-print(s[2:])   # thon
-```
-
-## Useful methods
-
-```python
-s = "  Hello, World  "
-print(s.strip())          # "Hello, World"
-print(s.lower())          # "  hello, world  "
-print(s.upper())          # "  HELLO, WORLD  "
-print(s.replace("H", "J"))# "  Jello, World  "
-print("a,b,c".split(",")) # ['a', 'b', 'c']
-```
-
-Strings are **immutable**: methods return a new string and leave the original unchanged.
-
-## Joining and f-strings
-
-```python
-first = "Ada"
-last = "Lovelace"
-print(first + " " + last)
-print(f"{first} {last} was born in {1815}.")
+nums = [0, 10, 20, 30, 40, 50]
+print(nums[1:4])
+print(nums[:3])
+print(nums[3:])
+print(nums[::2])
+print(nums[::-1])
 ```
 
 ```text
-Ada Lovelace
-Ada Lovelace was born in 1815.
+[10, 20, 30]
+[0, 10, 20]
+[30, 40, 50]
+[0, 20, 40]
+[50, 40, 30, 20, 10, 0]
 ```
-
-f-strings (with an `f` before the quote) are the clearest way to put values into text.$sk$, 8, 6, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('351c2cee-b944-51c3-867f-315288ac1450', '1c965ed3-573c-5498-88ee-1e022faaf298', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '351c2cee-b944-51c3-867f-315288ac1450', 1, 'With `s = "Python"`, what is `s[0]`?', 'single', '[{"id":"a","text":"\"P\""},{"id":"b","text":"\"y\""},{"id":"c","text":"\"n\""},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c554b3ac-6ff6-57d7-b2e3-45e085e16dd9', '{a}', 'Indexes start at 0, so s[0] is the first character.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ab26a256-4740-5f55-866e-59cde5967835', '351c2cee-b944-51c3-867f-315288ac1450', 2, 'What is `"data".upper()`?', 'single', '[{"id":"a","text":"\"Data\""},{"id":"b","text":"\"DATA\""},{"id":"c","text":"\"data\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ab26a256-4740-5f55-866e-59cde5967835', '{b}', 'upper() returns a new string with every letter in capitals.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('be36dc56-ab2c-51bd-a324-08bc9e1d7403', '351c2cee-b944-51c3-867f-315288ac1450', 3, 'With `s = "Python"`, what is `s[1:4]`?', 'single', '[{"id":"a","text":"\"Pyt\""},{"id":"b","text":"\"yth\""},{"id":"c","text":"\"ytho\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('be36dc56-ab2c-51bd-a324-08bc9e1d7403', '{b}', 'A slice includes the start index and stops before the end index: characters 1, 2 and 3.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c46ab156-0cd9-5e5e-9f4a-7267139c53af', '15b70a15-eb51-5883-a41f-a20cca734e15', 'python-booleans-operators', 'Python booleans and operators', 'True and False, comparisons and logical operators.', $sk$A **boolean** has one of two values: `True` or `False`. Comparisons produce booleans:
-
-```python
-print(10 > 9)   # True
-print(10 == 9)  # False
-print(10 != 9)  # True
-```
-
-## Comparison operators
-
-| Operator | Meaning                  |
-|----------|--------------------------|
-| `==`     | equal to                 |
-| `!=`     | not equal to             |
-| `>` `<`  | greater / less than      |
-| `>=` `<=`| at least / at most       |
-
-## Logical operators
-
-```python
-x = 7
-print(x > 5 and x < 10)  # True: both are True
-print(x > 5 or x > 100)  # True: at least one is True
-print(not x > 5)         # False: reverses the result
-```
-
-## Truthy and falsy values
-
-Any value can be tested as a boolean with `bool()`. These are **falsy**: `False`, `None`, `0`, `0.0`, `""`, `[]`, `()`, `{}`. Almost everything else is **truthy**.
-
-```python
-print(bool("Hi"))  # True
-print(bool(""))    # False
-print(bool([0]))   # True: the list is not empty
-```
-
-## Membership
-
-`in` checks whether a value is inside a collection or a string:
-
-```python
-print("a" in "data")      # True
-print(3 in [1, 2, 3])     # True
-```$sk$, 6, 7, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 'c46ab156-0cd9-5e5e-9f4a-7267139c53af', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 1, 'What is `10 > 3 and 2 > 5`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b3fb5d0-e260-5e5c-a2fa-c179c7ad70b5', '{b}', 'and is True only when both sides are True. 2 > 5 is False.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('20eca634-564f-5408-9601-95653f498827', '1c4b0c50-e849-5c2c-a7df-d2b5b41da4b1', 2, 'Which values are falsy (count as False)? Choose all that apply.', 'multiple', '[{"id":"a","text":"0"},{"id":"b","text":"\"\" (empty string)"},{"id":"c","text":"\"False\" (a string)"},{"id":"d","text":"[] (empty list)"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('20eca634-564f-5408-9601-95653f498827', '{a,b,d}', 'Zero, empty strings and empty collections are falsy. A non-empty string like "False" is truthy.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('753297cd-efa7-5ef0-b007-0f576d20ec57', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-lists', 'Python lists', 'Ordered, changeable collections and their methods.', $sk$A **list** stores several items in one variable, in order. Write it with square brackets.
-
-```python
-fruits = ["apple", "banana", "cherry"]
-print(fruits)
-print(len(fruits))   # 3
-print(fruits[0])     # apple
-print(fruits[-1])    # cherry
-```
-
-Lists can hold any types, even mixed: `[1, "two", 3.0, True]`.
 
 ## Changing items
 
-Lists are **mutable**: you can change them after creating them.
+Unlike strings, lists are **mutable**: you can change them after creating them. Assign to an index to replace an item:
 
 ```python
-fruits = ["apple", "banana", "cherry"]
-fruits[1] = "mango"
-fruits.append("orange")      # add to the end
-fruits.insert(0, "kiwi")     # add at a position
-fruits.remove("apple")       # remove by value
-last = fruits.pop()          # remove and return the last item
-print(fruits, last)
+colors = ["red", "green", "blue"]
+colors[1] = "yellow"
+print(colors)
 ```
 
 ```text
-['kiwi', 'mango', 'cherry'] orange
+['red', 'yellow', 'blue']
 ```
 
-## Sorting
+You can even replace a whole slice at once:
 
 ```python
-scores = [72, 95, 58, 81]
-scores.sort()
-print(scores)            # [58, 72, 81, 95]
-print(sorted(scores, reverse=True))  # new list: [95, 81, 72, 58]
+nums = [1, 2, 3, 4, 5]
+nums[1:3] = [20, 30]
+print(nums)
+```
+
+```text
+[1, 20, 30, 4, 5]
+```
+
+## Adding and removing items
+
+The most common changes are adding to the end with `append()` and removing with `remove()` or `pop()`:
+
+```python
+tasks = ["read lesson", "take quiz"]
+tasks.append("solve problem")      # add to the end
+tasks.insert(0, "warm up")         # add at a position
+print(tasks)
+
+tasks.remove("take quiz")          # remove by value
+last = tasks.pop()                 # remove and return the last item
+print(tasks)
+print("Removed:", last)
+```
+
+```text
+['warm up', 'read lesson', 'take quiz', 'solve problem']
+['warm up', 'read lesson']
+Removed: solve problem
+```
+
+`del` removes by index or by slice:
+
+```python
+nums = [10, 20, 30, 40, 50]
+del nums[0]
+del nums[-2:]
+print(nums)
+```
+
+```text
+[20, 30]
+```
+
+## Checking for an item
+
+`in` checks whether a value is in the list:
+
+```python
+guests = ["Amina", "Bilal", "Chen"]
+print("Bilal" in guests)
+print("Dara" not in guests)
+```
+
+```text
+True
+True
 ```
 
 ## Looping over a list
 
-```python
-for fruit in ["apple", "banana"]:
-    print(fruit.upper())
-```
-
-## List comprehensions
-
-A short way to build a new list from another one:
+A `for` loop visits each item in order. This is the most common thing you will do with a list:
 
 ```python
-nums = [1, 2, 3, 4]
-squares = [n * n for n in nums]
-evens = [n for n in nums if n % 2 == 0]
-print(squares, evens)  # [1, 4, 9, 16] [2, 4]
-```$sk$, 8, 8, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('6d80d3f2-6e2e-503a-ac39-50b43f7607c5', '753297cd-efa7-5ef0-b007-0f576d20ec57', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 1, 'After `nums = [3, 1, 2]` and `nums.append(5)`, what is `nums`?', 'single', '[{"id":"a","text":"[5, 3, 1, 2]"},{"id":"b","text":"[3, 1, 2, 5]"},{"id":"c","text":"[1, 2, 3, 5]"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '{b}', 'append() adds one item to the end of the list.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('754180e9-088c-528e-8395-b14bfde73c21', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 2, 'What is `len(["a", "b", "c"])`?', 'single', '[{"id":"a","text":"2"},{"id":"b","text":"3"},{"id":"c","text":"\"abc\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('754180e9-088c-528e-8395-b14bfde73c21', '{b}', 'len() counts the items in a list.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('74f869f1-6e7f-5896-a40a-9cada488a897', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-tuples-sets', 'Python tuples and sets', 'Fixed sequences and collections of unique items.', $sk$## Tuples
-
-A **tuple** is like a list, but it cannot be changed after it is created (it is **immutable**). Write it with round brackets.
-
-```python
-point = (3, 4)
-print(point[0])   # 3
-x, y = point      # unpacking
-print(x + y)      # 7
-```
-
-Use a tuple for values that belong together and should not change, like coordinates or an RGB colour.
-
-```python
-point = (3, 4)
-# point[0] = 5   # TypeError: 'tuple' object does not support item assignment
-```
-
-A tuple with one item needs a trailing comma: `(5,)`.
-
-## Sets
-
-A **set** is an unordered collection with **no duplicates**. Write it with curly braces.
-
-```python
-tags = {"python", "data", "python"}
-print(tags)        # {'data', 'python'} (order may vary)
-print(len(tags))   # 2
-```
-
-Sets are great for removing duplicates and checking membership quickly:
-
-```python
-emails = ["a@x.example", "b@x.example", "a@x.example"]
-unique = set(emails)
-print(len(unique))           # 2
-print("b@x.example" in unique)  # True
-```
-
-## Set operations
-
-```python
-a = {1, 2, 3}
-b = {3, 4}
-print(a | b)   # union: {1, 2, 3, 4}
-print(a & b)   # intersection: {3}
-print(a - b)   # difference: {1, 2}
-```$sk$, 6, 9, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('cb9014a3-3b34-53fe-8d6e-29bab1024aa8', '74f869f1-6e7f-5896-a40a-9cada488a897', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 1, 'What is `len({1, 2, 2, 3})`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"3"},{"id":"c","text":"2"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', '{b}', 'A set keeps only unique values, so the duplicate 2 is stored once.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b224bf66-a0ba-5bf5-86cf-8a2b4fa53cca', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 2, 'What happens with `t = (1, 2)` and then `t[0] = 5`?', 'single', '[{"id":"a","text":"t becomes (5, 2)"},{"id":"b","text":"An error: tuples cannot be changed"},{"id":"c","text":"t becomes (1, 2, 5)"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b224bf66-a0ba-5bf5-86cf-8a2b4fa53cca', '{b}', 'Tuples are immutable: you cannot change their items.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ba9f8503-3275-58ee-bddb-f95188ab3f3e', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-dictionaries', 'Python dictionaries', 'Store values by key and loop over them.', $sk$A **dictionary** stores **key: value** pairs. You look values up by key instead of by position.
-
-```python
-person = {
-    "name": "Ali",
-    "age": 30,
-    "city": "Lahore",
-}
-print(person["name"])   # Ali
-print(len(person))      # 3
-```
-
-## Adding and changing
-
-```python
-person["age"] = 31          # change
-person["email"] = "ali@x.example"  # add a new key
-del person["city"]          # remove
-print(person)
-```
-
-## Safe lookups with get()
-
-Reading a missing key with `[]` raises a `KeyError`. `get()` returns a default instead:
-
-```python
-print(person.get("phone"))              # None
-print(person.get("phone", "not given")) # not given
-```
-
-## Looping
-
-```python
-prices = {"tea": 80, "coffee": 250}
-
-for item in prices:
-    print(item)
-
-for item, price in prices.items():
-    print(f"{item}: {price}")
+prices = [4.5, 12.0, 3.25]
+total = 0
+for price in prices:
+    total += price
+print("Total:", total)
 ```
 
 ```text
-tea
-coffee
-tea: 80
-coffee: 250
+Total: 19.75
+```
+
+When you also need the position, use `enumerate()`, which gives the index and the item together:
+
+```python
+players = ["Sara", "Omar", "Lina"]
+for position, name in enumerate(players, start=1):
+    print(position, name)
+```
+
+```text
+1 Sara
+2 Omar
+3 Lina
+```
+
+## Useful built-in functions
+
+```python
+marks = [78, 92, 65, 88]
+print(sum(marks))
+print(min(marks), max(marks))
+print(sum(marks) / len(marks))
+print(sorted(marks))
+print(sorted(marks, reverse=True))
+```
+
+```text
+323
+65 92
+80.75
+[65, 78, 88, 92]
+[92, 88, 78, 65]
+```
+
+`sorted()` returns a new sorted list and leaves the original as it was. The next page shows `sort()`, which sorts the list in place.
+
+## Lists inside lists
+
+A list can contain other lists. This is a simple way to store a table: each inner list is a row.
+
+```python
+table = [
+    ["Name", "Score"],
+    ["Ali", 81],
+    ["Zara", 94],
+]
+print(table[2])
+print(table[2][1])
+for row in table[1:]:
+    print(row[0], "scored", row[1])
+```
+
+```text
+['Zara', 94]
+94
+Ali scored 81
+Zara scored 94
+```
+
+`table[2][1]` means "row 2, then item 1 of that row". For real tables of data you will later use Pandas, which is built for exactly this.
+
+## The shared-list trap
+
+Assigning a list to another name does **not** copy it. Both names refer to the **same** list, so a change through one name is visible through the other:
+
+```python
+original = ["a", "b"]
+alias = original
+alias.append("c")
+print(original)
+```
+
+```text
+['a', 'b', 'c']
+```
+
+To get an independent list, make a copy with `.copy()`, `list()` or a full slice `[:]`:
+
+```python
+original = ["a", "b"]
+copy = original.copy()
+copy.append("c")
+print(original)
+print(copy)
+```
+
+```text
+['a', 'b']
+['a', 'b', 'c']
+```
+
+These are **shallow** copies: inner lists are still shared. For lists of lists, use `copy.deepcopy()` from the `copy` module when you need a fully separate copy.
+
+## Building a list step by step
+
+A common pattern is to start with an empty list and append to it in a loop:
+
+```python
+marks = [45, 82, 67, 39, 90]
+passed = []
+for mark in marks:
+    if mark >= 50:
+        passed.append(mark)
+print(passed)
+```
+
+```text
+[82, 67, 90]
+```
+
+The list comprehensions page shows a shorter way to write exactly this.
+
+## Common mistakes
+
+- **Off-by-one indexing.** The first item is `[0]` and the last is `[-1]` or `[len(lst) - 1]`.
+- **Thinking `b = a` copies a list.** It does not; use `a.copy()`.
+- **Assigning the result of a method that returns None.** `nums = nums.append(4)` sets `nums` to `None`. Methods such as `append`, `sort` and `remove` change the list and return nothing.
+- **Changing a list while looping over it**, for example removing items. Loop over a copy (`for x in items[:]`) or build a new list.
+
+## Summary
+
+- Lists are ordered, changeable collections written in `[ ]`.
+- Index from 0, slice with `[start:stop:step]`, and assign to an index to change an item.
+- `append`, `insert`, `remove`, `pop` and `del` add and remove items.
+- `in` checks membership; `for` loops over items; `enumerate` adds positions.
+- `sum`, `min`, `max`, `len` and `sorted` work on lists.
+- `b = a` shares one list; copy with `.copy()`, `list(a)` or `a[:]`.$sk$, 13, 14, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('6d80d3f2-6e2e-503a-ac39-50b43f7607c5', '753297cd-efa7-5ef0-b007-0f576d20ec57', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 1, 'With `nums = [10, 20, 30]`, what is `nums[1]`?', 'single', '[{"id":"a","text":"10"},{"id":"b","text":"20"},{"id":"c","text":"30"},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c98bdcf7-5c35-51e3-b822-e6c974eeb200', '{b}', 'List indexes start at 0, so index 1 is the second item.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('754180e9-088c-528e-8395-b14bfde73c21', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 2, 'What does `nums.append(40)` do to `[10, 20, 30]`?', 'single', '[{"id":"a","text":"Adds 40 at the start"},{"id":"b","text":"Adds 40 at the end"},{"id":"c","text":"Replaces 30 with 40"},{"id":"d","text":"Returns a new list and leaves nums unchanged"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('754180e9-088c-528e-8395-b14bfde73c21', '{b}', 'append adds one item to the end of the same list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b60ef68b-1058-557e-9e8c-c051e5fe20f0', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 3, 'What is `len([[1, 2], [3, 4]])`?', 'single', '[{"id":"a","text":"2"},{"id":"b","text":"4"},{"id":"c","text":"1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b60ef68b-1058-557e-9e8c-c051e5fe20f0', '{a}', 'The outer list has two items, each of which is a list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('473cdb03-5a03-5d87-89ef-241f69193887', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 4, 'After `a = [1, 2]`, `b = a` and `b.append(3)`, what is `a`?', 'single', '[{"id":"a","text":"[1, 2]"},{"id":"b","text":"[1, 2, 3]"},{"id":"c","text":"[3]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('473cdb03-5a03-5d87-89ef-241f69193887', '{b}', 'b = a does not copy the list; both names refer to the same list, so a sees the change.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2a912be0-0c4e-5224-9f3a-0aff784ad73d', '6d80d3f2-6e2e-503a-ac39-50b43f7607c5', 5, 'How do you make an independent copy of a list `a`?', 'multiple', '[{"id":"a","text":"a.copy()"},{"id":"b","text":"a[:]"},{"id":"c","text":"list(a)"},{"id":"d","text":"b = a"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2a912be0-0c4e-5224-9f3a-0aff784ad73d', '{a,b,c}', 'copy(), a full slice and list() all create a new list. b = a only adds a second name.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('5445d2e3-53d2-5ed9-b462-6e68b3cba3e8', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-list-methods', 'Python list methods', 'Add, remove, find, count, sort and reverse items with the built-in list methods, and know which ones change the list.', $sk$Lists come with a set of **methods**: built-in functions you call with a dot, such as `scores.append(90)`. Unlike string methods, most list methods **change the list in place** and return `None`. That difference trips up many beginners, so this page groups the methods by what they do and makes it clear which ones change the list and which ones just give you information.
+
+## The full set at a glance
+
+| Method | What it does | Returns |
+|---|---|---|
+| `append(x)` | add `x` to the end | `None` |
+| `extend(items)` | add every item from another collection | `None` |
+| `insert(i, x)` | insert `x` before position `i` | `None` |
+| `remove(x)` | remove the first `x` | `None` |
+| `pop(i)` | remove and return the item at `i` (default: last) | the item |
+| `clear()` | remove everything | `None` |
+| `index(x)` | position of the first `x` | an int |
+| `count(x)` | how many times `x` appears | an int |
+| `sort()` | sort in place | `None` |
+| `reverse()` | reverse in place | `None` |
+| `copy()` | shallow copy | a new list |
+
+## Adding items: append, extend, insert
+
+```python
+cart = ["bread"]
+cart.append("milk")
+cart.extend(["eggs", "jam"])
+cart.insert(1, "butter")
+print(cart)
+```
+
+```text
+['bread', 'butter', 'milk', 'eggs', 'jam']
+```
+
+Be careful with `append` and `extend`: `append` always adds **one** item, even if that item is a list.
+
+```python
+a = [1, 2]
+a.append([3, 4])
+print(a)
+
+b = [1, 2]
+b.extend([3, 4])
+print(b)
+```
+
+```text
+[1, 2, [3, 4]]
+[1, 2, 3, 4]
+```
+
+`extend` accepts any collection, including a string, which adds each character:
+
+```python
+letters = ["a"]
+letters.extend("bc")
+print(letters)
+```
+
+```text
+['a', 'b', 'c']
+```
+
+## Removing items: remove, pop, clear
+
+`remove(x)` deletes the first item equal to `x`. If `x` is not in the list, you get a `ValueError`, so check with `in` first when you are not sure:
+
+```python
+queue = ["Ali", "Sara", "Ali", "Omar"]
+queue.remove("Ali")          # only the first Ali
+print(queue)
+
+if "Zain" in queue:
+    queue.remove("Zain")
+print(queue)
+```
+
+```text
+['Sara', 'Ali', 'Omar']
+['Sara', 'Ali', 'Omar']
+```
+
+`pop()` removes an item **and gives it back**, which is useful when you want to use it. Without an argument it takes the last item:
+
+```python
+stack = ["page 1", "page 2", "page 3"]
+current = stack.pop()
+first = stack.pop(0)
+print(current)
+print(first)
+print(stack)
+```
+
+```text
+page 3
+page 1
+['page 2']
+```
+
+Taking items from the end with `append` and `pop` makes a list work as a **stack** (last in, first out), like the Back button in a browser.
+
+`clear()` empties the list but keeps the same list object:
+
+```python
+log = ["a", "b"]
+log.clear()
+print(log, len(log))
+```
+
+```text
+[] 0
+```
+
+## Finding items: index and count
+
+```python
+answers = ["b", "a", "c", "a", "d"]
+print(answers.index("a"))
+print(answers.count("a"))
+print(answers.count("z"))
+```
+
+```text
+1
+2
+0
+```
+
+`index` raises a `ValueError` when the value is missing; `count` simply returns `0`.
+
+## Sorting
+
+`sort()` arranges the list in place, smallest first. `reverse=True` sorts largest first:
+
+```python
+marks = [72, 95, 58, 81]
+marks.sort()
+print(marks)
+marks.sort(reverse=True)
+print(marks)
+```
+
+```text
+[58, 72, 81, 95]
+[95, 81, 72, 58]
+```
+
+Strings sort alphabetically, with all capital letters before lower-case ones. Use `key=str.lower` to sort without caring about case:
+
+```python
+names = ["zara", "Ali", "bilal", "Chen"]
+names.sort()
+print(names)
+names.sort(key=str.lower)
+print(names)
+```
+
+```text
+['Ali', 'Chen', 'bilal', 'zara']
+['Ali', 'bilal', 'Chen', 'zara']
+```
+
+### Sorting with a key
+
+The `key` argument is a function applied to each item; the list is sorted by the results. This is very powerful:
+
+```python
+words = ["banana", "kiwi", "apple", "fig"]
+words.sort(key=len)
+print(words)
+```
+
+```text
+['fig', 'kiwi', 'apple', 'banana']
+```
+
+To sort a list of records, use a small `lambda` function (explained on its own page) to pick the field:
+
+```python
+students = [("Sara", 88), ("Omar", 72), ("Lina", 95)]
+students.sort(key=lambda s: s[1], reverse=True)
+for name, score in students:
+    print(name, score)
+```
+
+```text
+Lina 95
+Sara 88
+Omar 72
+```
+
+## sort() versus sorted()
+
+This is the most important distinction on the page:
+
+- `lst.sort()` changes `lst` and returns `None`.
+- `sorted(lst)` leaves `lst` alone and returns a **new** sorted list.
+
+```python
+original = [3, 1, 2]
+new = sorted(original)
+print(original, new)
+
+result = original.sort()
+print(original, result)
+```
+
+```text
+[3, 1, 2] [1, 2, 3]
+[1, 2, 3] None
+```
+
+Use `sorted()` when you need to keep the original order, and `sort()` when you do not.
+
+## Reversing
+
+`reverse()` flips the order in place. The slice `[::-1]` and the function `reversed()` give a reversed version without changing the list:
+
+```python
+steps = ["one", "two", "three"]
+print(steps[::-1])
+print(list(reversed(steps)))
+steps.reverse()
+print(steps)
+```
+
+```text
+['three', 'two', 'one']
+['three', 'two', 'one']
+['three', 'two', 'one']
+```
+
+## Copying
+
+`copy()` returns a new list with the same items, so you can change one without affecting the other:
+
+```python
+week1 = ["read", "quiz"]
+week2 = week1.copy()
+week2.append("project")
+print(week1)
+print(week2)
+```
+
+```text
+['read', 'quiz']
+['read', 'quiz', 'project']
+```
+
+## A worked example: a to-do list
+
+```python
+todo = []
+todo.append("Finish lesson 15")
+todo.append("Solve 2 problems")
+todo.insert(0, "Check streak")
+done = todo.pop(0)
+todo.extend(["Review notes", "Take quiz"])
+todo.sort()
+print("Done:", done)
+for i, task in enumerate(todo, start=1):
+    print(f"{i}. {task}")
+```
+
+```text
+Done: Check streak
+1. Finish lesson 15
+2. Review notes
+3. Solve 2 problems
+4. Take quiz
+```
+
+## Common mistakes
+
+- **Assigning the result of an in-place method.** `marks = marks.sort()` makes `marks` equal to `None`.
+- **Using `append` when you meant `extend`**, which nests a list inside your list.
+- **Calling `remove` or `index` on a missing value.** Both raise `ValueError`; check with `in` first.
+- **Sorting mixed types.** `[3, "a"].sort()` raises a `TypeError`, because numbers and text cannot be compared.
+
+## Summary
+
+- Adding: `append` (one item), `extend` (many items), `insert` (at a position).
+- Removing: `remove` (by value), `pop` (by position, returns the item), `clear` (everything).
+- Finding: `index` and `count`.
+- Ordering: `sort(key=..., reverse=...)` and `reverse()` change the list; `sorted()` and `reversed()` do not.
+- In-place methods return `None`, so never assign their result.$sk$, 12, 15, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('9a5791f9-2669-50ce-b308-74ca0afb736c', '5445d2e3-53d2-5ed9-b462-6e68b3cba3e8', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('60ae8bc9-287b-578f-a8ee-0121cfe0bd6e', '9a5791f9-2669-50ce-b308-74ca0afb736c', 1, 'What is the difference between `append` and `extend`?', 'single', '[{"id":"a","text":"There is none"},{"id":"b","text":"append adds one item; extend adds each item from another collection"},{"id":"c","text":"extend adds to the start"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('60ae8bc9-287b-578f-a8ee-0121cfe0bd6e', '{b}', 'lst.append([1, 2]) adds the list as one item; lst.extend([1, 2]) adds 1 and 2 separately.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9817cedb-33fa-5275-86be-ec2a49b5b08e', '9a5791f9-2669-50ce-b308-74ca0afb736c', 2, 'What does `nums.sort()` return?', 'single', '[{"id":"a","text":"The sorted list"},{"id":"b","text":"None"},{"id":"c","text":"A copy of the list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9817cedb-33fa-5275-86be-ec2a49b5b08e', '{b}', 'sort() sorts the list in place and returns None. Use sorted(nums) for a new list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('42789ae9-790b-52f8-bbc1-787acda0238a', '9a5791f9-2669-50ce-b308-74ca0afb736c', 3, 'What does `["b", "a", "b"].count("b")` return?', 'single', '[{"id":"a","text":"1"},{"id":"b","text":"2"},{"id":"c","text":"3"},{"id":"d","text":"0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('42789ae9-790b-52f8-bbc1-787acda0238a', '{b}', 'count returns how many times the value appears.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('980f7171-5fa6-5c4c-bb58-a34e1bed352f', '9a5791f9-2669-50ce-b308-74ca0afb736c', 4, 'How do you sort words by their length?', 'single', '[{"id":"a","text":"words.sort(len)"},{"id":"b","text":"words.sort(key=len)"},{"id":"c","text":"words.sort(length=True)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('980f7171-5fa6-5c4c-bb58-a34e1bed352f', '{b}', 'key=len tells sort to compare the length of each word.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('231d8a49-8e63-5fdc-a693-107b34c60c7a', '9a5791f9-2669-50ce-b308-74ca0afb736c', 5, 'What happens with `[1, 2].remove(5)`?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"ValueError"},{"id":"c","text":"It removes the last item"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('231d8a49-8e63-5fdc-a693-107b34c60c7a', '{b}', 'remove raises ValueError when the value is not in the list. Check with `in` first.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4172aa7b-8289-513c-b71e-c0ee141a5208', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-list-comprehensions', 'Python list comprehensions', 'Build new lists in one readable line - transform items, filter them, and know when a normal loop is clearer.', $sk$Many loops follow the same shape: start with an empty list, loop over some items, maybe skip a few, and append a transformed value. Python has a compact way to write that whole pattern in one line: the **list comprehension**. Comprehensions are everywhere in professional Python code, especially in data work, so learning to read and write them is a real step up. This page builds them up slowly from loops you already know.
+
+## From loop to comprehension
+
+Here is a loop that squares every number in a list:
+
+```python
+numbers = [1, 2, 3, 4, 5]
+squares = []
+for n in numbers:
+    squares.append(n * n)
+print(squares)
+```
+
+```text
+[1, 4, 9, 16, 25]
+```
+
+The same thing as a comprehension:
+
+```python
+numbers = [1, 2, 3, 4, 5]
+squares = [n * n for n in numbers]
+print(squares)
+```
+
+```text
+[1, 4, 9, 16, 25]
+```
+
+Read it from the inside out: "**n times n**, **for each n** in numbers". The general shape is:
+
+```text
+[expression for item in collection]
+```
+
+The expression is what goes into the new list; the `for` part says where the items come from.
+
+## Transforming items
+
+The expression can be any calculation or method call:
+
+```python
+names = ["amina", "bilal", "chen"]
+print([name.title() for name in names])
+print([len(name) for name in names])
+
+prices = [100, 250, 80]
+print([round(p * 1.17, 2) for p in prices])
+```
+
+```text
+['Amina', 'Bilal', 'Chen']
+[5, 5, 4]
+[117.0, 292.5, 93.6]
+```
+
+Converting text to numbers is a very common use:
+
+```python
+raw = ["12", "7", "30"]
+values = [int(x) for x in raw]
+print(values, sum(values))
+```
+
+```text
+[12, 7, 30] 49
+```
+
+## Filtering with if
+
+Add an `if` at the **end** to keep only some items:
+
+```python
+marks = [45, 82, 67, 39, 90, 51]
+passed = [m for m in marks if m >= 50]
+print(passed)
+```
+
+```text
+[82, 67, 90, 51]
+```
+
+You can transform and filter in the same comprehension:
+
+```python
+words = ["data", "AI", "python", "ML", "numpy"]
+long_upper = [w.upper() for w in words if len(w) > 2]
+print(long_upper)
+```
+
+```text
+['DATA', 'PYTHON', 'NUMPY']
+```
+
+Compare it with the loop it replaces:
+
+```python
+words = ["data", "AI", "python", "ML", "numpy"]
+long_upper = []
+for w in words:
+    if len(w) > 2:
+        long_upper.append(w.upper())
+print(long_upper)
+```
+
+```text
+['DATA', 'PYTHON', 'NUMPY']
+```
+
+Four lines became one, and the comprehension reads almost like a sentence.
+
+## Choosing a value with if/else
+
+An `if` at the end **filters** (some items are dropped). To **choose between two values** for every item, put a conditional expression **before** the `for`:
+
+```python
+marks = [45, 82, 67, 39]
+results = ["pass" if m >= 50 else "fail" for m in marks]
+print(results)
+```
+
+```text
+['fail', 'pass', 'pass', 'fail']
+```
+
+The difference in position matters:
+
+- `[x for x in items if test]` keeps only some items.
+- `[a if test else b for x in items]` keeps every item and picks a value.
+
+## Using range()
+
+`range()` produces a sequence of numbers, which makes comprehensions great for generating data:
+
+```python
+print([n for n in range(5)])
+print([n * 10 for n in range(1, 6)])
+print([n for n in range(20) if n % 4 == 0])
+```
+
+```text
+[0, 1, 2, 3, 4]
+[10, 20, 30, 40, 50]
+[0, 4, 8, 12, 16]
+```
+
+## Working with pairs and records
+
+Comprehensions work well with lists of tuples. You can unpack each tuple in the `for` part:
+
+```python
+orders = [("pen", 3, 1.5), ("book", 1, 12.0), ("bag", 2, 25.0)]
+totals = [qty * price for name, qty, price in orders]
+print(totals)
+print(sum(totals))
+expensive = [name for name, qty, price in orders if price > 10]
+print(expensive)
+```
+
+```text
+[4.5, 12.0, 50.0]
+66.5
+['book', 'bag']
+```
+
+## Nested loops
+
+A comprehension can have more than one `for`. They run in the same order as nested loops would, left to right:
+
+```python
+sizes = ["S", "M"]
+colors = ["red", "blue"]
+variants = [f"{c}-{s}" for c in colors for s in sizes]
+print(variants)
+```
+
+```text
+['red-S', 'red-M', 'blue-S', 'blue-M']
+```
+
+A common use is **flattening** a list of lists into one list:
+
+```python
+rows = [[1, 2, 3], [4, 5], [6]]
+flat = [value for row in rows for value in row]
+print(flat)
+```
+
+```text
+[1, 2, 3, 4, 5, 6]
+```
+
+## Other comprehensions
+
+The same idea works for dictionaries and sets, using curly braces.
+
+```python
+names = ["Sara", "Omar", "Lina"]
+lengths = {name: len(name) for name in names}
+print(lengths)
+
+emails = ["a@x.com", "b@y.com", "c@x.com"]
+domains = {e.split("@")[1] for e in emails}
+print(sorted(domains))
+```
+
+```text
+{'Sara': 4, 'Omar': 4, 'Lina': 4}
+['x.com', 'y.com']
+```
+
+A dictionary comprehension uses `key: value`; a set comprehension has just a value and removes duplicates automatically.
+
+If you use round brackets instead, you get a **generator expression**, which produces values one at a time instead of building a whole list. It is ideal inside functions such as `sum()`:
+
+```python
+print(sum(n * n for n in range(1, 101)))
+```
+
+```text
+338350
+```
+
+Generators get their own page near the end of this course.
+
+## When not to use a comprehension
+
+Comprehensions are for building a collection. Use a normal `for` loop when:
+
+- the loop body has several steps or side effects, such as printing or saving files;
+- the comprehension would need more than one `if` and two `for` parts;
+- a reader would need to stop and puzzle it out.
+
+Readable code beats short code. If a comprehension does not fit comfortably on one line, a loop is probably clearer.
+
+## Common mistakes
+
+- **Putting a filter `if` before the `for`.** `[x if x > 0 for x in nums]` is a `SyntaxError`; a filter goes at the end, and an if before the for needs an `else`.
+- **Using a comprehension just to run code**, such as `[print(x) for x in items]`. It builds a useless list of `None`s; use a loop.
+- **Getting nested loop order backwards.** The first `for` is the outer loop.
+- **Forgetting that the result is a new list.** The original list is not changed.
+
+## Summary
+
+- `[expression for item in collection]` builds a new list from each item.
+- Add `if condition` at the end to filter items.
+- Use `a if test else b` before the `for` to choose a value for every item.
+- Several `for` parts act like nested loops, useful for combinations and flattening.
+- `{k: v for ...}` builds a dictionary, `{v for ...}` a set and `(v for ...)` a generator.
+- Prefer a normal loop when the logic is long or has side effects.$sk$, 11, 16, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('aa4d5c5d-4f21-596a-96e9-adc9e4653346', '4172aa7b-8289-513c-b71e-c0ee141a5208', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d8690853-98e4-5116-856e-d7f2acd313ad', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 1, 'What is `[x * 2 for x in [1, 2, 3]]`?', 'single', '[{"id":"a","text":"[1, 2, 3, 1, 2, 3]"},{"id":"b","text":"[2, 4, 6]"},{"id":"c","text":"[1, 4, 9]"},{"id":"d","text":"6"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d8690853-98e4-5116-856e-d7f2acd313ad', '{b}', 'The expression x * 2 is applied to each item.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1dc7805e-12f7-53a1-bfd9-6343d0fa3d81', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 2, 'What is `[x for x in range(10) if x % 3 == 0]`?', 'single', '[{"id":"a","text":"[0, 3, 6, 9]"},{"id":"b","text":"[3, 6, 9]"},{"id":"c","text":"[1, 4, 7]"},{"id":"d","text":"[0, 1, 2]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1dc7805e-12f7-53a1-bfd9-6343d0fa3d81', '{a}', 'Only the numbers whose remainder by 3 is 0 are kept, including 0.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('03ee6c74-1937-5e2f-8434-1aed5efd9674', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 3, 'Where does the `if` go when you want to filter items?', 'single', '[{"id":"a","text":"Before the for"},{"id":"b","text":"After the for"},{"id":"c","text":"Either place, it means the same"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('03ee6c74-1937-5e2f-8434-1aed5efd9674', '{b}', 'A filter goes at the end: [x for x in items if condition].') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d73572e8-49dd-5d0b-bbee-b5dc1af3b554', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 4, 'What does `["pass" if m >= 50 else "fail" for m in [40, 70]]` give?', 'single', '[{"id":"a","text":"[\"fail\", \"pass\"]"},{"id":"b","text":"[\"pass\"]"},{"id":"c","text":"[70]"},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d73572e8-49dd-5d0b-bbee-b5dc1af3b554', '{a}', 'An if/else before the for chooses a value for every item; it does not filter.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f6561271-e2f4-5621-9bfb-3e36b1af08c6', 'aa4d5c5d-4f21-596a-96e9-adc9e4653346', 5, 'What does `{n: n * n for n in range(3)}` create?', 'single', '[{"id":"a","text":"A list"},{"id":"b","text":"A set"},{"id":"c","text":"A dictionary {0: 0, 1: 1, 2: 4}"},{"id":"d","text":"A tuple"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f6561271-e2f4-5621-9bfb-3e36b1af08c6', '{c}', 'Curly braces with key: value make a dictionary comprehension.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('74f869f1-6e7f-5896-a40a-9cada488a897', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-tuples-sets', 'Python tuples and sets', 'Tuples for fixed groups of values and unpacking; sets for unique items and fast membership checks.', $sk$Lists are not the only way to group values. Python has two more collection types that you will meet all the time. A **tuple** is like a list that can never change: perfect for values that belong together, such as a coordinate or a date. A **set** is an unordered bag of **unique** items: perfect for removing duplicates and checking membership very quickly. Choosing the right one makes your intention clear and your code faster.
+
+## Tuples
+
+A tuple is written with round brackets:
+
+```python
+point = (3, 4)
+birthday = (1998, 7, 21)
+student = ("Amina", 24, "Lahore")
+print(point)
+print(student[0])
+print(birthday[-1])
+print(len(student))
+```
+
+```text
+(3, 4)
+Amina
+21
+3
+```
+
+Indexing, slicing, `len()`, `in` and looping all work exactly as they do for lists.
+
+### Tuples cannot be changed
+
+Tuples are **immutable**. Once created, you cannot add, remove or replace items:
+
+```python-error
+point = (3, 4)
+point[0] = 10
+# TypeError: 'tuple' object does not support item assignment
+```
+
+Why would you want that? Because some data should not change by accident. A tuple tells every reader "this is a fixed record". Tuples are also slightly faster and smaller than lists, and they can be used as dictionary keys, which lists cannot.
+
+### The comma makes the tuple
+
+Strictly, it is the **comma** that creates a tuple, not the brackets. This matters for one-item tuples:
+
+```python
+not_a_tuple = (5)
+a_tuple = (5,)
+also_a_tuple = 1, 2, 3
+print(type(not_a_tuple), type(a_tuple))
+print(also_a_tuple)
+```
+
+```text
+<class 'int'> <class 'tuple'>
+(1, 2, 3)
+```
+
+### Unpacking
+
+**Unpacking** assigns the items of a tuple to separate names in one line:
+
+```python
+student = ("Amina", 24, "Lahore")
+name, age, city = student
+print(name)
+print(age)
+print(city)
+```
+
+```text
+Amina
+24
+Lahore
+```
+
+The number of names must match the number of items. A star (`*`) collects "the rest" into a list:
+
+```python
+scores = (91, 85, 77, 64, 58)
+best, second, *others = scores
+print(best, second, others)
+first, *middle, last = scores
+print(first, middle, last)
+```
+
+```text
+91 85 [77, 64, 58]
+91 [85, 77, 64] 58
+```
+
+By convention, `_` is used for values you want to ignore: `name, _, city = student`.
+
+### Returning several values
+
+Functions often return a tuple when they have more than one result, and the caller unpacks it:
+
+```python
+def min_max(values):
+    return min(values), max(values)
+
+low, high = min_max([12, 5, 30, 18])
+print(low, high)
+```
+
+```text
+5 30
+```
+
+### Looping over pairs
+
+Lists of tuples are a common way to store small records. Unpack them right in the `for` line:
+
+```python
+cities = [("Karachi", 17.2), ("Lahore", 13.1), ("Islamabad", 1.2)]
+for name, millions in cities:
+    print(f"{name}: {millions} million")
+```
+
+```text
+Karachi: 17.2 million
+Lahore: 13.1 million
+Islamabad: 1.2 million
+```
+
+### Tuple methods
+
+Because tuples cannot change, they have only two methods:
+
+```python
+answers = ("a", "c", "a", "b", "a")
+print(answers.count("a"))
+print(answers.index("b"))
+```
+
+```text
+3
+3
+```
+
+## Sets
+
+A set is written with curly braces. It keeps only **unique** items, and it has **no order**:
+
+```python
+tags = {"python", "data", "python", "ml", "data"}
+print(len(tags))
+print("ml" in tags)
+```
+
+```text
+3
+True
+```
+
+Because sets are unordered, they have no indexes; `tags[0]` is an error. When you print a set, the order you see is not guaranteed, so in examples we sort it first with `sorted()`.
+
+### Removing duplicates
+
+The most common use of a set is to get the unique values from a list:
+
+```python
+visits = ["home", "courses", "home", "problems", "courses", "home"]
+unique_pages = set(visits)
+print(len(visits), "visits,", len(unique_pages), "different pages")
+print(sorted(unique_pages))
+```
+
+```text
+6 visits, 3 different pages
+['courses', 'home', 'problems']
+```
+
+If you need to remove duplicates but **keep the original order**, use `dict.fromkeys()`, because dictionaries remember insertion order:
+
+```python
+visits = ["home", "courses", "home", "problems", "courses"]
+print(list(dict.fromkeys(visits)))
+```
+
+```text
+['home', 'courses', 'problems']
+```
+
+### Fast membership checks
+
+Checking `x in some_set` is very fast, even for millions of items, because sets use hashing (a clever way to find items directly). Checking `x in some_list` has to look through the list item by item. When you check membership often, convert to a set first:
+
+```python
+blocked = {"spam@example.com", "bot@example.com"}
+incoming = ["ana@example.com", "bot@example.com", "li@example.com"]
+allowed = [e for e in incoming if e not in blocked]
+print(allowed)
+```
+
+```text
+['ana@example.com', 'li@example.com']
+```
+
+### Changing a set
+
+Sets are mutable: you can add and remove items.
+
+```python
+skills = {"python"}
+skills.add("sql")
+skills.add("python")         # already there: no change
+skills.update(["pandas", "git"])
+skills.discard("git")        # no error if missing
+print(sorted(skills))
+```
+
+```text
+['pandas', 'python', 'sql']
+```
+
+`remove(x)` also deletes an item but raises a `KeyError` if it is missing; `discard(x)` is the safe version.
+
+### Empty sets and what can go in a set
+
+`{}` creates an empty **dictionary**, not a set. Use `set()`:
+
+```python
+empty = set()
+print(type({}), type(empty))
+```
+
+```text
+<class 'dict'> <class 'set'>
+```
+
+Items in a set must be **immutable** (hashable): numbers, strings and tuples are fine; lists and dictionaries are not. The next page covers set maths such as union and intersection.
+
+## Choosing between list, tuple and set
+
+| Need | Use |
+|---|---|
+| Ordered items that change | list |
+| A fixed record or values that must not change | tuple |
+| Unique items, fast "is it there?" checks | set |
+
+## Common mistakes
+
+- **Writing `(5)` for a one-item tuple.** Add a comma: `(5,)`.
+- **Using `{}` for an empty set.** That is a dictionary; use `set()`.
+- **Expecting a set to keep order or allow indexing.** Sort it or convert to a list when order matters.
+- **Unpacking the wrong number of values.** `a, b = (1, 2, 3)` raises `ValueError: too many values to unpack`.
+
+## Summary
+
+- Tuples are ordered and immutable; the comma creates them.
+- Unpacking (`a, b = pair`, `first, *rest = items`) assigns items to names.
+- Functions can return several values as a tuple.
+- Sets store unique, unordered items; `set(lst)` removes duplicates.
+- `in` on a set is very fast; use `add`, `update`, `discard` and `remove` to change it.
+- `{}` is an empty dict; `set()` is an empty set.$sk$, 12, 17, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cb9014a3-3b34-53fe-8d6e-29bab1024aa8', '74f869f1-6e7f-5896-a40a-9cada488a897', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 1, 'What is the main difference between a list and a tuple?', 'single', '[{"id":"a","text":"Tuples can only hold numbers"},{"id":"b","text":"Tuples cannot be changed after they are created"},{"id":"c","text":"Tuples are unordered"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('750b2d9d-ee38-5c75-9f3a-c78ae14d316c', '{b}', 'Tuples are immutable: no items can be added, removed or replaced.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b224bf66-a0ba-5bf5-86cf-8a2b4fa53cca', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 2, 'How do you write a tuple with one item?', 'single', '[{"id":"a","text":"(5)"},{"id":"b","text":"(5,)"},{"id":"c","text":"[5]"},{"id":"d","text":"tuple 5"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b224bf66-a0ba-5bf5-86cf-8a2b4fa53cca', '{b}', 'The comma makes it a tuple. (5) is just the number 5 in brackets.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('51b57c1e-059d-58ec-8ede-3325c8ef98e3', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 3, 'What is `len({1, 2, 2, 3, 3, 3})`?', 'single', '[{"id":"a","text":"6"},{"id":"b","text":"3"},{"id":"c","text":"1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('51b57c1e-059d-58ec-8ede-3325c8ef98e3', '{b}', 'A set keeps only unique items: {1, 2, 3}.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b3210388-ef50-5a80-ae1b-2c111b507c9d', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 4, 'How do you create an empty set?', 'single', '[{"id":"a","text":"{}"},{"id":"b","text":"set()"},{"id":"c","text":"[]"},{"id":"d","text":"()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b3210388-ef50-5a80-ae1b-2c111b507c9d', '{b}', '{} is an empty dictionary. Use set() for an empty set.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d084b4af-1c51-556f-96c7-ba84ac818a78', 'cb9014a3-3b34-53fe-8d6e-29bab1024aa8', 5, 'After `x, y = (3, 4)`, what is y?', 'single', '[{"id":"a","text":"3"},{"id":"b","text":"4"},{"id":"c","text":"(3, 4)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d084b4af-1c51-556f-96c7-ba84ac818a78', '{b}', 'Unpacking assigns the items in order: x gets 3, y gets 4.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d75642da-6fe0-5d37-99cc-e321fb59bc76', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-set-operations', 'Python set operations', 'Compare groups of items with union, intersection, difference and symmetric difference, and test subsets.', $sk$Sets really shine when you **compare groups**. Which students took both courses? Which skills does a job need that a candidate does not have yet? Which customers bought this month but not last month? These are all questions about overlap between groups, and sets answer each of them in a single operation. The ideas come from school maths (Venn diagrams), and Python gives each one an operator and a method.
+
+The examples below wrap results in `sorted()` so the output always appears in the same order; sets themselves have no order.
+
+## Union: everything from both
+
+The **union** contains every item that is in either set. Use `|` or `.union()`:
+
+```python
+python_students = {"Amina", "Bilal", "Chen"}
+data_students = {"Chen", "Dara", "Eman"}
+everyone = python_students | data_students
+print(sorted(everyone))
+print(sorted(python_students.union(data_students)))
+```
+
+```text
+['Amina', 'Bilal', 'Chen', 'Dara', 'Eman']
+['Amina', 'Bilal', 'Chen', 'Dara', 'Eman']
+```
+
+Duplicates appear only once: Chen is in both groups but counted once.
+
+## Intersection: only what both share
+
+The **intersection** contains only the items in **both** sets. Use `&` or `.intersection()`:
+
+```python
+python_students = {"Amina", "Bilal", "Chen"}
+data_students = {"Chen", "Dara", "Eman", "Bilal"}
+both = python_students & data_students
+print(sorted(both))
+```
+
+```text
+['Bilal', 'Chen']
+```
+
+## Difference: in the first but not the second
+
+The **difference** `a - b` contains items in `a` that are **not** in `b`. Order matters:
+
+```python
+required = {"python", "sql", "pandas", "git"}
+candidate = {"python", "excel", "git"}
+missing = required - candidate
+extra = candidate - required
+print("Still to learn:", sorted(missing))
+print("Extra skills:", sorted(extra))
+```
+
+```text
+Still to learn: ['pandas', 'sql']
+Extra skills: ['excel']
+```
+
+This is a perfect example of how sets make a real question easy: "which required skills is this person missing?" is one line.
+
+## Symmetric difference: in exactly one
+
+The **symmetric difference** contains items that are in one set or the other, **but not both**. Use `^` or `.symmetric_difference()`:
+
+```python
+last_month = {"ana", "ben", "cara"}
+this_month = {"ben", "cara", "dev"}
+changed = last_month ^ this_month
+print(sorted(changed))
+```
+
+```text
+['ana', 'dev']
+```
+
+Ana left and Dev joined: the symmetric difference shows everyone whose status changed.
+
+## Operators versus methods
+
+The operators (`|`, `&`, `-`, `^`) need **sets on both sides**. The methods accept any collection, such as a list, which is sometimes more convenient:
+
+```python
+tags = {"python", "data"}
+print(sorted(tags.union(["ml", "python"])))
+print(sorted(tags.intersection(("data", "web"))))
+```
+
+```text
+['data', 'ml', 'python']
+['data']
+```
+
+Methods also accept several collections at once: `a.union(b, c, d)`.
+
+## Comparing sets: subsets and supersets
+
+You can ask whether one set is contained in another:
+
+```python
+basics = {"variables", "loops"}
+covered = {"variables", "loops", "functions"}
+print(basics.issubset(covered))
+print(covered.issuperset(basics))
+print(basics <= covered)
+print(basics < covered)
+```
+
+```text
+True
+True
+True
+True
+```
+
+- `a <= b` (or `a.issubset(b)`): every item of `a` is in `b`.
+- `a < b`: a subset, and `b` has at least one extra item.
+- `a >= b` (or `a.issuperset(b)`): `a` contains everything in `b`.
+
+`isdisjoint()` checks that two sets share **nothing**:
+
+```python
+morning = {"Ali", "Sara"}
+evening = {"Omar", "Lina"}
+print(morning.isdisjoint(evening))
+```
+
+```text
+True
+```
+
+Equality with `==` ignores order, because sets have none:
+
+```python
+print({1, 2, 3} == {3, 2, 1})
+```
+
+```text
+True
+```
+
+## Updating a set in place
+
+Each operation has an in-place version that changes the set instead of making a new one: `|=`, `&=`, `-=` and `^=` (or the methods `update`, `intersection_update`, `difference_update` and `symmetric_difference_update`):
+
+```python
+seen = {"home", "about"}
+seen |= {"courses", "home"}
+print(sorted(seen))
+seen -= {"about"}
+print(sorted(seen))
+```
+
+```text
+['about', 'courses', 'home']
+['courses', 'home']
+```
+
+## A worked example: comparing two class lists
+
+```python
+monday = ["Amina", "Bilal", "Chen", "Dara", "Amina"]
+friday = ["Chen", "Dara", "Eman", "Farah"]
+
+mon, fri = set(monday), set(friday)
+print("Came both days:", sorted(mon & fri))
+print("Only Monday:", sorted(mon - fri))
+print("Only Friday:", sorted(fri - mon))
+print("Different people in total:", len(mon | fri))
+```
+
+```text
+Came both days: ['Chen', 'Dara']
+Only Monday: ['Amina', 'Bilal']
+Only Friday: ['Eman', 'Farah']
+Different people in total: 6
+```
+
+Notice that Amina appeared twice on Monday's list, but converting to a set removed the duplicate before any comparison.
+
+## frozenset: a set that cannot change
+
+A `frozenset` is an immutable set. Because it cannot change, it can be stored inside another set or used as a dictionary key:
+
+```python
+team_a = frozenset(["Ali", "Sara"])
+teams = {team_a, frozenset(["Omar", "Lina"])}
+print(len(teams))
+print(frozenset(["Sara", "Ali"]) in teams)
+```
+
+```text
+2
+True
+```
+
+## Common mistakes
+
+- **Getting difference the wrong way round.** `a - b` and `b - a` are different; read it as "a without b".
+- **Using operators with a list.** `{1, 2} | [3]` is a `TypeError`; use `.union([3])` or convert the list with `set()`.
+- **Expecting a fixed order** when printing results. Sort them if order matters.
+- **Forgetting duplicates are removed.** `len(set(items))` counts different values, not all values.
+
+## Summary
+
+- Union `|`: in either set. Intersection `&`: in both. Difference `-`: in the first only. Symmetric difference `^`: in exactly one.
+- Methods (`union`, `intersection`, ...) accept any collection; operators need sets.
+- `issubset` / `<=`, `issuperset` / `>=` and `isdisjoint` compare sets.
+- `|=`, `&=`, `-=`, `^=` update a set in place.
+- `frozenset` is an immutable set that can be put inside other sets.$sk$, 9, 18, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 'd75642da-6fe0-5d37-99cc-e321fb59bc76', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0ebba116-c395-5be8-938b-5b95c461513c', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 1, 'What is `{1, 2, 3} & {2, 3, 4}`?', 'single', '[{"id":"a","text":"{1, 2, 3, 4}"},{"id":"b","text":"{2, 3}"},{"id":"c","text":"{1}"},{"id":"d","text":"{1, 4}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0ebba116-c395-5be8-938b-5b95c461513c', '{b}', '& is intersection: the items in both sets.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('52880297-49fb-5c13-9f07-9a6247f4aa3b', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 2, 'What is `{1, 2, 3} | {2, 3, 4}`?', 'single', '[{"id":"a","text":"{1, 2, 3, 4}"},{"id":"b","text":"{2, 3}"},{"id":"c","text":"{1, 4}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('52880297-49fb-5c13-9f07-9a6247f4aa3b', '{a}', '| is union: every item that is in either set.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cda4bbcd-a895-5ccd-b934-940d1b1be773', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 3, 'What is `{1, 2, 3} - {2, 3, 4}`?', 'single', '[{"id":"a","text":"{4}"},{"id":"b","text":"{1}"},{"id":"c","text":"{1, 4}"},{"id":"d","text":"{2, 3}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cda4bbcd-a895-5ccd-b934-940d1b1be773', '{b}', '- is difference: items in the first set that are not in the second.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('207177cb-2060-5043-913b-67d23f462738', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 4, 'What is `{1, 2, 3} ^ {2, 3, 4}`?', 'single', '[{"id":"a","text":"{1, 4}"},{"id":"b","text":"{2, 3}"},{"id":"c","text":"{1, 2, 3, 4}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('207177cb-2060-5043-913b-67d23f462738', '{a}', '^ is symmetric difference: items in exactly one of the sets.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0e4b846-ed5a-5099-b186-b68843ca7d62', '6d7081fe-ddc8-50ea-b24c-cd48bdd746cc', 5, 'What does `{1, 2}.issubset({1, 2, 3})` return?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0e4b846-ed5a-5099-b186-b68843ca7d62', '{a}', 'Every item of {1, 2} is in {1, 2, 3}, so it is a subset.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ba9f8503-3275-58ee-bddb-f95188ab3f3e', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-dictionaries', 'Python dictionaries', 'Store values under named keys, look them up safely, add, change and remove entries, and loop over keys and values.', $sk$A **dictionary** (type `dict`) stores values under **keys**, like a real dictionary stores definitions under words. Instead of asking for "item number 2", you ask for "the value called `email`". That makes dictionaries perfect for records (a person, a product, a setting), for counting things and for looking things up by name. They are one of Python's most used and most efficient types, and JSON data from the web maps straight onto them.
+
+## Creating a dictionary
+
+Write `key: value` pairs inside curly braces:
+
+```python
+student = {
+    "name": "Amina",
+    "age": 24,
+    "city": "Lahore",
+    "courses": ["Python", "Pandas"],
+}
+print(student)
+print(len(student))
+```
+
+```text
+{'name': 'Amina', 'age': 24, 'city': 'Lahore', 'courses': ['Python', 'Pandas']}
+4
+```
+
+Keys are usually strings, and values can be anything, including lists and other dictionaries. `len()` counts the pairs. Since Python 3.7, dictionaries **remember the order** in which keys were added.
+
+You can also build a dictionary with `dict()`:
+
+```python
+settings = dict(theme="dark", language="en")
+print(settings)
+```
+
+```text
+{'theme': 'dark', 'language': 'en'}
+```
+
+## Reading values
+
+Put the key in square brackets:
+
+```python
+student = {"name": "Amina", "age": 24, "city": "Lahore"}
+print(student["name"])
+print(student["age"] + 1)
+```
+
+```text
+Amina
+25
+```
+
+If the key does not exist, Python raises a `KeyError`:
+
+```python-error
+student = {"name": "Amina"}
+print(student["email"])
+# KeyError: 'email'
+```
+
+### Safe reading with get()
+
+`get()` returns `None`, or a default you choose, instead of raising an error:
+
+```python
+student = {"name": "Amina", "age": 24}
+print(student.get("email"))
+print(student.get("email", "not given"))
+print(student.get("age", 0))
+```
+
+```text
+None
+not given
+24
+```
+
+Use `[]` when the key **must** be there (a missing key is a real bug you want to hear about), and `get()` when it is **optional**.
+
+## Adding and changing values
+
+Assigning to a key adds it if it is new, or replaces the value if it exists:
+
+```python
+product = {"name": "Notebook", "price": 3.5}
+product["price"] = 3.0       # change
+product["stock"] = 120       # add
+print(product)
+```
+
+```text
+{'name': 'Notebook', 'price': 3.0, 'stock': 120}
+```
+
+Each key appears only once. Assigning to an existing key never creates a duplicate.
+
+## Removing entries
+
+```python
+product = {"name": "Notebook", "price": 3.0, "stock": 120, "colour": "blue"}
+del product["colour"]
+stock = product.pop("stock")
+print(product)
+print("Removed stock:", stock)
+print(product.pop("discount", None))
+```
+
+```text
+{'name': 'Notebook', 'price': 3.0}
+Removed stock: 120
+None
+```
+
+`pop(key)` removes the key and returns its value. Give it a default (here `None`) to avoid a `KeyError` when the key might be missing.
+
+## Checking for a key
+
+`in` checks the keys:
+
+```python
+student = {"name": "Amina", "age": 24}
+print("name" in student)
+print("email" in student)
+print("Amina" in student)
+```
+
+```text
+True
+False
+False
+```
+
+The last line is `False` because `"Amina"` is a value, not a key.
+
+## Looping over a dictionary
+
+Looping over a dictionary gives you its **keys**:
+
+```python
+prices = {"apple": 1.2, "bread": 2.5, "milk": 0.99}
+for item in prices:
+    print(item)
+```
+
+```text
+apple
+bread
+milk
+```
+
+Use `.items()` to get each key **and** its value, which is what you want most of the time:
+
+```python
+prices = {"apple": 1.2, "bread": 2.5, "milk": 0.99}
+for item, price in prices.items():
+    print(f"{item:<6} {price:>5.2f}")
+```
+
+```text
+apple   1.20
+bread   2.50
+milk    0.99
+```
+
+`.keys()` and `.values()` give just one side:
+
+```python
+prices = {"apple": 1.2, "bread": 2.5, "milk": 0.99}
+print(list(prices.keys()))
+print(round(sum(prices.values()), 2))
+```
+
+```text
+['apple', 'bread', 'milk']
+4.69
 ```
 
 ## Counting with a dictionary
 
+Counting how often things appear is a classic dictionary job. Use the item as the key and the count as the value:
+
 ```python
-words = ["a", "b", "a", "c", "a"]
+words = "the cat and the dog and the bird".split()
 counts = {}
-for w in words:
-    counts[w] = counts.get(w, 0) + 1
-print(counts)  # {'a': 3, 'b': 1, 'c': 1}
-```$sk$, 7, 10, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('db3b4208-fa4a-52e4-8a10-723a37536700', 'ba9f8503-3275-58ee-bddb-f95188ab3f3e', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', 'db3b4208-fa4a-52e4-8a10-723a37536700', 1, 'With `p = {"name": "Ali", "age": 30}`, what is `p["age"]`?', 'single', '[{"id":"a","text":"\"age\""},{"id":"b","text":"30"},{"id":"c","text":"\"Ali\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', '{b}', 'You read a value by putting its key in square brackets.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e0695d8d-cd11-5224-82c0-c7bfe7103364', 'db3b4208-fa4a-52e4-8a10-723a37536700', 2, 'What does `p.get("city", "unknown")` return when there is no "city" key?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"An error"},{"id":"c","text":"\"unknown\""}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e0695d8d-cd11-5224-82c0-c7bfe7103364', '{c}', 'get() returns the default value you give it when the key is missing, instead of raising an error.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('31397b06-246a-54aa-b8c5-24484e360d16', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-if-else', 'Python if, elif and else', 'Run different code depending on conditions.', $sk$`if` runs a block only when its condition is `True`.
-
-```python
-temperature = 34
-if temperature > 30:
-    print("It is hot today.")
-```
-
-## elif and else
-
-```python
-marks = 65
-
-if marks >= 80:
-    print("Grade A")
-elif marks >= 60:
-    print("Grade B")
-elif marks >= 40:
-    print("Grade C")
-else:
-    print("Fail")
+for word in words:
+    counts[word] = counts.get(word, 0) + 1
+print(counts)
 ```
 
 ```text
-Grade B
+{'the': 3, 'cat': 1, 'and': 2, 'dog': 1, 'bird': 1}
 ```
 
-Python checks the conditions **in order** and runs only the **first** matching block.
+`counts.get(word, 0)` returns the current count, or 0 the first time a word is seen. The `collections.Counter` class does the same job in one line, and you will meet it on the modules page.
+
+## Nested dictionaries
+
+Values can themselves be dictionaries, which lets you store structured data:
+
+```python
+users = {
+    "amina": {"age": 24, "skills": ["python", "sql"]},
+    "bilal": {"age": 31, "skills": ["excel"]},
+}
+print(users["amina"]["skills"][0])
+users["bilal"]["skills"].append("python")
+for username, info in users.items():
+    print(username, info["age"], ", ".join(info["skills"]))
+```
+
+```text
+python
+amina 24 python, sql
+bilal 31 excel, python
+```
+
+Read `users["amina"]["skills"][0]` from left to right: the `amina` record, then its `skills` list, then the first skill.
+
+## A list of dictionaries
+
+Another very common shape is a **list of dictionaries**, where each dictionary is one record. It is exactly what you get from most web APIs and JSON files:
+
+```python
+orders = [
+    {"id": 1, "customer": "Ali", "total": 25.0},
+    {"id": 2, "customer": "Sara", "total": 40.5},
+    {"id": 3, "customer": "Ali", "total": 12.0},
+]
+ali_total = sum(o["total"] for o in orders if o["customer"] == "Ali")
+print(ali_total)
+biggest = max(orders, key=lambda o: o["total"])
+print(biggest["id"])
+```
+
+```text
+37.0
+2
+```
+
+## What can be a key?
+
+Keys must be **immutable**: strings, numbers and tuples are fine. Lists and dictionaries cannot be keys because they can change:
+
+```python
+distances = {("Lahore", "Karachi"): 1210, ("Lahore", "Islamabad"): 380}
+print(distances[("Lahore", "Islamabad")])
+```
+
+```text
+380
+```
+
+## Common mistakes
+
+- **Using `[]` for optional keys.** Use `get()` with a default to avoid `KeyError`.
+- **Expecting `in` to search values.** It checks keys; use `value in d.values()`.
+- **Changing a dictionary's size while looping over it.** Loop over `list(d)` or build a new dictionary instead.
+- **Using a list as a key.** Convert it to a tuple first.
+
+## Summary
+
+- Dictionaries map keys to values: `{"key": value}`. They keep insertion order.
+- Read with `d[key]` (error if missing) or `d.get(key, default)` (safe).
+- Assign to add or change; remove with `del` or `pop`.
+- `in` checks keys; loop with `.items()` for key-value pairs, or `.keys()` and `.values()`.
+- Dictionaries are ideal for records, counting and lookups; keys must be immutable.$sk$, 13, 19, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('db3b4208-fa4a-52e4-8a10-723a37536700', 'ba9f8503-3275-58ee-bddb-f95188ab3f3e', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', 'db3b4208-fa4a-52e4-8a10-723a37536700', 1, 'With `person = {"name": "Ali", "age": 30}`, what is `person["age"]`?', 'single', '[{"id":"a","text":"\"age\""},{"id":"b","text":"30"},{"id":"c","text":"\"Ali\""},{"id":"d","text":"1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a72e5b4-d727-58e1-8a41-e8bb34329046', '{b}', 'Square brackets with a key return the value stored under that key.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e0695d8d-cd11-5224-82c0-c7bfe7103364', 'db3b4208-fa4a-52e4-8a10-723a37536700', 2, 'What happens with `person["email"]` when there is no "email" key?', 'single', '[{"id":"a","text":"It returns None"},{"id":"b","text":"KeyError"},{"id":"c","text":"It returns an empty string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e0695d8d-cd11-5224-82c0-c7bfe7103364', '{b}', 'A missing key with [] raises KeyError. Use get() to avoid the error.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('17e54d61-d1bb-5bf6-a552-4adffd022d12', 'db3b4208-fa4a-52e4-8a10-723a37536700', 3, 'What does `person.get("email", "none given")` return when the key is missing?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"\"none given\""},{"id":"c","text":"KeyError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('17e54d61-d1bb-5bf6-a552-4adffd022d12', '{b}', 'get() returns the default you give when the key is missing.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('13f68e8d-a0eb-5fdb-a090-3c5acfdadda5', 'db3b4208-fa4a-52e4-8a10-723a37536700', 4, 'Which of these can be a dictionary key? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"\"name\""},{"id":"b","text":"42"},{"id":"c","text":"(1, 2)"},{"id":"d","text":"[1, 2]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('13f68e8d-a0eb-5fdb-a090-3c5acfdadda5', '{a,b,c}', 'Keys must be immutable (hashable). Lists can change, so they cannot be keys.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7ca7c388-a6aa-5b9a-ab5f-216f5eb9313d', 'db3b4208-fa4a-52e4-8a10-723a37536700', 5, 'What does `for k, v in d.items():` give you on each loop?', 'single', '[{"id":"a","text":"Only keys"},{"id":"b","text":"Only values"},{"id":"c","text":"Each key with its value"},{"id":"d","text":"The index and the key"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7ca7c388-a6aa-5b9a-ab5f-216f5eb9313d', '{c}', 'items() gives (key, value) pairs, which the loop unpacks into k and v.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('860ba127-cef6-5b1c-9d65-71e0e0a61f6d', 'd6ad9aa5-c9c2-573a-ba2a-94e0441e6fc6', 'python-dictionary-methods', 'Python dictionary methods and patterns', 'update, setdefault, dictionary comprehensions, sorting by value, merging, and grouping data into dictionaries.', $sk$You can already create dictionaries, read values and loop over them. Real programs need a few more moves: merging two dictionaries, filling in defaults, turning a list into a lookup table, sorting a dictionary by its values and grouping records by a field. This page collects these patterns. They appear constantly in data work, in web code and in interview questions, so they are worth practising until they feel natural.
+
+## The main methods at a glance
+
+| Method | What it does |
+|---|---|
+| `get(k, default)` | value for `k`, or `default` |
+| `keys()`, `values()`, `items()` | views of keys, values, pairs |
+| `update(other)` | add or overwrite entries from another dict |
+| `setdefault(k, default)` | get `k`, inserting `default` if missing |
+| `pop(k, default)` | remove `k` and return its value |
+| `popitem()` | remove and return the last added pair |
+| `copy()` | shallow copy |
+| `clear()` | remove everything |
+| `dict.fromkeys(keys, value)` | new dict with the given keys |
+
+## Merging dictionaries
+
+`update()` copies entries from another dictionary into this one. Keys that already exist are overwritten:
+
+```python
+defaults = {"theme": "light", "language": "en", "notifications": True}
+user_choices = {"theme": "dark"}
+settings = defaults.copy()
+settings.update(user_choices)
+print(settings)
+```
+
+```text
+{'theme': 'dark', 'language': 'en', 'notifications': True}
+```
+
+Python 3.9 added the merge operator `|`, which creates a new dictionary, and `|=`, which updates in place. The right-hand side wins when keys clash:
+
+```python
+defaults = {"theme": "light", "language": "en"}
+user_choices = {"theme": "dark", "font": "large"}
+print(defaults | user_choices)
+```
+
+```text
+{'theme': 'dark', 'language': 'en', 'font': 'large'}
+```
+
+This "defaults, then user choices" pattern is how many programs handle settings.
+
+## Filling in defaults with setdefault
+
+`setdefault(key, default)` returns the value for `key`; if the key is missing, it first inserts `default`. It is handy for building a dictionary of lists:
+
+```python
+enrolments = [("Python", "Amina"), ("Pandas", "Bilal"), ("Python", "Chen")]
+by_course = {}
+for course, student in enrolments:
+    by_course.setdefault(course, []).append(student)
+print(by_course)
+```
+
+```text
+{'Python': ['Amina', 'Chen'], 'Pandas': ['Bilal']}
+```
+
+## Grouping with defaultdict
+
+The `collections` module has `defaultdict`, which creates a default value automatically for any missing key. It makes grouping even shorter:
+
+```python
+from collections import defaultdict
+
+sales = [("north", 120), ("south", 80), ("north", 50), ("east", 30)]
+totals = defaultdict(int)       # missing keys start at 0
+for region, amount in sales:
+    totals[region] += amount
+print(dict(totals))
+```
+
+```text
+{'north': 170, 'south': 80, 'east': 30}
+```
+
+`defaultdict(list)` starts missing keys with an empty list, `defaultdict(int)` with 0.
+
+## Counting with Counter
+
+Counting is so common that `collections.Counter` does it for you, and adds useful extras such as `most_common()`:
+
+```python
+from collections import Counter
+
+answers = ["b", "a", "b", "c", "b", "a"]
+counts = Counter(answers)
+print(counts)
+print(counts["b"])
+print(counts.most_common(2))
+```
+
+```text
+Counter({'b': 3, 'a': 2, 'c': 1})
+3
+[('b', 3), ('a', 2)]
+```
+
+## Dictionary comprehensions
+
+Like list comprehensions, but with `key: value` in curly braces:
+
+```python
+prices = {"apple": 1.2, "bread": 2.5, "milk": 0.99}
+with_tax = {item: round(p * 1.1, 2) for item, p in prices.items()}
+print(with_tax)
+cheap = {item: p for item, p in prices.items() if p < 2}
+print(cheap)
+```
+
+```text
+{'apple': 1.32, 'bread': 2.75, 'milk': 1.09}
+{'apple': 1.2, 'milk': 0.99}
+```
+
+A comprehension is also a quick way to **invert** a dictionary (swap keys and values), as long as the values are unique:
+
+```python
+codes = {"PK": "Pakistan", "IN": "India", "BD": "Bangladesh"}
+by_name = {name: code for code, name in codes.items()}
+print(by_name["India"])
+```
+
+```text
+IN
+```
+
+## Building a dictionary from two lists
+
+`zip()` pairs up items from two lists, and `dict()` turns the pairs into a dictionary:
+
+```python
+names = ["Amina", "Bilal", "Chen"]
+scores = [88, 72, 95]
+results = dict(zip(names, scores))
+print(results)
+```
+
+```text
+{'Amina': 88, 'Bilal': 72, 'Chen': 95}
+```
+
+## Sorting by key or by value
+
+Dictionaries have no `sort()` method, but `sorted()` works on their items. Sorting by key:
+
+```python
+results = {"Chen": 95, "Amina": 88, "Bilal": 72}
+for name in sorted(results):
+    print(name, results[name])
+```
+
+```text
+Amina 88
+Bilal 72
+Chen 95
+```
+
+Sorting by value, largest first, using a `key` function:
+
+```python
+results = {"Chen": 95, "Amina": 88, "Bilal": 72}
+ranking = sorted(results.items(), key=lambda pair: pair[1], reverse=True)
+for place, (name, score) in enumerate(ranking, start=1):
+    print(place, name, score)
+```
+
+```text
+1 Chen 95
+2 Amina 88
+3 Bilal 72
+```
+
+To get a sorted dictionary back, pass the sorted pairs to `dict()`: `dict(ranking)`.
+
+## Finding the key with the largest value
+
+```python
+results = {"Chen": 95, "Amina": 88, "Bilal": 72}
+top = max(results, key=results.get)
+print(top)
+```
+
+```text
+Chen
+```
+
+`max` loops over the keys and uses `results.get` to compare their values.
+
+## Building a lookup table
+
+Turning a list of records into a dictionary keyed by ID makes later lookups instant:
+
+```python
+products = [
+    {"sku": "A1", "name": "Pen", "price": 1.5},
+    {"sku": "B2", "name": "Book", "price": 12.0},
+]
+by_sku = {p["sku"]: p for p in products}
+print(by_sku["B2"]["name"])
+```
+
+```text
+Book
+```
+
+## Views update automatically
+
+`keys()`, `values()` and `items()` return **views**, which always reflect the current dictionary:
+
+```python
+stock = {"pens": 10}
+keys = stock.keys()
+stock["books"] = 4
+print(list(keys))
+```
+
+```text
+['pens', 'books']
+```
+
+## Common mistakes
+
+- **Forgetting that `update` and `|` overwrite** existing keys with the new values.
+- **Calling `.sort()` on a dictionary.** Use `sorted(d.items(), key=...)`.
+- **Inverting a dictionary with repeated values.** Later keys overwrite earlier ones, so information is lost.
+- **Changing a dictionary while looping over its view.** Loop over `list(d.items())` if you need to change it.
+
+## Summary
+
+- Merge with `update()` or `|`; the right-hand side wins on shared keys.
+- `setdefault`, `defaultdict` and `Counter` make grouping and counting short.
+- Dictionary comprehensions transform, filter and invert dictionaries.
+- `dict(zip(keys, values))` builds a dictionary from two lists.
+- Sort with `sorted(d)` (by key) or `sorted(d.items(), key=lambda kv: kv[1])` (by value).
+- A dictionary keyed by ID turns slow searches into instant lookups.$sk$, 12, 20, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('69312ff9-11ca-572b-bf40-f3f78a51eeb9', '860ba127-cef6-5b1c-9d65-71e0e0a61f6d', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3b34153c-eab7-5be7-b969-420113bd6d5c', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 1, 'What does `a | b` do with two dictionaries (Python 3.9+)?', 'single', '[{"id":"a","text":"Finds common keys"},{"id":"b","text":"Merges them; b''s values win for shared keys"},{"id":"c","text":"Raises a TypeError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3b34153c-eab7-5be7-b969-420113bd6d5c', '{b}', 'The | operator merges dictionaries; values from the right-hand dictionary replace equal keys.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4ddc63a6-63ff-5b92-9fb1-4dda251f8bdd', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 2, 'What does `d.setdefault("k", [])` do when "k" is missing?', 'single', '[{"id":"a","text":"Raises KeyError"},{"id":"b","text":"Adds \"k\" with [] and returns that list"},{"id":"c","text":"Returns None and changes nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4ddc63a6-63ff-5b92-9fb1-4dda251f8bdd', '{b}', 'setdefault inserts the default when the key is missing and returns the stored value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a48c43cf-ba4d-54c8-ba78-8bb834429c19', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 3, 'How do you sort a dictionary''s items by value, largest first?', 'single', '[{"id":"a","text":"sorted(d)"},{"id":"b","text":"sorted(d.items(), key=lambda kv: kv[1], reverse=True)"},{"id":"c","text":"d.sort()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a48c43cf-ba4d-54c8-ba78-8bb834429c19', '{b}', 'Sort the (key, value) pairs using the value as the key; dictionaries have no sort() method.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f121797b-2304-5397-852d-976815d7d7b5', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 4, 'What is `{k: v for k, v in [("a", 1), ("b", 2)]}`?', 'single', '[{"id":"a","text":"{\"a\": 1, \"b\": 2}"},{"id":"b","text":"[(\"a\", 1), (\"b\", 2)]"},{"id":"c","text":"{\"a\", \"b\"}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f121797b-2304-5397-852d-976815d7d7b5', '{a}', 'A dictionary comprehension builds a dict from key: value expressions.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f32e5cea-7298-5585-bb77-dc23ea1937e9', '69312ff9-11ca-572b-bf40-f3f78a51eeb9', 5, 'Which tool from the collections module counts items for you?', 'single', '[{"id":"a","text":"Counter"},{"id":"b","text":"Tally"},{"id":"c","text":"Count"},{"id":"d","text":"Histogram"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f32e5cea-7298-5585-bb77-dc23ea1937e9', '{a}', 'collections.Counter counts how many times each item appears.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('31397b06-246a-54aa-b8c5-24484e360d16', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-if-else', 'Python if, elif and else', 'Make decisions in code - run blocks only when conditions are true, choose between many cases and write one-line conditions.', $sk$Up to now, every program ran every line from top to bottom. Real programs need to **decide**: show a discount only to members, warn when stock is low, give a grade based on a score. The `if` statement makes that possible. It runs a block of code only when a condition is true, and with `elif` and `else` it can choose between many possibilities. Together with loops, decisions are what turn a list of instructions into a program that reacts to its data.
+
+## The if statement
+
+An `if` statement has a condition followed by a colon, and an indented block underneath:
+
+```python
+temperature = 36
+if temperature > 35:
+    print("Heat warning: stay in the shade.")
+print("Forecast done.")
+```
+
+```text
+Heat warning: stay in the shade.
+Forecast done.
+```
+
+The indented line runs only when `temperature > 35` is `True`. The last line is not indented, so it always runs. Try changing the temperature to 25.
+
+The condition can be any expression; Python checks whether it is truthy or falsy (see the type conversion page).
+
+## else: the other case
+
+`else` gives a block to run when the condition is false:
+
+```python
+age = 16
+if age >= 18:
+    print("You can create a hiring profile.")
+else:
+    print("Hiring profiles are for adults. Keep learning!")
+```
+
+```text
+Hiring profiles are for adults. Keep learning!
+```
+
+Exactly one of the two blocks runs, never both and never neither.
+
+## elif: more than two cases
+
+`elif` (short for "else if") adds more conditions. Python checks them **in order** and runs the **first** block whose condition is true. Everything after it is skipped:
+
+```python
+score = 74
+if score >= 90:
+    grade = "A"
+elif score >= 80:
+    grade = "B"
+elif score >= 70:
+    grade = "C"
+elif score >= 50:
+    grade = "D"
+else:
+    grade = "F"
+print("Grade:", grade)
+```
+
+```text
+Grade: C
+```
+
+Order matters. A score of 74 is also `>= 50`, but the `>= 70` check came first, so the chain stopped there. If you wrote the conditions from lowest to highest, every passing score would get a D. Always put the most specific or highest condition first.
 
 ## Combining conditions
 
+Use `and`, `or` and `not` to build richer conditions:
+
 ```python
-age = 20
-has_id = True
-if age >= 18 and has_id:
-    print("Entry allowed")
+total = 64
+is_member = False
+coupon = "SAVE10"
+
+if is_member or total >= 50:
+    print("Free delivery")
+if coupon == "SAVE10" and total >= 30:
+    total = total * 0.9
+print(f"To pay: {total:.2f}")
 ```
 
-## Nested if
-
-```python
-n = 12
-if n > 0:
-    if n % 2 == 0:
-        print("positive and even")
+```text
+Free delivery
+To pay: 57.60
 ```
 
-## Short if
+Notice these are two **separate** `if` statements, not an `if`/`elif` chain: both checks run, because both offers can apply at once. Use `elif` only when the cases exclude each other.
+
+## Nested if statements
+
+An `if` block can contain another `if`. Each level is indented further:
 
 ```python
+logged_in = True
+role = "mentor"
+if logged_in:
+    if role == "mentor":
+        print("Show the review queue.")
+    else:
+        print("Show the learner dashboard.")
+else:
+    print("Please sign in.")
+```
+
+```text
+Show the review queue.
+```
+
+Deep nesting gets hard to read. Often you can flatten it with `and`, or with an early `return` inside a function (shown on the functions page).
+
+## Truthy and falsy conditions
+
+You do not have to compare with `True` or check a length explicitly. Empty strings, empty lists, zero and `None` are falsy; everything else is truthy:
+
+```python
+cart = []
+name = "Hina"
+if cart:
+    print("Items in cart:", len(cart))
+else:
+    print("Your cart is empty.")
+if name:
+    print("Hello,", name)
+```
+
+```text
+Your cart is empty.
+Hello, Hina
+```
+
+`if cart:` is the Pythonic way to say "if the cart is not empty". Writing `if cart == True:` would be wrong, because a non-empty list is not equal to `True`.
+
+## Checking several values with in
+
+When a value can match one of several options, `in` is cleaner than a chain of `or`:
+
+```python
+file_name = "report.csv"
+extension = file_name.split(".")[-1]
+if extension in ("csv", "xlsx", "json"):
+    print("This file can be imported.")
+else:
+    print("Unsupported file type.")
+```
+
+```text
+This file can be imported.
+```
+
+## The one-line conditional expression
+
+For simple "this or that" values, Python has a compact form: `value_if_true if condition else value_if_false`.
+
+```python
+stock = 3
+label = "Low stock" if stock < 5 else "In stock"
+print(label)
+
 n = 7
-label = "even" if n % 2 == 0 else "odd"
-print(label)  # odd
+print(f"{n} is {'even' if n % 2 == 0 else 'odd'}")
 ```
 
-## pass
+```text
+Low stock
+7 is odd
+```
 
-An `if` block cannot be empty. Use `pass` as a placeholder while you write the rest:
+Use it to choose a **value**. For anything with several steps, a normal `if` block is clearer.
+
+## pass: an empty block
+
+Python does not allow an empty block. If you want to leave one empty for now, write `pass`, which does nothing:
 
 ```python
-if n > 100:
-    pass
-```$sk$, 6, 11, 'published', true) on conflict do nothing;
+priority = "low"
+if priority == "high":
+    pass  # TODO: send an alert later
+else:
+    print("No alert needed.")
+```
+
+```text
+No alert needed.
+```
+
+## A worked example: shipping costs
+
+```python
+def shipping_cost(weight_kg, country, express=False):
+    if weight_kg <= 0:
+        return None
+    if country == "PK":
+        cost = 250 if weight_kg <= 2 else 250 + (weight_kg - 2) * 100
+    else:
+        cost = 1500 + weight_kg * 400
+    if express:
+        cost *= 1.5
+    return cost
+
+print(shipping_cost(1.5, "PK"))
+print(shipping_cost(4, "PK"))
+print(shipping_cost(2, "AE", express=True))
+print(shipping_cost(0, "PK"))
+```
+
+```text
+250
+450
+3450.0
+None
+```
+
+Each decision is small and readable, and together they describe a complete pricing rule.
+
+## Common mistakes
+
+- **Forgetting the colon** after the condition, or after `else`.
+- **Using `=` instead of `==`** in a condition: `if x = 5:` is a `SyntaxError`.
+- **Putting conditions in the wrong order** in an `elif` chain, so a broad condition hides a specific one.
+- **Writing `if x == "a" or "b":`**, which is always true. Write `if x in ("a", "b"):`.
+- **Comparing with `== True`.** Just write `if is_ready:`.
+
+## Summary
+
+- `if condition:` runs an indented block only when the condition is truthy.
+- `else:` handles every other case; `elif condition:` adds more cases.
+- In an `if`/`elif`/`else` chain, only the first true branch runs, so order matters.
+- Combine conditions with `and`, `or`, `not`, and test options with `in`.
+- `a if condition else b` chooses between two values in one line.
+- `pass` fills a block that should do nothing yet.$sk$, 12, 21, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('c8e0447f-7f3a-58a7-a303-591cacbc8a7b', '31397b06-246a-54aa-b8c5-24484e360d16', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0b96389-d978-5007-b7ce-e912844ed147', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 1, 'With `marks = 65`, what does this print? `if marks >= 80: print("A")` / `elif marks >= 60: print("B")` / `else: print("C")`', 'single', '[{"id":"a","text":"A"},{"id":"b","text":"B"},{"id":"c","text":"C"},{"id":"d","text":"B and C"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0b96389-d978-5007-b7ce-e912844ed147', '{b}', 'Python runs only the first block whose condition is True: 65 >= 60.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('608584a9-26ae-5139-b559-e16a1226be15', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 2, 'What is the one-line form `x = "even" if n % 2 == 0 else "odd"` called?', 'single', '[{"id":"a","text":"A list comprehension"},{"id":"b","text":"A conditional (ternary) expression"},{"id":"c","text":"A lambda"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('608584a9-26ae-5139-b559-e16a1226be15', '{b}', 'value_if_true if condition else value_if_false is a conditional expression.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-loops', 'Python loops', 'Repeat code with for and while, break and continue.', $sk$## for loops
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0b96389-d978-5007-b7ce-e912844ed147', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 1, 'How many branches of an if / elif / else chain can run?', 'single', '[{"id":"a","text":"All the true ones"},{"id":"b","text":"At most one"},{"id":"c","text":"Exactly two"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0b96389-d978-5007-b7ce-e912844ed147', '{b}', 'Python checks the conditions in order and runs only the first one that is true (or else).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('608584a9-26ae-5139-b559-e16a1226be15', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 2, 'With `score = 75`, what does this print? `if score >= 90: print("A") elif score >= 70: print("B") else: print("C")`', 'single', '[{"id":"a","text":"A"},{"id":"b","text":"B"},{"id":"c","text":"C"},{"id":"d","text":"B and C"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('608584a9-26ae-5139-b559-e16a1226be15', '{b}', '75 is not >= 90, but it is >= 70, so the elif branch runs and the rest is skipped.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('40973dde-8a7b-5f9a-8d39-13cb454f91f8', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 3, 'What does `"even" if 7 % 2 == 0 else "odd"` evaluate to?', 'single', '[{"id":"a","text":"\"even\""},{"id":"b","text":"\"odd\""},{"id":"c","text":"True"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('40973dde-8a7b-5f9a-8d39-13cb454f91f8', '{b}', '7 % 2 is 1, so the condition is False and the else value is used.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7f1edb37-c7c8-5f8a-8e11-12f8f67c4aa5', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 4, 'What does `if items:` check when items is a list?', 'single', '[{"id":"a","text":"That the list exists"},{"id":"b","text":"That the list is not empty"},{"id":"c","text":"That the first item is True"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7f1edb37-c7c8-5f8a-8e11-12f8f67c4aa5', '{b}', 'An empty list is falsy, so if items: runs only when the list has at least one item.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d527895b-238a-523d-9348-2a54a005d98f', 'c8e0447f-7f3a-58a7-a303-591cacbc8a7b', 5, 'Which keyword lets you write an empty block that does nothing (for now)?', 'single', '[{"id":"a","text":"skip"},{"id":"b","text":"pass"},{"id":"c","text":"continue"},{"id":"d","text":"empty"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d527895b-238a-523d-9348-2a54a005d98f', '{b}', 'pass is a placeholder statement that does nothing.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('26b6ecef-c0ce-56da-9c89-81552a16eeb1', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-match', 'Python match statements', 'Choose between many cases by matching values, alternatives, sequences and dictionaries with match and case.', $sk$When a value can be one of many things, a long `if`/`elif` chain can get repetitive: `if command == "start" ... elif command == "stop" ... elif command == "help" ...`. Python 3.10 added the **match statement**, which compares one value against a list of **patterns** and runs the first case that fits. For simple values it reads like a neat menu; for structured data such as lists and dictionaries it can also pull out the parts you need in the same step. It is newer than most other Python features, so you will see it in modern code more than in older tutorials.
 
-A `for` loop runs once for each item in a sequence:
+## A first match
 
 ```python
-for city in ["Karachi", "Lahore", "Quetta"]:
-    print(city)
+command = "stop"
+
+match command:
+    case "start":
+        print("Starting the timer.")
+    case "stop":
+        print("Stopping the timer.")
+    case "reset":
+        print("Timer reset to zero.")
+    case _:
+        print("Unknown command.")
 ```
 
-## range()
+```text
+Stopping the timer.
+```
 
-`range()` produces a sequence of numbers:
+Python takes the value after `match` and tries each `case` from top to bottom. The first one that matches runs, and the rest are skipped. `case _:` is the **wildcard**: it matches anything, so it works like `else`. Without it, a value that matches nothing simply does nothing.
+
+## Several values in one case
+
+Use `|` to list alternatives:
+
+```python
+answer = "Y"
+
+match answer.lower():
+    case "y" | "yes":
+        print("Confirmed.")
+    case "n" | "no":
+        print("Cancelled.")
+    case _:
+        print("Please answer yes or no.")
+```
+
+```text
+Confirmed.
+```
+
+## Matching numbers
+
+Literal numbers work the same way:
+
+```python
+status = 404
+
+match status:
+    case 200:
+        message = "OK"
+    case 301 | 302:
+        message = "Moved"
+    case 404:
+        message = "Not found"
+    case 500:
+        message = "Server error"
+    case _:
+        message = "Other status"
+print(status, message)
+```
+
+```text
+404 Not found
+```
+
+## Guards: extra conditions
+
+A **guard** is an `if` after a pattern. The case matches only when the pattern fits **and** the condition is true. A bare name in a pattern captures the value:
+
+```python
+def describe(n):
+    match n:
+        case 0:
+            return "zero"
+        case x if x < 0:
+            return "negative"
+        case x if x % 2 == 0:
+            return "positive and even"
+        case _:
+            return "positive and odd"
+
+for value in [0, -3, 8, 5]:
+    print(value, describe(value))
+```
+
+```text
+0 zero
+-3 negative
+8 positive and even
+5 positive and odd
+```
+
+## Matching sequences
+
+Patterns can describe the **shape** of a list or tuple and capture its parts. This is where `match` becomes more powerful than `if`:
+
+```python
+def where(point):
+    match point:
+        case (0, 0):
+            return "at the origin"
+        case (0, y):
+            return f"on the y-axis at {y}"
+        case (x, 0):
+            return f"on the x-axis at {x}"
+        case (x, y):
+            return f"at ({x}, {y})"
+
+print(where((0, 0)))
+print(where((0, 5)))
+print(where((3, 0)))
+print(where((2, 7)))
+```
+
+```text
+at the origin
+on the y-axis at 5
+on the x-axis at 3
+at (2, 7)
+```
+
+`*` captures "the rest", just like in unpacking:
+
+```python
+def run(words):
+    match words:
+        case ["help"]:
+            return "Commands: add, list, help"
+        case ["add", item]:
+            return f"Added {item}"
+        case ["add", *items]:
+            return f"Added {len(items)} items"
+        case []:
+            return "Type a command"
+        case _:
+            return "Unknown command"
+
+print(run("help".split()))
+print(run("add milk".split()))
+print(run("add milk eggs bread".split()))
+print(run([]))
+```
+
+```text
+Commands: add, list, help
+Added milk
+Added 3 items
+Type a command
+```
+
+This is a tidy way to build small command-line tools and chat bots.
+
+## Matching dictionaries
+
+A dictionary pattern checks that certain keys exist (and optionally have certain values), and captures the values you name. Extra keys are allowed:
+
+```python
+def handle(event):
+    match event:
+        case {"type": "signup", "user": name}:
+            return f"Welcome, {name}!"
+        case {"type": "purchase", "amount": amount} if amount > 100:
+            return f"Big order: {amount}"
+        case {"type": "purchase", "amount": amount}:
+            return f"Order: {amount}"
+        case {"type": other}:
+            return f"Ignored event: {other}"
+
+print(handle({"type": "signup", "user": "Hina"}))
+print(handle({"type": "purchase", "amount": 250, "currency": "PKR"}))
+print(handle({"type": "purchase", "amount": 40}))
+print(handle({"type": "logout"}))
+```
+
+```text
+Welcome, Hina!
+Big order: 250
+Order: 40
+Ignored event: logout
+```
+
+Data from web services often arrives as dictionaries like these, so this pattern is genuinely useful.
+
+## Matching types
+
+You can match by type with `ClassName()` patterns:
+
+```python
+def kind(value):
+    match value:
+        case bool():
+            return "a boolean"
+        case int() | float():
+            return "a number"
+        case str():
+            return "some text"
+        case list():
+            return "a list"
+        case _:
+            return "something else"
+
+for v in [True, 3, 2.5, "hi", [1], None]:
+    print(repr(v), "is", kind(v))
+```
+
+```text
+True is a boolean
+3 is a number
+2.5 is a number
+'hi' is some text
+[1] is a list
+None is something else
+```
+
+`bool()` comes first because `True` is also an `int` in Python; the first matching case wins.
+
+## match or if?
+
+- Use `if`/`elif` for ranges and general conditions (`score >= 90`).
+- Use `match` when you compare **one value** against many **fixed options**, or when you want to check the **shape** of a list or dictionary and pull out its parts.
+
+Both are correct Python; choose whichever reads more clearly.
+
+## Common mistakes
+
+- **Using a variable name as if it were a constant.** `case limit:` does not compare with a variable called `limit`; it captures the value into a new name and always matches. Compare with a guard instead: `case x if x == limit:`.
+- **Forgetting `case _:`** when unknown values should be handled.
+- **Putting the wildcard first.** `case _:` matches everything, so later cases never run.
+- **Running on Python older than 3.10**, where `match` is a syntax error.
+
+## Summary
+
+- `match value:` compares a value with `case` patterns in order; the first match runs.
+- `case _:` is the catch-all, like `else`.
+- `|` lists alternatives; `case x if condition:` adds a guard.
+- Sequence patterns (`[first, *rest]`, `(x, y)`) and dictionary patterns (`{"type": t}`) check the shape of data and capture parts.
+- Type patterns such as `int()` and `str()` match by type.$sk$, 10, 22, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('1a48c480-f8b4-5671-bf65-07c1aef9a99b', '26b6ecef-c0ce-56da-9c89-81552a16eeb1', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7b135c34-fc9d-5027-ae96-dd21a4aed67c', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 1, 'What does `case _:` do in a match statement?', 'single', '[{"id":"a","text":"Matches only the underscore character"},{"id":"b","text":"Matches anything that no earlier case matched"},{"id":"c","text":"Is a syntax error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7b135c34-fc9d-5027-ae96-dd21a4aed67c', '{b}', '_ is the wildcard: it is the default case, like else.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('08155f17-fc5d-5a44-991a-7954459a1f60', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 2, 'How do you match either "y" or "yes" in one case?', 'single', '[{"id":"a","text":"case \"y\" and \"yes\":"},{"id":"b","text":"case \"y\" | \"yes\":"},{"id":"c","text":"case [\"y\", \"yes\"]:"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('08155f17-fc5d-5a44-991a-7954459a1f60', '{b}', '| separates alternatives inside a single case.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('de6d911e-378a-5516-9f5d-d66f68ea1bef', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 3, 'With `match (2, 5): case (x, y): print(x + y)`, what is printed?', 'single', '[{"id":"a","text":"(2, 5)"},{"id":"b","text":"7"},{"id":"c","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('de6d911e-378a-5516-9f5d-d66f68ea1bef', '{b}', 'The tuple pattern captures 2 into x and 5 into y.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fd956923-07a7-5634-a517-2013cf6c8013', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 4, 'What does `case n if n < 0:` add to a case?', 'single', '[{"id":"a","text":"A guard: the case only matches when the condition is true"},{"id":"b","text":"A loop"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fd956923-07a7-5634-a517-2013cf6c8013', '{a}', 'The if after a pattern is a guard condition.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5f4f5fd4-368d-521e-a7be-79d564ecb117', '1a48c480-f8b4-5671-bf65-07c1aef9a99b', 5, 'Which Python version introduced match?', 'single', '[{"id":"a","text":"3.6"},{"id":"b","text":"3.8"},{"id":"c","text":"3.10"},{"id":"d","text":"3.12"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5f4f5fd4-368d-521e-a7be-79d564ecb117', '{c}', 'Structural pattern matching arrived in Python 3.10.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-loops', 'Python for loops', 'Repeat code for every item in a list, string, dictionary or range, and build up totals and new lists as you go.', $sk$Computers are brilliant at doing the same thing many times without getting bored or making mistakes. A **loop** repeats a block of code. The `for` loop is the one you will use most: it goes through a collection, such as a list of prices or the lines of a file, and runs its block **once for each item**. With loops, a program that handles three items handles three million in exactly the same way.
+
+## Looping over a list
+
+```python
+courses = ["Python", "NumPy", "Pandas"]
+for course in courses:
+    print("I am learning", course)
+print("Done!")
+```
+
+```text
+I am learning Python
+I am learning NumPy
+I am learning Pandas
+Done!
+```
+
+Here is what happens:
+
+1. Python takes the first item, `"Python"`, and gives it the name `course`.
+2. It runs the indented block.
+3. It moves to the next item and repeats, until there are no items left.
+4. Then the program continues after the loop.
+
+The name after `for` (here `course`) is the **loop variable**. Choose a clear name: the singular of the list name is a good habit (`for price in prices`, `for student in students`).
+
+## Doing something with each item
+
+Loops are usually combined with variables that collect a result. This pattern of "start with an empty total, then add in the loop" is called an **accumulator**:
+
+```python
+prices = [12.5, 7.25, 30.0, 4.75]
+total = 0
+for price in prices:
+    total += price
+print("Total:", total)
+print("Average:", total / len(prices))
+```
+
+```text
+Total: 54.5
+Average: 13.625
+```
+
+The same idea finds the largest value, counts matches or builds a new list:
+
+```python
+marks = [56, 91, 73, 48, 88]
+highest = marks[0]
+passed = 0
+for mark in marks:
+    if mark > highest:
+        highest = mark
+    if mark >= 50:
+        passed += 1
+print("Highest:", highest)
+print("Passed:", passed, "of", len(marks))
+```
+
+```text
+Highest: 91
+Passed: 4 of 5
+```
+
+(Python's `max()` would find the highest mark directly, but writing it yourself shows how such functions work.)
+
+## Looping over a string
+
+A string is a sequence of characters, so a `for` loop visits each one:
+
+```python
+word = "level"
+for ch in word:
+    print(ch, end=" ")
+print()
+```
+
+```text
+l e v e l
+```
+
+## Looping a number of times with range()
+
+`range()` produces a sequence of numbers, which is the usual way to repeat something a fixed number of times:
 
 ```python
 for i in range(3):
-    print(i)         # 0 1 2
-
-for i in range(2, 10, 3):
-    print(i)         # 2 5 8
+    print("Round", i)
 ```
 
-## while loops
+```text
+Round 0
+Round 1
+Round 2
+```
 
-A `while` loop repeats as long as its condition is `True`:
+`range(3)` gives 0, 1 and 2: it starts at 0 and stops **before** 3. You can also give a start, a stop and a step:
+
+```python
+print(list(range(1, 6)))
+print(list(range(0, 20, 5)))
+print(list(range(10, 0, -3)))
+```
+
+```text
+[1, 2, 3, 4, 5]
+[0, 5, 10, 15]
+[10, 7, 4, 1]
+```
+
+The next pages cover `range`, `enumerate` and `zip` in more depth.
+
+## Looping over a dictionary
+
+Looping over a dictionary gives its keys. Most of the time you want keys and values together, so use `.items()`:
+
+```python
+stock = {"pens": 40, "notebooks": 12, "bags": 0}
+for item, count in stock.items():
+    status = "out of stock" if count == 0 else f"{count} left"
+    print(f"{item}: {status}")
+```
+
+```text
+pens: 40 left
+notebooks: 12 left
+bags: out of stock
+```
+
+## Nested loops
+
+A loop inside a loop runs the inner loop completely for every step of the outer loop. A multiplication table is the classic example:
+
+```python
+for row in range(1, 4):
+    for col in range(1, 5):
+        print(f"{row * col:3}", end="")
+    print()
+```
+
+```text
+  1  2  3  4
+  2  4  6  8
+  3  6  9 12
+```
+
+Nested loops multiply the work: 3 rows times 4 columns is 12 steps. With large data that adds up quickly, which is one reason NumPy and Pandas exist.
+
+## Looping over a list of records
+
+Real data is often a list of dictionaries or tuples. Loops make reports from it:
+
+```python
+orders = [
+    {"customer": "Amina", "items": 3, "total": 45.0},
+    {"customer": "Bilal", "items": 1, "total": 12.5},
+    {"customer": "Chen", "items": 5, "total": 80.0},
+]
+revenue = 0
+for order in orders:
+    revenue += order["total"]
+    if order["items"] >= 3:
+        print(order["customer"], "gets a free gift")
+print("Revenue:", revenue)
+```
+
+```text
+Amina gets a free gift
+Chen gets a free gift
+Revenue: 137.5
+```
+
+## The loop variable after the loop
+
+After the loop ends, the loop variable still holds the last value. This is rarely useful, but it explains some surprising bugs:
+
+```python
+for i in range(3):
+    pass
+print(i)
+```
+
+```text
+2
+```
+
+## Do not change a list while looping over it
+
+Removing items from a list while you loop over it skips items, because the positions shift under the loop:
+
+```python
+numbers = [1, 2, 2, 3]
+for n in numbers:
+    if n == 2:
+        numbers.remove(n)
+print(numbers)
+```
+
+```text
+[1, 2, 3]
+```
+
+One `2` survived. Build a new list instead (a comprehension is perfect for this):
+
+```python
+numbers = [1, 2, 2, 3]
+numbers = [n for n in numbers if n != 2]
+print(numbers)
+```
+
+```text
+[1, 3]
+```
+
+## for ... else
+
+A `for` loop can have an `else` block. It runs when the loop finishes **without** being stopped by `break` (explained on the break and continue page). It is handy for "search, and report if nothing was found":
+
+```python
+emails = ["ana@site.example", "ben@site.example"]
+for email in emails:
+    if email.startswith("admin"):
+        print("Found admin:", email)
+        break
+else:
+    print("No admin account found.")
+```
+
+```text
+No admin account found.
+```
+
+## Common mistakes
+
+- **Forgetting the colon** after the `for` line, or forgetting to indent the block.
+- **Putting the accumulator inside the loop.** `total = 0` must come **before** the loop, or it is reset on every step.
+- **Expecting `range(5)` to include 5.** It stops at 4.
+- **Changing a list while looping over it.** Loop over a copy or build a new list.
+- **Indenting code that should run once after the loop**, so it runs every time.
+
+## Summary
+
+- `for item in collection:` runs the block once for each item.
+- Loops work over lists, tuples, strings, sets, dictionaries (keys) and ranges.
+- Accumulators (totals, counters, new lists) start before the loop and update inside it.
+- `range(start, stop, step)` produces numbers up to, but not including, `stop`.
+- Use `.items()` to loop over a dictionary's keys and values.
+- Nested loops run the inner loop fully for each outer step; `for ... else` runs when no `break` happened.$sk$, 12, 23, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('c342b4ee-1022-5682-a962-1015174c0eac', 'c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', 'c342b4ee-1022-5682-a962-1015174c0eac', 1, 'How many times does `for i in range(5):` run its block?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"5"},{"id":"c","text":"6"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', '{b}', 'range(5) gives 0, 1, 2, 3, 4: five numbers.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4f3a622e-0736-59eb-9bb4-1c095232c83d', 'c342b4ee-1022-5682-a962-1015174c0eac', 2, 'What does this print? `total = 0` then `for n in [2, 4, 6]: total += n` then `print(total)`', 'single', '[{"id":"a","text":"6"},{"id":"b","text":"12"},{"id":"c","text":"246"},{"id":"d","text":"[2, 4, 6]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4f3a622e-0736-59eb-9bb4-1c095232c83d', '{b}', 'The loop adds each number to total: 2 + 4 + 6 = 12.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6ef3e4eb-83f5-5a92-b495-805acb15a871', 'c342b4ee-1022-5682-a962-1015174c0eac', 3, 'What do you get when you loop over a dictionary directly (`for x in d:`)?', 'single', '[{"id":"a","text":"Its values"},{"id":"b","text":"Its keys"},{"id":"c","text":"(key, value) pairs"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6ef3e4eb-83f5-5a92-b495-805acb15a871', '{b}', 'Looping over a dictionary gives its keys. Use .items() for pairs.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0b8376a7-e3cc-5315-aacb-0152563f1fe5', 'c342b4ee-1022-5682-a962-1015174c0eac', 4, 'What does `for ch in "abc": print(ch)` print?', 'single', '[{"id":"a","text":"abc on one line"},{"id":"b","text":"a, b and c on separate lines"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0b8376a7-e3cc-5315-aacb-0152563f1fe5', '{b}', 'A for loop visits each character of a string in turn.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c7a125c1-c5dc-5de8-a1bf-7b5205a608c2', 'c342b4ee-1022-5682-a962-1015174c0eac', 5, 'What is the value of the loop variable after `for i in range(3): pass` finishes?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"2"},{"id":"c","text":"3"},{"id":"d","text":"It no longer exists"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c7a125c1-c5dc-5de8-a1bf-7b5205a608c2', '{b}', 'The loop variable keeps its last value, which is 2.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('967c6890-cceb-5fbe-9f52-5d28305e6e76', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-while-loops', 'Python while loops', 'Repeat code while a condition stays true - counters, running until a goal is reached, and avoiding infinite loops.', $sk$A `for` loop goes through a collection that you already have. Sometimes you do not know in advance how many rounds you need: keep asking until the answer is valid, keep saving until you reach a goal, keep halving a number until it is small. For these "keep going **while** something is true" situations, Python has the `while` loop. It is simpler than `for` but needs a little more care, because you are responsible for making sure it eventually stops.
+
+## The basic while loop
+
+A `while` loop checks a condition; if it is true, it runs the block, then checks again. It stops as soon as the condition is false:
 
 ```python
 count = 1
-while count <= 3:
-    print(count)
-    count += 1       # without this, the loop never ends
+while count <= 5:
+    print("Count:", count)
+    count += 1
+print("Finished")
 ```
 
-## break and continue
+```text
+Count: 1
+Count: 2
+Count: 3
+Count: 4
+Count: 5
+Finished
+```
+
+Three things make this work:
+
+1. The variable `count` is set **before** the loop.
+2. The condition `count <= 5` is checked before **every** round.
+3. The block **changes** `count`, so the condition eventually becomes false.
+
+Forget the third step and the loop never ends.
+
+## Running until a goal is reached
+
+`while` is natural when you stop because a value reaches a target, not after a fixed number of rounds. How many months until savings reach a goal?
 
 ```python
-for n in range(10):
+savings = 0
+monthly = 15000
+goal = 100000
+months = 0
+while savings < goal:
+    savings += monthly
+    months += 1
+print(f"Goal reached after {months} months with {savings:,} saved.")
+```
+
+```text
+Goal reached after 7 months with 105,000 saved.
+```
+
+With interest, the calculation becomes impossible to do by hand but trivial with a loop:
+
+```python
+balance = 1000.0
+rate = 0.08          # 8% a year
+years = 0
+while balance < 2000:
+    balance *= 1 + rate
+    years += 1
+print(f"Your money doubles in {years} years ({balance:.2f}).")
+```
+
+```text
+Your money doubles in 10 years (2158.92).
+```
+
+## Processing until something runs out
+
+A `while` loop can keep taking items from a list until it is empty. Here a queue of tasks is worked through in order:
+
+```python
+tasks = ["read page", "take quiz", "solve problem"]
+while tasks:
+    current = tasks.pop(0)
+    print("Doing:", current)
+print("Queue empty")
+```
+
+```text
+Doing: read page
+Doing: take quiz
+Doing: solve problem
+Queue empty
+```
+
+`while tasks:` uses truthiness: the loop continues while the list is not empty.
+
+## Number puzzles
+
+Some calculations naturally repeat until a condition holds. Counting the digits of a number by dividing by 10:
+
+```python
+n = 2026
+digits = 0
+while n > 0:
+    n //= 10
+    digits += 1
+print("Digits:", digits)
+```
+
+```text
+Digits: 4
+```
+
+The famous Collatz sequence: halve even numbers, and turn odd numbers into `3n + 1`, until you reach 1:
+
+```python
+n = 6
+steps = [n]
+while n != 1:
+    n = n // 2 if n % 2 == 0 else 3 * n + 1
+    steps.append(n)
+print(steps)
+```
+
+```text
+[6, 3, 10, 5, 16, 8, 4, 2, 1]
+```
+
+## Infinite loops
+
+If the condition never becomes false, the loop runs forever and the program freezes. This is the most common `while` bug:
+
+```python-error
+n = 0
+while n < 5:
+    print(n)      # n never changes!
+# prints 0 forever
+```
+
+If this happens in a terminal, press **Ctrl+C** to stop the program. In the Try it yourself box, press **Stop**; the browser also stops code that runs for more than a few seconds. When you write a `while` loop, always ask: "what changes inside the loop that will make the condition false?"
+
+## while True with break
+
+Sometimes it is clearer to write a loop that runs "forever" and **break** out of it when you are done. `break` stops the loop immediately:
+
+```python
+attempts = ["12ab", "", "42"]   # pretend these were typed by a user
+while True:
+    answer = attempts.pop(0)
+    if answer.isdigit():
+        print("Thanks, you entered", answer)
+        break
+    print(f"{answer!r} is not a whole number, try again")
+```
+
+```text
+'12ab' is not a whole number, try again
+'' is not a whole number, try again
+Thanks, you entered 42
+```
+
+This is the standard shape for "keep asking until the input is valid". In a real program the answers would come from `input()`; here a list stands in, so the example can run on its own. (`!r` in an f-string shows the value with quotes, like `repr()`.)
+
+## A safety limit
+
+When a loop depends on something outside your control, add a limit so it cannot run forever:
+
+```python
+value = 1000.0
+rounds = 0
+MAX_ROUNDS = 100
+while value > 1 and rounds < MAX_ROUNDS:
+    value /= 3
+    rounds += 1
+print(rounds, round(value, 4))
+```
+
+```text
+7 0.4572
+```
+
+## while ... else
+
+Like `for`, a `while` loop can have an `else` block that runs when the loop ends normally (the condition became false), but not when it ends with `break`:
+
+```python
+numbers = [7, 11, 13, 17]
+i = 0
+while i < len(numbers):
+    if numbers[i] % 2 == 0:
+        print("Found an even number")
+        break
+    i += 1
+else:
+    print("All numbers are odd")
+```
+
+```text
+All numbers are odd
+```
+
+## for or while?
+
+- Use **for** when you are going through items you already have, or a known number of times (`range`).
+- Use **while** when you repeat **until** something happens and you do not know how many rounds that takes.
+
+If you find yourself writing `i = 0` and `while i < len(items)` with `i += 1`, a `for` loop is almost always simpler.
+
+## Common mistakes
+
+- **Not updating the loop variable**, which creates an infinite loop.
+- **Updating the wrong variable** or updating it in only one branch of an `if`.
+- **Off-by-one conditions**: `<` versus `<=` decides whether the last value is included.
+- **Using while to walk through a list by index** when a `for` loop would be clearer and safer.
+
+## Summary
+
+- `while condition:` repeats a block as long as the condition is true.
+- Set up variables before the loop and change them inside it so the loop can end.
+- `while items:` loops until a list is empty; `while True:` with `break` loops until you decide to stop.
+- Press Ctrl+C to stop a runaway program; add a maximum number of rounds when in doubt.
+- Prefer `for` for known collections and `while` for "until something happens".$sk$, 10, 24, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2a62b860-d51d-5647-adfe-185980ad6c21', '967c6890-cceb-5fbe-9f52-5d28305e6e76', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cfe4463c-f0c2-5751-b739-4cf70d68cd57', '2a62b860-d51d-5647-adfe-185980ad6c21', 1, 'When does a while loop stop?', 'single', '[{"id":"a","text":"After 10 rounds"},{"id":"b","text":"When its condition becomes false (or break runs)"},{"id":"c","text":"When the list ends"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cfe4463c-f0c2-5751-b739-4cf70d68cd57', '{b}', 'A while loop checks its condition before every round and stops as soon as it is false.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2067b2b3-44ac-5575-9c0a-dd7e7e0c240f', '2a62b860-d51d-5647-adfe-185980ad6c21', 2, 'What is wrong with `n = 0` then `while n < 5: print(n)`?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"n never changes, so the loop runs forever"},{"id":"c","text":"while needs a list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2067b2b3-44ac-5575-9c0a-dd7e7e0c240f', '{b}', 'The condition stays true forever because n is never increased.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9e622ea9-274d-5111-8d11-3883ef0032e1', '2a62b860-d51d-5647-adfe-185980ad6c21', 3, 'How many times does `while False:` run its block?', 'single', '[{"id":"a","text":"0"},{"id":"b","text":"1"},{"id":"c","text":"Forever"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9e622ea9-274d-5111-8d11-3883ef0032e1', '{a}', 'The condition is checked first; it is false, so the block never runs.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0ca28304-4b90-51ed-9067-a254926bfb45', '2a62b860-d51d-5647-adfe-185980ad6c21', 4, 'When should you choose while instead of for?', 'single', '[{"id":"a","text":"When you loop over a list"},{"id":"b","text":"When you do not know in advance how many rounds you need"},{"id":"c","text":"Never"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0ca28304-4b90-51ed-9067-a254926bfb45', '{b}', 'for is for going through a known collection; while is for ''keep going until something happens''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('52c8f59c-d479-57f7-83b2-c4a9b753ab1d', '2a62b860-d51d-5647-adfe-185980ad6c21', 5, 'What does `while True:` need so that it can end?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"A break statement inside it"},{"id":"c","text":"An else block"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('52c8f59c-d479-57f7-83b2-c4a9b753ab1d', '{b}', 'while True never becomes false on its own, so the loop must end with break (or return).') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('925cb13c-c004-5194-adec-bf78acb28b90', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-range-enumerate-zip', 'Python range, enumerate and zip', 'Three built-in helpers that make loops cleaner - counting with range, numbering items with enumerate and pairing lists with zip.', $sk$Three small built-in functions make `for` loops shorter, clearer and less error-prone. `range()` produces sequences of numbers, `enumerate()` numbers the items of a collection, and `zip()` walks through several collections side by side. Experienced Python programmers use them all the time; once you know them, you will rarely need to manage index variables by hand.
+
+## range(): sequences of numbers
+
+`range` takes up to three arguments: `range(stop)`, `range(start, stop)` or `range(start, stop, step)`. It always stops **before** `stop`:
+
+```python
+print(list(range(5)))
+print(list(range(3, 8)))
+print(list(range(0, 50, 10)))
+print(list(range(5, 0, -1)))
+print(list(range(3, 3)))
+```
+
+```text
+[0, 1, 2, 3, 4]
+[3, 4, 5, 6, 7]
+[0, 10, 20, 30, 40]
+[5, 4, 3, 2, 1]
+[]
+```
+
+A negative step counts down. If the start is already past the stop, the range is empty.
+
+A range is **lazy**: it does not store all its numbers, it calculates each one when the loop asks for it. That is why `range(1_000_000_000)` costs almost no memory. We wrap ranges in `list()` above only to show their contents.
+
+```python
+r = range(0, 100, 7)
+print(len(r))
+print(r[3])
+print(49 in r)
+```
+
+```text
+15
+21
+True
+```
+
+### Repeating something n times
+
+When you do not need the number itself, use `_` as the loop variable to show that it is unused:
+
+```python
+for _ in range(3):
+    print("Practice makes progress")
+```
+
+```text
+Practice makes progress
+Practice makes progress
+Practice makes progress
+```
+
+### Building tables
+
+`range` is ideal for generating rows of data:
+
+```python
+print("Week  Lessons")
+for week in range(1, 5):
+    print(f"{week:>4}  {week * 5:>7}")
+```
+
+```text
+Week  Lessons
+   1        5
+   2       10
+   3       15
+   4       20
+```
+
+## enumerate(): numbering items
+
+Often you need each item **and** its position. Beginners write this:
+
+```python
+fruits = ["apple", "banana", "cherry"]
+for i in range(len(fruits)):
+    print(i, fruits[i])
+```
+
+```text
+0 apple
+1 banana
+2 cherry
+```
+
+It works, but `enumerate` says the same thing more clearly and without indexing:
+
+```python
+fruits = ["apple", "banana", "cherry"]
+for i, fruit in enumerate(fruits):
+    print(i, fruit)
+```
+
+```text
+0 apple
+1 banana
+2 cherry
+```
+
+`enumerate` produces pairs `(index, item)`, which the loop unpacks. Use `start=1` for human-friendly numbering:
+
+```python
+steps = ["Read the lesson", "Try the examples", "Take the quiz"]
+for number, step in enumerate(steps, start=1):
+    print(f"{number}. {step}")
+```
+
+```text
+1. Read the lesson
+2. Try the examples
+3. Take the quiz
+```
+
+### Finding positions
+
+`enumerate` is handy when you need to remember **where** something happened:
+
+```python
+readings = [21.5, 22.0, 35.8, 22.4, 36.1]
+for minute, temp in enumerate(readings):
+    if temp > 30:
+        print(f"Spike at minute {minute}: {temp}")
+```
+
+```text
+Spike at minute 2: 35.8
+Spike at minute 4: 36.1
+```
+
+## zip(): walking through lists together
+
+`zip` combines several collections item by item, like the teeth of a zip:
+
+```python
+names = ["Amina", "Bilal", "Chen"]
+scores = [88, 72, 95]
+for name, score in zip(names, scores):
+    print(f"{name}: {score}")
+```
+
+```text
+Amina: 88
+Bilal: 72
+Chen: 95
+```
+
+It works with any number of collections:
+
+```python
+products = ["pen", "book", "bag"]
+prices = [1.5, 12.0, 25.0]
+quantities = [10, 2, 1]
+total = 0
+for product, price, qty in zip(products, prices, quantities):
+    line = price * qty
+    total += line
+    print(f"{product:<5} {qty:>2} x {price:>5.2f} = {line:>6.2f}")
+print(f"Total: {total:.2f}")
+```
+
+```text
+pen   10 x  1.50 =  15.00
+book   2 x 12.00 =  24.00
+bag    1 x 25.00 =  25.00
+Total: 64.00
+```
+
+### Uneven lengths
+
+`zip` stops at the **shortest** collection, silently dropping extra items:
+
+```python
+print(list(zip([1, 2, 3], ["a", "b"])))
+```
+
+```text
+[(1, 'a'), (2, 'b')]
+```
+
+If lengths must match, pass `strict=True` (Python 3.10+), and `zip` will raise an error instead of hiding the problem:
+
+```python-error
+list(zip([1, 2, 3], ["a", "b"], strict=True))
+# ValueError: zip() argument 2 is shorter than argument 1
+```
+
+### Useful zip tricks
+
+Build a dictionary from two lists:
+
+```python
+keys = ["name", "city", "level"]
+values = ["Hina", "Quetta", 4]
+print(dict(zip(keys, values)))
+```
+
+```text
+{'name': 'Hina', 'city': 'Quetta', 'level': 4}
+```
+
+Compare each item with the next one by zipping a list with itself shifted by one:
+
+```python
+prices = [100, 104, 101, 110]
+for today, tomorrow in zip(prices, prices[1:]):
+    change = tomorrow - today
+    print(f"{today} -> {tomorrow}: {change:+}")
+```
+
+```text
+100 -> 104: +4
+104 -> 101: -3
+101 -> 110: +9
+```
+
+"Unzip" a list of pairs back into separate tuples with `zip(*pairs)`:
+
+```python
+pairs = [("a", 1), ("b", 2), ("c", 3)]
+letters, numbers = zip(*pairs)
+print(letters)
+print(numbers)
+```
+
+```text
+('a', 'b', 'c')
+(1, 2, 3)
+```
+
+## Combining them
+
+`enumerate` and `zip` work together. Here we number rows that come from two lists:
+
+```python
+names = ["Amina", "Bilal", "Chen"]
+scores = [88, 72, 95]
+for rank, (name, score) in enumerate(zip(names, scores), start=1):
+    print(rank, name, score)
+```
+
+```text
+1 Amina 88
+2 Bilal 72
+3 Chen 95
+```
+
+Note the brackets around `(name, score)`: each item from `enumerate` is `(index, (name, score))`.
+
+## Common mistakes
+
+- **Expecting `range(1, 10)` to include 10.** Use `range(1, 11)`.
+- **Writing `for i in range(len(items))`** just to get items. Use `for item in items`, or `enumerate` if you also need the index.
+- **Forgetting that `zip` drops extra items.** Use `strict=True` when lengths must match.
+- **Printing a range or zip directly.** `print(zip(a, b))` shows an object, not the pairs; wrap it in `list()` to see them.
+
+## Summary
+
+- `range(start, stop, step)` produces numbers lazily; `stop` is excluded; negative steps count down.
+- `enumerate(items, start=1)` gives `(position, item)` pairs.
+- `zip(a, b, ...)` pairs up items from several collections and stops at the shortest; `strict=True` checks lengths.
+- `dict(zip(keys, values))` builds a dictionary; `zip(*pairs)` unzips.
+- These helpers replace manual index counting and make loops easier to read.$sk$, 10, 25, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('4615e685-3b72-5956-9ece-410d4303be4d', '925cb13c-c004-5194-adec-bf78acb28b90', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b5815fcc-2697-568e-800c-f76ba39ca140', '4615e685-3b72-5956-9ece-410d4303be4d', 1, 'What is `list(range(2, 10, 3))`?', 'single', '[{"id":"a","text":"[2, 5, 8]"},{"id":"b","text":"[2, 5, 8, 11]"},{"id":"c","text":"[3, 6, 9]"},{"id":"d","text":"[2, 3, 4]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b5815fcc-2697-568e-800c-f76ba39ca140', '{a}', 'Start at 2, step by 3, stop before 10: 2, 5, 8.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ecf9aef3-1f19-59da-85f4-87154eb21357', '4615e685-3b72-5956-9ece-410d4303be4d', 2, 'What does `enumerate(["a", "b"], start=1)` produce?', 'single', '[{"id":"a","text":"(0, \"a\"), (1, \"b\")"},{"id":"b","text":"(1, \"a\"), (2, \"b\")"},{"id":"c","text":"[\"a\", \"b\", 1]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ecf9aef3-1f19-59da-85f4-87154eb21357', '{b}', 'enumerate pairs a counter with each item; start sets the first number.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9b68a428-f52b-535f-815c-eee3c3e96722', '4615e685-3b72-5956-9ece-410d4303be4d', 3, 'What is `list(zip([1, 2, 3], ["a", "b"]))`?', 'single', '[{"id":"a","text":"[(1, \"a\"), (2, \"b\"), (3, None)]"},{"id":"b","text":"[(1, \"a\"), (2, \"b\")]"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9b68a428-f52b-535f-815c-eee3c3e96722', '{b}', 'zip stops at the shortest input, so the 3 is dropped.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('588b24f8-08a7-5541-a70f-cbebc2301b9e', '4615e685-3b72-5956-9ece-410d4303be4d', 4, 'Which is the most Pythonic way to loop with both index and item?', 'single', '[{"id":"a","text":"for i in range(len(items)): item = items[i]"},{"id":"b","text":"for i, item in enumerate(items):"},{"id":"c","text":"while i < len(items):"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('588b24f8-08a7-5541-a70f-cbebc2301b9e', '{b}', 'enumerate gives the index and the item together, without manual indexing.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c221f16a-b8cf-575a-a572-2b1176653d4a', '4615e685-3b72-5956-9ece-410d4303be4d', 5, 'Why does `range(1_000_000)` use almost no memory?', 'single', '[{"id":"a","text":"It is compressed"},{"id":"b","text":"It produces numbers one at a time instead of storing them all"},{"id":"c","text":"Python limits it to 1000 numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c221f16a-b8cf-575a-a572-2b1176653d4a', '{b}', 'A range is lazy: it calculates each number when asked.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('5fbaa9b2-3143-57f8-a81a-34a874a5b2a6', 'bc25ae8a-fbf7-5d31-8ccd-3b38495f7f82', 'python-break-continue', 'Python break, continue and loop patterns', 'Stop a loop early with break, skip an item with continue, and use the classic search, filter and validation patterns.', $sk$Sometimes you do not want every round of a loop to run in full. When you have found what you were looking for, there is no point checking the rest: you want to **stop**. When an item is invalid, you want to **skip** it and carry on. Python has two small keywords for this: `break` and `continue`. This page explains both and then shows the loop patterns that experienced programmers reach for again and again.
+
+## break: stop the loop
+
+`break` ends the loop immediately. The program continues with the first line after the loop:
+
+```python
+for n in range(1, 10):
     if n == 5:
-        break        # stop the loop
+        break
+    print(n)
+print("Loop ended")
+```
+
+```text
+1
+2
+3
+4
+Loop ended
+```
+
+`break` is ideal for **searching**: once you find a match, stop looking.
+
+```python
+users = ["amina", "bilal", "chen", "dara"]
+target = "chen"
+for position, name in enumerate(users):
+    if name == target:
+        print(f"Found {target} at position {position}")
+        break
+```
+
+```text
+Found chen at position 2
+```
+
+In a list of millions of users, stopping early can save a lot of work.
+
+## continue: skip to the next item
+
+`continue` skips the **rest of the current round** and jumps to the next item. The loop itself keeps going:
+
+```python
+for n in range(1, 8):
     if n % 2 == 0:
-        continue     # skip even numbers
+        continue
     print(n)
 ```
 
 ```text
 1
 3
+5
+7
 ```
 
-## Looping with a counter
-
-`enumerate()` gives you the position and the item:
+`continue` is useful for ignoring invalid or irrelevant data without wrapping the rest of the loop in a big `if`:
 
 ```python
-for i, name in enumerate(["Sara", "Omar"], start=1):
-    print(i, name)
+rows = ["12", "", "  ", "7", "abc", "30"]
+total = 0
+for raw in rows:
+    raw = raw.strip()
+    if not raw:
+        continue                 # skip empty lines
+    if not raw.isdigit():
+        print("Skipping bad value:", raw)
+        continue
+    total += int(raw)
+print("Total:", total)
 ```
 
 ```text
-1 Sara
-2 Omar
+Skipping bad value: abc
+Total: 49
 ```
 
-## Adding up values
+Each "skip" rule is a short check at the top of the loop, which keeps the main logic flat and readable. This style is often called **guard clauses**.
+
+## break and continue in while loops
+
+Both keywords work the same way in `while` loops:
+
+```python
+balance = 100
+spending = [20, 35, 15, 50, 10]
+i = 0
+while i < len(spending):
+    amount = spending[i]
+    i += 1
+    if amount > balance:
+        print("Not enough money for", amount)
+        break
+    balance -= amount
+    print("Spent", amount, "left", balance)
+```
+
+```text
+Spent 20 left 80
+Spent 35 left 45
+Spent 15 left 30
+Not enough money for 50
+```
+
+Notice that `i += 1` comes **before** any `continue` or `break` that might follow; with `while` loops, forgetting to update the counter before `continue` creates an infinite loop.
+
+## break only leaves one loop
+
+In nested loops, `break` exits only the **innermost** loop that contains it:
+
+```python
+for row in range(1, 4):
+    for col in range(1, 4):
+        if col == 2:
+            break
+        print(row, col)
+```
+
+```text
+1 1
+2 1
+3 1
+```
+
+The outer loop kept running; only the inner loop was cut short each time. To stop **everything**, the cleanest way is to put the loops inside a function and `return` (shown on the functions page), or to use a flag variable:
+
+```python
+grid = [[1, 2], [3, 99], [5, 6]]
+found = False
+for row in grid:
+    for value in row:
+        if value == 99:
+            found = True
+            break
+    if found:
+        break
+print("Found 99:", found)
+```
+
+```text
+Found 99: True
+```
+
+## for ... else: did the loop finish?
+
+The `else` block of a loop runs only if the loop finished **without** `break`. It answers the question "did my search find nothing?" neatly:
+
+```python
+def first_negative(numbers):
+    for n in numbers:
+        if n < 0:
+            print("First negative:", n)
+            break
+    else:
+        print("No negative numbers")
+
+first_negative([4, 8, -2, 5])
+first_negative([1, 2, 3])
+```
+
+```text
+First negative: -2
+No negative numbers
+```
+
+A classic use is checking whether a number is prime:
+
+```python
+for n in range(2, 20):
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            break
+    else:
+        print(n, end=" ")
+print()
+```
+
+```text
+2 3 5 7 11 13 17 19
+```
+
+If any divisor is found, `break` skips the `else`; if none is found, the `else` prints the prime.
+
+## Common loop patterns
+
+Most loops you will write follow one of a handful of shapes. Recognising them helps you write loops faster and read other people's code.
+
+**Accumulate**: build a total, count or list.
 
 ```python
 total = 0
-for price in [120, 80, 300]:
+for price in [3, 5, 2]:
     total += price
-print(total)  # 500
-```$sk$, 8, 12, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('c342b4ee-1022-5682-a962-1015174c0eac', 'c6343fd0-e6c0-5be2-8a74-6c69b8c0e764', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', 'c342b4ee-1022-5682-a962-1015174c0eac', 1, 'What does `list(range(3))` give?', 'single', '[{"id":"a","text":"[1, 2, 3]"},{"id":"b","text":"[0, 1, 2]"},{"id":"c","text":"[0, 1, 2, 3]"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c6ddedb4-ec0c-5080-9108-07c4b50111d7', '{b}', 'range(3) counts from 0 up to, but not including, 3.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4f3a622e-0736-59eb-9bb4-1c095232c83d', 'c342b4ee-1022-5682-a962-1015174c0eac', 2, 'What does `break` do inside a loop?', 'single', '[{"id":"a","text":"Skips to the next round"},{"id":"b","text":"Stops the loop completely"},{"id":"c","text":"Restarts the loop"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4f3a622e-0736-59eb-9bb4-1c095232c83d', '{b}', 'break leaves the loop at once. continue skips to the next round.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ff741f5b-7a78-527c-b85d-213470ef38c7', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-functions', 'Python functions', 'Define reusable code with parameters, defaults and return values.', $sk$A **function** is a named block of code you can run many times. Define it with `def`:
+print(total)
+```
+
+```text
+10
+```
+
+**Filter**: keep the items that pass a test.
 
 ```python
-def greet():
-    print("Hello!")
-
-greet()
-greet()
+long_words = []
+for word in ["a", "data", "is", "useful"]:
+    if len(word) > 2:
+        long_words.append(word)
+print(long_words)
 ```
+
+```text
+['data', 'useful']
+```
+
+**Search**: find the first match and stop (`break`, with `else` for "not found").
+
+**Validate**: keep trying until something is valid (`while True` with `break`).
+
+**Best so far**: track the biggest, smallest or best item.
+
+```python
+best_name, best_score = None, -1
+for name, score in [("Ali", 71), ("Sara", 94), ("Omar", 88)]:
+    if score > best_score:
+        best_name, best_score = name, score
+print(best_name, best_score)
+```
+
+```text
+Sara 94
+```
+
+## Common mistakes
+
+- **Mixing up `break` and `continue`.** `break` leaves the loop; `continue` only skips this round.
+- **Expecting `break` to leave all nested loops.** It leaves one; use a function with `return` or a flag.
+- **Infinite `while` loops with `continue`**, when the counter update is placed after the `continue`.
+- **Using too many `break`s and `continue`s.** If a loop has several, consider splitting it or using a function.
+
+## Summary
+
+- `break` stops the loop immediately; `continue` skips to the next round.
+- Both work in `for` and `while` loops, and affect only the innermost loop.
+- `for ... else` / `while ... else` run the `else` block only when no `break` happened.
+- Guard clauses with `continue` keep loops flat and readable.
+- Common patterns: accumulate, filter, search, validate and best-so-far.$sk$, 10, 26, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('0bc6d5b8-462d-527c-996d-d83a163f278f', '5fbaa9b2-3143-57f8-a81a-34a874a5b2a6', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7c66a638-fbc5-5795-8a69-baaff1e986cc', '0bc6d5b8-462d-527c-996d-d83a163f278f', 1, 'What does `break` do inside a loop?', 'single', '[{"id":"a","text":"Skips the rest of this round and continues"},{"id":"b","text":"Stops the loop completely"},{"id":"c","text":"Pauses the program"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7c66a638-fbc5-5795-8a69-baaff1e986cc', '{b}', 'break exits the loop immediately; the program continues after the loop.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('432454ff-da66-5cf9-abf4-64c656fd19c5', '0bc6d5b8-462d-527c-996d-d83a163f278f', 2, 'What does `continue` do?', 'single', '[{"id":"a","text":"Stops the loop"},{"id":"b","text":"Skips the rest of this round and moves to the next item"},{"id":"c","text":"Restarts the loop from the first item"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('432454ff-da66-5cf9-abf4-64c656fd19c5', '{b}', 'continue jumps straight to the next round of the loop.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('183eecf8-76f0-5fbd-bc0b-36d090af1f51', '0bc6d5b8-462d-527c-996d-d83a163f278f', 3, 'What does this print? `for n in range(5): if n == 3: break; print(n)` (on separate lines)', 'single', '[{"id":"a","text":"0 1 2"},{"id":"b","text":"0 1 2 3"},{"id":"c","text":"0 1 2 4"},{"id":"d","text":"3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('183eecf8-76f0-5fbd-bc0b-36d090af1f51', '{a}', 'The loop stops when n is 3, before printing it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('53a55775-1db3-5b87-832f-1b939c034ca7', '0bc6d5b8-462d-527c-996d-d83a163f278f', 4, 'In nested loops, which loop does `break` stop?', 'single', '[{"id":"a","text":"All loops"},{"id":"b","text":"Only the innermost loop it is in"},{"id":"c","text":"Only the outer loop"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('53a55775-1db3-5b87-832f-1b939c034ca7', '{b}', 'break only exits the loop that directly contains it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e796ecfc-6177-5dce-8859-2fc01f3b06d8', '0bc6d5b8-462d-527c-996d-d83a163f278f', 5, 'When does the `else` block of a for loop run?', 'single', '[{"id":"a","text":"When the loop is empty only"},{"id":"b","text":"When the loop finished without break"},{"id":"c","text":"Always"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e796ecfc-6177-5dce-8859-2fc01f3b06d8', '{b}', 'for ... else runs the else block only if no break happened.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ff741f5b-7a78-527c-b85d-213470ef38c7', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-functions', 'Python functions', 'Package code under a name - define functions, pass in values, return results, add defaults and document them.', $sk$A **function** is a named block of code that does one job. You have been **calling** functions since the first page: `print()`, `len()` and `sum()` are all functions that someone else wrote. Now you will write your own. Functions are the main tool for organising programs: they let you write a piece of logic once and use it many times, give that logic a clear name, and test it on its own. Nearly every professional Python file is a collection of functions (and classes, which are built from functions).
+
+## Defining and calling a function
+
+Use `def`, a name, brackets and a colon. The indented block is the function's **body**:
+
+```python
+def say_hello():
+    print("Hello!")
+    print("Welcome to the course.")
+
+say_hello()
+say_hello()
+```
+
+```text
+Hello!
+Welcome to the course.
+Hello!
+Welcome to the course.
+```
+
+Defining a function does not run it. The body runs only when you **call** the function by writing its name followed by brackets. You can call it as many times as you like.
+
+Function names follow the same rules as variable names; by convention they are lower-case with underscores and usually start with a verb: `calculate_total`, `send_email`, `is_valid`.
 
 ## Parameters and arguments
 
-Values you pass into a function are called **arguments**; the names that receive them are **parameters**.
+A function becomes useful when you can give it information. Names listed in the brackets are **parameters**; the values you pass when calling are **arguments**:
 
 ```python
 def greet(name):
@@ -715,63 +6651,230 @@ greet("Hina")
 greet("Bilal")
 ```
 
+```text
+Hello, Hina!
+Hello, Bilal!
+```
+
+A function can take several parameters. Arguments are matched to parameters by **position**:
+
+```python
+def describe(name, course, level):
+    print(f"{name} is studying {course} at level {level}.")
+
+describe("Sara", "Python", 3)
+```
+
+```text
+Sara is studying Python at level 3.
+```
+
 ## Returning a value
 
-`return` sends a result back to the caller:
+Printing shows a value to a person; **returning** gives a value back to the code that called the function, so it can be stored or used in further calculations:
 
 ```python
 def area(width, height):
     return width * height
 
 room = area(4, 5)
-print(room)  # 20
+print(room)
+print(area(2, 3) + area(1, 1))
 ```
 
-A function without `return` returns `None`.
+```text
+20
+7
+```
+
+`return` ends the function immediately; any lines after it in the same block never run.
+
+### Printing versus returning
+
+This difference confuses many beginners. Compare:
+
+```python
+def add_print(a, b):
+    print(a + b)
+
+def add_return(a, b):
+    return a + b
+
+x = add_print(2, 3)
+y = add_return(2, 3)
+print("x is", x)
+print("y is", y)
+```
+
+```text
+5
+x is None
+y is 5
+```
+
+`add_print` showed the answer but gave nothing back, so `x` is `None`. As a rule, functions that calculate something should **return** it, and let the caller decide whether to print it.
+
+### Returning several values
+
+Return several values separated by commas; Python packs them into a tuple, which the caller can unpack:
+
+```python
+def stats(numbers):
+    return min(numbers), max(numbers), sum(numbers) / len(numbers)
+
+low, high, mean = stats([12, 7, 30, 21])
+print(low, high, mean)
+```
+
+```text
+7 30 17.5
+```
+
+### Early return
+
+A `return` inside an `if` lets a function stop as soon as it knows the answer. This keeps the rest of the code un-nested:
+
+```python
+def grade(score):
+    if score < 0 or score > 100:
+        return "invalid"
+    if score >= 80:
+        return "A"
+    if score >= 60:
+        return "B"
+    return "C"
+
+print(grade(85), grade(61), grade(40), grade(120))
+```
+
+```text
+A B C invalid
+```
 
 ## Default values
 
-```python
-def greet(name="friend"):
-    return f"Hi {name}"
+Give a parameter a default value with `=`. The argument then becomes optional:
 
-print(greet())        # Hi friend
-print(greet("Sana"))  # Hi Sana
+```python
+def price_with_tax(price, rate=0.17):
+    return round(price * (1 + rate), 2)
+
+print(price_with_tax(100))
+print(price_with_tax(100, 0.05))
 ```
+
+```text
+117.0
+105.0
+```
+
+Parameters with defaults must come **after** those without.
 
 ## Keyword arguments
 
-You can name arguments when you call a function, in any order:
+When calling, you can name the arguments. Order then does not matter, and calls with several values become much easier to read:
 
 ```python
-def describe(name, role):
-    return f"{name} is a {role}"
+def make_account(username, role="learner", active=True):
+    return f"{username} ({role}, {'active' if active else 'inactive'})"
 
-print(describe(role="mentor", name="Zara"))
+print(make_account("hina"))
+print(make_account("omar", role="mentor"))
+print(make_account(active=False, username="lina"))
 ```
 
-## A useful example
+```text
+hina (learner, active)
+omar (mentor, active)
+lina (learner, inactive)
+```
+
+The next page covers arguments in depth, including functions that accept any number of values.
+
+## Docstrings
+
+A **docstring** is a string on the first line of a function that explains what it does. Editors show it when you hover over the function, and `help()` prints it:
 
 ```python
 def average(numbers):
+    """Return the mean of a list of numbers, or 0 for an empty list."""
     if not numbers:
         return 0
     return sum(numbers) / len(numbers)
 
-print(average([70, 80, 90]))  # 80.0
+print(average([70, 80, 90]))
+print(average([]))
+print(average.__doc__)
 ```
 
-## Docstrings
+```text
+80.0
+0
+Return the mean of a list of numbers, or 0 for an empty list.
+```
 
-Describe what a function does in a string on its first line:
+A good docstring says what goes in, what comes out and anything surprising (here: what happens with an empty list).
+
+## Why functions matter
+
+Compare a script that repeats the same calculation with one that uses a function:
 
 ```python
-def average(numbers):
-    """Return the mean of a list of numbers (0 for an empty list)."""
-    ...
+def monthly_payment(amount, months, yearly_rate):
+    """Fixed monthly payment for a loan."""
+    r = yearly_rate / 12
+    if r == 0:
+        return amount / months
+    return amount * r / (1 - (1 + r) ** -months)
+
+for months in (12, 24, 36):
+    print(months, "months:", round(monthly_payment(500000, months, 0.12), 2))
 ```
 
-You have finished the Python tutorial. Continue with **NumPy** to work with numbers at scale.$sk$, 8, 13, 'published', true) on conflict do nothing;
+```text
+12 months: 44424.39
+24 months: 23536.74
+36 months: 16607.15
+```
+
+The formula is written once, has a clear name, and is used three times. If it needs fixing, there is one place to fix it. This is the "don't repeat yourself" (DRY) principle.
+
+## Functions calling functions
+
+Functions can use other functions. Building small functions and combining them is how large programs stay understandable:
+
+```python
+def clean(name):
+    return name.strip().title()
+
+def initials(name):
+    return "".join(part[0] for part in clean(name).split())
+
+print(initials("  amina khan "))
+print(initials("bilal ahmed qureshi"))
+```
+
+```text
+AK
+BAQ
+```
+
+## Common mistakes
+
+- **Forgetting the brackets when calling.** `say_hello` without `()` refers to the function but does not run it.
+- **Printing instead of returning**, then trying to use the result (which is `None`).
+- **Calling a function before defining it** in a script. Define functions near the top.
+- **Wrong number of arguments.** Python raises `TypeError: missing 1 required positional argument`.
+- **Using a mutable default**, such as `def add(item, items=[])`. The same list is shared between calls; use `None` and create the list inside the function (explained on the next page).
+
+## Summary
+
+- Define a function with `def name(parameters):` and an indented body; call it with `name(arguments)`.
+- `return` sends a value back and ends the function; without it, the function returns `None`.
+- Return several values as a tuple and unpack them.
+- Default values make parameters optional; keyword arguments make calls clear.
+- Docstrings document what a function does.
+- Small, well-named functions make code reusable, testable and easy to read.$sk$, 13, 27, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 'ff741f5b-7a78-527c-b85d-213470ef38c7', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 1, 'Which keyword defines a function?', 'single', '[{"id":"a","text":"function"},{"id":"b","text":"def"},{"id":"c","text":"fn"},{"id":"d","text":"define"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6ffb2f85-1f17-54e5-b4fd-b3171a249151', '{b}', 'Functions are defined with def name(parameters):') on conflict do nothing;
@@ -779,6 +6882,5814 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a4e51ffc-61ba-5146-8062-5f194f2b7d68', '{c}', 'Without return, a function returns None.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7533c348-6fe7-54c3-b86f-8e6b7b2eb94b', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 3, 'With `def greet(name="friend"): return "Hi " + name`, what is `greet()`?', 'single', '[{"id":"a","text":"\"Hi \""},{"id":"b","text":"\"Hi friend\""},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7533c348-6fe7-54c3-b86f-8e6b7b2eb94b', '{b}', 'name has a default value, so greet() uses "friend".') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a882ebb-81cd-5398-961e-b02451aed895', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 4, 'What is the difference between a parameter and an argument?', 'single', '[{"id":"a","text":"There is none"},{"id":"b","text":"A parameter is the name in the definition; an argument is the value passed in a call"},{"id":"c","text":"Arguments are only for numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a882ebb-81cd-5398-961e-b02451aed895', '{b}', 'In def area(w, h), w and h are parameters; in area(3, 4), 3 and 4 are arguments.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('857098d6-06c8-5be9-be6b-ecd2a21ef9e6', 'dc27c292-7eaf-520b-bec9-6ffdaaf54f4e', 5, 'What happens to the code after a `return` statement in the same block?', 'single', '[{"id":"a","text":"It runs after returning"},{"id":"b","text":"It never runs: return ends the function"},{"id":"c","text":"It runs first"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('857098d6-06c8-5be9-be6b-ecd2a21ef9e6', '{b}', 'return immediately ends the function and sends the value back.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('459373ce-3066-5170-a019-d5bf35206b00', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-function-arguments', 'Python function arguments in depth', 'Positional and keyword arguments, *args and **kwargs, keyword-only parameters, unpacking calls and the mutable default trap.', $sk$The previous page showed simple parameters, defaults and keyword arguments. Python's argument system goes further. A function can accept **any number** of values, insist that some arguments are **named**, and you can **unpack** a list or dictionary straight into a call. These features power many libraries you will use, from `print()` itself to Pandas, so understanding them helps you read documentation as well as write flexible functions of your own.
+
+## Positional and keyword arguments: a recap
+
+Arguments can be passed by **position** or by **name** (keyword). Positional ones must come first:
+
+```python
+def book_lesson(student, day, time="10:00"):
+    return f"{student} on {day} at {time}"
+
+print(book_lesson("Hina", "Monday"))
+print(book_lesson("Hina", "Monday", "14:30"))
+print(book_lesson("Hina", time="09:00", day="Friday"))
+```
+
+```text
+Hina on Monday at 10:00
+Hina on Monday at 14:30
+Hina on Friday at 09:00
+```
+
+A positional argument after a keyword argument is a syntax error: `book_lesson(student="Hina", "Monday")`.
+
+## *args: any number of positional arguments
+
+Put `*` before a parameter name to collect **all remaining positional arguments** into a tuple. By convention it is called `args`, but any name works:
+
+```python
+def total(*prices):
+    print("Received:", prices)
+    return sum(prices)
+
+print(total(5, 10))
+print(total(1, 2, 3, 4))
+print(total())
+```
+
+```text
+Received: (5, 10)
+15
+Received: (1, 2, 3, 4)
+10
+Received: ()
+0
+```
+
+You can combine normal parameters with `*args`; the normal ones are filled first:
+
+```python
+def announce(title, *names):
+    print(title + ":", ", ".join(names))
+
+announce("Winners", "Amina", "Chen")
+announce("Late", "Omar")
+```
+
+```text
+Winners: Amina, Chen
+Late: Omar
+```
+
+This is how `print()` accepts any number of values.
+
+## **kwargs: any number of keyword arguments
+
+`**` collects **extra keyword arguments** into a dictionary:
+
+```python
+def create_profile(username, **details):
+    profile = {"username": username}
+    profile.update(details)
+    return profile
+
+print(create_profile("hina", city="Quetta", level=4))
+print(create_profile("omar"))
+```
+
+```text
+{'username': 'hina', 'city': 'Quetta', 'level': 4}
+{'username': 'omar'}
+```
+
+`**kwargs` is common in functions that pass options through to another function, such as plotting libraries that accept dozens of optional style settings.
+
+## The full order of parameters
+
+When you combine everything, parameters must appear in this order:
+
+1. normal parameters,
+2. `*args`,
+3. keyword-only parameters (with or without defaults),
+4. `**kwargs`.
+
+```python
+def report(title, *values, sep=", ", **options):
+    line = title + ": " + sep.join(str(v) for v in values)
+    if options.get("upper"):
+        line = line.upper()
+    return line
+
+print(report("Scores", 81, 92, 77))
+print(report("Scores", 81, 92, sep=" | ", upper=True))
+```
+
+```text
+Scores: 81, 92, 77
+SCORES: 81 | 92
+```
+
+## Keyword-only parameters
+
+Any parameter after `*args`, or after a bare `*`, **must** be passed by name. This prevents mix-ups in calls with several similar values:
+
+```python
+def transfer(amount, *, from_account, to_account):
+    return f"Move {amount} from {from_account} to {to_account}"
+
+print(transfer(500, from_account="savings", to_account="current"))
+```
+
+```text
+Move 500 from savings to current
+```
+
+Calling `transfer(500, "savings", "current")` is an error, which is exactly the point: nobody can swap the accounts by accident.
+
+There is also a `/` marker for **positional-only** parameters, which you will mainly see in the documentation of built-in functions, such as `len(obj, /)`.
+
+## Unpacking arguments in a call
+
+The `*` and `**` symbols also work the other way round, in **calls**. `*` spreads a list or tuple into separate positional arguments; `**` spreads a dictionary into keyword arguments:
+
+```python
+def area(width, height):
+    return width * height
+
+size = (4, 5)
+print(area(*size))
+
+options = {"width": 2, "height": 9}
+print(area(**options))
+
+numbers = [3, 1, 2]
+print(*numbers)
+print(*numbers, sep=" < ")
+```
+
+```text
+20
+18
+3 1 2
+3 < 1 < 2
+```
+
+This is handy when your data is already in a list or dictionary, for example settings loaded from a file.
+
+## The mutable default trap
+
+Default values are created **once**, when the function is defined, not on each call. With an immutable default (a number, a string, `None`) that never matters. With a **mutable** default such as a list, the same list is shared by every call:
+
+```python
+def add_task(task, tasks=[]):
+    tasks.append(task)
+    return tasks
+
+print(add_task("read"))
+print(add_task("practise"))
+```
+
+```text
+['read']
+['read', 'practise']
+```
+
+The second call "remembered" the first task, which is almost never what you want. The standard fix is to use `None` as the default and create a new list inside:
+
+```python
+def add_task(task, tasks=None):
+    if tasks is None:
+        tasks = []
+    tasks.append(task)
+    return tasks
+
+print(add_task("read"))
+print(add_task("practise"))
+```
+
+```text
+['read']
+['practise']
+```
+
+## Arguments are passed by reference
+
+When you pass a list or dictionary to a function, the function receives the **same object**, not a copy. Changes inside the function are visible outside:
+
+```python
+def give_bonus(scores):
+    for name in scores:
+        scores[name] += 5
+
+results = {"Ali": 70, "Sara": 85}
+give_bonus(results)
+print(results)
+```
+
+```text
+{'Ali': 75, 'Sara': 90}
+```
+
+Sometimes that is exactly what you want. If not, make a copy inside the function (`scores = dict(scores)`) or return a new object instead of changing the argument.
+
+## Common mistakes
+
+- **Putting positional arguments after keyword arguments** in a call.
+- **Using a list or dictionary as a default value.** Use `None` and create the object inside.
+- **Forgetting that `args` is a tuple and `kwargs` a dictionary**, and treating them like single values.
+- **Changing an argument by accident** inside a function. Copy it first if the caller's data must stay the same.
+
+## Summary
+
+- Pass arguments by position or by keyword; positional ones come first.
+- `*args` gathers extra positional arguments into a tuple; `**kwargs` gathers extra keyword arguments into a dictionary.
+- Parameters after `*` are keyword-only, which makes calls safer.
+- In a call, `*list` and `**dict` unpack values into arguments.
+- Never use a mutable default; use `None` instead.
+- Functions receive the same list or dictionary object, not a copy.$sk$, 12, 28, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('aae90fe9-7ff3-5765-bd3e-b4c1f5315930', '459373ce-3066-5170-a019-d5bf35206b00', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e40b2a94-ffb4-5724-826d-371343d01c0a', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 1, 'In `def total(*prices):`, what is `prices` inside the function?', 'single', '[{"id":"a","text":"A list"},{"id":"b","text":"A tuple of all positional arguments"},{"id":"c","text":"A dictionary"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e40b2a94-ffb4-5724-826d-371343d01c0a', '{b}', '*args collects extra positional arguments into a tuple.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3fabf411-1b6d-5004-b60a-3b112c0afa86', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 2, 'In `def info(**details):`, what is `details`?', 'single', '[{"id":"a","text":"A tuple"},{"id":"b","text":"A dictionary of the keyword arguments"},{"id":"c","text":"A string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3fabf411-1b6d-5004-b60a-3b112c0afa86', '{b}', '**kwargs collects keyword arguments into a dictionary.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('79726e5f-d04c-5132-9c4e-4f1697316e0e', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 3, 'With `def f(a, *, b):`, which call is valid?', 'single', '[{"id":"a","text":"f(1, 2)"},{"id":"b","text":"f(1, b=2)"},{"id":"c","text":"f(a=1, 2)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('79726e5f-d04c-5132-9c4e-4f1697316e0e', '{b}', 'Parameters after * are keyword-only, so b must be named.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('00740a64-5b6a-5199-a645-e196ef42c4e3', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 4, 'What does `print(*[1, 2, 3])` print?', 'single', '[{"id":"a","text":"[1, 2, 3]"},{"id":"b","text":"1 2 3"},{"id":"c","text":"*[1, 2, 3]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('00740a64-5b6a-5199-a645-e196ef42c4e3', '{b}', '* in a call unpacks the list into separate arguments.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5a2f27ac-19a4-5d10-bb40-84300a3cae65', 'aae90fe9-7ff3-5765-bd3e-b4c1f5315930', 5, 'Why is `def add(item, items=[])` a problem?', 'single', '[{"id":"a","text":"Lists cannot be defaults"},{"id":"b","text":"The same list is reused on every call, so items pile up"},{"id":"c","text":"It is a syntax error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5a2f27ac-19a4-5d10-bb40-84300a3cae65', '{b}', 'Default values are created once. Use items=None and create a new list inside.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('29630c91-0d9f-5d7e-8861-f13f70cb8495', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-lambda', 'Python lambda functions', 'Write small one-line functions with lambda and use them with sorted, max, min, map and filter.', $sk$Sometimes you need a tiny function for just one moment: "sort these students **by score**", "find the product with the **lowest price**". Writing a full `def` block, with a name you will never use again, feels heavy. Python offers **lambda functions** for exactly this: small, unnamed functions written in a single line. They are not more powerful than normal functions, just more compact, and they appear all over real code, especially with sorting and data tools like Pandas.
+
+## Writing a lambda
+
+The form is `lambda parameters: expression`. The value of the expression is returned automatically; there is no `return` keyword:
+
+```python
+double = lambda x: x * 2
+add = lambda a, b: a + b
+print(double(21))
+print(add(3, 4))
+```
+
+```text
+42
+7
+```
+
+These two lambdas behave exactly like:
+
+```python
+def double(x):
+    return x * 2
+
+def add(a, b):
+    return a + b
+
+print(double(21), add(3, 4))
+```
+
+```text
+42 7
+```
+
+Assigning a lambda to a name, as in the first example, is legal but considered poor style: if you want a name, use `def`. Lambdas shine when you pass them **directly** to another function, as the rest of this page shows.
+
+## A lambda has one expression
+
+The body must be a single **expression** (something that produces a value). You cannot put statements such as loops, `if` blocks or assignments inside. A conditional expression is allowed, because it is an expression:
+
+```python
+label = lambda score: "pass" if score >= 50 else "fail"
+print(label(72), label(31))
+```
+
+```text
+pass fail
+```
+
+## Sorting with a key
+
+The most common use of lambdas is the `key` argument of `sorted()`, `list.sort()`, `min()` and `max()`. The key function is applied to each item, and the items are compared by the results:
+
+```python
+students = [("Hina", 88), ("Omar", 72), ("Lina", 95), ("Ali", 72)]
+by_score = sorted(students, key=lambda s: s[1])
+print(by_score)
+by_score_desc = sorted(students, key=lambda s: s[1], reverse=True)
+print(by_score_desc[0])
+```
+
+```text
+[('Omar', 72), ('Ali', 72), ('Hina', 88), ('Lina', 95)]
+('Lina', 95)
+```
+
+The key can return a **tuple** to sort by several things at once. Here: highest score first, then name alphabetically for ties:
+
+```python
+students = [("Hina", 88), ("Omar", 72), ("Lina", 95), ("Ali", 72)]
+ranked = sorted(students, key=lambda s: (-s[1], s[0]))
+for name, score in ranked:
+    print(name, score)
+```
+
+```text
+Lina 95
+Hina 88
+Ali 72
+Omar 72
+```
+
+The minus sign reverses the score order while keeping names in normal order.
+
+Sorting a list of dictionaries works the same way:
+
+```python
+products = [
+    {"name": "Pen", "price": 1.5},
+    {"name": "Bag", "price": 25.0},
+    {"name": "Book", "price": 12.0},
+]
+cheapest = min(products, key=lambda p: p["price"])
+print(cheapest["name"])
+print([p["name"] for p in sorted(products, key=lambda p: p["price"])])
+```
+
+```text
+Pen
+['Pen', 'Book', 'Bag']
+```
+
+## map(): apply a function to every item
+
+`map(function, collection)` applies a function to each item and gives back the results lazily (wrap it in `list()` to see them):
+
+```python
+prices = [100, 250, 80]
+with_tax = list(map(lambda p: round(p * 1.17, 2), prices))
+print(with_tax)
+names = list(map(str.title, ["amina", "bilal"]))
+print(names)
+```
+
+```text
+[117.0, 292.5, 93.6]
+['Amina', 'Bilal']
+```
+
+The second example passes an existing method, `str.title`, instead of a lambda; any function works.
+
+## filter(): keep matching items
+
+`filter(function, collection)` keeps the items for which the function returns a truthy value:
+
+```python
+marks = [45, 82, 67, 39, 90]
+passed = list(filter(lambda m: m >= 50, marks))
+print(passed)
+```
+
+```text
+[82, 67, 90]
+```
+
+## Lambdas or comprehensions?
+
+`map` and `filter` with lambdas do the same job as list comprehensions. Most Python programmers find comprehensions easier to read:
+
+```python
+marks = [45, 82, 67, 39, 90]
+print([m + 5 for m in marks if m >= 50])
+print(list(map(lambda m: m + 5, filter(lambda m: m >= 50, marks))))
+```
+
+```text
+[87, 72, 95]
+[87, 72, 95]
+```
+
+Both lines give the same result; the first is clearly easier to read. Use comprehensions for transforming and filtering, and keep lambdas for `key=` arguments and for libraries that ask you for a function.
+
+## Functions that return functions
+
+A lambda can capture values from the function that creates it. This lets you build families of related functions:
+
+```python
+def make_discount(percent):
+    return lambda price: round(price * (1 - percent / 100), 2)
+
+student_price = make_discount(20)
+staff_price = make_discount(35)
+print(student_price(100), staff_price(100))
+```
+
+```text
+80.0 65.0
+```
+
+Each returned lambda remembers its own `percent`. This idea, called a **closure**, comes back on the decorators page.
+
+## Lambdas in data work
+
+Libraries often take small functions as arguments. You will write lines like these in the Pandas course:
+
+```python
+rows = [{"city": "Lahore", "temp": 31}, {"city": "Murree", "temp": 14}]
+hot = [r["city"] for r in rows if r["temp"] > 25]
+labels = list(map(lambda r: f"{r['city']} ({r['temp']}°C)", rows))
+print(hot)
+print(labels)
+```
+
+```text
+['Lahore']
+['Lahore (31°C)', 'Murree (14°C)']
+```
+
+## Common mistakes
+
+- **Trying to write statements in a lambda**, such as `lambda x: print(x); return x`. Use `def` for anything that needs more than one expression.
+- **Writing `return` inside a lambda.** The expression's value is returned automatically.
+- **Giving lambdas names** with `=`. If it deserves a name, write a `def` function with a docstring.
+- **Forgetting that `map` and `filter` are lazy.** Printing them shows an object; wrap them in `list()`.
+
+## Summary
+
+- `lambda params: expression` creates a small unnamed function that returns the expression.
+- Lambdas are best passed directly to other functions, especially as `key=` for `sorted`, `min` and `max`.
+- A key can return a tuple to sort by several fields.
+- `map` applies a function to every item; `filter` keeps items that pass a test; comprehensions are usually clearer.
+- Use `def` for anything longer than one simple expression.$sk$, 9, 29, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('35ffdea3-6e8a-5179-a12e-94805eb14eb5', '29630c91-0d9f-5d7e-8861-f13f70cb8495', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d8592427-3e5a-5339-87bf-0afb6843691e', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 1, 'What is `(lambda x: x * 3)(4)`?', 'single', '[{"id":"a","text":"7"},{"id":"b","text":"12"},{"id":"c","text":"43"},{"id":"d","text":"A function"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d8592427-3e5a-5339-87bf-0afb6843691e', '{b}', 'The lambda multiplies its argument by 3, and it is called with 4.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0b276e7e-82ba-5e0f-ba66-25ccb10969f3', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 2, 'What can the body of a lambda contain?', 'single', '[{"id":"a","text":"Any number of statements"},{"id":"b","text":"A single expression"},{"id":"c","text":"Only a return statement"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0b276e7e-82ba-5e0f-ba66-25ccb10969f3', '{b}', 'A lambda''s body is one expression, whose value is returned automatically.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('69623932-d71f-5ae9-aa42-59b4c1b985fa', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 3, 'What does `sorted(words, key=lambda w: len(w))` do?', 'single', '[{"id":"a","text":"Sorts words alphabetically"},{"id":"b","text":"Sorts words by length"},{"id":"c","text":"Removes short words"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('69623932-d71f-5ae9-aa42-59b4c1b985fa', '{b}', 'The key function gives each word''s length, and sorted orders by those lengths.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7ff13a24-c71c-52bf-bbd6-ef2d91a540e6', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 4, 'What is `list(filter(lambda n: n > 2, [1, 2, 3, 4]))`?', 'single', '[{"id":"a","text":"[1, 2]"},{"id":"b","text":"[3, 4]"},{"id":"c","text":"[True, True]"},{"id":"d","text":"[False, False, True, True]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7ff13a24-c71c-52bf-bbd6-ef2d91a540e6', '{b}', 'filter keeps the items for which the function returns a truthy value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e90ae6ce-9409-5bcc-9d8a-0e5ef6e92955', '35ffdea3-6e8a-5179-a12e-94805eb14eb5', 5, 'When is a normal def function better than a lambda?', 'single', '[{"id":"a","text":"Never"},{"id":"b","text":"When the logic needs several steps or a descriptive name"},{"id":"c","text":"Only for numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e90ae6ce-9409-5bcc-9d8a-0e5ef6e92955', '{b}', 'Lambdas are for tiny, throwaway functions; anything longer reads better as def.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('da77a0f4-8347-5e05-a149-31a774c3a83c', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-scope', 'Python variable scope', 'Where a variable exists - local and global scope, the LEGB rule, global and nonlocal, and why functions should not depend on globals.', $sk$Every variable lives somewhere. A variable created at the top of a script can be read almost anywhere; a variable created inside a function disappears as soon as the function finishes. The region of code where a name can be used is called its **scope**. Understanding scope explains a whole family of confusing errors, and it leads to one of the most important habits in programming: functions should get their information from their arguments and give results back with `return`.
+
+## Local variables
+
+A variable that is assigned **inside** a function is **local** to that function. It is created when the function runs and is gone when it returns. Code outside cannot see it:
+
+```python-error
+def calculate():
+    result = 6 * 7
+    return result
+
+calculate()
+print(result)
+# NameError: name 'result' is not defined
+```
+
+The fix is not to make `result` visible, but to use the **returned value**:
+
+```python
+def calculate():
+    result = 6 * 7
+    return result
+
+answer = calculate()
+print(answer)
+```
+
+```text
+42
+```
+
+Parameters are local variables too. Each call of a function gets a fresh, private set of local variables, so two calls never interfere with each other.
+
+## Same name, different variables
+
+A local variable can have the same name as a variable outside. They are completely separate:
+
+```python
+name = "outside"
+
+def show():
+    name = "inside"
+    print("In the function:", name)
+
+show()
+print("After the function:", name)
+```
+
+```text
+In the function: inside
+After the function: outside
+```
+
+Assigning `name = "inside"` in the function created a **new local** variable. The outer `name` was never touched.
+
+## Global variables
+
+A variable assigned at the top level of a file (outside all functions) is **global**. Functions can **read** global variables:
+
+```python
+TAX_RATE = 0.17
+
+def with_tax(price):
+    return round(price * (1 + TAX_RATE), 2)
+
+print(with_tax(200))
+```
+
+```text
+234.0
+```
+
+Reading a global **constant** like this is fine and common. The capital letters signal that it is not meant to change.
+
+## The LEGB rule
+
+When Python sees a name, it looks for it in four places, in this order, and uses the first one it finds:
+
+1. **L**ocal: inside the current function.
+2. **E**nclosing: inside any function that contains this one.
+3. **G**lobal: at the top level of the file.
+4. **B**uilt-in: Python's own names, such as `print`, `len` and `max`.
+
+```python
+x = "global"
+
+def outer():
+    x = "enclosing"
+    def inner():
+        print(x)        # not local, so Python finds the enclosing x
+    inner()
+
+outer()
+print(len("abc"))       # len is found in the built-in scope
+```
+
+```text
+enclosing
+3
+```
+
+This rule also explains why naming your own variable `list` or `max` is a bad idea: your global name is found **before** the built-in one, which hides it.
+
+```python-error
+max = 10
+print(max(3, 7))
+# TypeError: 'int' object is not callable
+```
+
+## Changing a global: the UnboundLocalError
+
+Reading a global works, but **assigning** to it inside a function does not do what beginners expect:
+
+```python-error
+count = 0
+
+def add_one():
+    count += 1
+
+add_one()
+# UnboundLocalError: cannot access local variable 'count' where it is not associated with a value
+```
+
+Because `count` is assigned inside the function, Python treats it as **local** for the whole function. Then `count += 1` tries to read the local `count` before it has a value.
+
+### The global keyword
+
+`global` tells Python that a name in the function refers to the global variable:
+
+```python
+count = 0
+
+def add_one():
+    global count
+    count += 1
+
+add_one()
+add_one()
+print(count)
+```
+
+```text
+2
+```
+
+It works, but use it sparingly. Functions that silently change globals are hard to test and to reason about: you cannot understand them without knowing the state of the whole program. The better design is usually to pass the value in and return the new value:
+
+```python
+def add_one(count):
+    return count + 1
+
+count = 0
+count = add_one(count)
+count = add_one(count)
+print(count)
+```
+
+```text
+2
+```
+
+Now `add_one` depends only on its argument, so it does the same thing every time it is given the same input. Such functions are called **pure functions**, and they are the easiest kind to test.
+
+## nonlocal: changing an enclosing variable
+
+When a function is defined inside another function, the inner one can read the outer one's variables. To **change** one of them, use `nonlocal`:
+
+```python
+def make_counter():
+    count = 0
+    def increase():
+        nonlocal count
+        count += 1
+        return count
+    return increase
+
+counter = make_counter()
+print(counter())
+print(counter())
+print(counter())
+```
+
+```text
+1
+2
+3
+```
+
+The inner function keeps access to `count` even after `make_counter` has returned. This combination (an inner function remembering outer variables) is called a **closure**. You will use the same idea for decorators later; for keeping state, a class is often clearer.
+
+## Loops and if blocks do not create scope
+
+Unlike some languages, Python does **not** create a new scope for `if`, `for` or `while` blocks. A variable assigned in a loop is still available after it:
+
+```python
+for i in range(3):
+    last_square = i * i
+print(i, last_square)
+```
+
+```text
+2 4
+```
+
+Only functions (and classes and modules) create new scopes. List comprehensions are the exception: their loop variable stays inside the comprehension.
+
+## Common mistakes
+
+- **Trying to use a function's local variable outside it.** Return the value instead.
+- **Assigning to a global inside a function without `global`**, which gives `UnboundLocalError`.
+- **Overusing `global`.** Pass values in and return results.
+- **Shadowing built-ins** by naming variables `list`, `dict`, `str`, `max` or `sum`.
+
+## Summary
+
+- Variables assigned in a function are local and exist only during that call.
+- Top-level variables are global; functions can read them, and should mostly read only constants.
+- Python finds names with the LEGB rule: Local, Enclosing, Global, Built-in.
+- Assigning to a name in a function makes it local; `global` and `nonlocal` change that.
+- Prefer functions that take arguments and return values over functions that change globals.$sk$, 10, 30, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d3b7e1e1-8f6a-536f-9677-a8cefada57a1', 'da77a0f4-8347-5e05-a149-31a774c3a83c', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('080d953e-0d38-5a90-af0a-9129f7214570', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 1, 'A variable created inside a function is...', 'single', '[{"id":"a","text":"Visible everywhere in the program"},{"id":"b","text":"Local: it exists only while the function runs"},{"id":"c","text":"Global by default"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('080d953e-0d38-5a90-af0a-9129f7214570', '{b}', 'Assignments inside a function create local variables.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bb7be219-f209-5483-85ad-d8265a388197', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 2, 'What does LEGB stand for?', 'single', '[{"id":"a","text":"Local, Enclosing, Global, Built-in"},{"id":"b","text":"List, Element, Group, Block"},{"id":"c","text":"Local, External, General, Base"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bb7be219-f209-5483-85ad-d8265a388197', '{a}', 'Python looks for a name in the Local, Enclosing, Global and Built-in scopes, in that order.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ba39ae74-97c1-55c1-8a3f-277bfe4c32f4', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 3, 'What happens here? `count = 0` then `def add(): count += 1` then `add()`', 'single', '[{"id":"a","text":"count becomes 1"},{"id":"b","text":"UnboundLocalError"},{"id":"c","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ba39ae74-97c1-55c1-8a3f-277bfe4c32f4', '{b}', 'Assigning to count makes it local, but it is read before it has a local value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f553559f-40d7-5a23-92df-839426b38416', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 4, 'Which keyword lets a nested function change a variable of the enclosing function?', 'single', '[{"id":"a","text":"global"},{"id":"b","text":"nonlocal"},{"id":"c","text":"outer"},{"id":"d","text":"static"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f553559f-40d7-5a23-92df-839426b38416', '{b}', 'nonlocal refers to the nearest enclosing function''s variable.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e4cdc04b-0656-5e07-a61e-168ce7d819ed', 'd3b7e1e1-8f6a-536f-9677-a8cefada57a1', 5, 'What is usually better than changing a global variable inside a function?', 'single', '[{"id":"a","text":"Using more globals"},{"id":"b","text":"Passing values in as arguments and returning results"},{"id":"c","text":"Using print()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e4cdc04b-0656-5e07-a61e-168ce7d819ed', '{b}', 'Functions that take inputs and return outputs are easier to test and reuse.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d74c83ba-ff39-5e5f-91c0-c1e569d24678', 'c26236aa-114d-5c09-91a2-4897004af144', 'python-recursion', 'Python recursion', 'Functions that call themselves - base cases, recursive cases, working with nested data, and the limits of recursion.', $sk$A **recursive** function is a function that calls itself. That sounds like it would go on forever, and it would, unless the function also has a way to stop. Recursion is a natural fit for problems that contain smaller versions of themselves: folders inside folders, comments with replies to replies, a family tree, or a maths rule like "the factorial of 5 is 5 times the factorial of 4". You will not use recursion every day, but it is a classic topic in interviews and an elegant tool for nested data.
+
+## Two parts: base case and recursive case
+
+Every recursive function needs:
+
+1. A **base case**: a simple input where the answer is known, so the function returns without calling itself.
+2. A **recursive case**: the function calls itself with a **smaller** or simpler input, moving towards the base case.
+
+A countdown shows both:
+
+```python
+def countdown(n):
+    if n == 0:                 # base case
+        print("Lift off!")
+        return
+    print(n)
+    countdown(n - 1)           # recursive case: a smaller n
+
+countdown(3)
+```
+
+```text
+3
+2
+1
+Lift off!
+```
+
+## Returning values: the factorial
+
+The factorial of n (written n!) is `n × (n-1) × ... × 1`, and `0!` is 1. Notice the self-similar rule: `n! = n × (n-1)!`. That translates directly into code:
+
+```python
+def factorial(n):
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))
+print(factorial(10))
+```
+
+```text
+120
+3628800
+```
+
+Here is how Python works out `factorial(4)`. Each call waits for the one below it:
+
+```text
+factorial(4) = 4 * factorial(3)
+             = 4 * 3 * factorial(2)
+             = 4 * 3 * 2 * factorial(1)
+             = 4 * 3 * 2 * 1 * factorial(0)
+             = 4 * 3 * 2 * 1 * 1
+             = 24
+```
+
+The calls pile up on what is called the **call stack**, then the results are multiplied together on the way back.
+
+## Recursion on lists
+
+A list is "its first item plus the rest of the list". That makes many list functions recursive by nature:
+
+```python
+def total(items):
+    if not items:              # base case: an empty list sums to 0
+        return 0
+    return items[0] + total(items[1:])
+
+print(total([4, 8, 15, 16]))
+```
+
+```text
+43
+```
+
+This is a good way to understand recursion, though in practice you would just use `sum()`.
+
+## Where recursion really helps: nested data
+
+Recursion shines when data is **nested to an unknown depth**. Flattening a list of lists of lists is awkward with loops but short with recursion:
+
+```python
+def flatten(items):
+    result = []
+    for item in items:
+        if isinstance(item, list):
+            result.extend(flatten(item))   # handle the inner list the same way
+        else:
+            result.append(item)
+    return result
+
+print(flatten([1, [2, 3], [4, [5, [6]]], 7]))
+```
+
+```text
+[1, 2, 3, 4, 5, 6, 7]
+```
+
+The same idea walks through a folder structure, here stored as nested dictionaries (folders) and numbers (file sizes):
+
+```python
+folders = {
+    "docs": {"cv.pdf": 120, "letters": {"a.txt": 4, "b.txt": 6}},
+    "photos": {"trip.jpg": 2500},
+    "notes.txt": 2,
+}
+
+def folder_size(folder):
+    size = 0
+    for name, content in folder.items():
+        if isinstance(content, dict):
+            size += folder_size(content)
+        else:
+            size += content
+    return size
+
+print(folder_size(folders))
+print(folder_size(folders["docs"]))
+```
+
+```text
+2632
+130
+```
+
+Whatever the depth, the function treats every folder the same way.
+
+## The limits of recursion
+
+Every call takes memory on the call stack. Python limits the depth to about 1000 calls, to protect your computer. Forgetting the base case, or not making progress towards it, hits that limit:
+
+```python-error
+def forever(n):
+    return forever(n + 1)
+
+forever(0)
+# RecursionError: maximum recursion depth exceeded
+```
+
+For simple counting and summing, a loop is usually faster and has no depth limit. Use recursion when it makes the code clearly simpler, typically for nested or branching structures.
+
+## Slow recursion and caching
+
+The Fibonacci numbers (0, 1, 1, 2, 3, 5, 8, ...) are defined recursively: each number is the sum of the two before it. The direct translation is correct but very slow, because it calculates the same values again and again:
+
+```python
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print([fib(n) for n in range(10)])
+```
+
+```text
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+```
+
+`fib(30)` already makes over a million calls. The fix is **memoisation**: remember results that were already calculated. Python provides it as a decorator (decorators have their own page later):
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(80))
+```
+
+```text
+23416728348467685
+```
+
+With the cache, each value is computed only once, so even `fib(80)` is instant.
+
+## Thinking recursively
+
+When you try to solve a problem recursively, ask:
+
+1. What is the **simplest** version of this problem, where I know the answer straight away? That is the base case.
+2. If I could solve a **slightly smaller** version, how would I use it to solve this one? That is the recursive case.
+3. Does every call get closer to the base case?
+
+If you can answer all three, the code almost writes itself.
+
+## Common mistakes
+
+- **No base case**, or a base case that is never reached: `RecursionError`.
+- **Not returning the recursive result.** `factorial(n - 1)` on its own line throws the result away; write `return n * factorial(n - 1)`.
+- **Using recursion for very long lists**, which can exceed the depth limit; use a loop.
+- **Recomputing the same values** in branching recursion; add `lru_cache`.
+
+## Summary
+
+- A recursive function calls itself on a smaller input until it reaches a base case.
+- Every recursive function needs a base case and a recursive case that makes progress.
+- Recursion is ideal for nested structures such as folders, trees and nested lists.
+- Python limits recursion depth to about 1000; loops are better for simple repetition.
+- `functools.lru_cache` remembers results and makes repeated recursive calls fast.$sk$, 10, 31, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('8bd1d573-4933-5241-a731-e067d58fe370', 'd74c83ba-ff39-5e5f-91c0-c1e569d24678', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c19a2659-9630-5029-bb53-9a15a0ca0d8e', '8bd1d573-4933-5241-a731-e067d58fe370', 1, 'What is a base case?', 'single', '[{"id":"a","text":"The first line of a function"},{"id":"b","text":"The condition where a recursive function stops calling itself"},{"id":"c","text":"A class that others inherit from"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c19a2659-9630-5029-bb53-9a15a0ca0d8e', '{b}', 'Without a base case, the function would call itself forever.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('031eb61b-a27a-5026-9080-22413d1fe631', '8bd1d573-4933-5241-a731-e067d58fe370', 2, 'What does this return? `def f(n): return 1 if n == 0 else n * f(n - 1)` called as `f(4)`', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"10"},{"id":"c","text":"24"},{"id":"d","text":"16"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('031eb61b-a27a-5026-9080-22413d1fe631', '{c}', 'f(4) = 4 * 3 * 2 * 1 = 24 (the factorial).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('85dfc9ab-ff8f-59fd-8b3b-37cb98094c16', '8bd1d573-4933-5241-a731-e067d58fe370', 3, 'What error do you get when recursion goes too deep?', 'single', '[{"id":"a","text":"IndexError"},{"id":"b","text":"RecursionError"},{"id":"c","text":"MemoryError only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('85dfc9ab-ff8f-59fd-8b3b-37cb98094c16', '{b}', 'Python stops at about 1000 levels with RecursionError: maximum recursion depth exceeded.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b1955398-14b9-5260-8d71-ff8bb32ff080', '8bd1d573-4933-5241-a731-e067d58fe370', 4, 'Which kind of problem is recursion especially good for?', 'single', '[{"id":"a","text":"Adding two numbers"},{"id":"b","text":"Nested structures such as folders inside folders"},{"id":"c","text":"Printing a single line"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b1955398-14b9-5260-8d71-ff8bb32ff080', '{b}', 'Recursion matches data that contains smaller copies of itself.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8d0beade-963c-543f-877e-39ec970602eb', '8bd1d573-4933-5241-a731-e067d58fe370', 5, 'What does `functools.lru_cache` do for a recursive function?', 'single', '[{"id":"a","text":"Makes it run in parallel"},{"id":"b","text":"Remembers results so repeated calls are instant"},{"id":"c","text":"Removes the base case"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8d0beade-963c-543f-877e-39ec970602eb', '{b}', 'Caching (memoisation) avoids computing the same values again and again.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4391f226-458a-5799-8277-9ba09e76a5d4', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-modules', 'Python modules and packages', 'Reuse code with import - the standard library, your own modules, packages, pip and virtual environments.', $sk$No one writes every program from scratch. Python comes with a huge **standard library** of ready-made tools for maths, dates, files, the web, data formats and much more, and over half a million extra packages are available online. The way you use all of this is the `import` statement. This page explains how importing works, how to split your own code into modules, and how to install and manage extra packages such as NumPy and Pandas.
+
+## What is a module?
+
+A **module** is simply a Python file containing definitions: functions, classes and variables. When you **import** a module, Python runs that file once and gives you access to what it defines. A **package** is a folder of modules grouped together.
+
+## import
+
+The simplest form imports the whole module. You then use its contents with a dot:
+
+```python
+import math
+
+print(math.sqrt(144))
+print(math.pi)
+print(math.ceil(4.1))
+```
+
+```text
+12.0
+3.141592653589793
+5
+```
+
+Writing `math.` in front of each name makes it obvious where things come from.
+
+## from ... import
+
+You can import specific names directly into your file:
+
+```python
+from math import sqrt, floor
+from statistics import mean, median
+
+print(sqrt(81))
+print(floor(9.99))
+scores = [72, 88, 95, 61, 88]
+print(mean(scores), median(scores))
+```
+
+```text
+9.0
+9
+80.8 88
+```
+
+This is shorter to write, but readers can no longer see at a glance which module a name came from. Import a few specific names when they are used often; import the module when you use many of its parts.
+
+Avoid `from module import *`, which pulls in every name at once. It can silently overwrite your own names and makes code hard to follow.
+
+## Aliases with as
+
+`as` gives a module or name a shorter alias. Some aliases are so common that everyone uses them:
+
+```python
+import statistics as stats
+from datetime import date as Date
+
+print(stats.mode(["a", "b", "a"]))
+print(Date(2026, 12, 1).year)
+```
+
+```text
+a
+2026
+```
+
+You will write `import numpy as np` and `import pandas as pd` in the next courses; those aliases are a universal convention.
+
+## Exploring a module
+
+`dir()` lists the names a module provides, and `help()` shows its documentation:
+
+```python
+import random
+
+names = [n for n in dir(random) if not n.startswith("_")]
+print(len(names) > 20)
+print("choice" in names, "shuffle" in names)
+```
+
+```text
+True
+True True
+```
+
+In the interactive shell, `help(random.choice)` prints a description of a function. The official documentation at docs.python.org describes every standard module.
+
+## A tour of the standard library
+
+A few modules you will use again and again (several have their own page next):
+
+| Module | Use it for |
+|---|---|
+| `math` | square roots, rounding up/down, trigonometry, constants |
+| `random` | random numbers, shuffling, sampling |
+| `datetime` | dates, times and durations |
+| `json` | reading and writing JSON data |
+| `re` | regular expressions (text patterns) |
+| `pathlib`, `os` | files, folders and paths |
+| `csv` | reading and writing CSV files |
+| `collections` | `Counter`, `defaultdict`, `namedtuple`, `deque` |
+| `statistics` | mean, median, mode, standard deviation |
+| `itertools` | combining and slicing sequences efficiently |
+
+```python
+from collections import Counter
+from itertools import combinations
+
+print(Counter("mississippi").most_common(2))
+print(list(combinations(["A", "B", "C"], 2)))
+```
+
+```text
+[('i', 4), ('s', 4)]
+[('A', 'B'), ('A', 'C'), ('B', 'C')]
+```
+
+## Writing your own module
+
+Any `.py` file can be imported by another file in the same folder. Suppose you save this as `pricing.py`:
+
+```text
+# pricing.py
+TAX_RATE = 0.17
+
+def with_tax(price):
+    return round(price * (1 + TAX_RATE), 2)
+```
+
+Then, in `shop.py` in the same folder:
+
+```text
+# shop.py
+import pricing
+
+print(pricing.with_tax(100))   # 117.0
+```
+
+Splitting code into modules by topic (pricing, users, reports) keeps each file short and focused, and lets several programs share the same code.
+
+## if __name__ == "__main__"
+
+When Python runs a file directly, it sets a special variable `__name__` to `"__main__"`. When the file is **imported**, `__name__` is the module's name instead. This lets one file work both as a module and as a script:
+
+```python
+def main():
+    print("Running the report...")
+
+if __name__ == "__main__":
+    main()
+```
+
+```text
+Running the report...
+```
+
+Code inside the `if` block runs when you start the file with `python report.py`, but not when another file does `import report`. You will see this pattern at the bottom of most Python scripts.
+
+## Packages
+
+A **package** is a folder of modules. Importing uses dots to describe the path:
+
+```text
+shop/
+    __init__.py
+    pricing.py
+    stock.py
+```
+
+```text
+from shop.pricing import with_tax
+import shop.stock
+```
+
+`__init__.py` marks the folder as a package (it can be empty).
+
+## Installing packages with pip
+
+Packages that are not part of Python are installed from the **Python Package Index** (PyPI) with **pip**, from a terminal:
+
+```text
+pip install requests
+pip install numpy pandas
+pip list
+pip uninstall requests
+```
+
+On some systems the commands are `pip3` or `python -m pip`. After installing, you import the package as usual: `import requests`.
+
+## Virtual environments
+
+Different projects may need different versions of the same package. A **virtual environment** is a private folder of packages for one project, so projects do not interfere:
+
+```text
+python -m venv .venv
+source .venv/bin/activate      # on Windows: .venv\Scripts\activate
+pip install pandas
+pip freeze > requirements.txt
+```
+
+`requirements.txt` lists the exact packages a project needs, so someone else can recreate the environment with `pip install -r requirements.txt`. Creating one environment per project is a habit every professional Python developer has.
+
+## Common mistakes
+
+- **Naming your file after a module**, such as `random.py` or `math.py`. Python imports your file instead of the real module.
+- **`ModuleNotFoundError`** usually means the package is not installed in the environment you are using, or you activated a different virtual environment.
+- **Using `from module import *`**, which hides where names come from.
+- **Putting script code at the top level** of a module that others import; wrap it in `if __name__ == "__main__":`.
+
+## Summary
+
+- A module is a `.py` file; a package is a folder of modules.
+- `import module` (use `module.name`), `from module import name`, and `import module as alias`.
+- The standard library covers maths, dates, files, data formats, text patterns and more.
+- Your own `.py` files can be imported; `if __name__ == "__main__":` separates script code.
+- Install extra packages with `pip`, and give each project its own virtual environment.$sk$, 12, 32, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f8d61673-05ca-53df-81ef-860000ea8823', '4391f226-458a-5799-8277-9ba09e76a5d4', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('26226c31-c8dc-50fc-9e78-7324ecad53ee', 'f8d61673-05ca-53df-81ef-860000ea8823', 1, 'What does `import math` do?', 'single', '[{"id":"a","text":"Copies maths formulas into your file"},{"id":"b","text":"Loads the math module so you can use math.sqrt and friends"},{"id":"c","text":"Installs a maths package from the internet"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('26226c31-c8dc-50fc-9e78-7324ecad53ee', '{b}', 'import loads a module and gives you a name to use its contents.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ebd6a7df-529a-5e04-959f-8c576ecc9e0f', 'f8d61673-05ca-53df-81ef-860000ea8823', 2, 'After `from math import sqrt`, how do you call it?', 'single', '[{"id":"a","text":"math.sqrt(9)"},{"id":"b","text":"sqrt(9)"},{"id":"c","text":"import.sqrt(9)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ebd6a7df-529a-5e04-959f-8c576ecc9e0f', '{b}', 'from ... import brings the name itself into your file.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1cd9d129-f76c-59ba-a5f7-abdb5db146b9', 'f8d61673-05ca-53df-81ef-860000ea8823', 3, 'What is `import pandas as pd` doing with `as pd`?', 'single', '[{"id":"a","text":"Installing pandas"},{"id":"b","text":"Giving the module a shorter name"},{"id":"c","text":"Importing only part of pandas"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1cd9d129-f76c-59ba-a5f7-abdb5db146b9', '{b}', 'as creates an alias, so you can write pd.read_csv instead of pandas.read_csv.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fa0b760e-8f76-5a47-8937-b16249ba64a8', 'f8d61673-05ca-53df-81ef-860000ea8823', 4, 'Which tool installs third-party packages such as requests?', 'single', '[{"id":"a","text":"import"},{"id":"b","text":"pip"},{"id":"c","text":"python install"},{"id":"d","text":"setup"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fa0b760e-8f76-5a47-8937-b16249ba64a8', '{b}', 'pip install requests downloads and installs a package from PyPI.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('67681fc0-6a14-5f53-8f47-a49cda08c5e2', 'f8d61673-05ca-53df-81ef-860000ea8823', 5, 'What is the purpose of `if __name__ == "__main__":`?', 'single', '[{"id":"a","text":"It makes code run faster"},{"id":"b","text":"Code inside runs only when the file is run directly, not when imported"},{"id":"c","text":"It defines the main class"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('67681fc0-6a14-5f53-8f47-a49cda08c5e2', '{b}', 'When a file is imported, __name__ is the module name, so the block is skipped.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ca808df6-1474-53e6-b774-56a4a2e47697', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-math', 'Python math and statistics', 'The math module for square roots, rounding, powers, logarithms and angles, and the statistics module for averages and spread.', $sk$Python's arithmetic operators cover everyday sums, but real calculations soon need more: square roots for distances, rounding up for "how many boxes do I need", logarithms for growth, angles for maps and graphics, and averages for data. The **math** module provides fast, precise mathematical functions, and the **statistics** module adds the basic tools for describing data. Both come with Python; there is nothing to install.
+
+## Square roots and powers
+
+```python
+import math
+
+print(math.sqrt(49))
+print(math.isqrt(50))        # whole-number square root
+print(math.pow(2, 10))       # always a float
+print(2 ** 10)               # the operator keeps ints
+```
+
+```text
+7.0
+7
+1024.0
+1024
+```
+
+A classic use is the distance between two points, using Pythagoras:
+
+```python
+import math
+
+a = (1, 2)
+b = (4, 6)
+distance = math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)
+print(distance)
+print(math.dist(a, b))       # the same, built in
+```
+
+```text
+5.0
+5.0
+```
+
+## Rounding up, down and towards zero
+
+`round()` rounds to the nearest value. The math module adds three more ways:
+
+```python
+import math
+
+for x in [4.2, 4.8, -4.2]:
+    print(x, math.floor(x), math.ceil(x), math.trunc(x))
+```
+
+```text
+4.2 4 5 4
+4.8 4 5 4
+-4.2 -5 -4 -4
+```
+
+- `floor` rounds **down** (towards minus infinity).
+- `ceil` rounds **up** (towards plus infinity).
+- `trunc` cuts off the decimals (towards zero), like `int()`.
+
+`ceil` answers "how many do I need?" questions, where a partial group still needs a whole one:
+
+```python
+import math
+
+students = 47
+per_room = 10
+print("Rooms needed:", math.ceil(students / per_room))
+```
+
+```text
+Rooms needed: 5
+```
+
+## Constants
+
+```python
+import math
+
+print(math.pi)
+print(math.e)
+print(math.inf > 10 ** 100)
+print(math.isnan(math.nan))
+```
+
+```text
+3.141592653589793
+2.718281828459045
+True
+True
+```
+
+`math.inf` (infinity) is a handy starting value when searching for a minimum; `math.nan` ("not a number") marks missing or undefined results, and you will see it often in Pandas.
+
+## Circles and angles
+
+The trigonometry functions work in **radians**, not degrees. Convert with `math.radians` and `math.degrees`:
+
+```python
+import math
+
+radius = 3
+print(round(math.pi * radius ** 2, 2))      # area of a circle
+angle = math.radians(30)
+print(round(math.sin(angle), 3))
+print(round(math.degrees(math.pi / 4), 1))
+```
+
+```text
+28.27
+0.5
+45.0
+```
+
+## Logarithms and exponentials
+
+Logarithms answer "how many times must I multiply?" They are common in finance and science:
+
+```python
+import math
+
+print(math.log10(1000))
+print(math.log2(1024))
+print(round(math.log(math.e ** 3), 6))
+print(round(math.exp(1), 4))
+
+# How many years until money doubles at 7% a year?
+years = math.log(2) / math.log(1.07)
+print(round(years, 1))
+```
+
+```text
+3.0
+10.0
+3.0
+2.7183
+10.2
+```
+
+## Whole-number helpers
+
+```python
+import math
+
+print(math.factorial(6))
+print(math.gcd(48, 36))      # greatest common divisor
+print(math.lcm(4, 6))        # least common multiple
+print(math.comb(5, 2))       # ways to choose 2 from 5
+print(math.perm(5, 2))       # ordered arrangements of 2 from 5
+print(math.prod([2, 3, 4]))  # multiply all items
+```
+
+```text
+720
+12
+12
+10
+20
+24
+```
+
+## Comparing floats safely
+
+As the numbers page explained, floats carry tiny rounding errors. `math.isclose` compares them with a tolerance:
+
+```python
+import math
+
+total = 0.1 + 0.2
+print(total == 0.3)
+print(math.isclose(total, 0.3))
+print(math.isclose(100, 101, rel_tol=0.02))
+```
+
+```text
+False
+True
+True
+```
+
+`rel_tol=0.02` means "within 2% of each other".
+
+## The statistics module
+
+`statistics` describes a collection of numbers:
+
+```python
+import statistics as st
+
+marks = [72, 85, 90, 66, 85, 78, 94]
+print("mean:", round(st.mean(marks), 2))
+print("median:", st.median(marks))
+print("mode:", st.mode(marks))
+print("stdev:", round(st.stdev(marks), 2))
+print("range:", max(marks) - min(marks))
+```
+
+```text
+mean: 81.43
+median: 85
+mode: 85
+stdev: 9.96
+range: 28
+```
+
+- The **mean** is the ordinary average.
+- The **median** is the middle value when the data is sorted; it is not pulled around by a few extreme values.
+- The **mode** is the most common value.
+- The **standard deviation** measures how spread out the values are.
+
+The median is often a better summary than the mean for things like salaries or house prices, where a few very large values would distort the average:
+
+```python
+import statistics as st
+
+salaries = [42000, 45000, 47000, 51000, 400000]
+print(st.mean(salaries))
+print(st.median(salaries))
+```
+
+```text
+117000
+47000
+```
+
+## When to reach for NumPy
+
+`math` works on one number at a time and `statistics` on small lists. For thousands or millions of values, NumPy (the next course) does the same calculations on whole arrays at once, far faster. The ideas you learn here carry over directly.
+
+## Common mistakes
+
+- **Passing degrees to `sin`, `cos` or `tan`.** Convert with `math.radians` first.
+- **Expecting `math.floor(-4.2)` to be -4.** Floor rounds down to -5; use `math.trunc` to cut towards zero.
+- **Taking the square root of a negative number**: `math.sqrt(-1)` raises `ValueError`.
+- **Using the mean for skewed data.** Look at the median too.
+
+## Summary
+
+- `math.sqrt`, `math.isqrt`, `math.dist` and `**` cover roots, distances and powers.
+- `floor`, `ceil` and `trunc` round down, up and towards zero; `ceil` answers "how many do I need".
+- `math.pi`, `math.e`, `math.inf` and `math.nan` are useful constants.
+- Trigonometry uses radians; logs and `exp` handle growth.
+- `math.isclose` compares floats safely.
+- `statistics` provides mean, median, mode and standard deviation.$sk$, 10, 33, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f9a335bf-cf79-554b-9554-28980854e7da', 'ca808df6-1474-53e6-b774-56a4a2e47697', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7adb2916-fc82-5ece-9dea-a62f9d1d4a8b', 'f9a335bf-cf79-554b-9554-28980854e7da', 1, 'What is `math.ceil(4.2)`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"5"},{"id":"c","text":"4.2"},{"id":"d","text":"4.0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7adb2916-fc82-5ece-9dea-a62f9d1d4a8b', '{b}', 'ceil rounds up to the next whole number.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('05f6bbc3-e789-5fb4-8660-27ac0fda0b9c', 'f9a335bf-cf79-554b-9554-28980854e7da', 2, 'What is `math.floor(-4.2)`?', 'single', '[{"id":"a","text":"-4"},{"id":"b","text":"-5"},{"id":"c","text":"4"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('05f6bbc3-e789-5fb4-8660-27ac0fda0b9c', '{b}', 'floor rounds down, towards minus infinity, so -4.2 becomes -5.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3ab23613-80cb-5fc7-9553-d3122f4cc4d0', 'f9a335bf-cf79-554b-9554-28980854e7da', 3, 'Which function measures the middle value of a sorted list?', 'single', '[{"id":"a","text":"statistics.mean"},{"id":"b","text":"statistics.median"},{"id":"c","text":"statistics.mode"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3ab23613-80cb-5fc7-9553-d3122f4cc4d0', '{b}', 'The median is the middle value (or the average of the two middle values).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d9ca58cc-439d-540d-8e35-fc0cd07ef903', 'f9a335bf-cf79-554b-9554-28980854e7da', 4, 'Do math.sin and math.cos take degrees or radians?', 'single', '[{"id":"a","text":"Degrees"},{"id":"b","text":"Radians"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d9ca58cc-439d-540d-8e35-fc0cd07ef903', '{b}', 'Convert degrees first with math.radians().') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('42546344-3a9c-55e2-8620-610076baa3b2', 'f9a335bf-cf79-554b-9554-28980854e7da', 5, 'What does `math.isclose(0.1 + 0.2, 0.3)` return?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('42546344-3a9c-55e2-8620-610076baa3b2', '{a}', 'isclose allows for tiny floating-point errors, so it returns True.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('caa034f8-5458-59cb-873a-e07c5479a216', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-random', 'Python random numbers', 'Generate random numbers, pick and shuffle items, draw samples, make results repeatable with seeds, and know when to use secrets.', $sk$Randomness is surprisingly useful in programs: shuffling quiz questions, picking a winner, simulating dice or customers arriving at a shop, splitting data into training and test sets, or creating sample data to test your code. Python's **random** module covers all of these. This page shows the functions you will use most, how to make "random" results repeatable for testing, and why security-sensitive values need the separate **secrets** module.
+
+The examples call `random.seed()` first. That fixes the starting point of the random sequence, so the output is the same every time and can be shown on this page. Remove the `seed` line in Try it yourself and you will get different results on each run.
+
+## Random numbers
+
+```python
+import random
+
+random.seed(1)
+print(random.random())          # a float from 0.0 up to (not including) 1.0
+print(random.uniform(10, 20))   # a float between 10 and 20
+print(random.randint(1, 6))     # a whole number from 1 to 6, inclusive
+print(random.randrange(0, 100, 10))   # like range: 0, 10, ..., 90
+```
+
+```text
+0.13436424411240122
+18.47433736937233
+1
+40
+```
+
+Remember the difference: `randint(a, b)` **includes** `b`, while `randrange(a, b)` stops **before** `b`, like `range`.
+
+## Rolling dice
+
+A quick simulation: roll two dice 1000 times and count how often each total appears.
+
+```python
+import random
+from collections import Counter
+
+random.seed(7)
+totals = Counter(random.randint(1, 6) + random.randint(1, 6) for _ in range(1000))
+for total in range(2, 13):
+    print(f"{total:>2} {'#' * (totals[total] // 10)}")
+```
+
+```text
+ 2 ####
+ 3 #####
+ 4 #########
+ 5 ###########
+ 6 #############
+ 7 #################
+ 8 #############
+ 9 ##########
+10 #######
+11 ####
+12 ##
+```
+
+Seven is the most common total, because there are more ways to make it. Simulations like this let you explore probability without any maths.
+
+## Picking items
+
+`choice` picks one item; `choices` picks several **with** replacement (the same item can come up again); `sample` picks several **without** replacement:
+
+```python
+import random
+
+random.seed(3)
+students = ["Amina", "Bilal", "Chen", "Dara", "Eman"]
+print(random.choice(students))
+print(random.choices(students, k=3))
+print(random.sample(students, k=3))
+```
+
+```text
+Bilal
+['Chen', 'Amina', 'Eman']
+['Dara', 'Amina', 'Chen']
+```
+
+Use `sample` to pick distinct winners or a random group; use `choices` to simulate repeated independent events.
+
+### Weighted choices
+
+`choices` can make some items more likely than others with `weights`:
+
+```python
+import random
+from collections import Counter
+
+random.seed(5)
+outcomes = random.choices(["win", "draw", "lose"], weights=[5, 3, 2], k=1000)
+print(Counter(outcomes))
+```
+
+```text
+Counter({'win': 521, 'draw': 291, 'lose': 188})
+```
+
+The counts come out close to the 50% / 30% / 20% weights, as you would expect.
+
+## Shuffling
+
+`shuffle` puts a list in a random order, **in place**:
+
+```python
+import random
+
+random.seed(11)
+questions = ["Q1", "Q2", "Q3", "Q4", "Q5"]
+random.shuffle(questions)
+print(questions)
+```
+
+```text
+['Q3', 'Q1', 'Q2', 'Q5', 'Q4']
+```
+
+Like `list.sort()`, `shuffle` returns `None`. To keep the original order and get a shuffled copy, use `random.sample(questions, k=len(questions))`.
+
+## Splitting data at random
+
+A common data-science task is splitting records into a training set and a test set:
+
+```python
+import random
+
+random.seed(42)
+records = list(range(1, 11))
+random.shuffle(records)
+cut = int(len(records) * 0.8)
+train, test = records[:cut], records[cut:]
+print("train:", train)
+print("test:", test)
+```
+
+```text
+train: [8, 4, 3, 9, 6, 7, 10, 5]
+test: [1, 2]
+```
+
+## Repeatable results with seed
+
+Computers do not produce truly random numbers; they use a formula that produces a sequence that **looks** random, called **pseudo-random**. The seed is the starting point of that sequence. The same seed always gives the same sequence:
+
+```python
+import random
+
+random.seed(2026)
+first = [random.randint(1, 100) for _ in range(3)]
+random.seed(2026)
+second = [random.randint(1, 100) for _ in range(3)]
+print(first, second, first == second)
+```
+
+```text
+[16, 41, 65] [16, 41, 65] True
+```
+
+Seeds make experiments and tests reproducible: a bug that appears with seed 2026 will appear again every time you use that seed. Without a seed, Python picks a starting point from the system, so each run differs.
+
+## Random numbers from a distribution
+
+For simulations, you sometimes want values that cluster around an average, like heights or test scores. `gauss` draws from a normal (bell-curve) distribution:
+
+```python
+import random
+import statistics as st
+
+random.seed(10)
+heights = [random.gauss(170, 8) for _ in range(1000)]
+print(round(st.mean(heights), 1), round(st.stdev(heights), 1))
+```
+
+```text
+169.4 7.9
+```
+
+The average and spread come out very close to the 170 and 8 that were asked for.
+
+## Security: use secrets, not random
+
+Because `random` is predictable once someone knows its state, it must **never** be used for passwords, login codes or tokens. The `secrets` module uses the operating system's secure source of randomness:
+
+```python
+import secrets
+
+token = secrets.token_urlsafe(16)
+code = secrets.randbelow(1_000_000)
+print(len(token) > 16, 0 <= code < 1_000_000)
+```
+
+```text
+True True
+```
+
+(The values themselves change every time, which is the point, so only their properties are printed here.)
+
+## Common mistakes
+
+- **Mixing up `randint` and `randrange`** at the upper end.
+- **Writing `cards = random.shuffle(cards)`**, which sets `cards` to `None`.
+- **Using `random` for anything secret.** Use `secrets`.
+- **Seeding inside a loop**, which makes every round produce the same "random" value. Seed once at the start, if at all.
+
+## Summary
+
+- `random.random`, `uniform`, `randint` and `randrange` produce random numbers.
+- `choice` picks one item; `choices` picks with replacement (optionally weighted); `sample` picks without replacement.
+- `shuffle` reorders a list in place and returns `None`.
+- `random.seed(n)` makes results repeatable for testing and experiments.
+- `gauss` draws bell-curve values for simulations.
+- For security-sensitive values, use the `secrets` module.$sk$, 9, 34, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('24130f75-7531-50d6-90f8-4199aa08535b', 'caa034f8-5458-59cb-873a-e07c5479a216', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('84ff5e2e-e671-5518-a3e1-55442adb1456', '24130f75-7531-50d6-90f8-4199aa08535b', 1, 'Which call can return 6 when used as a dice roll?', 'single', '[{"id":"a","text":"random.randint(1, 6)"},{"id":"b","text":"random.randrange(1, 6)"},{"id":"c","text":"Both"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('84ff5e2e-e671-5518-a3e1-55442adb1456', '{a}', 'randint includes both ends; randrange stops before its end value, like range.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('64c09214-26b1-54ea-8868-a8954bb15632', '24130f75-7531-50d6-90f8-4199aa08535b', 2, 'What does `random.choice(["a", "b", "c"])` return?', 'single', '[{"id":"a","text":"A list"},{"id":"b","text":"One randomly chosen item"},{"id":"c","text":"All items in a random order"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('64c09214-26b1-54ea-8868-a8954bb15632', '{b}', 'choice picks a single item.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a4dade2d-1b31-5f20-8c90-446eda449223', '24130f75-7531-50d6-90f8-4199aa08535b', 3, 'What does `random.shuffle(cards)` return?', 'single', '[{"id":"a","text":"The shuffled list"},{"id":"b","text":"None (it shuffles the list in place)"},{"id":"c","text":"A new list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a4dade2d-1b31-5f20-8c90-446eda449223', '{b}', 'shuffle changes the list itself and returns None.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c26b0ca7-d4bd-5e71-bf7a-bb28f76d5c9a', '24130f75-7531-50d6-90f8-4199aa08535b', 4, 'Why would you call `random.seed(42)`?', 'single', '[{"id":"a","text":"To make results more random"},{"id":"b","text":"To get the same ''random'' results every time you run the program"},{"id":"c","text":"To speed things up"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c26b0ca7-d4bd-5e71-bf7a-bb28f76d5c9a', '{b}', 'A fixed seed makes the sequence repeatable, which is useful for testing.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c4248773-40aa-5000-83d4-63fc7f9dbe8f', '24130f75-7531-50d6-90f8-4199aa08535b', 5, 'Which module should you use to generate a password reset token?', 'single', '[{"id":"a","text":"random"},{"id":"b","text":"secrets"},{"id":"c","text":"math"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c4248773-40aa-5000-83d4-63fc7f9dbe8f', '{b}', 'secrets is designed for security; random is predictable.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('08d52a5a-00d8-580e-9690-926053dd1db7', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-datetime', 'Python dates and times', 'Create dates and times, do date arithmetic with timedelta, format and parse dates, and handle time zones correctly.', $sk$Dates and times appear in almost every real program: due dates, order times, streaks, birthdays, reports "for last month". They are also full of traps: months have different lengths, years can be leap years, clocks change for daylight saving, and users live in different time zones. Python's **datetime** module handles the hard parts for you. This page shows how to create dates and times, calculate with them, turn them into text and back, and deal with time zones.
+
+## The main types
+
+The `datetime` module has four types you will use:
+
+- `date`: a calendar date (year, month, day).
+- `time`: a time of day (hour, minute, second).
+- `datetime`: a date and a time together.
+- `timedelta`: a duration, such as "3 days" or "90 minutes".
+
+```python
+from datetime import date, time, datetime, timedelta
+
+launch = date(2026, 12, 1)
+alarm = time(7, 30)
+meeting = datetime(2026, 12, 1, 14, 45)
+print(launch)
+print(alarm)
+print(meeting)
+print(launch.year, launch.month, launch.day)
+```
+
+```text
+2026-12-01
+07:30:00
+2026-12-01 14:45:00
+2026 12 1
+```
+
+Python prints dates in the international **ISO format**, year-month-day, which sorts correctly as text and is never ambiguous.
+
+To get the current date or time, use `date.today()` and `datetime.now()`. Their values change every second, so the examples on this page use fixed dates.
+
+## Day of the week
+
+`weekday()` returns 0 for Monday up to 6 for Sunday; `strftime("%A")` gives the name:
+
+```python
+from datetime import date
+
+d = date(2026, 12, 1)
+print(d.weekday())
+print(d.strftime("%A"))
+print(d.isoweekday())   # 1 = Monday ... 7 = Sunday
+```
+
+```text
+1
+Tuesday
+2
+```
+
+## Date arithmetic with timedelta
+
+Add or subtract a `timedelta` to move a date or time:
+
+```python
+from datetime import date, timedelta
+
+start = date(2026, 12, 1)
+print(start + timedelta(days=30))
+print(start - timedelta(weeks=2))
+print(start + timedelta(days=31))
+```
+
+```text
+2026-12-31
+2026-11-17
+2027-01-01
+```
+
+The calendar is handled for you: month ends and year ends roll over correctly.
+
+Subtracting one date from another gives a `timedelta`:
+
+```python
+from datetime import date
+
+today = date(2026, 12, 1)
+exam = date(2027, 1, 15)
+gap = exam - today
+print(gap)
+print(gap.days, "days to go")
+print(gap.days // 7, "weeks and", gap.days % 7, "days")
+```
+
+```text
+45 days, 0:00:00
+45 days to go
+6 weeks and 3 days
+```
+
+With datetimes, timedeltas include hours, minutes and seconds:
+
+```python
+from datetime import datetime
+
+check_in = datetime(2026, 12, 1, 9, 15)
+check_out = datetime(2026, 12, 1, 17, 40)
+worked = check_out - check_in
+print(worked)
+print(worked.total_seconds() / 3600, "hours")
+```
+
+```text
+8:25:00
+8.416666666666666 hours
+```
+
+## Comparing and sorting dates
+
+Dates compare naturally: earlier is "less than" later.
+
+```python
+from datetime import date
+
+deadline = date(2026, 12, 10)
+submitted = date(2026, 12, 12)
+print(submitted > deadline)
+dates = [date(2026, 3, 1), date(2025, 12, 31), date(2026, 1, 15)]
+print(sorted(dates))
+print(min(dates))
+```
+
+```text
+True
+[datetime.date(2025, 12, 31), datetime.date(2026, 1, 15), datetime.date(2026, 3, 1)]
+2025-12-31
+```
+
+The middle line shows the `repr` of dates inside a list, which is how Python writes a date in code.
+
+## Formatting dates: strftime
+
+`strftime` ("string from time") turns a date into text using **format codes**:
+
+| Code | Meaning | Example |
+|---|---|---|
+| `%Y` | four-digit year | 2026 |
+| `%m` | month as two digits | 12 |
+| `%d` | day as two digits | 01 |
+| `%B` / `%b` | month name / short | December / Dec |
+| `%A` / `%a` | weekday / short | Tuesday / Tue |
+| `%H:%M` | 24-hour time | 14:45 |
+| `%I:%M %p` | 12-hour time | 02:45 PM |
+
+```python
+from datetime import datetime
+
+meeting = datetime(2026, 12, 1, 14, 45)
+print(meeting.strftime("%d/%m/%Y"))
+print(meeting.strftime("%A %d %B %Y"))
+print(meeting.strftime("%b %d, %Y at %I:%M %p"))
+print(f"{meeting:%Y-%m-%d %H:%M}")
+```
+
+```text
+01/12/2026
+Tuesday 01 December 2026
+Dec 01, 2026 at 02:45 PM
+2026-12-01 14:45
+```
+
+The last line shows that f-strings accept the same codes after a colon.
+
+## Parsing text: strptime
+
+`strptime` ("string parse time") does the opposite: it reads text in a known format and creates a `datetime`:
+
+```python
+from datetime import datetime
+
+raw = "25/12/2026 18:30"
+when = datetime.strptime(raw, "%d/%m/%Y %H:%M")
+print(when)
+print(when.date(), when.time())
+```
+
+```text
+2026-12-25 18:30:00
+2026-12-25 18:30:00
+```
+
+For ISO-format text, `fromisoformat` is simpler and faster:
+
+```python
+from datetime import date, datetime
+
+print(date.fromisoformat("2026-12-01"))
+print(datetime.fromisoformat("2026-12-01T14:45:00"))
+```
+
+```text
+2026-12-01
+2026-12-01 14:45:00
+```
+
+If the text does not match the format, Python raises a `ValueError`, which you can catch with `try`/`except`.
+
+## Useful calendar facts
+
+```python
+import calendar
+from datetime import date
+
+print(calendar.isleap(2028))
+print(calendar.monthrange(2027, 2)[1])   # days in February 2027
+first = date(2026, 12, 1)
+last = first.replace(day=calendar.monthrange(first.year, first.month)[1])
+print(last)
+```
+
+```text
+True
+28
+2026-12-31
+```
+
+`replace()` creates a new date with some parts changed, which is handy for "first day of the month" or "same day next year".
+
+## Time zones
+
+A datetime without time zone information is called **naive**. A datetime with a time zone is **aware**. Python's `zoneinfo` module (3.9+) knows the world's time zones and their daylight saving rules:
+
+```python
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+meeting_utc = datetime(2026, 12, 1, 9, 0, tzinfo=ZoneInfo("UTC"))
+for city, zone in [("Karachi", "Asia/Karachi"), ("London", "Europe/London"), ("New York", "America/New_York")]:
+    local = meeting_utc.astimezone(ZoneInfo(zone))
+    print(f"{city:<9} {local:%H:%M}")
+```
+
+```text
+Karachi   14:00
+London    09:00
+New York  04:00
+```
+
+The professional rule: **store times in UTC** and convert to each user's own time zone only when you show them. That is exactly how this site keeps your streak in your own time zone.
+
+## Common mistakes
+
+- **Adding a number to a date.** Use `timedelta(days=n)`.
+- **Mixing up `strftime` and `strptime`.** f-for-format (to text), p-for-parse (from text).
+- **Confusing `%m` (month) with `%M` (minute)** in format strings.
+- **Comparing naive and aware datetimes**, which raises a `TypeError`. Make both aware.
+- **Using `datetime.now()` in tests**, which makes results change; pass dates in as arguments instead.
+
+## Summary
+
+- `date`, `time`, `datetime` and `timedelta` model dates, times and durations.
+- Add a `timedelta` to move a date; subtract two dates to get a `timedelta`.
+- `strftime` and f-strings format dates as text; `strptime` and `fromisoformat` parse text.
+- `calendar` answers leap-year and month-length questions; `replace` changes parts of a date.
+- Use `zoneinfo` for time zones; store in UTC, display in local time.$sk$, 12, 35, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2f41362f-f060-5ab0-a224-197f1847ee28', '08d52a5a-00d8-580e-9690-926053dd1db7', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('de166502-2814-5ece-b1a3-fe64a68989b3', '2f41362f-f060-5ab0-a224-197f1847ee28', 1, 'What is `date(2026, 12, 25) - date(2026, 12, 1)`?', 'single', '[{"id":"a","text":"24"},{"id":"b","text":"timedelta(days=24)"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('de166502-2814-5ece-b1a3-fe64a68989b3', '{b}', 'Subtracting two dates gives a timedelta; its .days is 24.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b02262e1-fab6-57ba-9e10-f4870c422407', '2f41362f-f060-5ab0-a224-197f1847ee28', 2, 'Which method turns a datetime into text in a chosen format?', 'single', '[{"id":"a","text":"strptime"},{"id":"b","text":"strftime"},{"id":"c","text":"format_date"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b02262e1-fab6-57ba-9e10-f4870c422407', '{b}', 'strftime = string FROM time. strptime parses text INTO a datetime.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bcecef82-606a-5f24-9808-db1a69799dea', '2f41362f-f060-5ab0-a224-197f1847ee28', 3, 'What does the format code %Y mean?', 'single', '[{"id":"a","text":"Two-digit year"},{"id":"b","text":"Four-digit year"},{"id":"c","text":"Day of the year"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bcecef82-606a-5f24-9808-db1a69799dea', '{b}', '%Y is the full year, such as 2026; %y is the two-digit year.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6d557703-ff27-5a19-83d0-cb4f0397ff48', '2f41362f-f060-5ab0-a224-197f1847ee28', 4, 'How do you get the date 30 days after `d`?', 'single', '[{"id":"a","text":"d + 30"},{"id":"b","text":"d + timedelta(days=30)"},{"id":"c","text":"d.add(30)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6d557703-ff27-5a19-83d0-cb4f0397ff48', '{b}', 'Add a timedelta; plain numbers cannot be added to dates.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b39dd2b0-b772-524d-89b6-553b59fa3bc9', '2f41362f-f060-5ab0-a224-197f1847ee28', 5, 'Why should a web server store times in UTC?', 'single', '[{"id":"a","text":"UTC is faster"},{"id":"b","text":"One shared reference avoids confusion between users'' time zones and daylight saving"},{"id":"c","text":"Python requires it"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b39dd2b0-b772-524d-89b6-553b59fa3bc9', '{b}', 'Store in UTC and convert to each user''s local time only for display.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('f6436e5d-8575-5c66-8dfc-c52baa4376bd', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-json', 'Python JSON', 'Read and write JSON, the data format of the web - convert between JSON text and Python dictionaries and lists, and work with nested API data.', $sk$**JSON** (JavaScript Object Notation) is the most common way to send structured data between programs. When a website loads your profile, when an app talks to a server, when a service sends you weather data or exchange rates, the data almost always travels as JSON. It is plain text, easy for humans to read, and it maps almost perfectly onto Python's dictionaries and lists. The built-in **json** module converts between the two in one line each way.
+
+## What JSON looks like
+
+JSON looks very like a Python dictionary:
+
+```text
+{
+  "name": "Amina",
+  "age": 24,
+  "verified": true,
+  "skills": ["python", "sql"],
+  "manager": null
+}
+```
+
+The differences from Python are small but important:
+
+| JSON | Python |
+|---|---|
+| object `{ }` | `dict` |
+| array `[ ]` | `list` |
+| string `"..."` (double quotes only) | `str` |
+| number | `int` or `float` |
+| `true` / `false` | `True` / `False` |
+| `null` | `None` |
+
+## From JSON text to Python: loads
+
+`json.loads()` ("load string") parses JSON text and returns Python objects:
+
+```python
+import json
+
+text = '{"name": "Amina", "age": 24, "verified": true, "skills": ["python", "sql"], "manager": null}'
+data = json.loads(text)
+print(type(data))
+print(data["name"], data["age"])
+print(data["verified"], data["manager"])
+print(data["skills"][0])
+```
+
+```text
+<class 'dict'>
+Amina 24
+True None
+python
+```
+
+After `loads`, you work with normal dictionaries and lists, using everything you already know.
+
+## From Python to JSON text: dumps
+
+`json.dumps()` ("dump string") turns Python objects into JSON text:
+
+```python
+import json
+
+order = {"id": 1042, "paid": True, "items": ["pen", "book"], "coupon": None, "total": 13.5}
+text = json.dumps(order)
+print(text)
+print(type(text))
+```
+
+```text
+{"id": 1042, "paid": true, "items": ["pen", "book"], "coupon": null, "total": 13.5}
+<class 'str'>
+```
+
+Notice how `True` became `true` and `None` became `null`.
+
+### Pretty printing
+
+`indent` makes JSON readable, and `sort_keys` puts keys in alphabetical order, which is helpful when comparing files:
+
+```python
+import json
+
+profile = {"name": "Chen", "level": 7, "courses": ["Python", "NumPy"]}
+print(json.dumps(profile, indent=2, sort_keys=True))
+```
+
+```text
+{
+  "courses": [
+    "Python",
+    "NumPy"
+  ],
+  "level": 7,
+  "name": "Chen"
+}
+```
+
+### Non-English text
+
+By default, `dumps` escapes non-ASCII characters. Pass `ensure_ascii=False` to keep them readable:
+
+```python
+import json
+
+city = {"city": "Zürich", "greeting": "سلام"}
+print(json.dumps(city))
+print(json.dumps(city, ensure_ascii=False))
+```
+
+```text
+{"city": "Z\u00fcrich", "greeting": "\u0633\u0644\u0627\u0645"}
+{"city": "Zürich", "greeting": "سلام"}
+```
+
+Both versions mean exactly the same thing to a JSON reader.
+
+## Reading and writing JSON files
+
+For files, use `json.dump()` and `json.load()` (no "s"), which work with an open file instead of a string. Files are covered on their own page; here is the pattern:
+
+```python
+import json
+
+settings = {"theme": "dark", "language": "en", "daily_goal": 3}
+with open("settings.json", "w", encoding="utf-8") as f:
+    json.dump(settings, f, indent=2)
+
+with open("settings.json", encoding="utf-8") as f:
+    loaded = json.load(f)
+print(loaded == settings)
+print(loaded["daily_goal"])
+```
+
+```text
+True
+3
+```
+
+Saving settings, caches and small datasets as JSON files is very common, because any language and many tools can read them.
+
+## Working with nested API data
+
+Data from web APIs is often deeply nested: dictionaries inside lists inside dictionaries. Read it one level at a time:
+
+```python
+import json
+
+response = """
+{
+  "city": "Lahore",
+  "days": [
+    {"date": "2026-12-01", "temp": {"min": 9, "max": 22}, "rain": false},
+    {"date": "2026-12-02", "temp": {"min": 11, "max": 24}, "rain": true},
+    {"date": "2026-12-03", "temp": {"min": 8, "max": 19}, "rain": false}
+  ]
+}
+"""
+weather = json.loads(response)
+for day in weather["days"]:
+    umbrella = "take an umbrella" if day["rain"] else "dry"
+    print(f"{day['date']}: {day['temp']['min']}-{day['temp']['max']}°C, {umbrella}")
+warmest = max(weather["days"], key=lambda d: d["temp"]["max"])
+print("Warmest:", warmest["date"])
+```
+
+```text
+2026-12-01: 9-22°C, dry
+2026-12-02: 11-24°C, take an umbrella
+2026-12-03: 8-19°C, dry
+Warmest: 2026-12-02
+```
+
+When a key might be missing in real-world data, use `.get()` with a default instead of `[]`, so one incomplete record does not crash your program.
+
+## What JSON cannot store
+
+JSON has no types for dates, sets, tuples or your own classes. `dumps` raises an error for them:
+
+```python-error
+import json
+from datetime import date
+json.dumps({"day": date(2026, 12, 1)})
+# TypeError: Object of type date is not JSON serializable
+```
+
+Convert such values first. Dates are usually stored as ISO text:
+
+```python
+import json
+from datetime import date
+
+event = {"title": "Hackathon", "day": date(2026, 12, 1).isoformat(), "tags": sorted({"ai", "data"})}
+print(json.dumps(event))
+```
+
+```text
+{"title": "Hackathon", "day": "2026-12-01", "tags": ["ai", "data"]}
+```
+
+Tuples are saved as JSON arrays and come back as lists. JSON object keys are always strings, so integer keys come back as strings too:
+
+```python
+import json
+
+print(json.loads(json.dumps({"point": (3, 4), 1: "one"})))
+```
+
+```text
+{'point': [3, 4], '1': 'one'}
+```
+
+## Handling bad JSON
+
+Text from outside your program may not be valid JSON. `loads` then raises `json.JSONDecodeError`, which you can catch:
+
+```python
+import json
+
+for raw in ['{"ok": true}', "{'single': 'quotes'}", ""]:
+    try:
+        print(json.loads(raw))
+    except json.JSONDecodeError as error:
+        print("Invalid JSON:", error.msg)
+```
+
+```text
+{'ok': True}
+Invalid JSON: Expecting property name enclosed in double quotes
+Invalid JSON: Expecting value
+```
+
+The second example is a classic mistake: JSON requires **double** quotes.
+
+## Common mistakes
+
+- **Mixing up `loads`/`dumps` (strings) with `load`/`dump` (files).**
+- **Writing JSON by hand with single quotes** or Python's `True`/`None`. Let `json.dumps` produce it.
+- **Trying to save dates, sets or objects directly.** Convert them to strings, lists or dictionaries first.
+- **Assuming integer keys survive a round trip.** JSON keys are always strings.
+
+## Summary
+
+- JSON is the web's text format for structured data; objects become dicts, arrays become lists.
+- `json.loads(text)` parses JSON; `json.dumps(obj)` creates JSON text.
+- `indent`, `sort_keys` and `ensure_ascii=False` make output readable.
+- `json.load(f)` and `json.dump(obj, f)` read and write files.
+- Convert dates and other special types before saving; catch `json.JSONDecodeError` for bad input.$sk$, 11, 36, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('a8448d84-9876-57cb-b0bb-bbe427175946', 'f6436e5d-8575-5c66-8dfc-c52baa4376bd', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('95858508-58a0-5990-92ff-0a6c3ad54f04', 'a8448d84-9876-57cb-b0bb-bbe427175946', 1, 'Which Python type does a JSON object `{...}` become?', 'single', '[{"id":"a","text":"list"},{"id":"b","text":"dict"},{"id":"c","text":"tuple"},{"id":"d","text":"str"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('95858508-58a0-5990-92ff-0a6c3ad54f04', '{b}', 'JSON objects map to dictionaries; JSON arrays map to lists.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cb726fdf-b6f3-50d7-8508-b63856e44a44', 'a8448d84-9876-57cb-b0bb-bbe427175946', 2, 'What does `json.loads(text)` do?', 'single', '[{"id":"a","text":"Loads a file from disk"},{"id":"b","text":"Turns JSON text into Python objects"},{"id":"c","text":"Turns Python objects into JSON text"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cb726fdf-b6f3-50d7-8508-b63856e44a44', '{b}', 'loads = load from a string. dumps does the reverse.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eabd97f9-9cb3-53a7-a5db-e239d7fc03be', 'a8448d84-9876-57cb-b0bb-bbe427175946', 3, 'How does JSON write the Python value None?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"null"},{"id":"c","text":"\"\""},{"id":"d","text":"undefined"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eabd97f9-9cb3-53a7-a5db-e239d7fc03be', '{b}', 'JSON uses null; True and False become true and false.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1b1a88e7-3764-51af-bfa3-9749f81f460b', 'a8448d84-9876-57cb-b0bb-bbe427175946', 4, 'What does `indent=2` do in json.dumps?', 'single', '[{"id":"a","text":"Rounds numbers to 2 places"},{"id":"b","text":"Pretty-prints the JSON with 2 spaces per level"},{"id":"c","text":"Limits nesting to 2 levels"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1b1a88e7-3764-51af-bfa3-9749f81f460b', '{b}', 'indent makes the JSON readable for humans.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3fa7f72b-538b-5957-9a84-2718ff524200', 'a8448d84-9876-57cb-b0bb-bbe427175946', 5, 'Which of these cannot be saved with json.dumps without extra work?', 'single', '[{"id":"a","text":"A dict of strings"},{"id":"b","text":"A list of numbers"},{"id":"c","text":"A datetime object"},{"id":"d","text":"True"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3fa7f72b-538b-5957-9a84-2718ff524200', '{c}', 'JSON has no date type; convert datetimes to text (for example ISO format) first.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('7afa1419-96d5-510a-949e-bb49329b797f', 'ee4789de-850e-5697-8f3e-84a890e3704f', 'python-regex', 'Python regular expressions', 'Find, check, extract and replace text patterns with the re module - digits, words, emails, dates and more.', $sk$String methods such as `find` and `replace` work with exact text. But many real tasks are about **patterns**: "find every phone number", "check that this looks like an email", "pull the dates out of this log", "replace any run of spaces with one space". **Regular expressions** (regex for short) are a mini-language for describing text patterns, and Python's **re** module runs them. Regex can look cryptic at first, but a small set of building blocks covers most everyday needs. This page teaches those blocks one at a time.
+
+## A first search
+
+```python
+import re
+
+text = "Order 1042 shipped on 2026-12-01 to Lahore."
+match = re.search(r"\d+", text)
+print(match.group())
+print(re.findall(r"\d+", text))
+```
+
+```text
+1042
+['1042', '2026', '12', '01']
+```
+
+- `\d` means "any digit".
+- `+` means "one or more of the thing before it".
+- `re.search` finds the **first** match; `re.findall` returns **all** matches as a list of strings.
+
+The `r` before the quotes makes a **raw string**, in which backslashes are kept exactly as typed. Always write patterns as raw strings, or Python will treat sequences like `\d` and `\b` as its own escapes.
+
+## The main building blocks
+
+| Pattern | Matches |
+|---|---|
+| `.` | any character except a new line |
+| `\d` / `\D` | a digit / a non-digit |
+| `\w` / `\W` | a word character (letter, digit, `_`) / anything else |
+| `\s` / `\S` | whitespace (space, tab, new line) / anything else |
+| `[abc]` | one of a, b or c |
+| `[a-z]` / `[0-9]` | a range of characters |
+| `[^abc]` | any character **except** a, b, c |
+| `^` / `$` | start / end of the text |
+| `\b` | a word boundary |
+
+### How many: quantifiers
+
+| Pattern | Meaning |
+|---|---|
+| `*` | zero or more |
+| `+` | one or more |
+| `?` | zero or one (optional) |
+| `{3}` | exactly 3 |
+| `{2,4}` | between 2 and 4 |
+
+```python
+import re
+
+print(re.findall(r"\b\w{5}\b", "Learn data with real practice"))
+print(re.findall(r"colou?r", "color and colour"))
+print(re.findall(r"[A-Z]\w+", "Amina met Bilal in Lahore"))
+```
+
+```text
+['Learn']
+['color', 'colour']
+['Amina', 'Bilal', 'Lahore']
+```
+
+## Checking a whole value: fullmatch
+
+To **validate** input, the whole string must match the pattern. `re.fullmatch` does that; it returns a match object or `None`:
+
+```python
+import re
+
+for code in ["54000", "5400", "54A00", "540001"]:
+    ok = re.fullmatch(r"\d{5}", code) is not None
+    print(code, "valid" if ok else "invalid")
+```
+
+```text
+54000 valid
+5400 invalid
+54A00 invalid
+540001 invalid
+```
+
+`re.match` checks only at the **start** of the text, and `re.search` looks **anywhere**. For validation, `fullmatch` is almost always what you want.
+
+## Groups: extracting parts
+
+Brackets create **groups**. After a match, `group(1)`, `group(2)` and so on return the parts:
+
+```python
+import re
+
+m = re.search(r"(\d{4})-(\d{2})-(\d{2})", "Due date: 2026-12-15, please.")
+print(m.group(0))
+year, month, day = m.groups()
+print(year, month, day)
+```
+
+```text
+2026-12-15
+2026 12 15
+```
+
+Named groups, written `(?P<name>...)`, make longer patterns readable:
+
+```python
+import re
+
+line = "2026-12-01 14:32:07 ERROR Payment failed for order 1042"
+pattern = r"(?P<date>\S+) (?P<time>\S+) (?P<level>[A-Z]+) (?P<message>.*)"
+m = re.match(pattern, line)
+print(m.group("level"))
+print(m.group("message"))
+print(m.groupdict()["date"])
+```
+
+```text
+ERROR
+Payment failed for order 1042
+2026-12-01
+```
+
+With groups, `findall` returns tuples of the groups:
+
+```python
+import re
+
+text = "Amina: 88, Bilal: 72, Chen: 95"
+pairs = re.findall(r"(\w+): (\d+)", text)
+print(pairs)
+scores = {name: int(score) for name, score in pairs}
+print(scores)
+```
+
+```text
+[('Amina', '88'), ('Bilal', '72'), ('Chen', '95')]
+{'Amina': 88, 'Bilal': 72, 'Chen': 95}
+```
+
+## Replacing with sub
+
+`re.sub(pattern, replacement, text)` replaces every match:
+
+```python
+import re
+
+messy = "Too    many     spaces   here"
+print(re.sub(r"\s+", " ", messy))
+
+phone = "Call 0300-1234567 or 0321-7654321"
+print(re.sub(r"\d{4}-\d{7}", "[hidden]", phone))
+```
+
+```text
+Too many spaces here
+Call [hidden] or [hidden]
+```
+
+The replacement can refer to groups with `\1`, `\2`:
+
+```python
+import re
+
+us_dates = "Start 12/25/2026, end 01/05/2027"
+print(re.sub(r"(\d{2})/(\d{2})/(\d{4})", r"\3-\1-\2", us_dates))
+```
+
+```text
+Start 2026-12-25, end 2027-01-05
+```
+
+## Splitting with a pattern
+
+`re.split` splits wherever the pattern matches, which handles several separators at once:
+
+```python
+import re
+
+print(re.split(r"[,;\s]+", "python, sql;excel  pandas"))
+```
+
+```text
+['python', 'sql', 'excel', 'pandas']
+```
+
+## Flags
+
+Flags change how matching works. `re.IGNORECASE` ignores case; `re.MULTILINE` makes `^` and `$` work on each line:
+
+```python
+import re
+
+print(re.findall(r"python", "Python, PYTHON and python", flags=re.IGNORECASE))
+log = "OK start\nERR disk\nOK done\nERR network"
+print(re.findall(r"^ERR (\w+)", log, flags=re.MULTILINE))
+```
+
+```text
+['Python', 'PYTHON', 'python']
+['disk', 'network']
+```
+
+## A practical example: a simple email check
+
+Perfect email validation is famously complicated, but a simple pattern catches most typing mistakes:
+
+```python
+import re
+
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+for address in ["amina@example.com", "bilal.k+news@mail.example.org", "chen@", "no spaces@x.com"]:
+    print(address, bool(EMAIL.fullmatch(address)))
+```
+
+```text
+amina@example.com True
+bilal.k+news@mail.example.org True
+chen@ False
+no spaces@x.com False
+```
+
+`re.compile` creates a pattern object you can reuse; it is tidy and slightly faster when the same pattern is used many times.
+
+## Greedy and lazy matching
+
+Quantifiers are **greedy**: they match as much as they can. Add `?` to make them **lazy** (as little as possible):
+
+```python
+import re
+
+html = "<b>bold</b> and <i>italic</i>"
+print(re.findall(r"<.+>", html))
+print(re.findall(r"<.+?>", html))
+```
+
+```text
+['<b>bold</b> and <i>italic</i>']
+['<b>', '</b>', '<i>', '</i>']
+```
+
+(For real HTML, use a proper parser rather than regex; this example just shows the difference.)
+
+## When not to use regex
+
+Regex is powerful but hard to read. If a string method does the job (`startswith`, `split`, `in`, `replace`), use it. Reach for regex when you need patterns, not exact text. And keep patterns small: several simple patterns with comments beat one enormous one.
+
+## Common mistakes
+
+- **Forgetting the `r` prefix**, so backslashes get swallowed by Python.
+- **Using `search` or `match` to validate**, which accepts extra text; use `fullmatch`.
+- **Forgetting to escape special characters.** To match a real dot, write `\.`; `.` matches anything.
+- **Calling `.group()` on `None`.** Check that a match was found before using it.
+
+## Summary
+
+- `re.search` finds the first match, `re.findall` all matches, `re.fullmatch` checks a whole string.
+- Building blocks: `\d \w \s . [ ] ^ $ \b`; quantifiers: `* + ? {n} {m,n}`.
+- Brackets create groups; named groups `(?P<name>...)` improve readability.
+- `re.sub` replaces (with `\1` for groups); `re.split` splits on a pattern.
+- Use raw strings, flags such as `re.IGNORECASE`, and `re.compile` for reused patterns.$sk$, 13, 37, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('3c75175f-4a30-51e0-8c97-a3c0e86c77c6', '7afa1419-96d5-510a-949e-bb49329b797f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a680acee-56d2-5453-b055-32f9ffb2c95e', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 1, 'What does the pattern `\d+` match?', 'single', '[{"id":"a","text":"One letter d"},{"id":"b","text":"One or more digits"},{"id":"c","text":"Any word"},{"id":"d","text":"A plus sign"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a680acee-56d2-5453-b055-32f9ffb2c95e', '{b}', '\d is a digit and + means ''one or more''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('32ac64a9-af4c-534a-b54f-f8716dd4f518', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 2, 'What does `re.findall(r"\d+", "5 cats and 12 dogs")` return?', 'single', '[{"id":"a","text":"[''5'', ''12'']"},{"id":"b","text":"[5, 12]"},{"id":"c","text":"''5''"},{"id":"d","text":"17"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('32ac64a9-af4c-534a-b54f-f8716dd4f518', '{a}', 'findall returns every match as a string in a list.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bff2b270-ba56-5a6b-a517-9be5f79cfd57', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 3, 'Why are regex patterns usually written as raw strings (r"...")?', 'single', '[{"id":"a","text":"They run faster"},{"id":"b","text":"Backslashes are kept as they are instead of being escape sequences"},{"id":"c","text":"Raw strings ignore case"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bff2b270-ba56-5a6b-a517-9be5f79cfd57', '{b}', 'In r"\d" the backslash reaches the regex engine unchanged.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4199b192-1e2f-52ef-948b-40452b10d555', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 4, 'What is the difference between re.match and re.search?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"match only checks at the start of the text; search looks anywhere"},{"id":"c","text":"search returns a list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4199b192-1e2f-52ef-948b-40452b10d555', '{b}', 're.match anchors at the beginning; re.search scans the whole string.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e470c4c2-8ce1-5b59-9df8-095b597f8d5e', '3c75175f-4a30-51e0-8c97-a3c0e86c77c6', 5, 'In the pattern `(\d{4})-(\d{2})`, what do the brackets do?', 'single', '[{"id":"a","text":"Make the pattern optional"},{"id":"b","text":"Create groups you can extract separately"},{"id":"c","text":"Repeat the pattern"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e470c4c2-8ce1-5b59-9df8-095b597f8d5e', '{b}', 'Brackets capture groups: match.group(1) is the year, group(2) the month.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('123e81e1-0e1a-5a0c-b1ca-e503ba75ee8e', 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', 'python-files', 'Python files', 'Read and write text files safely with open() and with, work line by line, handle CSV data and manage paths with pathlib.', $sk$So far every value in your programs disappeared when the program ended. **Files** let programs keep data: save settings, write reports, log what happened, and read data that someone else produced, such as a spreadsheet exported as CSV. Python makes file handling short and safe. This page covers opening files, reading them whole or line by line, writing and appending, working with CSV data, and handling paths with `pathlib`.
+
+The examples write their own small files first and then read them, so they run anywhere, including Try it yourself.
+
+## Opening a file
+
+`open(path, mode)` opens a file and returns a file object. The **mode** says what you want to do:
+
+| Mode | Meaning |
+|---|---|
+| `"r"` | read (the default); error if the file does not exist |
+| `"w"` | write; creates the file or **empties** an existing one |
+| `"a"` | append; writes to the end, keeping what is there |
+| `"x"` | create; error if the file already exists |
+
+Always pass `encoding="utf-8"` for text files, so letters such as é or ü, and scripts such as Urdu, are read and written the same way on every computer.
+
+## with: closing files automatically
+
+Files must be closed after use. The `with` statement does it for you, even if an error happens inside the block:
+
+```python
+with open("notes.txt", "w", encoding="utf-8") as f:
+    f.write("Learn Python\n")
+    f.write("Practise every day\n")
+
+with open("notes.txt", encoding="utf-8") as f:
+    content = f.read()
+print(content)
+```
+
+```text
+Learn Python
+Practise every day
+```
+
+`write()` does not add new lines for you; include `\n` yourself. When the `with` block ends, the file is closed. Use `with` for every file you open.
+
+## Reading a file
+
+There are three common ways to read:
+
+```python
+with open("cities.txt", "w", encoding="utf-8") as f:
+    f.write("Karachi\nLahore\nQuetta\n")
+
+with open("cities.txt", encoding="utf-8") as f:
+    print(repr(f.read()))
+
+with open("cities.txt", encoding="utf-8") as f:
+    print(f.readlines())
+
+with open("cities.txt", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+```
+
+```text
+'Karachi\nLahore\nQuetta\n'
+['Karachi\n', 'Lahore\n', 'Quetta\n']
+Karachi
+Lahore
+Quetta
+```
+
+- `read()` gives the whole file as one string.
+- `readlines()` gives a list of lines, each still ending in `\n`.
+- Looping over the file gives one line at a time, which uses very little memory even for huge files. This is the usual choice.
+
+Each line keeps its new-line character, so call `.strip()` (or `.rstrip("\n")`) before using it.
+
+## Writing and appending
+
+`"w"` replaces the whole file; `"a"` adds to the end. A log file is the classic use of append mode:
+
+```python
+with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("12:00 started\n")
+
+with open("log.txt", "a", encoding="utf-8") as f:
+    f.write("12:05 lesson finished\n")
+    f.write("12:10 quiz passed\n")
+
+with open("log.txt", encoding="utf-8") as f:
+    print(f.read())
+```
+
+```text
+12:00 started
+12:05 lesson finished
+12:10 quiz passed
+```
+
+`print()` can also write to a file with `file=`, which adds the new line for you:
+
+```python
+with open("report.txt", "w", encoding="utf-8") as f:
+    for name, score in [("Amina", 88), ("Bilal", 72)]:
+        print(f"{name}: {score}", file=f)
+
+with open("report.txt", encoding="utf-8") as f:
+    print(f.read(), end="")
+```
+
+```text
+Amina: 88
+Bilal: 72
+```
+
+## Processing a file line by line
+
+Real files need cleaning: blank lines, extra spaces, comments. Combine what you know about loops and strings:
+
+```python
+with open("scores.txt", "w", encoding="utf-8") as f:
+    f.write("# name,score\nAmina,88\n\nBilal, 72\nChen,95\n")
+
+total = 0
+count = 0
+with open("scores.txt", encoding="utf-8") as f:
+    for line in f:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, score = line.split(",")
+        total += int(score)
+        count += 1
+print(f"{count} students, average {total / count:.1f}")
+```
+
+```text
+3 students, average 85.0
+```
+
+## CSV files
+
+**CSV** (comma-separated values) is the simplest spreadsheet format, and almost every tool can export it. Splitting on commas by hand breaks when a value itself contains a comma, so use the `csv` module. `DictReader` turns each row into a dictionary keyed by the header:
+
+```python
+import csv
+
+with open("orders.csv", "w", encoding="utf-8", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["customer", "city", "total"])
+    writer.writerow(["Amina", "Lahore", 45.0])
+    writer.writerow(["Bilal", "Karachi, Sindh", 12.5])
+    writer.writerow(["Chen", "Lahore", 80.0])
+
+with open("orders.csv", encoding="utf-8", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+print(rows[1]["city"])
+lahore = sum(float(r["total"]) for r in rows if r["city"] == "Lahore")
+print("Lahore total:", lahore)
+```
+
+```text
+Karachi, Sindh
+Lahore total: 125.0
+```
+
+Note that the comma inside "Karachi, Sindh" was handled correctly, and that every value comes back as **text**, so convert numbers with `float()` or `int()`. Open CSV files with `newline=""`, as the csv documentation recommends. For serious data analysis, Pandas reads CSV files in one line, as you will see in that course.
+
+## Paths with pathlib
+
+`pathlib` represents file paths as objects that work the same on Windows, macOS and Linux. Join parts with `/`:
+
+```python
+from pathlib import Path
+
+folder = Path("reports")
+folder.mkdir(exist_ok=True)
+file = folder / "summary.txt"
+file.write_text("All good\n", encoding="utf-8")
+
+print(file.exists())
+print(file.name, file.suffix, file.stem)
+print(file.read_text(encoding="utf-8"), end="")
+print(sorted(p.name for p in folder.glob("*.txt")))
+```
+
+```text
+True
+summary.txt .txt summary
+All good
+['summary.txt']
+```
+
+- `mkdir(exist_ok=True)` creates a folder if it does not exist.
+- `write_text` and `read_text` are shortcuts for small files.
+- `glob("*.txt")` finds files matching a pattern.
+
+## Handling missing files
+
+Opening a file that does not exist raises `FileNotFoundError`. Either check first with `Path.exists()`, or catch the error (exceptions are covered on the next page):
+
+```python
+from pathlib import Path
+
+path = Path("missing.txt")
+if path.exists():
+    print(path.read_text(encoding="utf-8"))
+else:
+    print("No such file yet:", path)
+
+try:
+    with open("missing.txt", encoding="utf-8") as f:
+        f.read()
+except FileNotFoundError:
+    print("Could not open the file.")
+```
+
+```text
+No such file yet: missing.txt
+Could not open the file.
+```
+
+## Common mistakes
+
+- **Opening with `"w"` when you meant `"a"`**, which wipes the existing content.
+- **Forgetting `encoding="utf-8"`**, so non-English text breaks on some computers.
+- **Not stripping lines**, so `"Lahore\n" == "Lahore"` is `False`.
+- **Forgetting that file data is text.** Convert numbers with `int()` or `float()`.
+- **Using backslashes in Windows paths** in normal strings. Use `pathlib` or forward slashes.
+
+## Summary
+
+- `open(path, mode, encoding="utf-8")` with modes `"r"`, `"w"`, `"a"` and `"x"`.
+- Always use `with`, which closes the file automatically.
+- Read with `read()`, `readlines()` or, best for large files, a `for` loop over the file.
+- Write with `write()` or `print(..., file=f)`; include new lines yourself with `write`.
+- Use the `csv` module for CSV data, and `pathlib.Path` for paths and folders.
+- Missing files raise `FileNotFoundError`; check with `exists()` or catch the error.$sk$, 13, 38, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', '123e81e1-0e1a-5a0c-b1ca-e503ba75ee8e', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('167305c6-0128-5121-a134-4c93a9a2765b', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 1, 'What does the mode "w" do when opening a file?', 'single', '[{"id":"a","text":"Opens for reading"},{"id":"b","text":"Creates the file or empties it, then writes"},{"id":"c","text":"Adds to the end of the file"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('167305c6-0128-5121-a134-4c93a9a2765b', '{b}', '"w" overwrites. Use "a" to append to the end without deleting what is there.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0f153d34-e517-56c6-b4e5-8a89c38a5496', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 2, 'Why use `with open(...) as f:`?', 'single', '[{"id":"a","text":"It is faster"},{"id":"b","text":"The file is closed automatically, even if an error happens"},{"id":"c","text":"It makes the file read-only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0f153d34-e517-56c6-b4e5-8a89c38a5496', '{b}', 'with guarantees the file is closed when the block ends.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fc74debc-ccdf-5add-80d9-bd1f52d2aee6', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 3, 'What does `f.readlines()` return?', 'single', '[{"id":"a","text":"One string with the whole file"},{"id":"b","text":"A list of lines, each ending in a new line character"},{"id":"c","text":"The number of lines"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fc74debc-ccdf-5add-80d9-bd1f52d2aee6', '{b}', 'readlines returns a list of lines; read returns one string.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('65514f47-c016-5ac5-9170-66a8069d356b', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 4, 'Which module is best for reading comma-separated files correctly?', 'single', '[{"id":"a","text":"json"},{"id":"b","text":"csv"},{"id":"c","text":"re"},{"id":"d","text":"math"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('65514f47-c016-5ac5-9170-66a8069d356b', '{b}', 'The csv module handles quotes, commas inside values and other details.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('875ed70b-7cf5-51e1-890e-db7ae8a3d08a', 'f64f82b1-9f0d-55f1-b28e-3d473f4c6c39', 5, 'What does `Path("data") / "sales.csv"` create?', 'single', '[{"id":"a","text":"A division error"},{"id":"b","text":"A path object for data/sales.csv"},{"id":"c","text":"A string \"data/sales.csv\" without checking"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('875ed70b-7cf5-51e1-890e-db7ae8a3d08a', '{b}', 'pathlib uses / to join path parts, and works on every operating system.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('05273888-90f6-5ac3-a4d0-85137c88064f', 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', 'python-exceptions', 'Python errors and exceptions', 'Read error messages and tracebacks, handle problems with try, except, else and finally, and choose which errors to catch.', $sk$Things go wrong in every program: a user types letters where a number was expected, a file is missing, a network request times out, data has a value nobody planned for. When Python hits a problem it cannot continue from, it **raises an exception**: it stops and reports an error. An unhandled exception ends the program. With `try` and `except`, you can **handle** expected problems gracefully instead: show a helpful message, use a default value, or try again. This page also teaches you to read error messages, which is one of the most valuable skills a programmer has.
+
+## Two kinds of errors
+
+**Syntax errors** happen before the program runs: Python cannot even understand the code. A missing bracket or colon is a syntax error, and you fix it by correcting the code.
+
+**Exceptions** happen while the program runs, when an operation is not possible with the values it gets:
+
+```python-error
+numbers = [1, 2, 3]
+print(numbers[10])
+# IndexError: list index out of range
+```
+
+## Reading a traceback
+
+When an exception is not handled, Python prints a **traceback**:
+
+```text
+Traceback (most recent call last):
+  File "report.py", line 7, in <module>
+    print(average([]))
+  File "report.py", line 3, in average
+    return sum(values) / len(values)
+ZeroDivisionError: division by zero
+```
+
+Read it **from the bottom up**:
+
+1. The last line names the exception type (`ZeroDivisionError`) and describes the problem.
+2. The lines above show where it happened: line 3, inside the function `average`.
+3. Further up you see who called that function (line 7).
+
+Most of the time the bottom two lines tell you exactly what to fix.
+
+## Common exception types
+
+| Exception | Typical cause |
+|---|---|
+| `NameError` | using a name that does not exist (often a typo) |
+| `TypeError` | an operation on the wrong type, such as `"a" + 1` |
+| `ValueError` | the right type but a bad value, such as `int("abc")` |
+| `IndexError` | a list index that is out of range |
+| `KeyError` | a dictionary key that does not exist |
+| `AttributeError` | a method or attribute the object does not have |
+| `ZeroDivisionError` | dividing by zero |
+| `FileNotFoundError` | opening a file that does not exist |
+
+## try and except
+
+Put code that might fail in a `try` block, and the handling code in an `except` block:
+
+```python
+def to_int(text):
+    try:
+        return int(text)
+    except ValueError:
+        print(f"Could not convert {text!r}; using 0")
+        return 0
+
+print(to_int("42"))
+print(to_int("forty-two"))
+```
+
+```text
+42
+Could not convert 'forty-two'; using 0
+0
+```
+
+If the code in `try` runs without problems, the `except` block is skipped. If a `ValueError` happens, Python jumps straight to the `except` block, and the program carries on afterwards.
+
+## Catching specific exceptions
+
+Always name the exception you expect. You can have several `except` blocks for different problems, or catch several types in one tuple:
+
+```python
+def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return "cannot divide by zero"
+    except TypeError:
+        return "numbers only, please"
+
+print(safe_divide(10, 4))
+print(safe_divide(10, 0))
+print(safe_divide(10, "two"))
+```
+
+```text
+2.5
+cannot divide by zero
+numbers only, please
+```
+
+```python
+data = {"price": "12.5"}
+for key in ["price", "quantity"]:
+    try:
+        value = float(data[key])
+        print(key, value)
+    except (KeyError, ValueError):
+        print(key, "is missing or not a number")
+```
+
+```text
+price 12.5
+quantity is missing or not a number
+```
+
+## Getting the error details
+
+`except SomeError as error` gives you the exception object, whose text explains what went wrong:
+
+```python
+try:
+    int("12abc")
+except ValueError as error:
+    print("Problem:", error)
+    print("Type:", type(error).__name__)
+```
+
+```text
+Problem: invalid literal for int() with base 10: '12abc'
+Type: ValueError
+```
+
+## else and finally
+
+A full `try` statement can have four parts:
+
+- `try`: the code that might fail.
+- `except`: runs if a matching error happened.
+- `else`: runs if **no** error happened.
+- `finally`: runs **always**, error or not.
+
+```python
+def read_number(text):
+    try:
+        value = float(text)
+    except ValueError:
+        print(f"{text!r}: not a number")
+    else:
+        print(f"{text!r}: ok, doubled is {value * 2}")
+    finally:
+        print("checked", repr(text))
+
+read_number("3.5")
+read_number("x")
+```
+
+```text
+'3.5': ok, doubled is 7.0
+checked '3.5'
+'x': not a number
+checked 'x'
+```
+
+Keep the `try` block small, containing only the line that can fail; put the rest in `else`. `finally` is for clean-up that must always happen, such as closing a connection (for files, `with` already does this for you).
+
+## Catching too much
+
+It can be tempting to catch everything with a bare `except:` or `except Exception:`. Doing so hides real bugs. In this example, a typo is silently swallowed:
+
+```python
+def total_price(items):
+    try:
+        return sum(item["price"] for item in itmes)   # typo: itmes
+    except Exception:
+        return 0
+
+print(total_price([{"price": 5}]))
+```
+
+```text
+0
+```
+
+The function returns a wrong answer instead of reporting the `NameError`. Catch only the exceptions you expect and can handle properly; let everything else crash loudly, so you can find and fix it.
+
+## Handling errors in loops
+
+In batch jobs, one bad record should not stop everything. Catch the error per item, record it, and carry on:
+
+```python
+rows = ["12", "7", "abc", "30", ""]
+good, bad = [], []
+for row in rows:
+    try:
+        good.append(int(row))
+    except ValueError:
+        bad.append(row)
+print("sum:", sum(good))
+print("skipped:", bad)
+```
+
+```text
+sum: 49
+skipped: ['abc', '']
+```
+
+## Asking forgiveness or permission
+
+There are two styles of dealing with possible problems:
+
+- **Look before you leap**: check first (`if key in data:`).
+- **Easier to ask forgiveness than permission**: just try it, and handle the exception.
+
+```python
+stock = {"pens": 10}
+
+# check first
+if "books" in stock:
+    print(stock["books"])
+else:
+    print("no books")
+
+# try it
+try:
+    print(stock["books"])
+except KeyError:
+    print("no books")
+```
+
+```text
+no books
+no books
+```
+
+Both are fine. Python programmers often prefer `try`/`except` when the problem is rare, and checks when the situation is common or cheap to test.
+
+## Common mistakes
+
+- **Catching everything** with `except:` or `except Exception:`, which hides bugs.
+- **Putting too much code in `try`**, so you cannot tell which line failed.
+- **Silently ignoring errors** with `except: pass`. At least log or print what went wrong.
+- **Reading a traceback from the top.** The useful information is at the bottom.
+
+## Summary
+
+- Syntax errors stop a program before it runs; exceptions happen while it runs.
+- Read tracebacks from the bottom up: exception type, message, failing line.
+- `try` / `except SpecificError` handles expected problems; `as error` gives details.
+- `else` runs when no error happened; `finally` always runs.
+- Catch only the errors you expect; let unexpected ones surface.$sk$, 13, 39, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('b0fef4e3-3502-514f-a786-11f2b453d94b', '05273888-90f6-5ac3-a4d0-85137c88064f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8188fe3e-7581-50a4-adbd-7f5a4aa296be', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 1, 'Which error do you get from `int("abc")`?', 'single', '[{"id":"a","text":"TypeError"},{"id":"b","text":"ValueError"},{"id":"c","text":"NameError"},{"id":"d","text":"SyntaxError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8188fe3e-7581-50a4-adbd-7f5a4aa296be', '{b}', 'The type (str) is acceptable to int(), but this particular value cannot be converted, so it is a ValueError.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('06194844-4d0c-5ebc-85c3-a043b28a4767', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 2, 'When does the `else` block of a try statement run?', 'single', '[{"id":"a","text":"Always"},{"id":"b","text":"Only if an exception happened"},{"id":"c","text":"Only if no exception happened in the try block"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('06194844-4d0c-5ebc-85c3-a043b28a4767', '{c}', 'else runs when the try block finished without raising.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9efd9977-ef52-599b-a4a5-8b44f51ac0a4', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 3, 'When does `finally` run?', 'single', '[{"id":"a","text":"Only on success"},{"id":"b","text":"Only on error"},{"id":"c","text":"Always, whether or not there was an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9efd9977-ef52-599b-a4a5-8b44f51ac0a4', '{c}', 'finally is for clean-up that must always happen.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('20d403ad-6821-5079-ad6a-84091eb3f3c3', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 4, 'Why is a bare `except:` (catching everything) usually a bad idea?', 'single', '[{"id":"a","text":"It is slower"},{"id":"b","text":"It hides real bugs, including typos, and even Ctrl+C"},{"id":"c","text":"It is a syntax error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('20d403ad-6821-5079-ad6a-84091eb3f3c3', '{b}', 'Catch only the specific errors you expect and know how to handle.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('07f675c9-bf8c-559d-90e7-ca8314c22163', 'b0fef4e3-3502-514f-a786-11f2b453d94b', 5, 'In a traceback, where is the line that actually failed?', 'single', '[{"id":"a","text":"At the top"},{"id":"b","text":"At the bottom, just above the error message"},{"id":"c","text":"It is not shown"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('07f675c9-bf8c-559d-90e7-ca8314c22163', '{b}', 'Read a traceback from the bottom up: the last lines show the failing line and the error.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cfab6d52-a379-504c-a789-a599cfd54981', 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', 'python-raise-exceptions', 'Python raising exceptions and assertions', 'Signal problems in your own code with raise, create custom exception classes, re-raise and chain errors, and use assert for sanity checks.', $sk$On the previous page you **handled** exceptions that Python raised. Your own functions also need a way to say "this is not possible". A function that calculates the average of an empty list, a bank account asked to withdraw more than it holds, a form with a negative age: returning a strange value like `-1` or `None` hides the problem, and the caller may not notice. The clear way is to **raise an exception**. This page shows how to raise built-in exceptions, define your own, pass errors on, and use `assert` to catch your own mistakes during development.
+
+## raise
+
+`raise` creates an exception and stops the function immediately, just like Python's own errors:
+
+```python
+def set_age(age):
+    if age < 0:
+        raise ValueError(f"Age cannot be negative (got {age})")
+    return age
+
+print(set_age(30))
+try:
+    set_age(-5)
+except ValueError as error:
+    print("Error:", error)
+```
+
+```text
+30
+Error: Age cannot be negative (got -5)
+```
+
+Pick the built-in exception that best describes the problem:
+
+- `ValueError`: the type is fine, but the value is not allowed.
+- `TypeError`: the wrong kind of value was passed.
+- `KeyError` / `IndexError`: something was looked up that does not exist.
+
+Write messages that help: say what was expected and what was received.
+
+## Validating input at the start of a function
+
+Checking arguments at the top of a function and raising early keeps the rest of the function simple. This style is called **fail fast**:
+
+```python
+def average(values):
+    if not isinstance(values, list):
+        raise TypeError("values must be a list")
+    if not values:
+        raise ValueError("cannot average an empty list")
+    return sum(values) / len(values)
+
+print(average([4, 8, 9]))
+for bad in [[], "123"]:
+    try:
+        average(bad)
+    except (TypeError, ValueError) as error:
+        print(type(error).__name__ + ":", error)
+```
+
+```text
+7.0
+ValueError: cannot average an empty list
+TypeError: values must be a list
+```
+
+Raising beats returning a special value, because an exception cannot be accidentally ignored. If nobody handles it, the program stops and tells you exactly what went wrong.
+
+## Custom exceptions
+
+For errors that belong to your own program, define your own exception classes. A custom exception is a small class that **inherits** from `Exception` (classes and inheritance are explained in the next chapter; here you only need the pattern):
+
+```python
+class InsufficientFundsError(Exception):
+    """Raised when a withdrawal is larger than the balance."""
+
+
+def withdraw(balance, amount):
+    if amount > balance:
+        raise InsufficientFundsError(f"Balance {balance}, asked for {amount}")
+    return balance - amount
+
+try:
+    withdraw(500, 800)
+except InsufficientFundsError as error:
+    print("Declined:", error)
+```
+
+```text
+Declined: Balance 500, asked for 800
+```
+
+Custom exceptions let callers catch **exactly** your errors and nothing else. For a larger program, a base class groups related errors:
+
+```python
+class ShopError(Exception):
+    """Base class for all shop errors."""
+
+class OutOfStockError(ShopError):
+    pass
+
+class InvalidCouponError(ShopError):
+    pass
+
+def checkout(item, stock, coupon=None):
+    if stock.get(item, 0) == 0:
+        raise OutOfStockError(f"{item} is out of stock")
+    if coupon and coupon != "SAVE10":
+        raise InvalidCouponError(f"unknown coupon {coupon!r}")
+    return "ordered " + item
+
+stock = {"pen": 3, "bag": 0}
+for item, coupon in [("pen", None), ("bag", None), ("pen", "FREE")]:
+    try:
+        print(checkout(item, stock, coupon))
+    except ShopError as error:
+        print(type(error).__name__, "-", error)
+```
+
+```text
+ordered pen
+OutOfStockError - bag is out of stock
+InvalidCouponError - unknown coupon 'FREE'
+```
+
+Catching `ShopError` catches both kinds, because they inherit from it.
+
+## Re-raising
+
+Sometimes you want to react to an error (for example, log it) but still let it continue upwards. A bare `raise` inside an `except` block re-raises the same exception:
+
+```python
+def load_score(text):
+    try:
+        return int(text)
+    except ValueError:
+        print("log: bad score", repr(text))
+        raise
+
+try:
+    load_score("ninety")
+except ValueError as error:
+    print("caller saw:", error)
+```
+
+```text
+log: bad score 'ninety'
+caller saw: invalid literal for int() with base 10: 'ninety'
+```
+
+## Chaining: raise ... from
+
+When you turn a low-level error into a clearer, higher-level one, use `raise NewError(...) from error`. The traceback then shows both, so no information is lost:
+
+```python
+class ConfigError(Exception):
+    pass
+
+def read_port(settings):
+    try:
+        return int(settings["port"])
+    except (KeyError, ValueError) as error:
+        raise ConfigError("settings need a numeric 'port'") from error
+
+try:
+    read_port({"port": "eighty"})
+except ConfigError as error:
+    print(error)
+    print("caused by:", repr(error.__cause__))
+```
+
+```text
+settings need a numeric 'port'
+caused by: ValueError("invalid literal for int() with base 10: 'eighty'")
+```
+
+## assert: sanity checks for programmers
+
+`assert condition, message` raises an `AssertionError` if the condition is false. Use it to state things that **must** be true if your code is correct:
+
+```python
+def apply_discount(price, percent):
+    new_price = price * (1 - percent / 100)
+    assert 0 <= new_price <= price, "discount produced an impossible price"
+    return round(new_price, 2)
+
+print(apply_discount(200, 15))
+try:
+    apply_discount(200, 150)
+except AssertionError as error:
+    print("Bug found:", error)
+```
+
+```text
+170.0
+Bug found: discount produced an impossible price
+```
+
+Assertions are for **catching bugs**, not for checking user input. Python skips all `assert` statements when run with the `-O` (optimise) option, so a validation done with `assert` might silently disappear. For anything that depends on outside data, use `if` and `raise`.
+
+Assertions are also the heart of automated tests. A test is often just a function full of asserts:
+
+```python
+def test_apply_discount():
+    assert apply_discount(100, 10) == 90.0
+    assert apply_discount(80, 0) == 80.0
+    assert apply_discount(50, 100) == 0.0
+
+def apply_discount(price, percent):
+    return round(price * (1 - percent / 100), 2)
+
+test_apply_discount()
+print("all tests passed")
+```
+
+```text
+all tests passed
+```
+
+Tools such as **pytest** find and run functions like this automatically. Writing tests alongside your code is how professional teams make sure changes do not break things.
+
+## Common mistakes
+
+- **Returning `None` or `-1` to signal an error**, which callers easily forget to check. Raise an exception instead.
+- **Raising the generic `Exception`.** Choose a specific type or define your own.
+- **Using `assert` for input validation.** It can be switched off; use `raise`.
+- **Losing the original error** when converting it. Use `raise ... from error`.
+
+## Summary
+
+- `raise SomeError("message")` signals a problem and stops the function.
+- Validate arguments early and fail fast with clear messages.
+- Define custom exceptions as classes inheriting from `Exception`, grouped under a base class.
+- A bare `raise` re-raises; `raise New(...) from error` keeps the original cause.
+- `assert` checks internal assumptions and powers automated tests, but is not for user input.$sk$, 10, 40, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 'cfab6d52-a379-504c-a789-a599cfd54981', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eedbda72-c1e2-53dc-bc29-ac09e2440b19', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 1, 'What does `raise ValueError("Age must be positive")` do?', 'single', '[{"id":"a","text":"Prints a warning and continues"},{"id":"b","text":"Stops the function by raising a ValueError with that message"},{"id":"c","text":"Returns False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eedbda72-c1e2-53dc-bc29-ac09e2440b19', '{b}', 'raise creates an exception; unless someone catches it, the program stops with that message.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9c9bb011-964c-5595-a450-a2c6a875bf6f', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 2, 'How do you create your own exception type?', 'single', '[{"id":"a","text":"def MyError():"},{"id":"b","text":"class MyError(Exception): pass"},{"id":"c","text":"exception MyError"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9c9bb011-964c-5595-a450-a2c6a875bf6f', '{b}', 'Custom exceptions are classes that inherit from Exception.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('25c8be11-8dc4-5398-87d6-578bf23f9c18', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 3, 'What does a bare `raise` inside an except block do?', 'single', '[{"id":"a","text":"Raises a new empty error"},{"id":"b","text":"Re-raises the exception that is currently being handled"},{"id":"c","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('25c8be11-8dc4-5398-87d6-578bf23f9c18', '{b}', 'A bare raise passes the same exception on, after you have, for example, logged it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a3100ab8-cf51-59c2-8543-430f9ae5d238', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 4, 'What happens when `assert total >= 0` is false?', 'single', '[{"id":"a","text":"Nothing"},{"id":"b","text":"An AssertionError is raised"},{"id":"c","text":"total is set to 0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a3100ab8-cf51-59c2-8543-430f9ae5d238', '{b}', 'assert raises AssertionError when its condition is false.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4ccac240-4e2c-5c86-8fb0-43afb4dd4866', 'cb929b84-a2ec-5ff1-bea2-cb35bc573dbb', 5, 'Why should you not use assert to check user input?', 'single', '[{"id":"a","text":"It is too slow"},{"id":"b","text":"Assertions can be switched off with python -O, so the check might not run"},{"id":"c","text":"assert only works with numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4ccac240-4e2c-5c86-8fb0-43afb4dd4866', '{b}', 'Use if + raise for validation; assert is for internal sanity checks.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('72d6e2bf-e102-527c-86e1-47fc658e44cc', 'ef2b991e-426b-5a51-baf6-ba9c54a9c47a', 'python-debugging', 'Debugging Python code', 'A calm, repeatable way to find bugs - reproduce, read the error, print and inspect values, use breakpoints, logging and tests.', $sk$Every programmer, at every level, writes bugs. What separates experienced developers from beginners is not fewer bugs, but a calm, systematic way of finding them. **Debugging** is detective work: you gather evidence, form a theory, test it, and narrow down where the program's behaviour differs from what you expected. This page gives you a step-by-step method and the tools Python provides, from simple `print` calls to the built-in debugger and the logging module.
+
+## A method that works
+
+1. **Reproduce** the bug. Find the smallest input that makes it happen every time.
+2. **Read** the error message and traceback, from the bottom up.
+3. **Locate**: find the first place where a value is not what you expected.
+4. **Explain** why it is wrong. Do not change code until you can.
+5. **Fix** it, then **test**: run the failing case again, plus the cases that already worked.
+
+Guessing and changing random lines ("maybe if I add +1 here...") wastes time and often adds new bugs. Each step above is about **evidence**.
+
+## Read the message first
+
+Many bugs are solved by reading the error carefully. Common messages and what they usually mean:
+
+| Message | Usually means |
+|---|---|
+| `NameError: name 'totl' is not defined` | a typo, or a variable used before it was assigned |
+| `TypeError: can only concatenate str (not "int") to str` | text and a number joined with `+` |
+| `TypeError: 'NoneType' object is not subscriptable` | a function returned `None` (often a missing `return`) |
+| `IndexError: list index out of range` | an off-by-one error or an empty list |
+| `KeyError: 'email'` | the dictionary has no such key; check spelling or use `get()` |
+| `AttributeError: 'list' object has no attribute 'split'` | calling a string method on a list |
+
+## Logic bugs: no error, wrong answer
+
+The trickiest bugs give no error at all; the result is just wrong. This function should average the marks above 50, but the answer looks too low:
+
+```python
+def average_passing(marks):
+    total = 0
+    for m in marks:
+        if m > 50:
+            total += m
+    return total / len(marks)
+
+print(average_passing([40, 60, 80]))
+```
+
+```text
+46.666666666666664
+```
+
+The expected answer is 70 (the average of 60 and 80). To find out why, look at the values the program is really using.
+
+## Print debugging
+
+The quickest tool is a well-placed `print`. The f-string `=` trick shows names and values together:
+
+```python
+def average_passing(marks):
+    total = 0
+    for m in marks:
+        if m > 50:
+            total += m
+    print(f"{total=} {len(marks)=}")
+    return total / len(marks)
+
+average_passing([40, 60, 80])
+```
+
+```text
+total=140 len(marks)=3
+```
+
+The total is right, but it is divided by **all** marks (3) instead of only the passing ones (2). Now the fix is obvious:
+
+```python
+def average_passing(marks):
+    passing = [m for m in marks if m > 50]
+    if not passing:
+        return 0
+    return sum(passing) / len(passing)
+
+print(average_passing([40, 60, 80]))
+print(average_passing([10, 20]))
+```
+
+```text
+70.0
+0
+```
+
+Notice the extra test with no passing marks: fixing one bug is a good moment to check the edge cases around it.
+
+## Check types and shapes
+
+Many bugs come from a value being a different **type** than you think: a number stored as text, a list where you expected one item, `None` instead of a result. `type()` and `repr()` reveal it, including hidden spaces and new lines:
+
+```python
+row = "Amina, 88 \n"
+name, score = row.split(",")
+print(repr(name), repr(score), type(score).__name__)
+print(score.strip() == "88")
+```
+
+```text
+'Amina' ' 88 \n' str
+True
+```
+
+`repr` showed that `score` still contains a space and a new line, which would make `score == "88"` false.
+
+## The debugger: breakpoint()
+
+Python has a built-in debugger called **pdb**. Put `breakpoint()` on a line, run the program in a terminal, and it pauses there. You can then type commands:
+
+| Command | Does |
+|---|---|
+| `p name` | print a variable |
+| `n` | run the next line |
+| `s` | step into a function call |
+| `c` | continue until the next breakpoint |
+| `l` | list the code around the current line |
+| `q` | quit |
+
+```text
+def apply_discount(price, percent):
+    breakpoint()
+    return price - price * percent / 100
+```
+
+Code editors such as VS Code and PyCharm offer the same features with buttons: click in the margin to set a breakpoint, then step through the code and watch variables change. Learning your editor's debugger is one of the best investments you can make. (The debugger needs an interactive terminal, so it does not run in Try it yourself.)
+
+## Logging instead of print
+
+`print` statements are fine while you investigate, but in real programs you want messages that can be switched on and off, and that record when and where they happened. That is what the **logging** module is for:
+
+```python
+import logging
+import sys
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", stream=sys.stdout)
+log = logging.getLogger("shop")
+
+def checkout(cart):
+    log.debug("cart contents: %s", cart)        # hidden at INFO level
+    total = sum(cart.values())
+    log.info("checkout total %.2f", total)
+    if total > 1000:
+        log.warning("large order: %.2f", total)
+    return total
+
+checkout({"pen": 3.0, "laptop": 1200.0})
+```
+
+```text
+INFO checkout total 1203.00
+WARNING large order: 1203.00
+```
+
+The levels, from most to least detailed, are `DEBUG`, `INFO`, `WARNING`, `ERROR` and `CRITICAL`. Setting the level to `DEBUG` would also show the cart contents; in production you would usually keep it at `INFO` or `WARNING`.
+
+## Rubber duck debugging
+
+Explain your code, line by line, to someone else, or to a rubber duck on your desk. Saying "this line adds the mark to the total, and then we divide by the number of marks" out loud is often exactly when you notice the problem. It sounds silly, and it works remarkably often.
+
+## Shrink the problem
+
+If a big program fails, cut it down. Comment out parts, use smaller data, and test one function at a time, until you find the smallest piece of code that still shows the bug. A small example is also exactly what you should share when asking for help online or from a mentor.
+
+## Prevent bugs with tests
+
+Once you have fixed a bug, write a small test that would have caught it, so it can never come back unnoticed:
+
+```python
+def average_passing(marks):
+    passing = [m for m in marks if m > 50]
+    return sum(passing) / len(passing) if passing else 0
+
+assert average_passing([40, 60, 80]) == 70
+assert average_passing([]) == 0
+assert average_passing([100]) == 100
+print("tests passed")
+```
+
+```text
+tests passed
+```
+
+## Common mistakes
+
+- **Changing code before understanding the bug.** Find the cause first.
+- **Changing several things at once**, so you cannot tell which change helped.
+- **Ignoring the traceback** or reading it from the top.
+- **Leaving debug prints in finished code.** Remove them, or use logging.
+- **Not re-testing the cases that worked before**, so the fix breaks something else.
+
+## Summary
+
+- Debug with a method: reproduce, read, locate, explain, fix, test.
+- Read error messages carefully; logic bugs need you to inspect real values.
+- `print(f"{value=}")`, `repr()` and `type()` reveal what the program is really working with.
+- `breakpoint()` and your editor's debugger let you pause and step through code.
+- Use the `logging` module for messages in real programs.
+- Turn every fixed bug into a test.$sk$, 11, 41, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('c7179524-3fce-50a0-adab-61f5cd859efa', '72d6e2bf-e102-527c-86e1-47fc658e44cc', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('430e0e7d-2485-5bc0-b93c-9d4ca8fa4c49', 'c7179524-3fce-50a0-adab-61f5cd859efa', 1, 'What is the first step when you find a bug?', 'single', '[{"id":"a","text":"Rewrite the whole program"},{"id":"b","text":"Reproduce it reliably with a small example"},{"id":"c","text":"Ask someone else immediately"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('430e0e7d-2485-5bc0-b93c-9d4ca8fa4c49', '{b}', 'If you can make the bug happen on demand, you can test every idea about its cause.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f3335ca0-5d80-52ba-a069-c56d695153c9', 'c7179524-3fce-50a0-adab-61f5cd859efa', 2, 'What does `breakpoint()` do?', 'single', '[{"id":"a","text":"Ends the program"},{"id":"b","text":"Pauses the program and opens the debugger at that line"},{"id":"c","text":"Prints all variables"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f3335ca0-5d80-52ba-a069-c56d695153c9', '{b}', 'breakpoint() starts pdb, where you can inspect values and step through code.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e24b6273-0f88-5359-88ac-8d8c10e481e8', 'c7179524-3fce-50a0-adab-61f5cd859efa', 3, 'Which logging level is meant for detailed information that you only need while debugging?', 'single', '[{"id":"a","text":"DEBUG"},{"id":"b","text":"WARNING"},{"id":"c","text":"ERROR"},{"id":"d","text":"CRITICAL"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e24b6273-0f88-5359-88ac-8d8c10e481e8', '{a}', 'DEBUG is the most detailed level and is usually switched off in production.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b5eb6c18-923a-5fb0-936c-d49f20f05956', 'c7179524-3fce-50a0-adab-61f5cd859efa', 4, 'What does `print(f"{total=}")` show when total is 42?', 'single', '[{"id":"a","text":"42"},{"id":"b","text":"total=42"},{"id":"c","text":"{total=}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b5eb6c18-923a-5fb0-936c-d49f20f05956', '{b}', 'The = in an f-string prints the expression and its value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('37ad5a1d-b442-5b88-8533-5cc8fc4ac2d0', 'c7179524-3fce-50a0-adab-61f5cd859efa', 5, 'What is ''rubber duck debugging''?', 'single', '[{"id":"a","text":"Using a special debugger"},{"id":"b","text":"Explaining your code line by line out loud, which often reveals the bug"},{"id":"c","text":"Deleting code until it works"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('37ad5a1d-b442-5b88-8533-5cc8fc4ac2d0', '{b}', 'Explaining what each line should do forces you to notice where reality differs.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('474db826-0334-5df0-82d1-de83eda9abd1', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-classes-objects', 'Python classes and objects', 'Define your own types with class, create objects, store data in attributes with __init__ and add behaviour with methods.', $sk$So far you have used Python's built-in types: numbers, strings, lists and dictionaries. Each type bundles **data** (the characters in a string) with **behaviour** (methods such as `upper()`). **Classes** let you create your own types that do the same for things in your program: a bank account with a balance and a `deposit` method, a course with lessons and a `progress` method, a student with a name and scores. This style is called **object-oriented programming** (OOP). It is how most large Python programs and libraries, including Pandas, are organised.
+
+## Classes and objects
+
+A **class** is a blueprint. An **object** (also called an **instance**) is one specific thing built from that blueprint. `str` is a class; `"hello"` is an object of that class. Here is the simplest possible class:
+
+```python
+class Course:
+    pass
+
+python = Course()
+pandas = Course()
+print(type(python))
+print(python is pandas)
+```
+
+```text
+<class '__main__.Course'>
+False
+```
+
+`Course()` creates a new object. `python` and `pandas` are two separate objects of the same class. Class names use **CapitalisedWords** by convention.
+
+## Attributes and __init__
+
+Objects store their data in **attributes**. The special method `__init__` runs automatically every time a new object is created, and sets up its starting attributes:
+
+```python
+class Course:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.completed = 0
+
+python = Course("Python", 50)
+numpy = Course("NumPy", 25)
+print(python.title, python.pages, python.completed)
+print(numpy.title, numpy.pages)
+```
+
+```text
+Python 50 0
+NumPy 25
+```
+
+When you write `Course("Python", 50)`, Python creates an empty object and calls `__init__` with that object as `self`, `"Python"` as `title` and `50` as `pages`. Lines like `self.title = title` store the values **on the object**, so each object remembers its own data.
+
+You can read and change attributes with a dot:
+
+```python
+class Course:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.completed = 0
+
+python = Course("Python", 50)
+python.completed = 12
+print(python.completed)
+```
+
+```text
+12
+```
+
+## Methods: behaviour
+
+A **method** is a function defined inside a class. Its first parameter is always `self`, the object the method is called on:
+
+```python
+class Course:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.completed = 0
+
+    def complete_page(self):
+        if self.completed < self.pages:
+            self.completed += 1
+
+    def progress(self):
+        return self.completed / self.pages
+
+python = Course("Python", 50)
+for _ in range(5):
+    python.complete_page()
+print(python.completed)
+print(f"{python.progress():.0%}")
+```
+
+```text
+5
+10%
+```
+
+When you call `python.complete_page()`, Python passes `python` as `self` automatically. That is why you define the method with `self` but call it without passing anything.
+
+## Why bundle data and behaviour?
+
+Compare a "loose" approach with a class. Without a class, the data and the functions that work on it are separate, and nothing stops you from making mistakes like a negative balance:
+
+```python
+class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            raise ValueError("Insufficient funds")
+        self.balance -= amount
+
+account = BankAccount("Amina", 1000)
+account.deposit(250)
+account.withdraw(400)
+print(account.owner, account.balance)
+try:
+    account.withdraw(5000)
+except ValueError as error:
+    print("Refused:", error)
+print(account.balance)
+```
+
+```text
+Amina 850
+Refused: Insufficient funds
+850
+```
+
+The class guarantees that every balance change goes through rules. Code that uses an account does not need to know those rules; it just calls `deposit` and `withdraw`. Hiding the details behind a few clear methods is called **encapsulation**.
+
+## Each object has its own data
+
+```python
+class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def increment(self):
+        self.count += 1
+        return self.count
+
+a = Counter()
+b = Counter()
+a.increment()
+a.increment()
+b.increment()
+print(a.count, b.count)
+```
+
+```text
+2 1
+```
+
+## Class attributes
+
+An attribute defined directly in the class body (not on `self`) is a **class attribute**, shared by all objects. It suits constants and shared settings:
+
+```python
+class Course:
+    passing_score = 70          # shared by every course
+
+    def __init__(self, title):
+        self.title = title       # each course has its own
+
+python = Course("Python")
+cpp = Course("C++")
+print(python.passing_score, cpp.passing_score)
+Course.passing_score = 75
+print(python.passing_score, cpp.passing_score)
+```
+
+```text
+70 70
+75 75
+```
+
+Do not use a mutable class attribute (such as a list) to store per-object data: every object would share the same list. Create such lists in `__init__` instead.
+
+## Objects working together
+
+Objects can hold other objects. A student can have a list of course objects:
+
+```python
+class Course:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.completed = 0
+
+    def progress(self):
+        return self.completed / self.pages
+
+
+class Student:
+    def __init__(self, name):
+        self.name = name
+        self.courses = []
+
+    def enrol(self, course):
+        self.courses.append(course)
+
+    def report(self):
+        for c in self.courses:
+            print(f"{self.name} - {c.title}: {c.progress():.0%}")
+
+hina = Student("Hina")
+py = Course("Python", 50)
+py.completed = 20
+hina.enrol(py)
+hina.enrol(Course("Pandas", 30))
+hina.report()
+```
+
+```text
+Hina - Python: 40%
+Hina - Pandas: 0%
+```
+
+Designing programs as objects that talk to each other ("a student enrols in a course") often mirrors how people describe the real problem, which makes the code easier to understand.
+
+## Checking objects
+
+```python
+class Course:
+    def __init__(self, title):
+        self.title = title
+
+c = Course("Python")
+print(isinstance(c, Course))
+print(hasattr(c, "title"), hasattr(c, "pages"))
+print(vars(c))
+```
+
+```text
+True
+True False
+{'title': 'Python'}
+```
+
+`vars()` shows an object's attributes as a dictionary, which is handy when debugging.
+
+## Common mistakes
+
+- **Forgetting `self`** as the first parameter of a method: calling it gives `TypeError: takes 0 positional arguments but 1 was given`.
+- **Forgetting `self.`** when storing data: `title = title` in `__init__` creates a local variable that disappears; write `self.title = title`.
+- **Calling the class without brackets**: `account = BankAccount` refers to the class, it does not create an object.
+- **Storing per-object lists as class attributes**, so every object shares them.
+
+## Summary
+
+- A class is a blueprint; objects (instances) are built from it with `ClassName(...)`.
+- `__init__` sets up each new object's attributes on `self`.
+- Methods are functions in the class; `self` is the object they were called on.
+- Classes bundle data with the rules for changing it (encapsulation).
+- Class attributes are shared; instance attributes belong to one object.
+- Objects can contain other objects, which models real relationships.$sk$, 13, 42, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cbd7b62f-1d8e-5902-b903-66ff26adccc7', '474db826-0334-5df0-82d1-de83eda9abd1', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1db6ac01-222f-59c7-818b-55dcc413d9b0', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 1, 'What is the relationship between a class and an object?', 'single', '[{"id":"a","text":"They are the same thing"},{"id":"b","text":"A class is a blueprint; an object is one thing built from it"},{"id":"c","text":"An object is a blueprint for classes"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1db6ac01-222f-59c7-818b-55dcc413d9b0', '{b}', 'Course is a class; python_course = Course(...) is an object (an instance).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c0ab87af-a239-5ee2-8c79-1ca70a79115c', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 2, 'When does `__init__` run?', 'single', '[{"id":"a","text":"When the class is defined"},{"id":"b","text":"Every time a new object is created"},{"id":"c","text":"When the program ends"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c0ab87af-a239-5ee2-8c79-1ca70a79115c', '{b}', '__init__ sets up each new object''s starting data.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9569eea6-7f1e-584d-8489-79d7c2a53b40', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 3, 'What is `self` inside a method?', 'single', '[{"id":"a","text":"The class itself"},{"id":"b","text":"The object the method was called on"},{"id":"c","text":"A keyword that must be typed in capitals"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9569eea6-7f1e-584d-8489-79d7c2a53b40', '{b}', 'When you call account.deposit(50), self is account.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7172036a-25fe-528c-b49b-af93d0d51a8b', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 4, 'Given `class Dog: def __init__(self, name): self.name = name`, what does `Dog("Rex").name` return?', 'single', '[{"id":"a","text":"\"name\""},{"id":"b","text":"\"Rex\""},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7172036a-25fe-528c-b49b-af93d0d51a8b', '{b}', '__init__ stored the argument in the attribute name.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b59303ee-5660-562b-9082-91475468d601', 'cbd7b62f-1d8e-5902-b903-66ff26adccc7', 5, 'Two objects made from the same class...', 'single', '[{"id":"a","text":"share all their attribute values"},{"id":"b","text":"each have their own attribute values"},{"id":"c","text":"cannot exist at the same time"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b59303ee-5660-562b-9082-91475468d601', '{b}', 'Each instance has its own data, set in __init__.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('27359cff-f78a-5913-8205-0abd258a5bf2', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-methods', 'Python methods and properties', 'Instance, class and static methods, readable objects with __str__ and __repr__, and safe attributes with @property.', $sk$The previous page introduced classes with `__init__` and ordinary methods. This page adds the tools that make classes pleasant to use. You will learn how to make objects print nicely, how to build objects in more than one way with **class methods**, when to use **static methods**, and how **properties** let you protect and calculate attributes while keeping a simple interface. These are the features you will meet constantly when reading other people's classes.
+
+## Making objects readable: __str__ and __repr__
+
+By default, printing an object shows something unhelpful:
+
+```python
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+print(Product("Notebook", 3.5))
+```
+
+The output looks like `<__main__.Product object at 0x7f...>` (the number changes each run). Define two special methods to fix that:
+
+- `__str__`: a friendly description for users, used by `print()` and `str()`.
+- `__repr__`: an exact description for developers, used in lists, the shell and debugging. A good `__repr__` looks like code that would recreate the object.
+
+```python
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __str__(self):
+        return f"{self.name} ({self.price:.2f})"
+
+    def __repr__(self):
+        return f"Product({self.name!r}, {self.price!r})"
+
+p = Product("Notebook", 3.5)
+print(p)
+print(repr(p))
+print([p, Product("Pen", 1.25)])
+```
+
+```text
+Notebook (3.50)
+Product('Notebook', 3.5)
+[Product('Notebook', 3.5), Product('Pen', 1.25)]
+```
+
+If you only write one, write `__repr__`: Python falls back to it when there is no `__str__`.
+
+## Instance methods (the usual kind)
+
+Ordinary methods take `self` and work with one object's data. They can call each other through `self`:
+
+```python
+class Cart:
+    def __init__(self):
+        self.items = []
+
+    def add(self, name, price, qty=1):
+        self.items.append((name, price, qty))
+
+    def subtotal(self):
+        return sum(price * qty for _, price, qty in self.items)
+
+    def total(self, tax_rate=0.17):
+        return round(self.subtotal() * (1 + tax_rate), 2)
+
+cart = Cart()
+cart.add("pen", 1.5, 4)
+cart.add("book", 12.0)
+print(cart.subtotal(), cart.total())
+```
+
+```text
+18.0 21.06
+```
+
+## Class methods: alternative constructors
+
+A **class method** receives the **class** as its first argument, by convention called `cls`. Mark it with the `@classmethod` decorator. Its most common use is an alternative way to create objects, for example from a line of text:
+
+```python
+class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    @classmethod
+    def from_csv(cls, line):
+        name, score = line.split(",")
+        return cls(name.strip(), int(score))
+
+    def __repr__(self):
+        return f"Student({self.name!r}, {self.score})"
+
+students = [Student.from_csv(row) for row in ["Amina, 88", "Bilal,72"]]
+print(students)
+```
+
+```text
+[Student('Amina', 88), Student('Bilal', 72)]
+```
+
+You will see this pattern in many libraries: `datetime.fromisoformat(...)`, `dict.fromkeys(...)` and Pandas' `DataFrame.from_records(...)` are all class methods.
+
+## Static methods: helpers that belong to the class
+
+A **static method** receives neither the object nor the class. It is a plain function placed inside the class because it belongs there logically. Mark it with `@staticmethod`:
+
+```python
+class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    @staticmethod
+    def c_to_f(c):
+        return c * 9 / 5 + 32
+
+    def fahrenheit(self):
+        return self.c_to_f(self.celsius)
+
+print(Temperature.c_to_f(100))
+print(Temperature(25).fahrenheit())
+```
+
+```text
+212.0
+77.0
+```
+
+If a helper does not need anything from the class, a normal function outside the class is often just as good. Use static methods when grouping keeps the code tidier.
+
+## Protecting data: the underscore convention
+
+Python has no truly private attributes. Instead, a leading underscore says "internal: please do not touch this from outside the class":
+
+```python
+class Account:
+    def __init__(self, balance):
+        self._balance = balance      # internal detail
+
+    def deposit(self, amount):
+        self._balance += amount
+
+    def balance(self):
+        return self._balance
+
+acc = Account(100)
+acc.deposit(50)
+print(acc.balance())
+```
+
+```text
+150
+```
+
+Code outside the class should use the methods, so the class can keep its rules (no negative deposits, for instance) and change its internal design later without breaking anyone.
+
+## Properties: methods that look like attributes
+
+Writing `acc.balance()` with brackets is fine, but often an attribute-like interface reads better. The `@property` decorator turns a method into a read-only attribute:
+
+```python
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    @property
+    def area(self):
+        return self.width * self.height
+
+r = Rectangle(4, 5)
+print(r.area)
+r.width = 10
+print(r.area)
+```
+
+```text
+20
+50
+```
+
+`r.area` is calculated fresh every time, so it is always up to date, and it cannot get out of step with `width` and `height`.
+
+### Setters: validating changes
+
+Add a **setter** to control what happens when someone assigns to the property. This lets you validate values while keeping the simple `obj.attribute = value` syntax:
+
+```python
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age          # goes through the setter below
+
+    @property
+    def age(self):
+        return self._age
+
+    @age.setter
+    def age(self, value):
+        if not 0 < value < 120:
+            raise ValueError(f"Unrealistic age: {value}")
+        self._age = value
+
+s = Student("Hina", 22)
+s.age = 23
+print(s.age)
+try:
+    s.age = -4
+except ValueError as error:
+    print(error)
+print(s.age)
+```
+
+```text
+23
+Unrealistic age: -4
+23
+```
+
+Even the assignment inside `__init__` goes through the setter, so an invalid object can never be created. Properties are a big reason Python classes rarely need "getter" and "setter" methods like `get_age()` and `set_age()`.
+
+## Choosing the right kind of method
+
+| Kind | First parameter | Use it for |
+|---|---|---|
+| instance method | `self` | behaviour that uses one object's data (most methods) |
+| `@classmethod` | `cls` | alternative constructors, class-wide settings |
+| `@staticmethod` | none | helpers that logically belong to the class |
+| `@property` | `self` | computed or validated attributes |
+
+## Common mistakes
+
+- **Returning nothing from `__str__` or `__repr__`.** They must return a string, not print one.
+- **Calling a property with brackets**: `r.area()` raises `TypeError: 'int' object is not callable`.
+- **Storing the value in the property's own name** inside a setter (`self.age = value`), which calls the setter again forever. Store it in `self._age`.
+- **Using a static method when you need `self` or `cls`.**
+
+## Summary
+
+- `__str__` gives a friendly text for `print`; `__repr__` gives a precise one for developers.
+- Instance methods use `self`; `@classmethod` methods use `cls` and often build objects; `@staticmethod` methods use neither.
+- A leading underscore marks attributes as internal.
+- `@property` exposes computed values like attributes; `@name.setter` validates assignments.$sk$, 12, 43, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', '27359cff-f78a-5913-8205-0abd258a5bf2', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d966ef3e-3ab8-5ece-b83d-aa0ad0737fa7', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 1, 'Which decorator makes a method receive the class (cls) instead of an object?', 'single', '[{"id":"a","text":"@staticmethod"},{"id":"b","text":"@classmethod"},{"id":"c","text":"@property"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d966ef3e-3ab8-5ece-b83d-aa0ad0737fa7', '{b}', '@classmethod methods get the class as their first argument, often used for alternative constructors.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8bdfe7d2-af74-5b4c-bf24-3a25852651d1', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 2, 'What does `print(obj)` use to produce its text?', 'single', '[{"id":"a","text":"__init__"},{"id":"b","text":"__str__ (falling back to __repr__)"},{"id":"c","text":"__name__"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8bdfe7d2-af74-5b4c-bf24-3a25852651d1', '{b}', 'print calls str(obj), which uses __str__ if it is defined.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('96b70980-4eb1-5ff3-9226-4ec6ba13cfb0', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 3, 'What does @property let you do?', 'single', '[{"id":"a","text":"Make a method run faster"},{"id":"b","text":"Access a method like an attribute, without brackets"},{"id":"c","text":"Make an attribute private"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('96b70980-4eb1-5ff3-9226-4ec6ba13cfb0', '{b}', 'With @property, account.balance runs a method but reads like an attribute.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5464ea4c-7128-5e5d-8bda-6955cf3afa77', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 4, 'What does a leading underscore, as in `self._balance`, signal?', 'single', '[{"id":"a","text":"Python forbids access to it"},{"id":"b","text":"It is meant for internal use; code outside the class should not touch it"},{"id":"c","text":"It is a class attribute"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5464ea4c-7128-5e5d-8bda-6955cf3afa77', '{b}', 'It is a convention, not a lock: a polite ''please do not use this directly''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ffb1d91c-7443-5780-8456-ca302bde17f2', '5ce0a6a5-137c-5b89-9d0d-21e01a57fec4', 5, 'When is a @staticmethod a good fit?', 'single', '[{"id":"a","text":"When the method needs self"},{"id":"b","text":"For a helper that belongs to the class but needs neither the object nor the class"},{"id":"c","text":"Never"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ffb1d91c-7443-5780-8456-ca302bde17f2', '{b}', 'Static methods are plain functions grouped inside a class for organisation.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('8bfd4e1b-cdbe-5051-a4d1-784810ede9b7', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-inheritance', 'Python inheritance', 'Build specialised classes from general ones - inherit attributes and methods, override them, use super() and polymorphism.', $sk$Many things in the real world are specialised versions of something more general. A mentor is a user with extra abilities; a savings account is a bank account that also earns interest; a PDF file and an image file are both uploaded files. **Inheritance** lets one class build on another: the new **child** class automatically gets all the attributes and methods of its **parent**, and can add new ones or change the ones it inherited. It avoids copying code and expresses "is a kind of" relationships directly.
+
+## A parent and a child
+
+```python
+class User:
+    def __init__(self, name):
+        self.name = name
+
+    def greet(self):
+        return f"Hello, {self.name}"
+
+
+class Mentor(User):
+    def review(self, project):
+        return f"{self.name} is reviewing {project}"
+
+
+m = Mentor("Omar")
+print(m.greet())
+print(m.review("Sales dashboard"))
+```
+
+```text
+Hello, Omar
+Omar is reviewing Sales dashboard
+```
+
+`class Mentor(User):` means "Mentor inherits from User". `Mentor` did not define `__init__` or `greet`, but it has both, inherited from `User`. It also adds its own method, `review`.
+
+Terminology you will meet: the parent is also called the **base class** or **superclass**; the child is the **subclass** or **derived class**.
+
+## Adding attributes with super()
+
+Often the child needs extra data. Define `__init__` in the child and call the parent's version with `super()`, so the parent can set up its part:
+
+```python
+class User:
+    def __init__(self, name, email):
+        self.name = name
+        self.email = email
+
+
+class Mentor(User):
+    def __init__(self, name, email, skills):
+        super().__init__(name, email)     # let User set name and email
+        self.skills = skills              # Mentor's own attribute
+
+
+m = Mentor("Omar", "omar@example.com", ["Python", "SQL"])
+print(m.name, m.email, m.skills)
+```
+
+```text
+Omar omar@example.com ['Python', 'SQL']
+```
+
+If you forget `super().__init__(...)`, the parent's attributes are never created, and later code fails with an `AttributeError`.
+
+## Overriding methods
+
+A child can **override** a parent method by defining one with the same name. Child objects then use the child's version:
+
+```python
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def monthly_update(self):
+        pass                                   # a plain account changes nothing
+
+    def describe(self):
+        return f"{self.owner}: {self.balance:.2f}"
+
+
+class SavingsAccount(Account):
+    def __init__(self, owner, balance=0, rate=0.01):
+        super().__init__(owner, balance)
+        self.rate = rate
+
+    def monthly_update(self):
+        self.balance += self.balance * self.rate
+
+
+acc = Account("Hina", 1000)
+sav = SavingsAccount("Bilal", 1000, rate=0.02)
+for a in (acc, sav):
+    a.monthly_update()
+    print(a.describe())
+```
+
+```text
+Hina: 1000.00
+Bilal: 1020.00
+```
+
+### Extending instead of replacing
+
+An overriding method can still use the parent's version through `super()`, adding to it instead of replacing it:
+
+```python
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def describe(self):
+        return f"{self.owner}: {self.balance:.2f}"
+
+
+class SavingsAccount(Account):
+    def __init__(self, owner, balance=0, rate=0.01):
+        super().__init__(owner, balance)
+        self.rate = rate
+
+    def describe(self):
+        return super().describe() + f" (savings, {self.rate:.0%} a month)"
+
+
+print(SavingsAccount("Bilal", 1500, 0.02).describe())
+```
+
+```text
+Bilal: 1500.00 (savings, 2% a month)
+```
+
+## Polymorphism: one interface, many forms
+
+Because every subclass has the same method names, code can work with any of them without knowing which one it has. This is called **polymorphism**:
+
+```python
+class Shape:
+    def area(self):
+        raise NotImplementedError("Each shape must define area()")
+
+
+class Rectangle(Shape):
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+
+    def area(self):
+        return self.w * self.h
+
+
+class Circle(Shape):
+    def __init__(self, r):
+        self.r = r
+
+    def area(self):
+        return round(3.14159 * self.r ** 2, 2)
+
+
+shapes = [Rectangle(3, 4), Circle(1), Rectangle(2, 2)]
+for s in shapes:
+    print(type(s).__name__, s.area())
+print("Total area:", sum(s.area() for s in shapes))
+```
+
+```text
+Rectangle 12
+Circle 3.14
+Rectangle 4
+Total area: 19.14
+```
+
+The loop never checks "is this a circle?". It just calls `area()`, and each object answers in its own way. Adding a new shape later needs no changes to the loop. The base class raising `NotImplementedError` documents that every subclass must provide `area()`. (Python's `abc` module can enforce this more strictly with abstract base classes.)
+
+## Checking types and the inheritance chain
+
+An object of a child class **is also** an object of the parent class:
+
+```python
+class User:
+    pass
+
+class Mentor(User):
+    pass
+
+m = Mentor()
+print(isinstance(m, Mentor), isinstance(m, User))
+print(issubclass(Mentor, User), issubclass(User, Mentor))
+print([c.__name__ for c in Mentor.__mro__])
+```
+
+```text
+True True
+True False
+['Mentor', 'User', 'object']
+```
+
+`__mro__` (method resolution order) is the order in which Python looks for a method: first in the class itself, then in its parent, and so on, ending at `object`, the root of all Python classes.
+
+## Inheriting from built-in types
+
+You can inherit from built-in classes too. Custom exceptions, which you met earlier, are exactly that: they inherit from `Exception`. You can also extend types such as `dict`:
+
+```python
+class Inventory(dict):
+    def low_stock(self, limit=5):
+        return sorted(item for item, qty in self.items() if qty < limit)
+
+
+stock = Inventory(pens=40, bags=2, books=4)
+print(stock["pens"])
+print(stock.low_stock())
+```
+
+```text
+40
+['bags', 'books']
+```
+
+## Composition: "has a" instead of "is a"
+
+Inheritance is for **"is a kind of"** relationships. Many relationships are **"has a"** instead: a course **has** lessons; a car **has** an engine. For those, store objects as attributes (**composition**) rather than inheriting:
+
+```python
+class Lesson:
+    def __init__(self, title, minutes):
+        self.title = title
+        self.minutes = minutes
+
+
+class Course:
+    def __init__(self, title):
+        self.title = title
+        self.lessons = []          # a Course HAS lessons
+
+    def add(self, lesson):
+        self.lessons.append(lesson)
+
+    def total_minutes(self):
+        return sum(l.minutes for l in self.lessons)
+
+
+c = Course("Python")
+c.add(Lesson("Intro", 10))
+c.add(Lesson("Variables", 12))
+print(c.title, c.total_minutes(), "minutes")
+```
+
+```text
+Python 22 minutes
+```
+
+A common piece of advice is "prefer composition over inheritance": deep inheritance trees become hard to follow, while small objects combined together stay flexible. Use inheritance when a child really is a special kind of its parent and can be used anywhere the parent is expected.
+
+## Common mistakes
+
+- **Forgetting `super().__init__(...)`** in a child's `__init__`, so the parent's attributes are missing.
+- **Misspelling an overriding method**, which silently adds a new method instead of replacing the parent's.
+- **Using inheritance for "has a" relationships.** Use composition.
+- **Building very deep hierarchies.** Two or three levels is usually plenty.
+
+## Summary
+
+- `class Child(Parent):` gives the child all of the parent's attributes and methods.
+- Call `super().__init__(...)` to let the parent set up its attributes.
+- Override a method by redefining it; use `super().method()` to extend instead of replace.
+- Polymorphism lets code call the same method on different kinds of objects.
+- `isinstance` treats a child object as a parent object too.
+- Prefer composition for "has a" relationships.$sk$, 12, 44, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cac8d89c-9f4f-541c-8c9f-3df17a181254', '8bfd4e1b-cdbe-5051-a4d1-784810ede9b7', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('dfdd31e8-6ad3-5931-9b4c-c0c38f35e9fe', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 1, 'In `class Mentor(User):`, which is the parent class?', 'single', '[{"id":"a","text":"Mentor"},{"id":"b","text":"User"},{"id":"c","text":"Both"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('dfdd31e8-6ad3-5931-9b4c-c0c38f35e9fe', '{b}', 'The class in brackets is the parent (base) class; Mentor is the child (subclass).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7f9fa187-ae2a-5bf1-bf83-38980c7f5385', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 2, 'What does `super().__init__(name)` do in a child class?', 'single', '[{"id":"a","text":"Creates a second object"},{"id":"b","text":"Runs the parent class''s __init__ so it can set up its attributes"},{"id":"c","text":"Deletes the parent"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7f9fa187-ae2a-5bf1-bf83-38980c7f5385', '{b}', 'super() gives access to the parent''s methods, here its initialiser.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('57d6b002-6689-5168-96de-9c674e920842', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 3, 'What is overriding?', 'single', '[{"id":"a","text":"Deleting a method"},{"id":"b","text":"Defining a method in the child with the same name as one in the parent, replacing it for the child"},{"id":"c","text":"Calling two methods at once"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('57d6b002-6689-5168-96de-9c674e920842', '{b}', 'The child''s version is used for child objects.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('48f7424f-22bd-51a7-9d71-b500f2756523', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 4, 'If `class Admin(User)`, what is `isinstance(Admin("a"), User)`?', 'single', '[{"id":"a","text":"True"},{"id":"b","text":"False"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('48f7424f-22bd-51a7-9d71-b500f2756523', '{a}', 'An Admin is also a User, because Admin inherits from User.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d46aabb9-3118-5f9e-af8f-c71968d3c4b0', 'cac8d89c-9f4f-541c-8c9f-3df17a181254', 5, 'When is composition (having an object) better than inheritance (being one)?', 'single', '[{"id":"a","text":"Never"},{"id":"b","text":"When the relationship is ''has a'' rather than ''is a''"},{"id":"c","text":"Only for numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d46aabb9-3118-5f9e-af8f-c71968d3c4b0', '{b}', 'A Car has an Engine; it is not a kind of Engine.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a5cc3eec-6539-5456-85e6-42ec84a3f5d5', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-special-methods', 'Python special methods', 'Make your classes work with Python''s built-in syntax - comparison, arithmetic, len(), in, indexing, iteration and more with dunder methods.', $sk$Why does `len()` work on lists, strings and dictionaries? Why can you add two numbers or two strings with `+`, compare dates with `<` and loop over a file? Behind each of these is a **special method**: a method with double underscores on both sides, such as `__len__` or `__add__`. Python calls them automatically when you use built-in syntax. These are often called **dunder methods** ("double underscore"). By writing them in your own classes, you can make your objects feel as natural to use as Python's built-in types. You have already met three: `__init__`, `__str__` and `__repr__`.
+
+## Equality: __eq__
+
+By default, `==` on two objects checks whether they are the **same object**, which is rarely what you want for data:
+
+```python
+class Point:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+print(Point(1, 2) == Point(1, 2))
+```
+
+```text
+False
+```
+
+Define `__eq__` to compare by value:
+
+```python
+class Point:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __eq__(self, other):
+        if not isinstance(other, Point):
+            return NotImplemented
+        return (self.x, self.y) == (other.x, other.y)
+
+print(Point(1, 2) == Point(1, 2))
+print(Point(1, 2) == Point(2, 1))
+print(Point(1, 2) == "a point")
+```
+
+```text
+True
+False
+False
+```
+
+Returning `NotImplemented` (a special value, not an error) tells Python "I do not know how to compare with that type", and Python falls back to its default, which answers `False`.
+
+## Ordering: __lt__ and friends
+
+`<` calls `__lt__` ("less than"). Once you define it, `sorted()`, `min()` and `max()` work on your objects. The `functools.total_ordering` decorator fills in `<=`, `>` and `>=` from `__eq__` and `__lt__`:
+
+```python
+from functools import total_ordering
+
+@total_ordering
+class Version:
+    def __init__(self, text):
+        self.parts = tuple(int(p) for p in text.split("."))
+
+    def __eq__(self, other):
+        return self.parts == other.parts
+
+    def __lt__(self, other):
+        return self.parts < other.parts
+
+    def __repr__(self):
+        return "v" + ".".join(map(str, self.parts))
+
+versions = [Version("1.10.0"), Version("1.2.5"), Version("1.9.9")]
+print(sorted(versions))
+print(max(versions))
+print(Version("2.0.0") >= Version("1.99.0"))
+```
+
+```text
+[v1.2.5, v1.9.9, v1.10.0]
+v1.10.0
+True
+```
+
+Comparing the parts as tuples of numbers gets `1.10.0 > 1.9.9` right, which a simple text comparison would get wrong.
+
+## Arithmetic: __add__, __sub__, __mul__
+
+Operators map to methods: `+` to `__add__`, `-` to `__sub__`, `*` to `__mul__`, and so on. A small money class shows the idea:
+
+```python
+class Money:
+    def __init__(self, amount, currency="PKR"):
+        self.amount = amount
+        self.currency = currency
+
+    def __add__(self, other):
+        if self.currency != other.currency:
+            raise ValueError("Cannot add different currencies")
+        return Money(self.amount + other.amount, self.currency)
+
+    def __mul__(self, factor):
+        return Money(self.amount * factor, self.currency)
+
+    def __repr__(self):
+        return f"{self.amount:,.2f} {self.currency}"
+
+price = Money(1500)
+total = price * 3 + Money(250)
+print(total)
+```
+
+```text
+4,750.00 PKR
+```
+
+Each method returns a **new** object rather than changing `self`, just as `3 + 4` creates a new number.
+
+## Length, membership and truth
+
+```python
+class Playlist:
+    def __init__(self, name, songs=None):
+        self.name = name
+        self.songs = list(songs or [])
+
+    def __len__(self):
+        return len(self.songs)
+
+    def __contains__(self, song):
+        return song in self.songs
+
+    def __bool__(self):
+        return len(self.songs) > 0
+
+p = Playlist("Focus", ["Rain", "Lo-fi", "Piano"])
+print(len(p))
+print("Piano" in p)
+print(bool(Playlist("Empty")))
+```
+
+```text
+3
+True
+False
+```
+
+- `len(p)` calls `__len__`.
+- `x in p` calls `__contains__`.
+- `if p:` and `bool(p)` call `__bool__` (or `__len__` if there is no `__bool__`).
+
+## Indexing and iteration
+
+`__getitem__` makes square brackets work. Defining `__iter__` makes the object usable in `for` loops, comprehensions and functions such as `sum()` and `list()`:
+
+```python
+class Week:
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+    def __init__(self, minutes):
+        self.minutes = minutes          # study minutes per day
+
+    def __getitem__(self, day):
+        return self.minutes[self.days.index(day)]
+
+    def __iter__(self):
+        return iter(zip(self.days, self.minutes))
+
+w = Week([30, 0, 45, 20, 0, 60, 15])
+print(w["Wed"])
+for day, mins in w:
+    if mins == 0:
+        print("Rest day:", day)
+print(sum(mins for _, mins in w))
+```
+
+```text
+45
+Rest day: Tue
+Rest day: Fri
+170
+```
+
+## Calling objects: __call__
+
+`__call__` lets you call an object like a function. It is useful for objects that hold settings and then do one job:
+
+```python
+class Discount:
+    def __init__(self, percent):
+        self.percent = percent
+
+    def __call__(self, price):
+        return round(price * (1 - self.percent / 100), 2)
+
+student = Discount(20)
+print(student(150))
+print(list(map(student, [100, 50])))
+```
+
+```text
+120.0
+[80.0, 40.0]
+```
+
+## Context managers: __enter__ and __exit__
+
+The `with` statement you used for files works with any object that defines `__enter__` and `__exit__`. That makes "set up, then always clean up" easy to reuse:
+
+```python
+import time
+
+class Timer:
+    def __enter__(self):
+        self.start = time.perf_counter()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.seconds = time.perf_counter() - self.start
+        return False          # do not hide exceptions
+
+with Timer() as t:
+    total = sum(range(1_000_000))
+print(total, t.seconds < 5)
+```
+
+```text
+499999500000 True
+```
+
+(The exact time varies from computer to computer, so the example only checks that it was measured.)
+
+## A reference table
+
+| Syntax | Method |
+|---|---|
+| `str(x)`, `print(x)` | `__str__` |
+| `repr(x)` | `__repr__` |
+| `x == y`, `x < y` | `__eq__`, `__lt__` (and `__le__`, `__gt__`, `__ge__`) |
+| `x + y`, `x - y`, `x * y` | `__add__`, `__sub__`, `__mul__` |
+| `len(x)` | `__len__` |
+| `item in x` | `__contains__` |
+| `x[key]` | `__getitem__` (and `__setitem__` for assignment) |
+| `for item in x` | `__iter__` |
+| `x(...)` | `__call__` |
+| `with x:` | `__enter__`, `__exit__` |
+| `hash(x)`, dict keys, sets | `__hash__` |
+
+## Common mistakes
+
+- **Raising an error instead of returning `NotImplemented`** in comparison and arithmetic methods for unknown types.
+- **Changing `self` in `__add__`.** Operators should return a new object.
+- **Defining `__eq__` but expecting objects to work in sets.** Defining `__eq__` removes the default `__hash__`; define `__hash__` as well (dataclasses, next page, can do this for you).
+- **Calling dunder methods directly** (`obj.__len__()`). Use the built-in syntax (`len(obj)`).
+
+## Summary
+
+- Special (dunder) methods connect your classes to Python's built-in syntax.
+- `__eq__` and `__lt__` (with `total_ordering`) enable comparison and sorting.
+- `__add__`, `__mul__` and friends define operators; return new objects.
+- `__len__`, `__contains__`, `__bool__`, `__getitem__` and `__iter__` make objects behave like collections.
+- `__call__` makes objects callable; `__enter__` and `__exit__` make them work with `with`.$sk$, 11, 45, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('76b1a070-8762-56b4-ab37-42c0e652d2c3', 'a5cc3eec-6539-5456-85e6-42ec84a3f5d5', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2803ed9a-1178-5374-9d64-678fa29b6575', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 1, 'Which special method does `a == b` call?', 'single', '[{"id":"a","text":"__equal__"},{"id":"b","text":"__eq__"},{"id":"c","text":"__cmp__"},{"id":"d","text":"__same__"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2803ed9a-1178-5374-9d64-678fa29b6575', '{b}', '== calls __eq__.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('adf5d737-d15c-5693-aef5-82198d623895', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 2, 'Which method makes `len(obj)` work?', 'single', '[{"id":"a","text":"__size__"},{"id":"b","text":"__len__"},{"id":"c","text":"__count__"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('adf5d737-d15c-5693-aef5-82198d623895', '{b}', 'len() calls __len__, which must return a whole number.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('af3a01d0-c2db-5153-8438-c90c76de540e', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 3, 'What does `a + b` call when a is your object?', 'single', '[{"id":"a","text":"a.__add__(b)"},{"id":"b","text":"b.__add__(a)"},{"id":"c","text":"add(a, b)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('af3a01d0-c2db-5153-8438-c90c76de540e', '{a}', 'The + operator calls the left operand''s __add__ method.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('307a9959-a068-53d8-9667-05ea29632970', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 4, 'Which method makes `obj[i]` work?', 'single', '[{"id":"a","text":"__index__"},{"id":"b","text":"__getitem__"},{"id":"c","text":"__item__"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('307a9959-a068-53d8-9667-05ea29632970', '{b}', 'Square-bracket access calls __getitem__.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('62579762-be71-5c31-a32f-ac418ee844ca', '76b1a070-8762-56b4-ab37-42c0e652d2c3', 5, 'Why are these called ''dunder'' methods?', 'single', '[{"id":"a","text":"They are dangerous"},{"id":"b","text":"Their names have double underscores on each side"},{"id":"c","text":"They are deprecated"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('62579762-be71-5c31-a32f-ac418ee844ca', '{b}', 'Dunder is short for ''double underscore'', as in __init__.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('28332d51-8760-5fcb-b301-fb4074ed6f00', '0fac9a5a-7f98-5f6b-b0c1-274ecd080980', 'python-dataclasses', 'Python dataclasses and named tuples', 'Write classes that mainly hold data with far less code - @dataclass, default values, field(), frozen objects, ordering and NamedTuple.', $sk$Many classes exist mainly to **hold data**: a product with a name and a price, a point with x and y, an order with an id, a customer and a total. Writing such classes by hand means a lot of repetition: an `__init__` that copies every argument to `self`, a `__repr__` that lists every field, an `__eq__` that compares every field. Python's **dataclasses** generate all of that from a short list of fields. They are now the standard way to write data-holding classes in modern Python.
+
+## The problem: boilerplate
+
+A plain class for a product needs three methods before it is pleasant to use:
+
+```python
+class Product:
+    def __init__(self, name, price, stock):
+        self.name = name
+        self.price = price
+        self.stock = stock
+
+    def __repr__(self):
+        return f"Product(name={self.name!r}, price={self.price!r}, stock={self.stock!r})"
+
+    def __eq__(self, other):
+        return (self.name, self.price, self.stock) == (other.name, other.price, other.stock)
+
+print(Product("Pen", 1.5, 40))
+```
+
+```text
+Product(name='Pen', price=1.5, stock=40)
+```
+
+Every field name appears four times. Adding a field means editing three methods, and forgetting one creates a bug.
+
+## The dataclass version
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Product:
+    name: str
+    price: float
+    stock: int
+
+pen = Product("Pen", 1.5, 40)
+print(pen)
+print(pen.price)
+print(pen == Product("Pen", 1.5, 40))
+```
+
+```text
+Product(name='Pen', price=1.5, stock=40)
+1.5
+True
+```
+
+The `@dataclass` decorator reads the **fields** (the annotated names in the class body) and writes `__init__`, `__repr__` and `__eq__` for you. The result behaves exactly like the hand-written class.
+
+The annotations (`str`, `float`, `int`) declare the fields and document their types, but Python does **not** check them at run time: `Product("Pen", "cheap", 40)` would be accepted. Tools such as mypy, or your editor, can check types before the program runs (see the type hints page).
+
+## Default values
+
+Fields can have defaults. Fields with defaults must come after fields without:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Lesson:
+    title: str
+    minutes: int = 10
+    published: bool = False
+
+print(Lesson("Variables"))
+print(Lesson("Loops", 15, True))
+print(Lesson("Files", published=True))
+```
+
+```text
+Lesson(title='Variables', minutes=10, published=False)
+Lesson(title='Loops', minutes=15, published=True)
+Lesson(title='Files', minutes=10, published=True)
+```
+
+## Mutable defaults with field()
+
+As with function defaults, a list or dictionary must not be a plain default, or every object would share it. Dataclasses refuse it outright, and `field(default_factory=...)` creates a fresh one for each object:
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Student:
+    name: str
+    scores: list[int] = field(default_factory=list)
+
+a = Student("Amina")
+b = Student("Bilal")
+a.scores.append(90)
+print(a)
+print(b)
+```
+
+```text
+Student(name='Amina', scores=[90])
+Student(name='Bilal', scores=[])
+```
+
+## Methods and properties still work
+
+A dataclass is a normal class, so you can add methods and properties:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class OrderLine:
+    product: str
+    unit_price: float
+    quantity: int = 1
+
+    @property
+    def total(self):
+        return round(self.unit_price * self.quantity, 2)
+
+    def describe(self):
+        return f"{self.quantity} x {self.product} = {self.total:.2f}"
+
+lines = [OrderLine("pen", 1.5, 4), OrderLine("book", 12.0)]
+for line in lines:
+    print(line.describe())
+print("Order total:", sum(l.total for l in lines))
+```
+
+```text
+4 x pen = 6.00
+1 x book = 12.00
+Order total: 18.0
+```
+
+## Validation with __post_init__
+
+Because `__init__` is generated, put validation or derived values in `__post_init__`, which runs right after it:
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Rectangle:
+    width: float
+    height: float
+    area: float = field(init=False)
+
+    def __post_init__(self):
+        if self.width <= 0 or self.height <= 0:
+            raise ValueError("Sides must be positive")
+        self.area = self.width * self.height
+
+print(Rectangle(3, 4))
+try:
+    Rectangle(-1, 4)
+except ValueError as error:
+    print(error)
+```
+
+```text
+Rectangle(width=3, height=4, area=12)
+Sides must be positive
+```
+
+`field(init=False)` means `area` is not an argument of `__init__`; it is calculated instead.
+
+## Frozen dataclasses
+
+`frozen=True` makes objects **immutable**: fields cannot be changed after creation. Frozen objects are safe to share, and they can be used in sets and as dictionary keys:
+
+```python
+from dataclasses import dataclass, FrozenInstanceError
+
+@dataclass(frozen=True)
+class Coordinate:
+    lat: float
+    lon: float
+
+lahore = Coordinate(31.52, 74.36)
+visited = {lahore, Coordinate(24.86, 67.01), Coordinate(31.52, 74.36)}
+print(len(visited))
+try:
+    lahore.lat = 0
+except FrozenInstanceError:
+    print("Coordinates cannot be changed")
+```
+
+```text
+2
+Coordinates cannot be changed
+```
+
+To "change" a frozen object, create a modified copy with `dataclasses.replace(lahore, lat=31.6)`.
+
+## Sorting with order=True
+
+`order=True` adds `<`, `<=`, `>` and `>=`, comparing fields in the order they are declared:
+
+```python
+from dataclasses import dataclass
+
+@dataclass(order=True)
+class Result:
+    score: int
+    name: str
+
+results = [Result(72, "Omar"), Result(95, "Lina"), Result(72, "Ali")]
+for r in sorted(results, reverse=True):
+    print(r.name, r.score)
+```
+
+```text
+Lina 95
+Omar 72
+Ali 72
+```
+
+## Converting to dictionaries
+
+`asdict` turns a dataclass into a dictionary, ready for `json.dumps`:
+
+```python
+import json
+from dataclasses import dataclass, asdict
+
+@dataclass
+class User:
+    username: str
+    level: int
+
+print(json.dumps(asdict(User("hina", 4))))
+```
+
+```text
+{"username": "hina", "level": 4}
+```
+
+## NamedTuple: a lightweight alternative
+
+For small, fixed records, `typing.NamedTuple` gives you a tuple with named fields. It is immutable, can be unpacked like any tuple and uses little memory:
+
+```python
+from typing import NamedTuple
+
+class City(NamedTuple):
+    name: str
+    population_m: float
+
+cities = [City("Karachi", 17.2), City("Lahore", 13.1)]
+for name, pop in cities:
+    print(name, pop)
+print(cities[1].name, cities[1][1])
+print(max(cities, key=lambda c: c.population_m).name)
+```
+
+```text
+Karachi 17.2
+Lahore 13.1
+Lahore 13.1
+Karachi
+```
+
+Choose a **dataclass** for records that may change or need methods and validation; choose a **NamedTuple** for small, read-only records, especially when tuple behaviour (unpacking, indexing) is useful.
+
+## Common mistakes
+
+- **Using `[]` or `{}` as a field default.** Use `field(default_factory=list)`.
+- **Putting fields with defaults before fields without.** Python raises a `TypeError`.
+- **Expecting annotations to convert or check types.** They do not at run time.
+- **Changing a frozen object.** Use `dataclasses.replace` to make a modified copy.
+
+## Summary
+
+- `@dataclass` generates `__init__`, `__repr__` and `__eq__` from annotated fields.
+- Defaults are allowed; mutable defaults need `field(default_factory=...)`.
+- Add methods and properties as usual; validate in `__post_init__`.
+- `frozen=True` makes objects immutable and hashable; `order=True` adds sorting.
+- `asdict` converts to a dictionary; `NamedTuple` is a light, immutable alternative.$sk$, 11, 46, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('5d29e37d-efcc-521e-80bd-f1cf7279bd7d', '28332d51-8760-5fcb-b301-fb4074ed6f00', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e1c7cd6c-ce63-5d14-a06c-b0b9deb7f642', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 1, 'What does @dataclass write for you automatically?', 'multiple', '[{"id":"a","text":"__init__"},{"id":"b","text":"__repr__"},{"id":"c","text":"__eq__"},{"id":"d","text":"Your business logic"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e1c7cd6c-ce63-5d14-a06c-b0b9deb7f642', '{a,b,c}', 'From the fields, dataclass generates __init__, __repr__ and __eq__ (and more with options).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('70ba4f91-f0db-545c-b750-0716946d161d', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 2, 'How do you give a dataclass field a list as its default?', 'single', '[{"id":"a","text":"tags: list = []"},{"id":"b","text":"tags: list = field(default_factory=list)"},{"id":"c","text":"tags = list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('70ba4f91-f0db-545c-b750-0716946d161d', '{b}', 'A plain [] would be shared; default_factory creates a new list for every object.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4ed93b80-ee99-55f5-bf10-7171fcc830b6', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 3, 'What does `@dataclass(frozen=True)` do?', 'single', '[{"id":"a","text":"Makes the class faster"},{"id":"b","text":"Makes objects read-only after creation"},{"id":"c","text":"Stops the class from being imported"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4ed93b80-ee99-55f5-bf10-7171fcc830b6', '{b}', 'Assigning to a field of a frozen dataclass raises FrozenInstanceError.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a191d986-e8f1-53b0-9b79-c8169c0b8e85', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 4, 'What do the type annotations (such as `name: str`) do at run time in a dataclass?', 'single', '[{"id":"a","text":"They convert values to that type"},{"id":"b","text":"They declare the fields; Python does not check the types"},{"id":"c","text":"They raise errors for wrong types"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a191d986-e8f1-53b0-9b79-c8169c0b8e85', '{b}', 'Annotations name the fields and document types; tools like mypy can check them, Python does not.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('97b42c38-f3ad-5d95-aed7-fa66e8223e1e', '5d29e37d-efcc-521e-80bd-f1cf7279bd7d', 5, 'What is a NamedTuple?', 'single', '[{"id":"a","text":"A dictionary"},{"id":"b","text":"A tuple whose items can also be read by name"},{"id":"c","text":"A list with a name"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('97b42c38-f3ad-5d95-aed7-fa66e8223e1e', '{b}', 'It behaves like a tuple (immutable, unpackable) but adds named fields.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('4e7ccf9d-6419-57fc-ba53-95b48e2f029a', 'be9236b0-22d0-5873-90f6-677ecb13543f', 'python-iterators-generators', 'Python iterators and generators', 'How for loops really work, and how generators with yield produce values one at a time to save memory and build data pipelines.', $sk$You have looped over lists, strings, dictionaries, files and ranges with `for`. They all work because they follow the same small protocol called **iteration**. Understanding it unlocks one of Python's most useful features: **generators**, functions that produce a series of values **one at a time**, only when asked. Generators let you process files with millions of lines, endless streams of data or expensive calculations without loading everything into memory at once.
+
+## Iterables and iterators
+
+- An **iterable** is anything you can loop over: a list, a string, a dictionary, a file, a range.
+- An **iterator** is the object that actually hands out the values, one at a time.
+
+`iter()` gets an iterator from an iterable, and `next()` asks it for the next value:
+
+```python
+colors = ["red", "green", "blue"]
+it = iter(colors)
+print(next(it))
+print(next(it))
+print(next(it))
+```
+
+```text
+red
+green
+blue
+```
+
+When there are no values left, `next()` raises `StopIteration`:
+
+```python-error
+it = iter(["only one"])
+next(it)
+next(it)
+# StopIteration
+```
+
+A `for` loop does exactly this behind the scenes: it calls `iter()` once, then `next()` repeatedly, and stops quietly when `StopIteration` appears.
+
+## Generators: functions that yield
+
+A **generator function** looks like a normal function but uses `yield` instead of (or as well as) `return`. Calling it does not run the body; it returns a **generator** object. Each time a value is requested, the function runs until the next `yield`, hands out that value and **pauses**, keeping all its local variables:
+
+```python
+def countdown(n):
+    print("starting")
+    while n > 0:
+        yield n
+        n -= 1
+    print("finished")
+
+gen = countdown(3)
+print(type(gen).__name__)
+for value in gen:
+    print(value)
+```
+
+```text
+generator
+starting
+3
+2
+1
+finished
+```
+
+Notice that "starting" was printed only when the loop asked for the first value, not when `countdown(3)` was called. Generators are **lazy**: they do no work until a value is needed.
+
+## Why lazy matters: memory
+
+A list holds all its values in memory at once. A generator holds only its current state. Compare:
+
+```python
+import sys
+
+squares_list = [n * n for n in range(1_000_000)]
+squares_gen = (n * n for n in range(1_000_000))
+print(sys.getsizeof(squares_list) > 1_000_000)
+print(sys.getsizeof(squares_gen) < 1_000)
+print(sum(squares_gen) == sum(squares_list))
+```
+
+```text
+True
+True
+True
+```
+
+The list takes megabytes; the generator takes a few hundred bytes, yet both give the same total. The round-bracket form `(expression for item in items)` is a **generator expression**, the lazy cousin of a list comprehension. When you only need to loop over results once, or pass them to `sum`, `max`, `any` or `all`, a generator expression is the efficient choice:
+
+```python
+words = ["data", "python", "ai", "numpy"]
+print(any(len(w) > 5 for w in words))
+print(all(w.islower() for w in words))
+print(max(len(w) for w in words))
+```
+
+```text
+True
+True
+6
+```
+
+## Infinite generators
+
+Because values are produced only on request, a generator can even be **endless**. The consumer decides when to stop:
+
+```python
+def ids(prefix):
+    n = 1
+    while True:
+        yield f"{prefix}-{n:04d}"
+        n += 1
+
+gen = ids("ORD")
+print(next(gen))
+print(next(gen))
+print([next(gen) for _ in range(3)])
+```
+
+```text
+ORD-0001
+ORD-0002
+['ORD-0003', 'ORD-0004', 'ORD-0005']
+```
+
+`itertools.islice` takes the first few values of any iterator neatly:
+
+```python
+from itertools import islice
+
+def fibonacci():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+print(list(islice(fibonacci(), 10)))
+```
+
+```text
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+```
+
+## Data pipelines
+
+Generators chain together beautifully. Each step takes an iterable and yields processed values, so data flows through the whole pipeline one item at a time. This is how you would process a huge log file without reading it all into memory:
+
+```python
+log_lines = [
+    "INFO user=amina action=login",
+    "ERROR user=bilal action=pay code=402",
+    "INFO user=chen action=logout",
+    "ERROR user=amina action=upload code=413",
+]
+
+def errors(lines):
+    for line in lines:
+        if line.startswith("ERROR"):
+            yield line
+
+def parse(lines):
+    for line in lines:
+        fields = dict(part.split("=") for part in line.split()[1:])
+        yield fields
+
+for event in parse(errors(log_lines)):
+    print(event["user"], event["action"], event["code"])
+```
+
+```text
+bilal pay 402
+amina upload 413
+```
+
+With a real file, you would pass the open file object instead of the list; nothing else changes.
+
+## yield from
+
+`yield from` hands out every value from another iterable, which is handy when a generator delegates to another one, for example when walking nested data:
+
+```python
+def flatten(items):
+    for item in items:
+        if isinstance(item, list):
+            yield from flatten(item)
+        else:
+            yield item
+
+print(list(flatten([1, [2, [3, 4]], 5])))
+```
+
+```text
+[1, 2, 3, 4, 5]
+```
+
+## Generators are single-use
+
+Once a generator has produced all its values, it is exhausted. Looping over it again gives nothing:
+
+```python
+gen = (n * 2 for n in range(3))
+print(list(gen))
+print(list(gen))
+```
+
+```text
+[0, 2, 4]
+[]
+```
+
+If you need the values twice, either create a new generator or store them in a list.
+
+## Useful tools in itertools
+
+The `itertools` module is full of building blocks that work lazily:
+
+```python
+from itertools import count, chain, groupby, accumulate
+
+print(list(zip(count(1), ["a", "b", "c"])))
+print(list(chain([1, 2], (3, 4), range(5, 7))))
+print(list(accumulate([5, 10, 3])))
+sales = [("north", 5), ("north", 3), ("south", 7)]
+for region, rows in groupby(sales, key=lambda r: r[0]):
+    print(region, sum(qty for _, qty in rows))
+```
+
+```text
+[(1, 'a'), (2, 'b'), (3, 'c')]
+[1, 2, 3, 4, 5, 6]
+[5, 15, 18]
+north 8
+south 7
+```
+
+Note that `groupby` only groups **neighbouring** items with the same key, so sort the data by that key first.
+
+## Common mistakes
+
+- **Expecting a generator function to run when called.** It only runs when values are requested.
+- **Looping over an exhausted generator** and wondering why it is empty.
+- **Using `len()` or indexing on a generator.** Generators have neither; convert to a list if you need them.
+- **Building a big list just to loop over it once.** Use a generator expression instead.
+
+## Summary
+
+- `for` loops use iterators: `iter()` gets one, `next()` asks for values, `StopIteration` ends.
+- A function with `yield` is a generator: it pauses at each `yield` and resumes on the next request.
+- Generators are lazy and memory-efficient; generator expressions use round brackets.
+- They can be infinite, and chain into pipelines that process data one item at a time.
+- `yield from` delegates to another iterable; `itertools` offers lazy building blocks.
+- Generators are single-use.$sk$, 12, 47, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('715fe77e-4749-5956-bcc5-fcd6a321edad', '4e7ccf9d-6419-57fc-ba53-95b48e2f029a', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8a5e1c8a-245f-562e-9c46-d77f244593d9', '715fe77e-4749-5956-bcc5-fcd6a321edad', 1, 'What does `next(iterator)` do?', 'single', '[{"id":"a","text":"Restarts the iterator"},{"id":"b","text":"Returns the next value, or raises StopIteration when there are none left"},{"id":"c","text":"Returns all remaining values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8a5e1c8a-245f-562e-9c46-d77f244593d9', '{b}', 'next() asks for one value at a time; StopIteration signals the end.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f6306bc1-d991-5f93-834e-769f1d18e195', '715fe77e-4749-5956-bcc5-fcd6a321edad', 2, 'What makes a function a generator?', 'single', '[{"id":"a","text":"The word generator in its name"},{"id":"b","text":"Using yield in its body"},{"id":"c","text":"Returning a list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f6306bc1-d991-5f93-834e-769f1d18e195', '{b}', 'Any function containing yield returns a generator when called.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('be517cbe-07b3-59bd-a334-cad7a64466e3', '715fe77e-4749-5956-bcc5-fcd6a321edad', 3, 'What happens to a generator''s local variables between values?', 'single', '[{"id":"a","text":"They are reset"},{"id":"b","text":"They are kept, and the function resumes after the yield"},{"id":"c","text":"They become global"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('be517cbe-07b3-59bd-a334-cad7a64466e3', '{b}', 'A generator pauses at yield and continues from there on the next request.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('22bb7fa5-bfd7-5e66-9637-179d0495edaf', '715fe77e-4749-5956-bcc5-fcd6a321edad', 4, 'Why is `sum(x * x for x in range(10_000_000))` memory-friendly?', 'single', '[{"id":"a","text":"sum is special"},{"id":"b","text":"The generator expression produces one value at a time instead of building a list"},{"id":"c","text":"Python compresses the numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('22bb7fa5-bfd7-5e66-9637-179d0495edaf', '{b}', 'Round brackets create a lazy generator; square brackets would build a huge list first.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('564e14b3-05c2-5392-aa37-410564a88efb', '715fe77e-4749-5956-bcc5-fcd6a321edad', 5, 'What happens if you loop over the same generator twice?', 'single', '[{"id":"a","text":"The values repeat"},{"id":"b","text":"The second loop gets nothing, because a generator is used up after one pass"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('564e14b3-05c2-5392-aa37-410564a88efb', '{b}', 'Generators are single-use. Create a new one to loop again.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('fb029376-03ad-5016-8875-6fcddd4dceba', 'be9236b0-22d0-5873-90f6-677ecb13543f', 'python-decorators', 'Python decorators', 'Functions as values, closures, and decorators that add behaviour such as timing, logging, caching and validation to existing functions.', $sk$You have already used decorators without writing one: `@property`, `@classmethod`, `@dataclass` and `@lru_cache`. A **decorator** wraps a function (or class) to add behaviour, such as timing it, logging calls, checking permissions or caching results, without changing the function's own code. Web frameworks use them to connect URLs to functions, and testing tools use them to mark tests. Writing your own decorators requires one idea that may be new: functions are values, just like numbers and strings.
+
+## Functions are values
+
+A function can be stored in a variable, kept in a list, passed to another function and returned from a function:
+
+```python
+def shout(text):
+    return text.upper() + "!"
+
+def whisper(text):
+    return text.lower() + "..."
+
+speak = shout                       # no brackets: the function itself
+print(speak("hello"))
+for style in [shout, whisper]:
+    print(style("Python"))
+
+def apply(func, value):
+    return func(value)
+
+print(apply(whisper, "QUIET"))
+```
+
+```text
+HELLO!
+PYTHON!
+python...
+quiet...
+```
+
+Functions that take or return other functions are called **higher-order functions**. You used them already: `sorted(..., key=len)` takes the function `len` as an argument.
+
+## Functions inside functions, and closures
+
+A function can define another function inside it and return it. The inner function **remembers** the variables of the outer one, even after the outer function has finished. This is a **closure**:
+
+```python
+def make_multiplier(factor):
+    def multiply(number):
+        return number * factor
+    return multiply
+
+double = make_multiplier(2)
+triple = make_multiplier(3)
+print(double(10), triple(10))
+```
+
+```text
+20 30
+```
+
+Decorators are built from exactly this pattern.
+
+## A first decorator
+
+A decorator is a function that takes a function and returns a new function, usually a **wrapper** that does something extra and then calls the original:
+
+```python
+def announce(func):
+    def wrapper():
+        print("Before", func.__name__)
+        func()
+        print("After", func.__name__)
+    return wrapper
+
+def say_hello():
+    print("Hello!")
+
+say_hello = announce(say_hello)
+say_hello()
+```
+
+```text
+Before say_hello
+Hello!
+After say_hello
+```
+
+`announce(say_hello)` returned `wrapper`, which we stored under the old name. Now every call to `say_hello` goes through the wrapper.
+
+## The @ syntax
+
+Writing `func = decorator(func)` after every definition is clumsy, so Python provides the `@` shortcut. These two forms do exactly the same thing:
+
+```python
+def announce(func):
+    def wrapper():
+        print("Before", func.__name__)
+        func()
+        print("After", func.__name__)
+    return wrapper
+
+@announce
+def say_goodbye():
+    print("Goodbye!")
+
+say_goodbye()
+```
+
+```text
+Before say_goodbye
+Goodbye!
+After say_goodbye
+```
+
+## Passing arguments through
+
+The wrapper above only works for functions with no parameters. A general-purpose decorator accepts any arguments with `*args` and `**kwargs`, passes them on, and **returns** the original function's result:
+
+```python
+import functools
+
+def log_calls(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        result = func(*args, **kwargs)
+        print(f"{func.__name__}{args} -> {result}")
+        return result
+    return wrapper
+
+@log_calls
+def add(a, b):
+    """Add two numbers."""
+    return a + b
+
+total = add(2, 3)
+add(10, b=5)
+print(total)
+print(add.__name__, "-", add.__doc__)
+```
+
+```text
+add(2, 3) -> 5
+add(10,) -> 15
+5
+add - Add two numbers.
+```
+
+`functools.wraps(func)` copies the original function's name and docstring onto the wrapper. Without it, `add.__name__` would say `wrapper`, which confuses debugging tools and documentation. Always use it.
+
+## Practical decorators
+
+### Timing
+
+```python
+import functools
+import time
+
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        wrapper.last_seconds = elapsed
+        return result
+    return wrapper
+
+@timer
+def slow_sum(n):
+    return sum(range(n))
+
+print(slow_sum(1_000_000))
+print(slow_sum.last_seconds < 5)
+```
+
+```text
+499999500000
+True
+```
+
+(In a real program you would print or log the time; here it is stored so the example's output does not change from run to run.)
+
+### Validation
+
+A decorator can check arguments before the function runs:
+
+```python
+import functools
+
+def positive_only(func):
+    @functools.wraps(func)
+    def wrapper(*args):
+        if any(a <= 0 for a in args):
+            raise ValueError(f"{func.__name__} needs positive numbers, got {args}")
+        return func(*args)
+    return wrapper
+
+@positive_only
+def rectangle_area(w, h):
+    return w * h
+
+print(rectangle_area(3, 4))
+try:
+    rectangle_area(3, -1)
+except ValueError as error:
+    print(error)
+```
+
+```text
+12
+rectangle_area needs positive numbers, got (3, -1)
+```
+
+### Caching
+
+`functools.lru_cache` (or `functools.cache`) remembers the results of previous calls, so repeated calls with the same arguments return instantly:
+
+```python
+import functools
+
+calls = 0
+
+@functools.cache
+def exchange_rate(currency):
+    global calls
+    calls += 1                     # pretend this is a slow network request
+    return {"USD": 280.5, "EUR": 302.1}[currency]
+
+for c in ["USD", "EUR", "USD", "USD"]:
+    exchange_rate(c)
+print("real lookups:", calls)
+```
+
+```text
+real lookups: 2
+```
+
+## Decorators with their own arguments
+
+To configure a decorator, as in `@retry(times=3)`, add one more layer: a function that takes the settings and **returns** the decorator:
+
+```python
+import functools
+
+def repeat(times):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            return [func(*args, **kwargs) for _ in range(times)]
+        return wrapper
+    return decorator
+
+@repeat(times=3)
+def greet(name):
+    return f"Hi {name}"
+
+print(greet("Hina"))
+```
+
+```text
+['Hi Hina', 'Hi Hina', 'Hi Hina']
+```
+
+`@repeat(times=3)` first calls `repeat(3)`, which returns `decorator`, which is then applied to `greet`.
+
+## Stacking decorators
+
+Several decorators can be applied to one function. They apply from the bottom up: the one nearest the function wraps it first.
+
+```python
+import functools
+
+def bold(func):
+    @functools.wraps(func)
+    def wrapper():
+        return "**" + func() + "**"
+    return wrapper
+
+def shout(func):
+    @functools.wraps(func)
+    def wrapper():
+        return func().upper()
+    return wrapper
+
+@bold
+@shout
+def message():
+    return "well done"
+
+print(message())
+```
+
+```text
+**WELL DONE**
+```
+
+## Common mistakes
+
+- **Forgetting to return the wrapper** from the decorator, so the function becomes `None`.
+- **Forgetting to return the result** inside the wrapper, so the decorated function always returns `None`.
+- **Calling the function in the decorator line**, as in `@announce()` for a decorator that takes no settings.
+- **Leaving out `functools.wraps`**, which loses the function's name and docstring.
+
+## Summary
+
+- Functions are values: they can be stored, passed and returned.
+- A closure is an inner function that remembers the outer function's variables.
+- A decorator takes a function and returns a wrapper; `@decorator` applies it.
+- Wrappers should accept `*args, **kwargs`, return the result and use `functools.wraps`.
+- Common uses: timing, logging, validation and caching (`functools.cache` / `lru_cache`).
+- Decorators with settings need one extra layer; stacked decorators apply bottom up.$sk$, 12, 48, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('a4f1e814-040c-5d10-8191-bb1070285fd4', 'fb029376-03ad-5016-8875-6fcddd4dceba', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2be31a68-a57f-59b4-b512-2638da098ee2', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 1, 'What does the `@timer` line above a function do?', 'single', '[{"id":"a","text":"Calls timer once when the program starts"},{"id":"b","text":"Replaces the function with timer(function)"},{"id":"c","text":"Comments out the function"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2be31a68-a57f-59b4-b512-2638da098ee2', '{b}', '@timer is shorthand for func = timer(func).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('43d70dad-5f6a-55d6-9e93-540f3e28548d', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 2, 'Why does a decorator''s wrapper usually accept `*args, **kwargs`?', 'single', '[{"id":"a","text":"To make it faster"},{"id":"b","text":"So it can pass any arguments through to the original function"},{"id":"c","text":"It is required by Python"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('43d70dad-5f6a-55d6-9e93-540f3e28548d', '{b}', 'The wrapper does not know the decorated function''s parameters, so it forwards everything.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ff435734-20d7-5a5e-8304-f1d5fb18bf96', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 3, 'What does `functools.wraps` fix?', 'single', '[{"id":"a","text":"Errors in the decorator"},{"id":"b","text":"The wrapped function keeps its original name and docstring"},{"id":"c","text":"Makes the decorator run twice"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ff435734-20d7-5a5e-8304-f1d5fb18bf96', '{b}', 'Without wraps, the decorated function''s __name__ would be ''wrapper''.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('704afdc2-601c-5750-b47c-be95a703a398', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 4, 'Can a function be stored in a variable and passed to another function?', 'single', '[{"id":"a","text":"No"},{"id":"b","text":"Yes, functions are values like any other"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('704afdc2-601c-5750-b47c-be95a703a398', '{b}', 'Functions are objects; that is what makes decorators possible.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bb9be614-a9d0-5e68-835f-e7e01b267604', 'a4f1e814-040c-5d10-8191-bb1070285fd4', 5, 'Which built-in decorator caches results of expensive calls?', 'single', '[{"id":"a","text":"@functools.lru_cache"},{"id":"b","text":"@property"},{"id":"c","text":"@staticmethod"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bb9be614-a9d0-5e68-835f-e7e01b267604', '{a}', 'lru_cache remembers results for arguments it has seen before.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e8ae2bc9-0003-5907-982a-90ebeec1d200', 'be9236b0-22d0-5873-90f6-677ecb13543f', 'python-type-hints', 'Python type hints', 'Describe what types your functions expect and return - basic hints, collections, optional values, unions and checking them with tools.', $sk$Python is **dynamically typed**: a variable can hold any type, and functions accept whatever you pass them. That makes small programs quick to write, but in larger code it becomes hard to remember what each function expects. Is `user_id` a number or a string? Can this function return `None`? **Type hints** answer such questions right in the code. Python itself ignores them when running, but your editor uses them to give better suggestions, and checking tools use them to find bugs before the program ever runs. Most modern Python libraries and team codebases use type hints throughout.
+
+## Hinting variables and functions
+
+Add a colon and a type after a name; add `->` and a type for a function's return value:
+
+```python
+def full_name(first: str, last: str) -> str:
+    return f"{first} {last}"
+
+def average(scores: list[float]) -> float:
+    return sum(scores) / len(scores)
+
+level: int = 3
+print(full_name("Amina", "Khan"))
+print(average([72.5, 88.0]))
+```
+
+```text
+Amina Khan
+80.25
+```
+
+Read `def average(scores: list[float]) -> float` as "average takes a list of floats and returns a float". The hints describe the **contract** of the function.
+
+## Hints are not enforced
+
+Python stores hints but does not check them at run time. This call breaks the hint and still runs:
+
+```python
+def double(x: int) -> int:
+    return x * 2
+
+print(double("ab"))
+```
+
+```text
+abab
+```
+
+That is why separate tools exist. Running **mypy** (`pip install mypy`, then `mypy program.py`) on this file would report:
+
+```text
+error: Argument 1 to "double" has incompatible type "str"; expected "int"
+```
+
+Editors such as VS Code (with Pylance) and PyCharm show the same kind of warnings as you type, which catches mistakes in seconds.
+
+## The basic types
+
+The built-in types can be used directly: `int`, `float`, `str`, `bool`, `bytes`, and `None` for "returns nothing":
+
+```python
+def log(message: str) -> None:
+    print("LOG:", message)
+
+log("started")
+```
+
+```text
+LOG: started
+```
+
+## Collections
+
+Put the type of the items in square brackets:
+
+```python
+def count_words(text: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for word in text.lower().split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+def first_and_last(items: list[str]) -> tuple[str, str]:
+    return items[0], items[-1]
+
+tags: set[str] = {"python", "data"}
+print(count_words("Data beats opinions data wins"))
+print(first_and_last(["a", "b", "c"]))
+```
+
+```text
+{'data': 2, 'beats': 1, 'opinions': 1, 'wins': 1}
+('a', 'c')
+```
+
+- `list[int]`: a list of ints.
+- `dict[str, float]`: keys are strings, values are floats.
+- `tuple[str, int]`: exactly two items, a string then an int; `tuple[int, ...]` means any number of ints.
+- `set[str]`: a set of strings.
+
+## Optional values and unions
+
+When a value may be missing, say so. `X | None` means "an X or None" (Python 3.10+; older code writes `Optional[X]` from the `typing` module):
+
+```python
+def find_user(users: dict[int, str], user_id: int) -> str | None:
+    return users.get(user_id)
+
+users = {1: "amina", 2: "bilal"}
+name = find_user(users, 3)
+if name is None:
+    print("No such user")
+else:
+    print(name.upper())
+```
+
+```text
+No such user
+```
+
+The hint warns every caller that the result might be `None`, and checkers complain if you call `.upper()` without handling that case first. This alone prevents a whole category of crashes.
+
+`|` also combines other types:
+
+```python
+def to_float(value: int | float | str) -> float:
+    return float(value)
+
+print(to_float(3), to_float(2.5), to_float("1.25"))
+```
+
+```text
+3.0 2.5 1.25
+```
+
+## Hinting classes and dataclasses
+
+Your own classes are types too. Dataclasses (from the earlier page) are built on hints:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Course:
+    title: str
+    pages: int
+    tags: list[str]
+
+def longest(courses: list[Course]) -> Course:
+    return max(courses, key=lambda c: c.pages)
+
+catalog = [Course("Python", 50, ["basics"]), Course("Pandas", 30, ["data"])]
+print(longest(catalog).title)
+```
+
+```text
+Python
+```
+
+## Functions as values
+
+`Callable` from `collections.abc` describes functions: `Callable[[ArgTypes], ReturnType]`:
+
+```python
+from collections.abc import Callable
+
+def apply_to_all(values: list[float], func: Callable[[float], float]) -> list[float]:
+    return [func(v) for v in values]
+
+print(apply_to_all([1.0, 2.0], lambda x: x * 10))
+```
+
+```text
+[10.0, 20.0]
+```
+
+## Type aliases
+
+Long types can be given a name, which makes signatures easier to read:
+
+```python
+Scores = dict[str, list[int]]
+
+def best_student(scores: Scores) -> str:
+    return max(scores, key=lambda name: sum(scores[name]) / len(scores[name]))
+
+print(best_student({"amina": [80, 90], "bilal": [95, 70], "chen": [88, 91]}))
+```
+
+```text
+chen
+```
+
+## Any: the escape hatch
+
+`Any` (from `typing`) means "any type, do not check". Use it sparingly, for values that are genuinely unpredictable, such as parsed JSON:
+
+```python
+import json
+from typing import Any
+
+def load(text: str) -> dict[str, Any]:
+    return json.loads(text)
+
+print(load('{"name": "Hina", "level": 4}')["level"])
+```
+
+```text
+4
+```
+
+## How much to annotate
+
+- Annotate function **parameters and return values**: this is where hints help most.
+- Local variables rarely need hints; tools work out their types from the values.
+- Start with the most important functions; you can add hints to an existing codebase gradually.
+
+## Common mistakes
+
+- **Expecting hints to convert or validate values.** They do neither at run time.
+- **Forgetting `| None`** on functions that can return `None`.
+- **Writing `list(str)` or `[str]`** instead of `list[str]`.
+- **Using `Any` everywhere**, which switches the checking off.
+
+## Summary
+
+- Hints describe types: `name: type` for parameters and variables, `-> type` for return values.
+- Python ignores hints at run time; mypy and editors check them before you run.
+- Collections: `list[int]`, `dict[str, float]`, `tuple[str, int]`, `set[str]`.
+- `X | None` marks optional values; `A | B` allows several types.
+- Your own classes and dataclasses are types; `Callable` and type aliases describe more complex things.$sk$, 10, 49, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('68a54598-e069-5afd-8bc0-e2084f9bbd37', 'e8ae2bc9-0003-5907-982a-90ebeec1d200', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a2caeca8-cfd5-54d6-b62e-7ecc48289348', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 1, 'What does Python do at run time with the hint in `def f(x: int) -> int:`?', 'single', '[{"id":"a","text":"Converts x to int"},{"id":"b","text":"Raises an error if x is not an int"},{"id":"c","text":"Nothing: hints are for people and tools"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a2caeca8-cfd5-54d6-b62e-7ecc48289348', '{c}', 'Python stores hints but does not enforce them. Tools such as mypy check them before you run the code.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3059bef7-3557-5bb9-9075-50daa38809f8', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 2, 'How do you write ''a list of strings'' as a type hint?', 'single', '[{"id":"a","text":"list(str)"},{"id":"b","text":"list[str]"},{"id":"c","text":"[str]"},{"id":"d","text":"List<str>"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3059bef7-3557-5bb9-9075-50daa38809f8', '{b}', 'Since Python 3.9 you can write list[str].') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8dec2951-30fb-5a57-a742-1d99acb83b66', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 3, 'What does `str | None` mean?', 'single', '[{"id":"a","text":"A string or None"},{"id":"b","text":"A string that is never None"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8dec2951-30fb-5a57-a742-1d99acb83b66', '{a}', '| combines types: the value may be a string or None (Python 3.10+).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('713de6fa-4f63-5f97-834d-ef1f3f773464', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 4, 'Which hint describes a dictionary from names to scores?', 'single', '[{"id":"a","text":"dict[str, int]"},{"id":"b","text":"dict(str: int)"},{"id":"c","text":"{str: int}"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('713de6fa-4f63-5f97-834d-ef1f3f773464', '{a}', 'dict[KeyType, ValueType].') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eb186c4c-0634-560d-9bf4-72b98e49cb03', '68a54598-e069-5afd-8bc0-e2084f9bbd37', 5, 'What is the main benefit of type hints?', 'single', '[{"id":"a","text":"Faster programs"},{"id":"b","text":"Clearer code, better editor help and errors found before running"},{"id":"c","text":"Smaller files"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eb186c4c-0634-560d-9bf4-72b98e49cb03', '{b}', 'Hints document intent and let tools catch mistakes early.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('44c0014e-63cb-5f7e-a2c7-ebc2f8c6eb5a', 'be9236b0-22d0-5873-90f6-677ecb13543f', 'python-project-budget', 'Python project: a budget tracker', 'Put the whole course together - build a small budget tracker with dataclasses, functions, validation, files, JSON and a clear report.', $sk$Congratulations on reaching the last page of the Python course. Learning features one at a time is important, but real skill comes from **combining** them to solve a whole problem. On this page you will build a small but complete program: a **personal budget tracker**. It records income and spending, checks that the data is valid, groups spending by category, warns when you go over a budget, and saves everything to a JSON file. Every part uses something you learned earlier, and the section headings point you back to those pages.
+
+Read each step, run it with Try it yourself, and change things. The final section suggests ways to extend the project on your own.
+
+## Step 1: plan the program
+
+Before writing code, describe what it must do in plain words:
+
+1. Store **transactions**: a date, a description, a category and an amount.
+2. Reject invalid data, such as an empty description or an amount of zero.
+3. Report the total income, total spending and balance.
+4. Total the spending per category and compare it with a monthly budget.
+5. Save the transactions to a file and load them again.
+
+Writing the requirements first makes the code easier to plan and to test. It is also exactly what professional developers do before starting a feature.
+
+## Step 2: model a transaction (dataclasses, validation)
+
+A transaction is a record of data, so a dataclass fits. Money is stored as a whole number of **paisa** (1 rupee = 100 paisa) to avoid floating-point rounding errors (numbers page). Positive amounts are income; negative amounts are spending.
+
+```python
+from dataclasses import dataclass
+from datetime import date
+
+@dataclass
+class Transaction:
+    day: date
+    description: str
+    category: str
+    amount: int          # in paisa; negative means spending
+
+    def __post_init__(self):
+        if not self.description.strip():
+            raise ValueError("description cannot be empty")
+        if self.amount == 0:
+            raise ValueError("amount cannot be zero")
+        self.category = self.category.strip().lower()
+
+t = Transaction(date(2026, 12, 1), "Salary", "Income", 15_000_000)
+print(t)
+try:
+    Transaction(date(2026, 12, 2), "  ", "food", -50_000)
+except ValueError as error:
+    print("Rejected:", error)
+```
+
+```text
+Transaction(day=datetime.date(2026, 12, 1), description='Salary', category='income', amount=15000000)
+Rejected: description cannot be empty
+```
+
+Validation in `__post_init__` (dataclasses page) means no invalid transaction can ever enter the tracker, however it is created. Cleaning the category with `strip().lower()` (string methods page) means "Food" and "food " count as the same category.
+
+## Step 3: helpers for money (functions, formatting)
+
+Small, well-named functions keep the rest of the code readable:
+
+```python
+def to_paisa(rupees: float) -> int:
+    return round(rupees * 100)
+
+def money(paisa: int) -> str:
+    sign = "-" if paisa < 0 else ""
+    return f"{sign}Rs {abs(paisa) / 100:,.2f}"
+
+print(to_paisa(1250.5))
+print(money(125050), money(-4599))
+```
+
+```text
+125050
+Rs 1,250.50 -Rs 45.99
+```
+
+The f-string format `:,.2f` adds thousands separators and two decimals (string formatting page).
+
+## Step 4: the tracker class (classes, methods, comprehensions)
+
+The tracker holds the list of transactions and answers questions about it:
+
+```python
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date
+
+@dataclass
+class Transaction:
+    day: date
+    description: str
+    category: str
+    amount: int
+
+class Budget:
+    def __init__(self, limits: dict[str, int] | None = None):
+        self.transactions: list[Transaction] = []
+        self.limits = limits or {}
+
+    def add(self, t: Transaction) -> None:
+        self.transactions.append(t)
+
+    def income(self) -> int:
+        return sum(t.amount for t in self.transactions if t.amount > 0)
+
+    def spending(self) -> int:
+        return -sum(t.amount for t in self.transactions if t.amount < 0)
+
+    def balance(self) -> int:
+        return self.income() - self.spending()
+
+    def by_category(self) -> dict[str, int]:
+        totals: dict[str, int] = defaultdict(int)
+        for t in self.transactions:
+            if t.amount < 0:
+                totals[t.category] += -t.amount
+        return dict(sorted(totals.items(), key=lambda kv: kv[1], reverse=True))
+
+    def over_budget(self) -> list[str]:
+        spent = self.by_category()
+        return [cat for cat, limit in self.limits.items() if spent.get(cat, 0) > limit]
+
+b = Budget(limits={"food": 2_000_000, "transport": 800_000})
+b.add(Transaction(date(2026, 12, 1), "Salary", "income", 15_000_000))
+b.add(Transaction(date(2026, 12, 2), "Groceries", "food", -1_250_000))
+b.add(Transaction(date(2026, 12, 3), "Fuel", "transport", -900_000))
+b.add(Transaction(date(2026, 12, 5), "Dinner out", "food", -450_000))
+print(b.income(), b.spending(), b.balance())
+print(b.by_category())
+print(b.over_budget())
+```
+
+```text
+15000000 2600000 12400000
+{'food': 1700000, 'transport': 900000}
+['transport']
+```
+
+Notice how each method is short and does one thing. `defaultdict(int)` groups the totals (dictionary methods page), the comprehension in `over_budget` filters the categories (list comprehensions page), and sorting by value uses a `lambda` key (lambda page).
+
+## Step 5: a readable report (loops, alignment)
+
+Numbers are only useful if people can read them. A report method turns the data into a tidy table:
+
+```python
+def report(budget_totals: dict[str, int], limits: dict[str, int]) -> None:
+    print(f"{'Category':<12}{'Spent':>14}{'Limit':>14}  Status")
+    for cat, spent in budget_totals.items():
+        limit = limits.get(cat)
+        if limit is None:
+            status, limit_text = "", "-"
+        else:
+            status = "OVER" if spent > limit else "ok"
+            limit_text = f"{limit / 100:,.2f}"
+        print(f"{cat:<12}{spent / 100:>14,.2f}{limit_text:>14}  {status}")
+
+report({"food": 1_700_000, "transport": 900_000, "books": 120_000},
+       {"food": 2_000_000, "transport": 800_000})
+```
+
+```text
+Category             Spent         Limit  Status
+food             17,000.00     20,000.00  ok
+transport         9,000.00      8,000.00  OVER
+books             1,200.00             -
+```
+
+## Step 6: saving and loading (files, JSON, dates)
+
+To keep data between runs, convert the transactions to dictionaries, store dates as ISO text, and write JSON (JSON and dates pages):
+
+```python
+import json
+from dataclasses import dataclass, asdict
+from datetime import date
+from pathlib import Path
+
+@dataclass
+class Transaction:
+    day: date
+    description: str
+    category: str
+    amount: int
+
+def save(transactions: list[Transaction], path: Path) -> None:
+    rows = [asdict(t) | {"day": t.day.isoformat()} for t in transactions]
+    path.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+
+def load(path: Path) -> list[Transaction]:
+    if not path.exists():
+        return []
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    return [Transaction(date.fromisoformat(r["day"]), r["description"], r["category"], r["amount"]) for r in rows]
+
+data = [
+    Transaction(date(2026, 12, 1), "Salary", "income", 15_000_000),
+    Transaction(date(2026, 12, 2), "Groceries", "food", -1_250_000),
+]
+file = Path("budget.json")
+save(data, file)
+again = load(file)
+print(again == data)
+print(again[1])
+print(load(Path("missing.json")))
+```
+
+```text
+True
+Transaction(day=datetime.date(2026, 12, 2), description='Groceries', category='food', amount=-1250000)
+[]
+```
+
+`load` returns an empty list when the file does not exist yet, so the very first run works (files page). Comparing `again == data` is a quick check that nothing was lost in the round trip; dataclasses compare field by field.
+
+## Step 7: importing from CSV text (csv, error handling)
+
+Banks often export statements as CSV. A loader that skips bad rows instead of crashing makes the tool robust (exceptions page):
+
+```python
+import csv
+import io
+from datetime import date
+
+statement = """date,description,category,amount
+2026-12-07,Bus pass,transport,-1500
+2026-12-08,Freelance job,income,25000
+2026-12-09,Broken row,food,abc
+2026-12-10,Lunch,food,-650.50
+"""
+
+good, skipped = [], []
+for row in csv.DictReader(io.StringIO(statement)):
+    try:
+        good.append((date.fromisoformat(row["date"]), row["description"], row["category"], round(float(row["amount"]) * 100)))
+    except ValueError:
+        skipped.append(row["description"])
+print(len(good), "imported; skipped:", skipped)
+print(good[-1])
+```
+
+```text
+3 imported; skipped: ['Broken row']
+(datetime.date(2026, 12, 10), 'Lunch', 'food', -65050)
+```
+
+`io.StringIO` makes a string behave like a file, which is handy for testing; in a real program you would `open()` the downloaded file instead.
+
+## Step 8: test the important parts
+
+A few assertions protect the logic as you add features (raising exceptions page):
+
+```python
+def to_paisa(rupees: float) -> int:
+    return round(rupees * 100)
+
+def money(paisa: int) -> str:
+    sign = "-" if paisa < 0 else ""
+    return f"{sign}Rs {abs(paisa) / 100:,.2f}"
+
+assert to_paisa(0.1) + to_paisa(0.2) == to_paisa(0.3)
+assert money(123456) == "Rs 1,234.56"
+assert money(-5) == "-Rs 0.05"
+print("all checks passed")
+```
+
+```text
+all checks passed
+```
+
+The first check proves the point of storing paisa: with floats, `0.1 + 0.2 == 0.3` is false; with whole paisa it is true.
+
+## Ideas to extend the project
+
+Make it yours. Each idea practises a part of the course:
+
+- **Monthly reports**: group transactions by month with `t.day.strftime("%Y-%m")`.
+- **A command menu**: read commands with `input()` and dispatch them with `match`.
+- **Recurring bills**: a generator that yields a rent transaction on the first day of every month.
+- **Savings goals**: a class that tracks progress towards a target with a `@property` for the percentage.
+- **Charts**: after the NumPy and Pandas courses, load the JSON into a DataFrame and plot spending over time.
+
+## What you have learned
+
+Over 50 pages you have gone from `print("Hello, World!")` to a structured program with classes, validation, files, JSON, error handling and tests. You now know the core of Python that every library is built on. Good next steps:
+
+1. Solve the **practice problems** on this site; they are checked on our servers and earn XP.
+2. Continue with **NumPy**, then **Pandas**, to work with data at scale.
+3. Build something you care about, and show it in your portfolio.
+
+## Summary
+
+- Plan requirements before writing code.
+- Model records with dataclasses and validate them in `__post_init__`.
+- Store money as whole numbers of the smallest unit to avoid rounding errors.
+- Keep methods small; use `defaultdict`, comprehensions and `sorted` with keys for summaries.
+- Save and load with JSON and `pathlib`, handle bad input with `try`/`except`, and protect logic with tests.$sk$, 20, 50, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('80685367-5af2-5130-8219-637faf52df56', '44c0014e-63cb-5f7e-a2c7-ebc2f8c6eb5a', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('91e9883b-a914-5801-8551-1884d878d3c7', '80685367-5af2-5130-8219-637faf52df56', 1, 'Why does the project store amounts in whole paisa (or cents) as int?', 'single', '[{"id":"a","text":"ints are shorter to type"},{"id":"b","text":"To avoid floating-point rounding errors with money"},{"id":"c","text":"JSON cannot store floats"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('91e9883b-a914-5801-8551-1884d878d3c7', '{b}', 'Whole numbers add up exactly; floats like 0.1 + 0.2 do not.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('792b137c-46aa-5a7e-928f-e47bc7762bc3', '80685367-5af2-5130-8219-637faf52df56', 2, 'Which tool groups the spending totals by category in one pass?', 'single', '[{"id":"a","text":"sorted"},{"id":"b","text":"collections.defaultdict(int)"},{"id":"c","text":"re.findall"},{"id":"d","text":"random.choice"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('792b137c-46aa-5a7e-928f-e47bc7762bc3', '{b}', 'defaultdict(int) starts each new category at 0, so totals[category] += amount works immediately.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('215ac63f-4cdc-580c-b401-bf379a24d91e', '80685367-5af2-5130-8219-637faf52df56', 3, 'Why is validation done in __post_init__?', 'single', '[{"id":"a","text":"It runs faster"},{"id":"b","text":"So every Transaction, however it is created, is checked once"},{"id":"c","text":"Dataclasses cannot have methods"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('215ac63f-4cdc-580c-b401-bf379a24d91e', '{b}', 'Every new object goes through __post_init__, so invalid data cannot enter the tracker.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('40b069ad-3a0e-5939-a638-af727ce58f96', '80685367-5af2-5130-8219-637faf52df56', 4, 'What does saving to JSON allow?', 'single', '[{"id":"a","text":"Faster maths"},{"id":"b","text":"Keeping the data after the program ends and loading it again later"},{"id":"c","text":"Sorting the list"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('40b069ad-3a0e-5939-a638-af727ce58f96', '{b}', 'Files make data persistent; JSON is a readable, standard format.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('caf1d89b-ffae-560e-aa02-c1390eb62efb', '80685367-5af2-5130-8219-637faf52df56', 5, 'What is a good next step after finishing this course?', 'multiple', '[{"id":"a","text":"Solve the practice problems on this site"},{"id":"b","text":"Start the NumPy and Pandas courses"},{"id":"c","text":"Extend this project with new features"},{"id":"d","text":"Never write code again"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('caf1d89b-ffae-560e-aa02-c1390eb62efb', '{a,b,c}', 'Practice, the data courses and your own projects all build on what you learned.') on conflict do nothing;
 
 -- NumPy tutorial
 insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('32b5f196-ef37-5976-a3e5-4daa3a3e66c5', 'numpy', 'NumPy', 'Fast maths on whole arrays of numbers: the foundation of data science in Python.', 2, 'published', true) on conflict do nothing;
@@ -1207,363 +13118,2353 @@ insert into public.learning_paths (id, slug, title, summary, position, status, i
 insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select 'd97aee33-80f1-5dee-97cf-4ef61fad0384', p.id, 'pandas-tutorial', 'Pandas tutorial', 'Series, DataFrames, reading files, selecting, cleaning, grouping and merging.', 1, 'published', true from public.learning_paths p where p.slug = 'pandas' on conflict do nothing;
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'pandas' where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', c.id, 'Getting started', 1 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select '92fe3002-fd55-50d1-a6ae-562be1010e27', c.id, 'Basics', 2 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.modules (id, course_id, title, position) select '1c66baac-5d1a-511c-8844-1a80fe62e832', c.id, 'Getting data', 3 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '1c66baac-5d1a-511c-8844-1a80fe62e832', c.id, 'Getting data', 2 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', c.id, 'Exploring data', 3 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '33d96119-eb9c-5f66-9afd-187b338ba9b6', c.id, 'Working with data', 4 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
 insert into public.modules (id, course_id, title, position) select '22b98527-c50e-5f40-9a5f-4ac8a46b9380', c.id, 'Analysis', 5 from public.courses c where c.slug = 'pandas-tutorial' on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cbfab682-bdca-557e-87c9-ff08494640c5', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-intro', 'Pandas introduction', 'What Pandas is for and how to import it.', $sk$**Pandas** is a Python library for working with **tables of data**: loading them, cleaning them, and answering questions about them. It is built on NumPy.
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cbfab682-bdca-557e-87c9-ff08494640c5', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-intro', 'Pandas introduction', 'What Pandas is, why analysts use it, and a first taste of loading, exploring and summarising a table in a few lines.', $sk$**Pandas** is the most popular Python library for working with **tables of data**: the kind of data you would otherwise keep in a spreadsheet. With a few lines of code you can load a file with millions of rows, clean up messy values, combine tables, and answer questions such as "which city had the highest sales last month?". Data analysts, scientists, engineers and finance teams use Pandas every day, and it is often the first tool a company expects a data candidate to know.
+
+This course assumes you know basic Python (variables, lists, dictionaries, functions and loops). If not, complete the Python course first. Knowing NumPy helps but is not required.
+
+## Why not just use a spreadsheet?
+
+Spreadsheets are great for small, one-off tasks. Pandas shines when:
+
+- the data is **large** (hundreds of thousands of rows make spreadsheets slow);
+- the work must be **repeated**: next month you re-run the same script on new data, instead of clicking through the same steps again;
+- the steps must be **checked**: a script records exactly what was done, so a colleague can review it;
+- the data comes from **several sources** that must be joined together.
 
 ## Installing and importing
 
-```bash
+Pandas is installed with pip, and on this site it is already available in **Try it yourself**:
+
+```text
 pip install pandas
+```
+
+By convention, everyone imports it under the short name `pd`:
+
+```python
+import pandas as pd
+
+print(pd.__version__.split(".")[0])
+```
+
+```text
+3
+```
+
+This course is written for **Pandas 3**. Most examples also work with Pandas 2; where there is a difference, the page says so.
+
+## The two main structures
+
+Pandas has two core building blocks:
+
+- A **Series**: one column of values, with labels (an **index**) for each value.
+- A **DataFrame**: a table made of several Series that share the same index, like a spreadsheet with named columns.
+
+```python
+import pandas as pd
+
+temps = pd.Series([31, 28, 35], index=["Lahore", "Karachi", "Multan"])
+print(temps)
+```
+
+```text
+Lahore     31
+Karachi    28
+Multan     35
+dtype: int64
 ```
 
 ```python
 import pandas as pd
 
-print(pd.__version__)
+df = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Multan"],
+    "temp": [31, 28, 35],
+    "rain_mm": [0.0, 2.5, 0.0],
+})
+print(df)
 ```
 
-## Two main objects
+```text
+      city  temp  rain_mm
+0   Lahore    31      0.0
+1  Karachi    28      2.5
+2   Multan    35      0.0
+```
 
-- **Series**: one column of values with labels (an index)
-- **DataFrame**: a table of rows and columns, where each column is a Series
+The numbers 0, 1, 2 on the left are the **index**: the row labels. You will learn to create and use both structures on the next pages.
+
+## A first analysis
+
+Here is a taste of what a typical Pandas workflow looks like. Don't worry about every detail yet; each step has its own page later.
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore"],
+    "product": ["pen", "book", "book", "pen", "pen", "pen"],
+    "units": [10, 3, 5, 8, 12, 7],
+    "price": [1.5, 12.0, 12.0, 1.5, 1.5, 1.5],
+})
+
+sales["revenue"] = sales["units"] * sales["price"]
+print(sales.head(3))
+print()
+print("Total revenue:", sales["revenue"].sum())
+print()
+print(sales.groupby("city")["revenue"].sum().sort_values(ascending=False))
+```
+
+```text
+      city product  units  price  revenue
+0   Lahore     pen     10    1.5     15.0
+1  Karachi    book      3   12.0     36.0
+2   Lahore    book      5   12.0     60.0
+
+Total revenue: 151.5
+
+city
+Lahore     85.5
+Karachi    54.0
+Multan     12.0
+Name: revenue, dtype: float64
+```
+
+In a few lines the code:
+
+1. built a table of sales;
+2. added a new column calculated from two others, for every row at once;
+3. totalled a column;
+4. grouped the rows by city and summed each group, sorted from highest to lowest.
+
+## Vectorised operations: the key idea
+
+Notice that `sales["units"] * sales["price"]` multiplied **whole columns**, with no loop. This is called a **vectorised** operation. Pandas runs it in fast, compiled code, which is dramatically quicker than a Python `for` loop over the rows, and it is shorter to write. Thinking in whole columns instead of single rows is the most important habit to build in this course.
+
+```python
+import pandas as pd
+
+prices = pd.Series([100, 250, 80])
+print(prices * 1.17)
+print(prices[prices > 90])
+```
+
+```text
+0    117.0
+1    292.5
+2     93.6
+dtype: float64
+0    100
+1    250
+dtype: int64
+```
+
+The second line shows another vectorised idea: `prices > 90` produces True or False for every value, and using it inside the brackets keeps only the matching rows. This is called **boolean filtering**, and it has its own page.
+
+## What you will learn in this course
+
+1. **Getting started**: Series and DataFrames, and creating them from Python data.
+2. **Getting data**: reading CSV, Excel and JSON files, and saving results.
+3. **Exploring**: inspecting, selecting, filtering, sorting and adding columns.
+4. **Cleaning**: missing values, duplicates, data types, text and dates.
+5. **Analysis**: statistics, grouping, pivot tables, reshaping, merging, time series and charts.
+6. **A final project**: a complete sales analysis from raw data to findings.
+
+## Common mistakes
+
+- **Importing without the alias**: `import pandas` works, but every example you find online uses `pd`.
+- **Looping over rows** to calculate a new column. Use column operations instead.
+- **Confusing a Series with a DataFrame**: one column versus a whole table.
+- **Expecting changes to stick without assignment**: most Pandas methods return a new object, so write `df = df.sort_values(...)`.
+
+## Summary
+
+- Pandas is Python's library for tabular data; import it as `pd`.
+- A Series is one labelled column; a DataFrame is a table of columns sharing an index.
+- Operations work on whole columns at once (vectorised), which is fast and concise.
+- Typical work: load, clean, transform, group and summarise, all in a repeatable script.$sk$, 10, 1, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d578f328-ef4a-5e46-959f-92a13a425fa6', 'cbfab682-bdca-557e-87c9-ff08494640c5', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ed87b2dc-9c92-52f2-bb6a-4a71c8f8c39c', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 1, 'How is Pandas usually imported?', 'single', '[{"id":"a","text":"import pandas"},{"id":"b","text":"import pandas as pd"},{"id":"c","text":"import pd"},{"id":"d","text":"from pandas import *"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ed87b2dc-9c92-52f2-bb6a-4a71c8f8c39c', '{b}', 'The convention, used in almost all code and documentation, is import pandas as pd.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5a0cab9a-5d3f-5d4f-8dba-17195b2d56f2', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 2, 'What is a DataFrame?', 'single', '[{"id":"a","text":"A single column of values"},{"id":"b","text":"A table with labelled rows and columns"},{"id":"c","text":"A chart"},{"id":"d","text":"A file format"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5a0cab9a-5d3f-5d4f-8dba-17195b2d56f2', '{b}', 'A DataFrame is a two-dimensional table. A single column is a Series.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e0780dae-643c-5ebc-8b04-7f05c94bb03a', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 3, 'Which library is Pandas built on?', 'single', '[{"id":"a","text":"NumPy"},{"id":"b","text":"Django"},{"id":"c","text":"Matplotlib"},{"id":"d","text":"Flask"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e0780dae-643c-5ebc-8b04-7f05c94bb03a', '{a}', 'Pandas stores its columns in NumPy-style arrays, which makes it fast.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ac87753b-4ac2-5667-90a9-f9722aabbb7c', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 4, 'Which tasks is Pandas good at? (Choose all that apply.)', 'multiple', '[{"id":"a","text":"Reading CSV and Excel files"},{"id":"b","text":"Cleaning messy data"},{"id":"c","text":"Grouping and summarising"},{"id":"d","text":"Building mobile apps"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ac87753b-4ac2-5667-90a9-f9722aabbb7c', '{a,b,c}', 'Pandas is for tabular data: loading, cleaning, transforming and analysing it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a677b6f2-d6c5-5394-bfbe-b84df32fe50d', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 5, 'Why is Pandas faster than looping over rows in plain Python?', 'single', '[{"id":"a","text":"It uses more memory"},{"id":"b","text":"Operations work on whole columns at once in optimised code"},{"id":"c","text":"It skips some rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a677b6f2-d6c5-5394-bfbe-b84df32fe50d', '{b}', 'Vectorised operations on whole columns run in fast compiled code.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('46ac82eb-b3a8-593c-9e9b-e5420b11c8bc', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-series', 'Pandas Series', 'One labelled column of data - create a Series, use its index, do maths on whole columns and filter values.', $sk$A **Series** is Pandas' one-dimensional data structure: a single column of values, where every value has a **label**. If you know Python lists and dictionaries, a Series is like a mixture of both: it keeps values **in order** like a list, and lets you look them up **by label** like a dictionary. Every column of a DataFrame is a Series, so understanding Series makes everything else in Pandas easier.
+
+## Creating a Series
+
+The simplest way is from a list:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61])
+print(scores)
+```
+
+```text
+0    72
+1    88
+2    95
+3    61
+dtype: int64
+```
+
+There are three parts to what you see:
+
+- The **values**: 72, 88, 95, 61.
+- The **index** on the left: 0, 1, 2, 3. Without other instructions, Pandas numbers the rows from 0.
+- The **dtype** at the bottom: the type of the values, here 64-bit integers.
+
+You can give your own labels with `index=`, and a name with `name=`:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"], name="score")
+print(scores)
+```
+
+```text
+Amina    72
+Bilal    88
+Chen     95
+Dara     61
+Name: score, dtype: int64
+```
+
+A dictionary turns into a Series directly: the keys become the index.
+
+```python
+import pandas as pd
+
+population = pd.Series({"Karachi": 17.2, "Lahore": 13.1, "Faisalabad": 3.7})
+print(population)
+```
+
+```text
+Karachi       17.2
+Lahore        13.1
+Faisalabad     3.7
+dtype: float64
+```
+
+## Looking at a Series
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores.values)
+print(list(scores.index))
+print(scores.dtype, len(scores), scores.size)
+```
+
+```text
+[72 88 95 61]
+['Amina', 'Bilal', 'Chen', 'Dara']
+int64 4 4
+```
+
+`.values` gives the underlying array of numbers, and `.index` the labels.
+
+## Getting values
+
+Use a label with `.loc` and a position with `.iloc`. Being explicit like this avoids confusion when labels are numbers:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores.loc["Chen"])
+print(scores.iloc[0])
+print(scores.iloc[-1])
+print(scores.loc[["Amina", "Dara"]])
+```
+
+```text
+95
+72
+61
+Amina    72
+Dara     61
+dtype: int64
+```
+
+Plain square brackets with a label (`scores["Chen"]`) also work and are very common. Slices work as well. With labels, the end **is included**, which is different from Python lists:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores.loc["Bilal":"Chen"])
+print(scores.iloc[1:3])
+```
+
+```text
+Bilal    88
+Chen     95
+dtype: int64
+Bilal    88
+Chen     95
+dtype: int64
+```
+
+## Vectorised maths
+
+Arithmetic and comparisons apply to **every value at once**:
+
+```python
+import pandas as pd
+
+prices = pd.Series([100, 250, 80], index=["pen", "bag", "book"])
+print(prices * 1.17)
+print(prices - 10)
+print(prices > 90)
+```
+
+```text
+pen     117.0
+bag     292.5
+book     93.6
+dtype: float64
+pen      90
+bag     240
+book     70
+dtype: int64
+pen      True
+bag      True
+book    False
+dtype: bool
+```
+
+Compare that with a Python list, where `[100, 250, 80] * 2` would repeat the list. In Pandas you never need a loop to do the same calculation on every value.
+
+## Filtering with conditions
+
+A comparison produces a Series of True and False values (a **boolean mask**). Put it inside square brackets to keep only the True rows:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores[scores >= 80])
+print(scores[(scores > 65) & (scores < 90)])
+```
+
+```text
+Bilal    88
+Chen     95
+dtype: int64
+Amina    72
+Bilal    88
+dtype: int64
+```
+
+Combine conditions with `&` (and) and `|` (or), and wrap each condition in brackets. Python's `and` and `or` do not work here.
+
+## Built-in statistics
+
+A Series has methods for the most common summaries:
+
+```python
+import pandas as pd
+
+scores = pd.Series([72, 88, 95, 61], index=["Amina", "Bilal", "Chen", "Dara"])
+print(scores.sum(), scores.mean(), scores.median())
+print(scores.min(), scores.max())
+print(scores.idxmax(), scores.idxmin())
+print(round(scores.std(), 2))
+```
+
+```text
+316 79.0 80.0
+61 95
+Chen Dara
+15.38
+```
+
+`idxmax()` returns the **label** of the largest value, which is often more useful than the value itself.
+
+## Alignment by label
+
+When you combine two Series, Pandas matches values by **label**, not by position. Labels that appear in only one of them produce `NaN` ("not a number"), Pandas' marker for a missing value:
+
+```python
+import pandas as pd
+
+jan = pd.Series({"pens": 120, "books": 30, "bags": 12})
+feb = pd.Series({"books": 45, "pens": 100, "maps": 7})
+print(jan + feb)
+print(jan.add(feb, fill_value=0))
+```
+
+```text
+bags       NaN
+books     75.0
+maps       NaN
+pens     220.0
+dtype: float64
+bags      12.0
+books     75.0
+maps       7.0
+pens     220.0
+dtype: float64
+```
+
+The order of `feb` did not matter: books were added to books. `add(..., fill_value=0)` treats missing labels as 0 instead of producing `NaN`. Alignment prevents a whole class of bugs where data in a different order would otherwise be combined wrongly.
+
+## Changing values
+
+```python
+import pandas as pd
+
+stock = pd.Series({"pens": 40, "books": 12, "bags": 0})
+stock["books"] = 15
+stock["maps"] = 9
+print(stock)
+print(stock.sort_values(ascending=False))
+```
+
+```text
+pens     40
+books    15
+bags      0
+maps      9
+dtype: int64
+pens     40
+books    15
+maps      9
+bags      0
+dtype: int64
+```
+
+Assigning to a new label adds a value. `sort_values()` returns a sorted copy; the original Series keeps its order.
+
+## Text in a Series
+
+A Series can hold text. Text methods live under `.str`:
+
+```python
+import pandas as pd
+
+cities = pd.Series(["  lahore", "KARACHI ", "Multan"])
+clean = cities.str.strip().str.title()
+print(clean)
+print(clean.str.len())
+```
+
+```text
+0     Lahore
+1    Karachi
+2     Multan
+dtype: str
+0    6
+1    7
+2    6
+dtype: int64
+```
+
+In Pandas 3, text columns have the dtype `str`. In Pandas 2 they show as `object`.
+
+## Common mistakes
+
+- **Using `and`/`or` in filters.** Use `&`/`|` and brackets around each condition.
+- **Forgetting that label slices include the end**, unlike list slices and `.iloc`.
+- **Mixing up labels and positions** when the index is made of numbers. Use `.loc` for labels and `.iloc` for positions.
+- **Being surprised by NaN after combining Series.** Check that the labels match, or use `fill_value`.
+
+## Summary
+
+- A Series is one column of values with an index of labels and a dtype.
+- Create it from a list (default index 0, 1, 2, ...) or a dictionary (keys become labels).
+- `.loc[label]` and `.iloc[position]` get values; label slices include the end.
+- Maths and comparisons are vectorised; boolean masks filter values.
+- `sum`, `mean`, `median`, `max`, `idxmax` and friends summarise data.
+- Operations between Series align on labels; missing matches give `NaN`.$sk$, 12, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', '46ac82eb-b3a8-593c-9e9b-e5420b11c8bc', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('21acdf85-b01e-5caf-84c4-f95c308fe8e3', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 1, 'What is a Series?', 'single', '[{"id":"a","text":"A table with many columns"},{"id":"b","text":"One column of values with a label for each value"},{"id":"c","text":"A list of DataFrames"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('21acdf85-b01e-5caf-84c4-f95c308fe8e3', '{b}', 'A Series is a one-dimensional array of values with an index.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('621fa2eb-62a6-5d74-b5f9-bc0595645be6', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 2, 'With `s = pd.Series([10, 20, 30], index=["a", "b", "c"])`, what is `s["b"]`?', 'single', '[{"id":"a","text":"10"},{"id":"b","text":"20"},{"id":"c","text":"\"b\""},{"id":"d","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('621fa2eb-62a6-5d74-b5f9-bc0595645be6', '{b}', 'Square brackets with a label return the value stored under that label.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('18eaf489-3213-59a1-8ef1-8d5a7a1a468f', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 3, 'What does `s * 2` do to a Series?', 'single', '[{"id":"a","text":"Repeats the Series twice"},{"id":"b","text":"Multiplies every value by 2"},{"id":"c","text":"Raises an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('18eaf489-3213-59a1-8ef1-8d5a7a1a468f', '{b}', 'Arithmetic on a Series is applied to every value (vectorised).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e6af7e52-81d8-5eda-b439-2eefb23d401a', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 4, 'What happens when you add two Series with different labels?', 'single', '[{"id":"a","text":"They are matched by position"},{"id":"b","text":"They are matched by label; unmatched labels give NaN"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e6af7e52-81d8-5eda-b439-2eefb23d401a', '{b}', 'Pandas aligns on the index. A label present in only one Series produces NaN.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('283e2284-8b5f-5ef2-af7b-13df1b54fc92', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 5, 'Which property gives the type of the values in a Series?', 'single', '[{"id":"a","text":"s.type"},{"id":"b","text":"s.dtype"},{"id":"c","text":"s.kind"},{"id":"d","text":"s.values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('283e2284-8b5f-5ef2-af7b-13df1b54fc92', '{b}', 'dtype describes the type of the stored values, such as int64 or float64.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cd66bc30-a970-514b-b357-e41dcb90747f', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-dataframes', 'Pandas DataFrames', 'Tables with labelled rows and columns - look at their shape, columns and types, pick columns, and understand how a DataFrame is built from Series.', $sk$A **DataFrame** is the heart of Pandas: a two-dimensional table with labelled **rows** (the index) and labelled **columns**. Think of it as a spreadsheet you control with code, or as a dictionary of Series that all share the same row labels. Nearly everything you do in Pandas starts and ends with a DataFrame, so this page makes sure you are comfortable reading one and finding your way around it.
+
+## Creating a DataFrame
+
+The most common way to build a small DataFrame by hand is from a dictionary of lists. Each key becomes a column name, and each list becomes that column's values:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
+    "age": [24, 31, 28, 22],
+    "score": [88.5, 72.0, 95.0, 61.5],
+})
+print(df)
+```
+
+```text
+    name     city  age  score
+0  Amina   Lahore   24   88.5
+1  Bilal  Karachi   31   72.0
+2   Chen   Lahore   28   95.0
+3   Dara   Quetta   22   61.5
+```
+
+All lists must have the same length, because each position is one row. The next page shows other ways to create DataFrames; in real work you will usually **read** them from files.
+
+## Anatomy of a DataFrame
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
+    "age": [24, 31, 28, 22],
+    "score": [88.5, 72.0, 95.0, 61.5],
+})
+print(df.shape)
+print(list(df.columns))
+print(list(df.index))
+print(df.dtypes)
+```
+
+```text
+(4, 4)
+['name', 'city', 'age', 'score']
+[0, 1, 2, 3]
+name         str
+city         str
+age        int64
+score    float64
+dtype: object
+```
+
+- `shape` is `(rows, columns)`.
+- `columns` holds the column labels; `index` holds the row labels.
+- `dtypes` shows each column's type. Columns can have different types, but all values in one column share a type.
+
+## Selecting columns
+
+One column name in square brackets returns that column as a **Series**:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
+    "age": [24, 31, 28, 22],
+})
+ages = df["age"]
+print(type(ages).__name__)
+print(ages)
+print(ages.mean())
+```
+
+```text
+Series
+0    24
+1    31
+2    28
+3    22
+Name: age, dtype: int64
+26.25
+```
+
+A **list** of column names (note the double brackets) returns a smaller **DataFrame**:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
+    "age": [24, 31, 28, 22],
+})
+subset = df[["name", "age"]]
+print(type(subset).__name__)
+print(subset)
+```
+
+```text
+DataFrame
+    name  age
+0  Amina   24
+1  Bilal   31
+2   Chen   28
+3   Dara   22
+```
+
+You may also see `df.age` (dot notation). It works for simple names, but fails for names with spaces or names that clash with methods (a column called `count`, for example). Square brackets always work, so prefer them.
+
+## Columns are Series
+
+Every column is a Series that shares the DataFrame's index, so everything from the Series page works on a column:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen", "Dara"],
+    "score": [88.5, 72.0, 95.0, 61.5],
+})
+print(df["score"].max())
+print(df["score"] >= 70)
+print(df["name"].str.upper().tolist())
+```
+
+```text
+95.0
+0     True
+1     True
+2     True
+3    False
+Name: score, dtype: bool
+['AMINA', 'BILAL', 'CHEN', 'DARA']
+```
+
+## Adding a column
+
+Assign to a new column name. A calculation on existing columns runs for every row:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "item": ["pen", "book", "bag"],
+    "price": [1.5, 12.0, 25.0],
+    "qty": [10, 2, 1],
+})
+df["total"] = df["price"] * df["qty"]
+df["currency"] = "PKR"
+print(df)
+```
+
+```text
+   item  price  qty  total currency
+0   pen    1.5   10   15.0      PKR
+1  book   12.0    2   24.0      PKR
+2   bag   25.0    1   25.0      PKR
+```
+
+A single value, like `"PKR"`, is repeated for every row. The adding columns page covers this in depth.
+
+## Rows: a first look
+
+Rows are selected with `.loc` (by label) and `.iloc` (by position). Selecting one row returns a Series whose index is the column names:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Amina", "Bilal", "Chen"],
+    "age": [24, 31, 28],
+})
+print(df.iloc[0])
+print()
+print(df.loc[2, "name"])
+```
+
+```text
+name    Amina
+age        24
+Name: 0, dtype: object
+
+Chen
+```
+
+The selecting page explains `.loc` and `.iloc` fully.
+
+## Using a meaningful index
+
+The default index (0, 1, 2, ...) is fine, but often one column naturally identifies each row. `set_index` makes it the index:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "code": ["PK", "IN", "BD"],
+    "country": ["Pakistan", "India", "Bangladesh"],
+    "capital": ["Islamabad", "New Delhi", "Dhaka"],
+})
+by_code = df.set_index("code")
+print(by_code)
+print(by_code.loc["BD", "capital"])
+```
+
+```text
+         country    capital
+code                       
+PK      Pakistan  Islamabad
+IN         India  New Delhi
+BD    Bangladesh      Dhaka
+Dhaka
+```
+
+## Transposing
+
+`.T` swaps rows and columns, which is handy for viewing a wide table or a single record:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"min": [9, 11], "max": [22, 24]}, index=["Mon", "Tue"])
+print(df)
+print(df.T)
+```
+
+```text
+     min  max
+Mon    9   22
+Tue   11   24
+     Mon  Tue
+min    9   11
+max   22   24
+```
+
+## Common mistakes
+
+- **Single versus double brackets.** `df["a"]` is a Series; `df[["a"]]` and `df[["a", "b"]]` are DataFrames.
+- **Lists of different lengths** in the dictionary: Pandas raises `ValueError: All arrays must be of the same length`.
+- **Using dot notation for every column.** It fails for names with spaces or that match method names.
+- **Reading `shape` the wrong way round.** It is (rows, columns).
+
+## Summary
+
+- A DataFrame is a table: an index of row labels, column labels, and one Series per column.
+- `shape`, `columns`, `index` and `dtypes` describe its structure.
+- `df["col"]` gives a Series; `df[["a", "b"]]` gives a DataFrame.
+- Assign to `df["new"]` to add a calculated column.
+- `.loc` / `.iloc` select rows; `set_index` uses a column as row labels; `.T` transposes.$sk$, 12, 3, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('ea87c878-600e-5278-b963-9fd657b87136', 'cd66bc30-a970-514b-b357-e41dcb90747f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ef34726f-4cca-56e2-9615-64a27f53ae16', 'ea87c878-600e-5278-b963-9fd657b87136', 1, 'What does `df.shape` return for a table with 100 rows and 5 columns?', 'single', '[{"id":"a","text":"(5, 100)"},{"id":"b","text":"(100, 5)"},{"id":"c","text":"500"},{"id":"d","text":"[100, 5]"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ef34726f-4cca-56e2-9615-64a27f53ae16', '{b}', 'shape is (rows, columns).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e635e9e3-6805-5278-bbdb-66400bc00820', 'ea87c878-600e-5278-b963-9fd657b87136', 2, 'What does `df["city"]` return?', 'single', '[{"id":"a","text":"A DataFrame"},{"id":"b","text":"A Series (one column)"},{"id":"c","text":"A list"},{"id":"d","text":"A string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e635e9e3-6805-5278-bbdb-66400bc00820', '{b}', 'Selecting one column with a single name gives a Series.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e497c41e-1001-569e-8299-c0b59a203f9f', 'ea87c878-600e-5278-b963-9fd657b87136', 3, 'What does `df[["city", "temp"]]` return?', 'single', '[{"id":"a","text":"A Series"},{"id":"b","text":"A DataFrame with two columns"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e497c41e-1001-569e-8299-c0b59a203f9f', '{b}', 'A list of column names (double brackets) returns a DataFrame.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('44ca9407-2bfc-55d9-9386-3f557fecd986', 'ea87c878-600e-5278-b963-9fd657b87136', 4, 'Which attribute lists the type of every column?', 'single', '[{"id":"a","text":"df.types"},{"id":"b","text":"df.dtypes"},{"id":"c","text":"df.columns"},{"id":"d","text":"df.info"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('44ca9407-2bfc-55d9-9386-3f557fecd986', '{b}', 'df.dtypes is a Series with one dtype per column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('afc2d726-7c5a-595c-83f9-3b2f4f5828d3', 'ea87c878-600e-5278-b963-9fd657b87136', 5, 'What does `df.T` do?', 'single', '[{"id":"a","text":"Sorts the table"},{"id":"b","text":"Swaps rows and columns (transpose)"},{"id":"c","text":"Shows the first rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('afc2d726-7c5a-595c-83f9-3b2f4f5828d3', '{b}', 'T is the transpose: rows become columns and columns become rows.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('fc078c81-faee-5b29-8653-cb8e7023b7ba', '01742ed2-7cd7-5cd7-ad08-095a0198d4ca', 'pandas-creating-dataframes', 'Creating DataFrames', 'Build DataFrames from dictionaries, lists of records, lists of lists and NumPy arrays, and generate sample data for practice.', $sk$Most of the time you will **read** DataFrames from files or databases. But building them by hand is a skill you will use constantly: for quick experiments, for testing your code with a small known dataset, for turning API results into a table, and for asking questions online with an example others can run. Pandas accepts data in many shapes; this page shows the ones you will meet most.
+
+## From a dictionary of lists (column by column)
+
+You saw this on the previous page: keys become columns, lists become their values.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "product": ["pen", "book", "bag"],
+    "price": [1.5, 12.0, 25.0],
+    "in_stock": [True, False, True],
+})
+print(df)
+```
+
+```text
+  product  price  in_stock
+0     pen    1.5      True
+1    book   12.0     False
+2     bag   25.0      True
+```
+
+## From a list of dictionaries (row by row)
+
+Data from web APIs and JSON files usually arrives as a list of **records**, one dictionary per row. Pandas turns each dictionary into a row and each key into a column:
+
+```python
+import pandas as pd
+
+orders = [
+    {"id": 1, "customer": "Amina", "total": 45.0},
+    {"id": 2, "customer": "Bilal", "total": 12.5},
+    {"id": 3, "customer": "Chen", "total": 80.0, "coupon": "SAVE10"},
+]
+df = pd.DataFrame(orders)
+print(df)
+```
+
+```text
+   id customer  total  coupon
+0   1    Amina   45.0     NaN
+1   2    Bilal   12.5     NaN
+2   3     Chen   80.0  SAVE10
+```
+
+Only the third order had a coupon, so the other two get `NaN` in that column. Pandas never refuses messy records; it fills the gaps and lets you clean them later.
+
+## From a list of lists (rows without names)
+
+When rows are plain lists (as from a CSV reader or a database cursor), give the column names separately:
+
+```python
+import pandas as pd
+
+rows = [
+    ["2026-12-01", "Lahore", 22],
+    ["2026-12-01", "Karachi", 27],
+    ["2026-12-02", "Lahore", 24],
+]
+df = pd.DataFrame(rows, columns=["date", "city", "max_temp"])
+print(df)
+```
+
+```text
+         date     city  max_temp
+0  2026-12-01   Lahore        22
+1  2026-12-01  Karachi        27
+2  2026-12-02   Lahore        24
+```
+
+## Choosing the index
+
+Pass `index=` to set row labels at creation time:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {"min": [9, 11, 8], "max": [22, 24, 19]},
+    index=["Mon", "Tue", "Wed"],
+)
+print(df)
+print(df.loc["Tue", "max"])
+```
+
+```text
+     min  max
+Mon    9   22
+Tue   11   24
+Wed    8   19
+24
+```
+
+## From a dictionary of dictionaries
+
+An outer dictionary of columns, each mapping row labels to values, builds a table with a labelled index straight away. `orient="index"` flips the meaning so the outer keys become rows:
 
 ```python
 import pandas as pd
 
 data = {
-    "city": ["Karachi", "Lahore", "Quetta"],
-    "temp": [34, 31, 22],
+    "Amina": {"python": 88, "sql": 75},
+    "Bilal": {"python": 72, "sql": 90},
 }
-df = pd.DataFrame(data)
+print(pd.DataFrame(data))
+print(pd.DataFrame.from_dict(data, orient="index"))
+```
+
+```text
+        Amina  Bilal
+python     88     72
+sql        75     90
+       python  sql
+Amina      88   75
+Bilal      72   90
+```
+
+## From NumPy arrays
+
+A two-dimensional NumPy array becomes a DataFrame directly; add column names to make it readable:
+
+```python
+import numpy as np
+import pandas as pd
+
+grid = np.arange(12).reshape(3, 4)
+df = pd.DataFrame(grid, columns=["a", "b", "c", "d"])
 print(df)
 ```
 
 ```text
-      city  temp
-0  Karachi    34
-1   Lahore    31
-2   Quetta    22
+   a  b   c   d
+0  0  1   2   3
+1  4  5   6   7
+2  8  9  10  11
 ```
 
-The numbers on the left (0, 1, 2) are the **index**: the row labels.
+## Generating sample data
 
-## What you will learn
-
-1. Create Series and DataFrames
-2. Read CSV files
-3. Inspect, select and filter data
-4. Clean missing and duplicate values
-5. Group, summarise and merge tables$sk$, 5, 1, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('d578f328-ef4a-5e46-959f-92a13a425fa6', 'cbfab682-bdca-557e-87c9-ff08494640c5', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ed87b2dc-9c92-52f2-bb6a-4a71c8f8c39c', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 1, 'How is Pandas usually imported?', 'single', '[{"id":"a","text":"import pandas"},{"id":"b","text":"import pandas as pd"},{"id":"c","text":"import pd"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ed87b2dc-9c92-52f2-bb6a-4a71c8f8c39c', '{b}', 'The convention is import pandas as pd.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5a0cab9a-5d3f-5d4f-8dba-17195b2d56f2', 'd578f328-ef4a-5e46-959f-92a13a425fa6', 2, 'What is a DataFrame?', 'single', '[{"id":"a","text":"A single column of values"},{"id":"b","text":"A table with labelled rows and columns"},{"id":"c","text":"A chart"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5a0cab9a-5d3f-5d4f-8dba-17195b2d56f2', '{b}', 'A DataFrame is a 2-D table. A single column is a Series.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('46ac82eb-b3a8-593c-9e9b-e5420b11c8bc', '92fe3002-fd55-50d1-a6ae-562be1010e27', 'pandas-series', 'Pandas Series', 'One labelled column of data.', $sk$A **Series** is a single column of values with an **index** (labels).
+For practice and tests you often want a realistic-looking dataset. Combine `pd.date_range` with NumPy's random generator. A fixed **seed** makes the data the same on every run:
 
 ```python
+import numpy as np
 import pandas as pd
 
-s = pd.Series([4, 7, 1])
-print(s)
-```
-
-```text
-0    4
-1    7
-2    1
-dtype: int64
-```
-
-## Custom labels
-
-```python
-sales = pd.Series([120, 340, 90], index=["Mon", "Tue", "Wed"])
-print(sales["Tue"])   # 340
-```
-
-From a dictionary, the keys become the labels:
-
-```python
-stock = pd.Series({"pens": 40, "books": 12})
-print(stock["books"])  # 12
-```
-
-## Maths and statistics
-
-Series work like NumPy arrays:
-
-```python
-print(sales * 2)
-print(sales.sum(), sales.mean(), sales.max())
-print(sales[sales > 100])   # filter
-```
-
-## Useful methods
-
-```python
-colours = pd.Series(["red", "blue", "red", "green", "red"])
-print(colours.value_counts())
-print(colours.unique())
-```
-
-```text
-red      3
-blue     1
-green    1
-Name: count, dtype: int64
-['red' 'blue' 'green']
-```$sk$, 6, 2, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', '46ac82eb-b3a8-593c-9e9b-e5420b11c8bc', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('21acdf85-b01e-5caf-84c4-f95c308fe8e3', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 1, 'With `s = pd.Series([4, 7, 1], index=["a", "b", "c"])`, what is `s["b"]`?', 'single', '[{"id":"a","text":"4"},{"id":"b","text":"7"},{"id":"c","text":"1"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('21acdf85-b01e-5caf-84c4-f95c308fe8e3', '{b}', 'You can read a value by its label.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('621fa2eb-62a6-5d74-b5f9-bc0595645be6', 'fefe3ca2-8307-5ea8-bc43-c8ca8500e5f2', 2, 'What does `s.mean()` return for the Series [4, 7, 1]?', 'single', '[{"id":"a","text":"4.0"},{"id":"b","text":"12"},{"id":"c","text":"7"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('621fa2eb-62a6-5d74-b5f9-bc0595645be6', '{a}', '(4 + 7 + 1) / 3 = 4.0') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cd66bc30-a970-514b-b357-e41dcb90747f', '92fe3002-fd55-50d1-a6ae-562be1010e27', 'pandas-dataframes', 'Pandas DataFrames', 'Create tables, add columns and read their shape.', $sk$A **DataFrame** is a table. Create one from a dictionary of columns:
-
-```python
-import pandas as pd
-
-df = pd.DataFrame({
-    "product": ["tea", "coffee", "juice"],
-    "price": [80, 250, 150],
-    "sold": [30, 12, 20],
+rng = np.random.default_rng(seed=42)
+days = pd.date_range("2026-12-01", periods=7, freq="D")
+sales = pd.DataFrame({
+    "date": days,
+    "city": rng.choice(["Lahore", "Karachi", "Multan"], size=7),
+    "units": rng.integers(5, 50, size=7),
 })
-print(df)
+print(sales)
+print(sales.dtypes)
 ```
 
 ```text
-  product  price  sold
-0     tea     80    30
-1  coffee    250    12
-2   juice    150    20
+        date     city  units
+0 2026-12-01   Lahore     36
+1 2026-12-02   Multan     14
+2 2026-12-03  Karachi      9
+3 2026-12-04  Karachi     28
+4 2026-12-05  Karachi     48
+5 2026-12-06   Multan     38
+6 2026-12-07   Lahore     39
+date     datetime64[us]
+city                str
+units             int64
+dtype: object
 ```
 
-## Size and columns
+Notice the `date` column has the type `datetime64`: Pandas understands these as real dates, which unlocks the date features you will learn later.
 
-```python
-print(df.shape)     # (3, 3) → rows, columns
-print(df.columns)   # Index(['product', 'price', 'sold'], dtype='object')
-print(len(df))      # 3 rows
-```
+## Adding rows
 
-## Selecting columns
-
-```python
-print(df["price"])            # one column (a Series)
-print(df[["product", "sold"]])  # several columns (a DataFrame)
-```
-
-## Adding a column
-
-```python
-df["revenue"] = df["price"] * df["sold"]
-print(df)
-```
-
-```text
-  product  price  sold  revenue
-0     tea     80    30     2400
-1  coffee    250    12     3000
-2   juice    150    20     3000
-```
-
-## Sorting
-
-```python
-print(df.sort_values("revenue", ascending=False))
-```
-
-## Removing a column
-
-```python
-df = df.drop(columns=["sold"])
-```$sk$, 7, 3, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('ea87c878-600e-5278-b963-9fd657b87136', 'cd66bc30-a970-514b-b357-e41dcb90747f', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ef34726f-4cca-56e2-9615-64a27f53ae16', 'ea87c878-600e-5278-b963-9fd657b87136', 1, 'How do you select the column `price` from a DataFrame `df`?', 'single', '[{"id":"a","text":"df(price)"},{"id":"b","text":"df[\"price\"]"},{"id":"c","text":"df.price()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ef34726f-4cca-56e2-9615-64a27f53ae16', '{b}', 'df["price"] returns the column as a Series.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e635e9e3-6805-5278-bbdb-66400bc00820', 'ea87c878-600e-5278-b963-9fd657b87136', 2, 'What does `df.shape` return for a table with 100 rows and 4 columns?', 'single', '[{"id":"a","text":"(4, 100)"},{"id":"b","text":"(100, 4)"},{"id":"c","text":"400"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e635e9e3-6805-5278-bbdb-66400bc00820', '{b}', 'shape is (rows, columns).') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('41e94231-cece-5b09-a8d0-e5a42fe2194d', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-read-files', 'Pandas reading files', 'Load CSV and Excel files and save results.', $sk$Real data usually comes from files. **CSV** (comma-separated values) is the most common format.
-
-Example file `sales.csv`:
-
-```text
-date,city,amount
-2026-01-03,Lahore,1200
-2026-01-03,Karachi,950
-2026-01-04,Lahore,700
-```
-
-## Reading a CSV
+Collect new rows in a list and build (or concatenate) once. Adding rows one at a time in a loop is slow and is no longer supported by older shortcuts such as `df.append`. The concat page covers combining tables:
 
 ```python
 import pandas as pd
+
+rows = []
+for n in range(1, 4):
+    rows.append({"n": n, "square": n * n})
+table = pd.DataFrame(rows)
+more = pd.DataFrame([{"n": 4, "square": 16}])
+table = pd.concat([table, more], ignore_index=True)
+print(table)
+```
+
+```text
+   n  square
+0  1       1
+1  2       4
+2  3       9
+3  4      16
+```
+
+## Copying a DataFrame
+
+`df.copy()` makes an independent copy. In Pandas 3, selections and method results behave like copies anyway (this is called **Copy-on-Write**), so changing a subset never accidentally changes the original:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"a": [1, 2, 3]})
+subset = df[df["a"] > 1]
+subset["a"] = 0
+print(df["a"].tolist())
+print(subset["a"].tolist())
+```
+
+```text
+[1, 2, 3]
+[0, 0]
+```
+
+In older Pandas versions this pattern produced the famous `SettingWithCopyWarning`. With Pandas 3 the behaviour is simple: changing `subset` never changes `df`.
+
+## Common mistakes
+
+- **Lists of different lengths** in a dictionary of lists: Pandas raises a `ValueError`.
+- **Appending rows in a loop.** Collect them in a Python list and build the DataFrame once.
+- **Forgetting `columns=`** with a list of lists, which leaves columns named 0, 1, 2.
+- **Generating random data without a seed** when results must be reproducible.
+
+## Summary
+
+- Dictionary of lists: one key per column. List of dictionaries: one record per row, with `NaN` for missing keys.
+- List of lists needs `columns=`; `index=` sets row labels.
+- `DataFrame.from_dict(..., orient="index")` turns outer keys into rows.
+- NumPy arrays, `pd.date_range` and a seeded random generator make sample data.
+- Build rows in a list and create or `concat` once; in Pandas 3, subsets behave like copies.$sk$, 10, 4, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 'fc078c81-faee-5b29-8653-cb8e7023b7ba', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e6cd0192-49fb-5936-a9bc-ec0f50836fef', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 1, 'What does a list of dictionaries become in pd.DataFrame(...)?', 'single', '[{"id":"a","text":"One row per dictionary, with keys as columns"},{"id":"b","text":"One column per dictionary"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e6cd0192-49fb-5936-a9bc-ec0f50836fef', '{a}', 'Each dictionary is a record (row); its keys become column names.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('26e8a17f-bb9f-5bff-bde2-a4ef9f05c430', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 2, 'What happens when one record is missing a key that others have?', 'single', '[{"id":"a","text":"An error"},{"id":"b","text":"That cell becomes NaN (missing)"},{"id":"c","text":"The record is dropped"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('26e8a17f-bb9f-5bff-bde2-a4ef9f05c430', '{b}', 'Pandas fills missing fields with NaN.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1ab67b52-5e1b-5ffe-b9a3-042e39ed4693', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 3, 'Which argument names the columns when you build a DataFrame from a list of lists?', 'single', '[{"id":"a","text":"names="},{"id":"b","text":"columns="},{"id":"c","text":"header="},{"id":"d","text":"labels="}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1ab67b52-5e1b-5ffe-b9a3-042e39ed4693', '{b}', 'pd.DataFrame(rows, columns=[...]).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9d93de26-42e3-53d5-a4b3-672a933461b4', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 4, 'What does `pd.date_range("2026-01-01", periods=3, freq="D")` create?', 'single', '[{"id":"a","text":"Three random dates"},{"id":"b","text":"Three consecutive days starting 1 January 2026"},{"id":"c","text":"A DataFrame"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9d93de26-42e3-53d5-a4b3-672a933461b4', '{b}', 'date_range creates evenly spaced dates; freq="D" means daily.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('edd76939-5202-5b33-b74c-31fbd6001b82', 'f0e166c4-bd3b-5ec1-930c-79c13fd112ee', 5, 'Why do examples often set a random seed when generating sample data?', 'single', '[{"id":"a","text":"To make the data bigger"},{"id":"b","text":"So the same data is produced every time"},{"id":"c","text":"Pandas requires it"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('edd76939-5202-5b33-b74c-31fbd6001b82', '{b}', 'A fixed seed makes results reproducible, which makes examples and tests reliable.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('41e94231-cece-5b09-a8d0-e5a42fe2194d', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-read-files', 'Reading CSV files', 'Load CSV data with read_csv - separators, headers, choosing columns, types, dates, missing values and large files.', $sk$**CSV** (comma-separated values) is the most common format for sharing tables: spreadsheets export it, databases dump it, and most open-data portals publish it. Pandas reads CSV files with one function, `pd.read_csv`, which has sensible defaults and many options for the messy files you will meet in real life. Learning those options well saves hours of cleaning later.
+
+The examples below first write a small file and then read it, so they run anywhere, including in Try it yourself. In your own work, you would simply point `read_csv` at a file on your computer or at a web address.
+
+## The basics
+
+```python
+import pandas as pd
+
+with open("sales.csv", "w", encoding="utf-8") as f:
+    f.write("date,city,product,units,price\n")
+    f.write("2026-12-01,Lahore,pen,10,1.5\n")
+    f.write("2026-12-01,Karachi,book,3,12\n")
+    f.write("2026-12-02,Lahore,book,5,12\n")
+    f.write("2026-12-02,Multan,pen,8,1.5\n")
 
 df = pd.read_csv("sales.csv")
 print(df)
+print(df.dtypes)
 ```
 
-## Useful options
+```text
+         date     city product  units  price
+0  2026-12-01   Lahore     pen     10    1.5
+1  2026-12-01  Karachi    book      3   12.0
+2  2026-12-02   Lahore    book      5   12.0
+3  2026-12-02   Multan     pen      8    1.5
+date           str
+city           str
+product        str
+units        int64
+price      float64
+dtype: object
+```
+
+By default `read_csv`:
+
+- uses the first line as column names (the **header**);
+- splits values on commas;
+- guesses each column's type: numbers become `int64` or `float64`, everything else text.
+
+`read_csv` also accepts a web address, such as `pd.read_csv("https://example.com/data.csv")`, and even compressed files (`data.csv.zip`).
+
+## Different separators
+
+Not every "CSV" uses commas. European exports often use semicolons, and some files use tabs. Tell Pandas with `sep`:
 
 ```python
-df = pd.read_csv(
-    "sales.csv",
-    parse_dates=["date"],    # read the date column as dates
-    usecols=["date", "amount"],  # only these columns
-)
+import pandas as pd
+
+with open("prices.csv", "w", encoding="utf-8") as f:
+    f.write("item;price\npen;1,50\nbook;12,00\n")
+
+df = pd.read_csv("prices.csv", sep=";", decimal=",")
+print(df)
+print(df["price"].sum())
 ```
 
-Other common options: `sep=";"` for semicolon files, `encoding="utf-8"` for special characters, `nrows=100` to load only the first rows.
+```text
+   item  price
+0   pen    1.5
+1  book   12.0
+13.5
+```
 
-## Other formats
+`decimal=","` handles numbers written with a decimal comma. For tab-separated files, use `sep="\t"`.
+
+## Headers and column names
+
+If a file has no header row, say so and provide names:
 
 ```python
-pd.read_excel("report.xlsx")       # needs: pip install openpyxl
-pd.read_json("data.json")
+import pandas as pd
+
+with open("raw.csv", "w", encoding="utf-8") as f:
+    f.write("Amina,88\nBilal,72\nChen,95\n")
+
+df = pd.read_csv("raw.csv", header=None, names=["student", "score"])
+print(df)
 ```
 
-## Saving
+```text
+  student  score
+0   Amina     88
+1   Bilal     72
+2    Chen     95
+```
+
+Files sometimes start with title lines or notes. `skiprows` skips them:
 
 ```python
-df.to_csv("clean_sales.csv", index=False)
+import pandas as pd
+
+with open("report.csv", "w", encoding="utf-8") as f:
+    f.write("Monthly report\nGenerated 2026-12-01\ncity,total\nLahore,120\nKarachi,95\n")
+
+df = pd.read_csv("report.csv", skiprows=2)
+print(df)
 ```
 
-`index=False` stops Pandas from writing the row numbers as an extra column.$sk$, 6, 4, 'published', true) on conflict do nothing;
+```text
+      city  total
+0   Lahore    120
+1  Karachi     95
+```
+
+## Reading only what you need
+
+Large files load faster and use less memory if you read only some columns or rows:
+
+```python
+import pandas as pd
+
+with open("sales.csv", "w", encoding="utf-8") as f:
+    f.write("date,city,product,units,price\n")
+    for i in range(1, 101):
+        f.write(f"2026-12-{(i % 28) + 1:02d},City{i % 5},item{i % 7},{i % 9 + 1},{i % 4 + 0.5}\n")
+
+few = pd.read_csv("sales.csv", usecols=["city", "units"], nrows=5)
+print(few)
+print(pd.read_csv("sales.csv").shape)
+```
+
+```text
+    city  units
+0  City1      2
+1  City2      3
+2  City3      4
+3  City4      5
+4  City0      6
+(100, 5)
+```
+
+`nrows` is perfect for peeking at a huge file before loading it all.
+
+## Choosing the index
+
+`index_col` makes a column the row index straight away:
+
+```python
+import pandas as pd
+
+with open("countries.csv", "w", encoding="utf-8") as f:
+    f.write("code,country,population_m\nPK,Pakistan,241\nBD,Bangladesh,173\n")
+
+df = pd.read_csv("countries.csv", index_col="code")
+print(df)
+print(df.loc["PK", "population_m"])
+```
+
+```text
+         country  population_m
+code                          
+PK      Pakistan           241
+BD    Bangladesh           173
+241
+```
+
+## Types and dates
+
+Pandas guesses types, but you can be explicit with `dtype`, which is useful for codes with leading zeros that must stay text. `parse_dates` turns date columns into real dates:
+
+```python
+import pandas as pd
+
+with open("orders.csv", "w", encoding="utf-8") as f:
+    f.write("order_id,postcode,ordered_on,total\n00123,05400,2026-12-01,45.5\n00124,54000,2026-12-03,12\n")
+
+df = pd.read_csv("orders.csv", dtype={"order_id": str, "postcode": str}, parse_dates=["ordered_on"])
+print(df)
+print(df.dtypes)
+print(df["ordered_on"].dt.day_name().tolist())
+```
+
+```text
+  order_id postcode ordered_on  total
+0    00123    05400 2026-12-01   45.5
+1    00124    54000 2026-12-03   12.0
+order_id                 str
+postcode                 str
+ordered_on    datetime64[us]
+total                float64
+dtype: object
+['Tuesday', 'Thursday']
+```
+
+Without `dtype`, `00123` would become the number `123` and the leading zeros would be lost.
+
+## Missing values
+
+Empty cells become `NaN`. Files often use other markers too, such as `n/a`, `-` or `unknown`. List them in `na_values`:
+
+```python
+import pandas as pd
+
+with open("survey.csv", "w", encoding="utf-8") as f:
+    f.write("name,age,city\nAmina,24,Lahore\nBilal,,Karachi\nChen,n/a,-\n")
+
+df = pd.read_csv("survey.csv", na_values=["n/a", "-"])
+print(df)
+print(df.isna().sum())
+```
+
+```text
+    name   age     city
+0  Amina  24.0   Lahore
+1  Bilal   NaN  Karachi
+2   Chen   NaN      NaN
+name    0
+age     2
+city    1
+dtype: int64
+```
+
+Recognising missing values correctly at load time means numeric columns stay numeric (here `age` is a float column, because `NaN` is a float).
+
+## Encodings
+
+Files saved by older programs may not be UTF-8. If you see a `UnicodeDecodeError`, try `encoding="latin-1"` or `encoding="cp1252"`. When **you** save files, always use UTF-8.
+
+## Very large files
+
+For files too big for memory, `chunksize` reads them in pieces that you process one at a time:
+
+```python
+import pandas as pd
+
+with open("big.csv", "w", encoding="utf-8") as f:
+    f.write("units\n" + "\n".join(str(i % 10) for i in range(10_000)) + "\n")
+
+total = 0
+for chunk in pd.read_csv("big.csv", chunksize=2_500):
+    total += chunk["units"].sum()
+print(total)
+```
+
+```text
+45000
+```
+
+## A loading checklist
+
+After loading any file, check it before you analyse it:
+
+1. `df.shape`: the number of rows and columns you expected?
+2. `df.head()`: do the values look right, and are the headers in the right place?
+3. `df.dtypes`: are numbers numeric and dates dates?
+4. `df.isna().sum()`: how many values are missing in each column?
+
+The next pages cover exactly these inspection tools.
+
+## Common mistakes
+
+- **Wrong separator**: everything ends up in one column. Check `df.shape` and use `sep`.
+- **Losing leading zeros** in IDs and postcodes. Read them as `str` with `dtype`.
+- **Dates left as text.** Use `parse_dates` (or `pd.to_datetime` later).
+- **Missing markers read as text**, which turns numeric columns into text. Use `na_values`.
+
+## Summary
+
+- `pd.read_csv(path_or_url)` loads a CSV into a DataFrame.
+- `sep`, `decimal`, `header`, `names` and `skiprows` handle different layouts.
+- `usecols` and `nrows` read less; `chunksize` processes huge files in parts.
+- `index_col`, `dtype` and `parse_dates` control the index and types.
+- `na_values` marks extra missing-value codes; check every loaded file before analysing it.$sk$, 12, 5, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('d0d45bec-bc9f-5003-b43b-0f480dc0772d', '41e94231-cece-5b09-a8d0-e5a42fe2194d', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('08f68166-984a-5acd-87a4-ba2f1596b91a', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 1, 'Which function reads a CSV file into a DataFrame?', 'single', '[{"id":"a","text":"pd.open_csv()"},{"id":"b","text":"pd.read_csv()"},{"id":"c","text":"pd.load()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('08f68166-984a-5acd-87a4-ba2f1596b91a', '{b}', 'pd.read_csv("file.csv") returns a DataFrame.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5d9b8b49-fcff-575b-91bf-43e171e53794', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 2, 'Why pass `index=False` to `to_csv()`?', 'single', '[{"id":"a","text":"To make the file smaller"},{"id":"b","text":"To avoid writing the row numbers as an extra column"},{"id":"c","text":"To sort the rows"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5d9b8b49-fcff-575b-91bf-43e171e53794', '{b}', 'Without it, the index is saved as an unnamed first column.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('760b02f8-bcec-5ba2-b464-54d8a66d5a9e', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-inspecting', 'Pandas inspecting data', 'head, info, describe and value_counts.', $sk$Before analysing data, look at it. These methods answer: *What is in here? Is anything wrong?*
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('08f68166-984a-5acd-87a4-ba2f1596b91a', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 1, 'Which function reads a CSV file into a DataFrame?', 'single', '[{"id":"a","text":"pd.open_csv"},{"id":"b","text":"pd.read_csv"},{"id":"c","text":"pd.load"},{"id":"d","text":"pd.csv"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('08f68166-984a-5acd-87a4-ba2f1596b91a', '{b}', 'pd.read_csv(path) returns a DataFrame.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5d9b8b49-fcff-575b-91bf-43e171e53794', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 2, 'A file uses semicolons between values. What do you pass?', 'single', '[{"id":"a","text":"sep=\";\""},{"id":"b","text":"delimiter=\"comma\""},{"id":"c","text":"split=\";\""},{"id":"d","text":"Nothing"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5d9b8b49-fcff-575b-91bf-43e171e53794', '{a}', 'sep tells read_csv which character separates the values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('52281837-33cd-5da1-b96f-8afb7076bee7', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 3, 'What does `usecols=["date", "total"]` do?', 'single', '[{"id":"a","text":"Renames columns"},{"id":"b","text":"Reads only those columns"},{"id":"c","text":"Sorts by them"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('52281837-33cd-5da1-b96f-8afb7076bee7', '{b}', 'Reading only the columns you need saves memory and time.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b4caac70-4ae1-5e13-be84-3d81d5628cb5', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 4, 'How do you make Pandas treat the text "n/a" as missing?', 'single', '[{"id":"a","text":"na_values=[\"n/a\"]"},{"id":"b","text":"missing=\"n/a\""},{"id":"c","text":"dropna=\"n/a\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b4caac70-4ae1-5e13-be84-3d81d5628cb5', '{a}', 'na_values adds extra markers that should be read as NaN.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4f56a0bb-d9e8-565f-bdb1-9f20e28cdc01', 'd0d45bec-bc9f-5003-b43b-0f480dc0772d', 5, 'Which argument turns a date column into real dates while reading?', 'single', '[{"id":"a","text":"dates=True"},{"id":"b","text":"parse_dates=[\"date\"]"},{"id":"c","text":"to_datetime=\"date\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4f56a0bb-d9e8-565f-bdb1-9f20e28cdc01', '{b}', 'parse_dates converts the listed columns to datetime.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('9a40f456-afb6-5c9b-b1d5-338f345aefc7', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-read-excel-json', 'Reading Excel, JSON and other sources', 'Load Excel workbooks and sheets, JSON records and nested API data, HTML-free text tables and SQL query results into DataFrames.', $sk$CSV is the most common format, but real data comes from many places: Excel workbooks shared by colleagues, JSON from web APIs, logs written one record per line, and databases. Pandas has a `read_...` function for each, and they all return the same thing, a DataFrame, so everything else you learn works no matter where the data came from. This page covers the sources you are most likely to meet at work.
+
+## Excel workbooks
+
+`pd.read_excel` reads `.xlsx` files. It needs the **openpyxl** package (`pip install openpyxl`). The example first creates a small workbook with two sheets, then reads it back:
+
+```python
+import pandas as pd
+
+with pd.ExcelWriter("budget.xlsx") as writer:
+    pd.DataFrame({"month": ["Jan", "Feb"], "spent": [420, 380]}).to_excel(writer, sheet_name="2026", index=False)
+    pd.DataFrame({"month": ["Jan", "Feb"], "spent": [450, 410]}).to_excel(writer, sheet_name="2027", index=False)
+
+first = pd.read_excel("budget.xlsx")
+print(first)
+print(pd.read_excel("budget.xlsx", sheet_name="2027"))
+```
+
+```text
+  month  spent
+0   Jan    420
+1   Feb    380
+  month  spent
+0   Jan    450
+1   Feb    410
+```
+
+By default the **first sheet** is read. Choose another with `sheet_name` (by name or by position, starting at 0).
+
+### All sheets at once
+
+`sheet_name=None` reads every sheet into a dictionary of DataFrames, keyed by sheet name. Combining them is then a one-liner with `concat` (covered later):
+
+```python
+import pandas as pd
+
+with pd.ExcelWriter("budget.xlsx") as writer:
+    pd.DataFrame({"month": ["Jan", "Feb"], "spent": [420, 380]}).to_excel(writer, sheet_name="2026", index=False)
+    pd.DataFrame({"month": ["Jan", "Feb"], "spent": [450, 410]}).to_excel(writer, sheet_name="2027", index=False)
+
+sheets = pd.read_excel("budget.xlsx", sheet_name=None)
+print(list(sheets))
+combined = pd.concat(sheets, names=["year", "row"]).reset_index(level="year")
+print(combined)
+```
+
+```text
+['2026', '2027']
+     year month  spent
+row                   
+0    2026   Jan    420
+1    2026   Feb    380
+0    2027   Jan    450
+1    2027   Feb    410
+```
+
+`read_excel` shares many options with `read_csv`: `usecols`, `skiprows`, `header`, `dtype`, `na_values` and `index_col` all work the same way. Spreadsheets made for people often have titles, merged cells and notes; `skiprows` and `usecols` (which also accepts Excel letters such as `"A:D"`) are your best friends there.
+
+## JSON records
+
+JSON from APIs usually arrives as a list of records. If you already have the Python data (after `json.loads` or from a library such as `requests`), pass it straight to `pd.DataFrame`. For JSON **text** or files, use `pd.read_json`:
+
+```python
+import io
+import pandas as pd
+
+text = '[{"id": 1, "city": "Lahore", "temp": 22}, {"id": 2, "city": "Karachi", "temp": 27}]'
+df = pd.read_json(io.StringIO(text))
+print(df)
+```
+
+```text
+   id     city  temp
+0   1   Lahore    22
+1   2  Karachi    27
+```
+
+`io.StringIO` wraps a string so it behaves like a file; with a real file you would pass its path.
+
+### JSON Lines
+
+Logs and big exports often use **JSON Lines**: one JSON object per line. Add `lines=True`:
+
+```python
+import pandas as pd
+
+with open("events.jsonl", "w", encoding="utf-8") as f:
+    f.write('{"user": "amina", "action": "login"}\n')
+    f.write('{"user": "bilal", "action": "purchase", "amount": 12.5}\n')
+    f.write('{"user": "amina", "action": "logout"}\n')
+
+events = pd.read_json("events.jsonl", lines=True)
+print(events)
+print(events["action"].value_counts())
+```
+
+```text
+    user    action  amount
+0  amina     login     NaN
+1  bilal  purchase    12.5
+2  amina    logout     NaN
+action
+login       1
+purchase    1
+logout      1
+Name: count, dtype: int64
+```
+
+## Nested JSON: json_normalize
+
+API data is often nested: an address inside a customer, a list of items inside an order. `pd.json_normalize` flattens nested dictionaries into columns with dotted names:
+
+```python
+import pandas as pd
+
+customers = [
+    {"id": 1, "name": "Amina", "address": {"city": "Lahore", "zip": "54000"}},
+    {"id": 2, "name": "Bilal", "address": {"city": "Karachi", "zip": "75500"}},
+]
+print(pd.json_normalize(customers))
+```
+
+```text
+   id   name address.city address.zip
+0   1  Amina       Lahore       54000
+1   2  Bilal      Karachi       75500
+```
+
+When each record contains a **list** of sub-records, `record_path` makes one row per sub-record, and `meta` copies fields from the parent:
+
+```python
+import pandas as pd
+
+orders = [
+    {"order": 101, "customer": "Amina", "items": [{"sku": "pen", "qty": 3}, {"sku": "book", "qty": 1}]},
+    {"order": 102, "customer": "Chen", "items": [{"sku": "bag", "qty": 1}]},
+]
+lines = pd.json_normalize(orders, record_path="items", meta=["order", "customer"])
+print(lines)
+```
+
+```text
+    sku  qty order customer
+0   pen    3   101    Amina
+1  book    1   101    Amina
+2   bag    1   102     Chen
+```
+
+This turns a nested API response into a tidy table with one row per order line, ready for analysis.
+
+## Text you copy from somewhere
+
+For quick experiments, a table pasted into a string can be read with `read_csv` and `io.StringIO`. `sep=r"\s+"` splits on any run of spaces:
+
+```python
+import io
+import pandas as pd
+
+table = """
+city     temp  rain
+Lahore     22   0.0
+Karachi    27   1.5
+Quetta      9   0.0
+"""
+df = pd.read_csv(io.StringIO(table), sep=r"\s+")
+print(df)
+print(df["temp"].mean())
+```
+
+```text
+      city  temp  rain
+0   Lahore    22   0.0
+1  Karachi    27   1.5
+2   Quetta     9   0.0
+19.333333333333332
+```
+
+## Databases with SQL
+
+Companies store most data in databases. `pd.read_sql` runs a SQL query and returns the result as a DataFrame. Python's built-in `sqlite3` module provides a small database to practise with:
+
+```python
+import sqlite3
+import pandas as pd
+
+conn = sqlite3.connect(":memory:")
+conn.execute("create table sales (city text, units integer)")
+conn.executemany("insert into sales values (?, ?)", [("Lahore", 10), ("Karachi", 4), ("Lahore", 6)])
+
+df = pd.read_sql("select city, sum(units) as units from sales group by city order by units desc", conn)
+print(df)
+conn.close()
+```
+
+```text
+      city  units
+0   Lahore     16
+1  Karachi      4
+```
+
+For other databases (PostgreSQL, MySQL, SQL Server) you create the connection with SQLAlchemy and pass it the same way. Doing heavy filtering and grouping in SQL, and only the final analysis in Pandas, is a good habit with very large tables.
+
+## Other formats you may meet
+
+| Format | Function | Notes |
+|---|---|---|
+| Parquet | `pd.read_parquet` | fast, compressed, keeps types; popular for big data |
+| Feather | `pd.read_feather` | very fast to read and write |
+| HTML tables | `pd.read_html` | reads `<table>` elements from a web page |
+| Clipboard | `pd.read_clipboard` | reads what you copied from a spreadsheet |
+| Stata, SAS, SPSS | `read_stata`, `read_sas`, `read_spss` | statistics software files |
+
+## Common mistakes
+
+- **Forgetting to install `openpyxl`** for Excel files: Pandas tells you which package is missing.
+- **Reading only the first sheet** when the data is spread over several. Use `sheet_name=None`.
+- **Passing nested JSON straight to `DataFrame`**, which leaves dictionaries inside cells. Use `json_normalize`.
+- **Loading a whole database table** when you only need a summary. Filter and group in SQL first.
+
+## Summary
+
+- `pd.read_excel(path, sheet_name=...)` reads workbooks; `sheet_name=None` reads every sheet.
+- `pd.read_json` reads JSON text or files; `lines=True` handles JSON Lines.
+- `pd.json_normalize` flattens nested records; `record_path` and `meta` expand lists.
+- `pd.read_csv(io.StringIO(text), sep=r"\s+")` reads pasted tables.
+- `pd.read_sql(query, connection)` loads query results; Parquet and others have their own readers.$sk$, 11, 6, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('462a088a-46a6-573b-8cd2-31c10328b01f', '9a40f456-afb6-5c9b-b1d5-338f345aefc7', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6c177847-1077-5168-8209-d4f36843758f', '462a088a-46a6-573b-8cd2-31c10328b01f', 1, 'Which function reads an Excel file?', 'single', '[{"id":"a","text":"pd.read_xlsx"},{"id":"b","text":"pd.read_excel"},{"id":"c","text":"pd.open_excel"},{"id":"d","text":"pd.excel"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6c177847-1077-5168-8209-d4f36843758f', '{b}', 'pd.read_excel reads .xlsx files (it needs the openpyxl package).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1db7401b-78d3-533c-903a-1343e9fdc5b0', '462a088a-46a6-573b-8cd2-31c10328b01f', 2, 'How do you read every sheet of a workbook at once?', 'single', '[{"id":"a","text":"sheet_name=\"all\""},{"id":"b","text":"sheet_name=None"},{"id":"c","text":"sheets=True"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1db7401b-78d3-533c-903a-1343e9fdc5b0', '{b}', 'sheet_name=None returns a dictionary of DataFrames, one per sheet.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('636ca281-7ed0-505d-825f-ad5c14500234', '462a088a-46a6-573b-8cd2-31c10328b01f', 3, 'Which function turns nested JSON records into flat columns?', 'single', '[{"id":"a","text":"pd.flatten"},{"id":"b","text":"pd.json_normalize"},{"id":"c","text":"pd.read_nested"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('636ca281-7ed0-505d-825f-ad5c14500234', '{b}', 'json_normalize turns nested keys into columns such as address.city.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('41976bc4-3dc3-57d2-8da0-1a72642f2df9', '462a088a-46a6-573b-8cd2-31c10328b01f', 4, 'What does `pd.read_json(..., lines=True)` expect?', 'single', '[{"id":"a","text":"One JSON object per line"},{"id":"b","text":"A JSON array"},{"id":"c","text":"A CSV file"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('41976bc4-3dc3-57d2-8da0-1a72642f2df9', '{a}', 'JSON Lines files have one record per line, common for logs and exports.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ae350789-3ef6-5ddc-aa82-4bf3ca19a6d7', '462a088a-46a6-573b-8cd2-31c10328b01f', 5, 'Which function runs a SQL query and returns a DataFrame?', 'single', '[{"id":"a","text":"pd.read_sql"},{"id":"b","text":"pd.query"},{"id":"c","text":"pd.sql_table"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ae350789-3ef6-5ddc-aa82-4bf3ca19a6d7', '{a}', 'pd.read_sql(query, connection) loads query results.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('0e619d3b-b0ca-5418-81e8-b6b5b06dd6ed', '1c66baac-5d1a-511c-8844-1a80fe62e832', 'pandas-write-files', 'Saving data to files', 'Write DataFrames to CSV, Excel, JSON and Parquet, control the index, formats and encodings, and produce clean files for others.', $sk$Analysis is only useful if its results can be shared. Once your data is cleaned or summarised, you will want to save it: a CSV for a colleague, an Excel file for a manager, JSON for a web application, or Parquet for the next step of a data pipeline. Every reader on the previous pages has a matching writer: `read_csv` and `to_csv`, `read_excel` and `to_excel`, and so on. This page shows how to use them and how to produce files that other people (and programs) find easy to open.
+
+## Writing CSV
+
+`to_csv` writes a DataFrame to a CSV file. Without a path, it returns the CSV text, which is handy for seeing exactly what would be written:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Karachi"], "total": [120.5, 95.25]})
+print(df.to_csv())
+print(df.to_csv(index=False))
+```
+
+```text
+,city,total
+0,Lahore,120.5
+1,Karachi,95.25
+
+city,total
+Lahore,120.5
+Karachi,95.25
+```
+
+The first version includes the index as an extra unnamed column at the start. Unless the index means something (such as dates or IDs), pass `index=False`. It is the most common source of mysterious "Unnamed: 0" columns when the file is read back later.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Karachi"], "total": [120.5, 95.25]})
+df.to_csv("totals.csv", index=False)
+print(pd.read_csv("totals.csv"))
+```
+
+```text
+      city   total
+0   Lahore  120.50
+1  Karachi   95.25
+```
+
+## Formatting the output
+
+Options control how values are written:
 
 ```python
 import pandas as pd
 
 df = pd.DataFrame({
-    "name": ["Ali", "Sara", "Omar", "Hina", "Zara", "Bilal"],
-    "age": [23, 31, None, 27, 22, 35],
-    "city": ["Lahore", "Karachi", "Lahore", "Quetta", "Lahore", "Karachi"],
+    "item": ["pen", "book", "bag"],
+    "price": [1.5, 12.0, 24.99999],
+    "note": ["", None, "gift"],
 })
-```
-
-## First and last rows
-
-```python
-print(df.head())     # first 5 rows
-print(df.tail(2))    # last 2 rows
-```
-
-## Structure: info()
-
-```python
-df.info()
+print(df.to_csv(index=False, sep=";", float_format="%.2f", na_rep="-"))
 ```
 
 ```text
-<class 'pandas.core.frame.DataFrame'>
-RangeIndex: 6 entries, 0 to 5
-Data columns (total 3 columns):
- #   Column  Non-Null Count  Dtype
----  ------  --------------  -----
- 0   name    6 non-null      object
- 1   age     5 non-null      float64
- 2   city    6 non-null      object
+item;price;note
+pen;1.50;
+book;12.00;-
+bag;25.00;gift
 ```
 
-`age` has 5 non-null values out of 6: one is **missing**.
+- `sep` changes the separator (semicolons suit Excel in many European languages).
+- `float_format="%.2f"` writes floats with two decimals.
+- `na_rep` sets what is written for missing values.
+- `columns=[...]` writes only some columns, in the order you choose.
+
+### Encoding for Excel users
+
+Excel sometimes shows non-English characters incorrectly in UTF-8 CSV files. Writing with `encoding="utf-8-sig"` adds a marker that tells Excel the file is UTF-8:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Zürich", "Lahore"], "greeting": ["Grüezi", "سلام"]})
+df.to_csv("greetings.csv", index=False, encoding="utf-8-sig")
+print(pd.read_csv("greetings.csv", encoding="utf-8-sig"))
+```
+
+```text
+     city greeting
+0  Zürich   Grüezi
+1  Lahore     سلام
+```
+
+## Writing Excel
+
+`to_excel` writes a workbook (it needs `openpyxl`, like reading). To put several tables into one workbook, open a `pd.ExcelWriter` and give each a sheet name:
+
+```python
+import pandas as pd
+
+summary = pd.DataFrame({"city": ["Lahore", "Karachi"], "revenue": [8550.0, 5400.0]})
+detail = pd.DataFrame({"city": ["Lahore", "Lahore", "Karachi"], "order": [1, 2, 3]})
+
+with pd.ExcelWriter("report.xlsx") as writer:
+    summary.to_excel(writer, sheet_name="Summary", index=False)
+    detail.to_excel(writer, sheet_name="Orders", index=False)
+
+print(list(pd.read_excel("report.xlsx", sheet_name=None)))
+```
+
+```text
+['Summary', 'Orders']
+```
+
+Calling `to_excel` twice with the same path would replace the file each time, so use `ExcelWriter` for multi-sheet reports.
+
+## Writing JSON
+
+`to_json` supports several layouts through `orient`. The two most useful:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"id": [1, 2], "city": ["Lahore", "Karachi"], "temp": [22, 27]})
+print(df.to_json(orient="records"))
+print(df.to_json(orient="records", lines=True))
+```
+
+```text
+[{"id":1,"city":"Lahore","temp":22},{"id":2,"city":"Karachi","temp":27}]
+{"id":1,"city":"Lahore","temp":22}
+{"id":2,"city":"Karachi","temp":27}
+```
+
+- `orient="records"` produces a list of row objects: the shape web APIs and JavaScript expect.
+- `lines=True` writes JSON Lines, one object per line, which suits logs and large exports.
+
+Add `indent=2` for human-readable output and `force_ascii=False` to keep non-English characters as they are.
+
+## Writing Parquet
+
+**Parquet** is a column-oriented binary format used throughout the data industry. Compared with CSV it is much smaller, much faster to read and, crucially, it **remembers column types**, including dates. It needs the `pyarrow` package:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "day": pd.to_datetime(["2026-12-01", "2026-12-02"]),
+    "code": ["007", "042"],
+    "units": [10, 3],
+})
+try:
+    df.to_parquet("sales.parquet")
+    back = pd.read_parquet("sales.parquet")
+    print(back.dtypes.astype(str).tolist())
+except ImportError:
+    print("Parquet needs: pip install pyarrow")
+```
+
+```text
+['datetime64[us]', 'str', 'int64']
+```
+
+Each column comes back with its type: a CSV round trip would turn `day` back into text and `code` into the numbers 7 and 42, while Parquet keeps both exactly.
+
+## Saving to a folder
+
+Use `pathlib` to build paths and create output folders:
+
+```python
+from pathlib import Path
+import pandas as pd
+
+out = Path("output")
+out.mkdir(exist_ok=True)
+df = pd.DataFrame({"a": [1, 2]})
+path = out / "numbers.csv"
+df.to_csv(path, index=False)
+print(path.exists(), path.read_text().splitlines())
+```
+
+```text
+True ['a', '1', '2']
+```
+
+## Choosing a format
+
+| Audience or purpose | Format |
+|---|---|
+| Anyone, any tool | CSV (`index=False`) |
+| Managers and spreadsheet users | Excel, one sheet per table |
+| Web apps and APIs | JSON records |
+| Your own pipelines and big data | Parquet |
+
+## Common mistakes
+
+- **Writing the index by accident**, which creates an "Unnamed: 0" column when the file is read back.
+- **Overwriting a workbook** by calling `to_excel` repeatedly on the same path.
+- **Expecting CSV to keep types.** Dates become text and codes may lose leading zeros; use Parquet or re-apply types when reading.
+- **Garbled characters in Excel.** Write CSV with `encoding="utf-8-sig"`.
+
+## Summary
+
+- Every reader has a writer: `to_csv`, `to_excel`, `to_json`, `to_parquet`.
+- Pass `index=False` unless the index carries meaning.
+- `sep`, `float_format`, `na_rep` and `columns` control CSV output; `utf-8-sig` helps Excel.
+- `pd.ExcelWriter` writes several sheets into one workbook.
+- `to_json(orient="records")` suits APIs; Parquet keeps types and is fast and compact.$sk$, 9, 7, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('b7153893-305b-5caa-b569-181b06a1c9c7', '0e619d3b-b0ca-5418-81e8-b6b5b06dd6ed', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c169fb45-0896-54f5-ab31-841007b7fcbb', 'b7153893-305b-5caa-b569-181b06a1c9c7', 1, 'What does `index=False` do in `df.to_csv("out.csv", index=False)`?', 'single', '[{"id":"a","text":"Sorts the file"},{"id":"b","text":"Leaves the row labels out of the file"},{"id":"c","text":"Removes the header"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c169fb45-0896-54f5-ab31-841007b7fcbb', '{b}', 'Without it, the 0, 1, 2 index is written as an extra unnamed column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d2ffe767-a096-5ac5-abd8-b08d9bf62a9f', 'b7153893-305b-5caa-b569-181b06a1c9c7', 2, 'Which method writes an Excel file?', 'single', '[{"id":"a","text":"df.to_xlsx"},{"id":"b","text":"df.to_excel"},{"id":"c","text":"df.save_excel"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d2ffe767-a096-5ac5-abd8-b08d9bf62a9f', '{b}', 'df.to_excel(path) writes a workbook (needs openpyxl).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('31520692-7fb1-572d-b9ce-cb970b37d034', 'b7153893-305b-5caa-b569-181b06a1c9c7', 3, 'How do you write several DataFrames into one workbook as separate sheets?', 'single', '[{"id":"a","text":"Call to_excel twice with the same path"},{"id":"b","text":"Use pd.ExcelWriter and pass sheet_name for each"},{"id":"c","text":"It is not possible"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('31520692-7fb1-572d-b9ce-cb970b37d034', '{b}', 'Calling to_excel twice on the same path would overwrite the file; ExcelWriter keeps it open.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('62cc9e9e-c49d-52e2-b57a-3d66834e17c0', 'b7153893-305b-5caa-b569-181b06a1c9c7', 4, 'Which format keeps column types and is fast and compact for large data?', 'single', '[{"id":"a","text":"CSV"},{"id":"b","text":"Parquet"},{"id":"c","text":"TXT"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('62cc9e9e-c49d-52e2-b57a-3d66834e17c0', '{b}', 'Parquet stores types and compresses data; CSV loses types and is larger.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('360bc000-b637-5ae1-801a-b36685db9975', 'b7153893-305b-5caa-b569-181b06a1c9c7', 5, 'What does `orient="records"` produce in to_json?', 'single', '[{"id":"a","text":"A list of row objects"},{"id":"b","text":"One object per column"},{"id":"c","text":"A CSV string"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('360bc000-b637-5ae1-801a-b36685db9975', '{a}', 'records gives [{column: value, ...}, ...], the most common JSON shape for APIs.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('760b02f8-bcec-5ba2-b464-54d8a66d5a9e', '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', 'pandas-inspecting', 'Inspecting a DataFrame', 'Get to know a new dataset fast - head, tail, sample, info, describe, value_counts, unique values and missing data.', $sk$Before you analyse a dataset, you need to **understand** it: how big it is, what each column contains, which types Pandas chose, whether values are missing, and whether anything looks strange. Experienced analysts spend the first few minutes with any new data running the same handful of commands. This page teaches that routine. It catches most data problems early, before they turn into wrong answers.
+
+All examples on this page use the same small sales table:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+print(sales.shape)
+```
+
+```text
+(8, 5)
+```
+
+## First and last rows: head, tail, sample
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+print(sales.head(3))
+print(sales.tail(2))
+print(sales.sample(2, random_state=1))
+```
+
+```text
+   order_id     city product  units  price
+0       101   Lahore     pen     10    1.5
+1       102  Karachi    book      3   12.0
+2       103   Lahore    book      5   12.0
+   order_id    city product  units  price
+6       107     NaN    book      2   12.0
+7       108  Quetta     pen      4    NaN
+   order_id    city product  units  price
+7       108  Quetta     pen      4    NaN
+2       103  Lahore    book      5   12.0
+```
+
+`head` and `tail` show the start and end of the table. `sample` picks random rows, which is a better way to "feel" a large dataset than only looking at the top, where the data is often sorted. `random_state` makes the sample repeatable.
+
+## Structure: info()
+
+`info()` is the single most useful overview. It lists every column with its non-missing count and type, and the memory used:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+sales.info()
+```
+
+```text
+<class 'pandas.DataFrame'>
+RangeIndex: 8 entries, 0 to 7
+Data columns (total 5 columns):
+ #   Column    Non-Null Count  Dtype  
+---  ------    --------------  -----  
+ 0   order_id  8 non-null      int64  
+ 1   city      7 non-null      str    
+ 2   product   8 non-null      str    
+ 3   units     8 non-null      int64  
+ 4   price     7 non-null      float64
+dtypes: float64(1), int64(2), str(2)
+memory usage: 524.0 bytes
+```
+
+Read it like this: 8 rows; `city` and `price` have only 7 non-null values, so one of each is missing; `units` is an integer, `price` a float. If a column you expect to be numeric shows a text type, something in it is not a number, and you will need to clean it.
 
 ## Statistics: describe()
 
+`describe()` summarises the numeric columns: count, mean, standard deviation, minimum, quartiles and maximum:
+
 ```python
-print(df.describe())   # count, mean, std, min, quartiles, max of number columns
+import pandas as pd
+
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+print(sales[["units", "price"]].describe().round(2))
 ```
 
-## Counting categories
+```text
+       units  price
+count   8.00   7.00
+mean    5.00   9.36
+std     3.12   8.67
+min     1.00   1.50
+25%     2.75   1.50
+50%     4.50  12.00
+75%     7.25  12.00
+max    10.00  25.00
+```
+
+Look for values that do not make sense: a negative price, an age of 230, a maximum far larger than the 75% quartile. Those are often data entry errors worth investigating.
+
+Text columns have their own summary with `include`:
 
 ```python
-print(df["city"].value_counts())
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+})
+print(sales.describe(include="all"))
+```
+
+```text
+          city product
+count        7       8
+unique       4       3
+top     Lahore     pen
+freq         3       4
+```
+
+For text, `unique` is the number of distinct values, `top` the most common value and `freq` how often it appears.
+
+## Counting values
+
+`value_counts()` counts how often each value appears, most common first. It is one of the most used methods in all of Pandas:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+})
+print(sales["city"].value_counts())
+print(sales["product"].value_counts(normalize=True).round(3))
+print(sales["city"].value_counts(dropna=False))
 ```
 
 ```text
 city
 Lahore     3
 Karachi    2
+Multan     1
 Quetta     1
 Name: count, dtype: int64
-```$sk$, 6, 5, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('688906fb-75c9-52a8-b262-967dbba42a91', '760b02f8-bcec-5ba2-b464-54d8a66d5a9e', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '688906fb-75c9-52a8-b262-967dbba42a91', 1, 'Which method shows column types and how many values are missing?', 'single', '[{"id":"a","text":"df.head()"},{"id":"b","text":"df.info()"},{"id":"c","text":"df.describe()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '{b}', 'info() lists each column''s type and non-null count.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('96f384a6-3655-5a5f-a704-78eca954786c', '688906fb-75c9-52a8-b262-967dbba42a91', 2, 'What does `df.head()` show by default?', 'single', '[{"id":"a","text":"The first 5 rows"},{"id":"b","text":"The column names only"},{"id":"c","text":"The last row"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('96f384a6-3655-5a5f-a704-78eca954786c', '{a}', 'head() shows the first 5 rows; head(10) shows 10.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('16e5c964-f71e-5795-a245-cd110717d88f', '33d96119-eb9c-5f66-9afd-187b338ba9b6', 'pandas-selecting', 'Pandas selecting and filtering', 'loc, iloc and conditions to pick rows and columns.', $sk$```python
-import pandas as pd
-
-df = pd.DataFrame({
-    "name": ["Ali", "Sara", "Omar", "Hina"],
-    "age": [23, 31, 40, 27],
-    "city": ["Lahore", "Karachi", "Lahore", "Quetta"],
-})
+product
+pen     0.500
+book    0.375
+bag     0.125
+Name: proportion, dtype: float64
+city
+Lahore     3
+Karachi    2
+Multan     1
+NaN        1
+Quetta     1
+Name: count, dtype: int64
 ```
 
-## Filtering rows with a condition
+- `normalize=True` gives proportions instead of counts.
+- `dropna=False` also counts the missing values, which are hidden by default.
+
+## Distinct values
 
 ```python
-print(df[df["age"] > 25])
+import pandas as pd
+
+sales = pd.DataFrame({
+    "product": ["pen", "book", "book", "pen", "bag", "pen", "book", "pen"],
+})
+print(sales["product"].unique().tolist())
+print(sales["product"].nunique())
 ```
 
 ```text
-   name  age     city
-1  Sara   31  Karachi
-2  Omar   40   Lahore
-3  Hina   27   Quetta
+['pen', 'book', 'bag']
+3
 ```
 
-Combine conditions with `&` (and), `|` (or), `~` (not). Wrap each condition in brackets:
+`unique()` lists the distinct values in the order they first appear (`.tolist()` turns them into a plain Python list); `nunique()` counts them. They are great for spotting typos such as `"Lahore"` and `"lahore "` appearing as separate cities.
+
+## Missing values
+
+`isna()` marks every missing cell as `True`. Summing per column counts them; `any(axis=1)` finds rows with at least one gap:
 
 ```python
-lahore_over_25 = df[(df["city"] == "Lahore") & (df["age"] > 25)]
-print(lahore_over_25)   # Omar
+import pandas as pd
+
+sales = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", None, "Quetta"],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+print(sales.isna().sum())
+print(sales[sales.isna().any(axis=1)])
 ```
 
-Match one of several values with `isin()`:
-
-```python
-print(df[df["city"].isin(["Lahore", "Quetta"])])
+```text
+order_id    0
+city        1
+price       1
+dtype: int64
+   order_id    city  price
+6       107     NaN   12.0
+7       108  Quetta    NaN
 ```
 
-## loc: by label
+The cleaning page shows what to do about missing values.
+
+## A quick numeric check
+
+Simple aggregations on columns answer "does this look right?" questions instantly:
 
 ```python
-print(df.loc[0])                    # row with index label 0
-print(df.loc[df["age"] > 30, "name"])  # names of people over 30
-print(df.loc[1:2, ["name", "city"]])    # rows 1 to 2 INCLUDING 2
+import pandas as pd
+
+sales = pd.DataFrame({
+    "units": [10, 3, 5, 8, 1, 7, 2, 4],
+    "price": [1.5, 12.0, 12.0, 1.5, 25.0, 1.5, 12.0, None],
+})
+print("total units:", sales["units"].sum())
+print("price range:", sales["price"].min(), "to", sales["price"].max())
+print("correlation:", round(sales["units"].corr(sales["price"]), 2))
 ```
 
-## iloc: by position
-
-```python
-print(df.iloc[0])          # first row
-print(df.iloc[-1])         # last row
-print(df.iloc[0:2, 0:2])   # first 2 rows, first 2 columns (end excluded)
+```text
+total units: 40
+price range: 1.5 to 25.0
+correlation: -0.89
 ```
 
-Remember: `loc` slices **include** the end label; `iloc` slices **exclude** the end position, like Python lists.
+Here, orders with more units tend to have cheaper items (a negative correlation), which makes sense: people buy many pens but one bag.
 
-## Changing values with loc
+## Display options
+
+For wide tables, Pandas hides some columns with `...`. You can change display settings:
 
 ```python
-df.loc[df["city"] == "Quetta", "city"] = "QTA"
-```$sk$, 8, 6, 'published', true) on conflict do nothing;
+import pandas as pd
+
+pd.set_option("display.max_columns", 50)
+pd.set_option("display.precision", 2)
+df = pd.DataFrame({"x": [1 / 3, 2 / 3]})
+print(df)
+```
+
+```text
+      x
+0  0.33
+1  0.67
+```
+
+These change only how values are **shown**, never the data itself.
+
+## The inspection routine
+
+For every new dataset, run:
+
+1. `df.shape` and `df.head()`: size and first impression.
+2. `df.info()`: types and missing counts.
+3. `df.describe()`: ranges and suspicious values.
+4. `value_counts()` on key text columns: categories and typos.
+5. `df.isna().sum()`: where the gaps are.
+
+## Common mistakes
+
+- **Analysing without inspecting first**, and only later finding out that a numeric column was text.
+- **Only looking at `head()`**, which shows the top of sorted data. Use `sample()` too.
+- **Forgetting that `value_counts` hides missing values.** Use `dropna=False`.
+- **Treating `print(df.info())` output as data.** `info()` prints directly and returns `None`.
+
+## Summary
+
+- `head`, `tail` and `sample` show rows; `shape` gives the size.
+- `info()` shows types and non-missing counts; `describe()` summarises numbers (and text with `include="all"`).
+- `value_counts`, `unique` and `nunique` explore categories.
+- `isna().sum()` counts missing values per column.
+- Display options change how data is shown, not the data.$sk$, 11, 8, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('688906fb-75c9-52a8-b262-967dbba42a91', '760b02f8-bcec-5ba2-b464-54d8a66d5a9e', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '688906fb-75c9-52a8-b262-967dbba42a91', 1, 'What does `df.head()` show by default?', 'single', '[{"id":"a","text":"The column names"},{"id":"b","text":"The first 5 rows"},{"id":"c","text":"The last 5 rows"},{"id":"d","text":"A summary"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9ef91caa-6174-54c5-994f-b45dc105579c', '{b}', 'head(n) shows the first n rows; the default is 5.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('96f384a6-3655-5a5f-a704-78eca954786c', '688906fb-75c9-52a8-b262-967dbba42a91', 2, 'Which method shows column types, non-null counts and memory use?', 'single', '[{"id":"a","text":"df.describe()"},{"id":"b","text":"df.info()"},{"id":"c","text":"df.dtypes"},{"id":"d","text":"df.shape"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('96f384a6-3655-5a5f-a704-78eca954786c', '{b}', 'info() is the quickest structural overview of a DataFrame.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('98bd5f1b-2624-5f22-8666-ff918f2ee28c', '688906fb-75c9-52a8-b262-967dbba42a91', 3, 'What does `df["city"].value_counts()` return?', 'single', '[{"id":"a","text":"The number of columns"},{"id":"b","text":"How many times each city appears"},{"id":"c","text":"The unique cities only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('98bd5f1b-2624-5f22-8666-ff918f2ee28c', '{b}', 'value_counts counts each distinct value, most common first.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6a14154f-827f-5ecb-8c7b-d570a0b06ebd', '688906fb-75c9-52a8-b262-967dbba42a91', 4, 'How do you count missing values in each column?', 'single', '[{"id":"a","text":"df.missing()"},{"id":"b","text":"df.isna().sum()"},{"id":"c","text":"df.count_na()"},{"id":"d","text":"df.null()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6a14154f-827f-5ecb-8c7b-d570a0b06ebd', '{b}', 'isna() marks missing cells as True; sum() counts the Trues per column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d25f17ef-781d-57ea-a792-db8a011cae2e', '688906fb-75c9-52a8-b262-967dbba42a91', 5, 'By default, which columns does describe() summarise?', 'single', '[{"id":"a","text":"All columns"},{"id":"b","text":"Numeric columns"},{"id":"c","text":"Text columns only"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d25f17ef-781d-57ea-a792-db8a011cae2e', '{b}', 'Use describe(include="all") to include text columns too.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('16e5c964-f71e-5795-a245-cd110717d88f', '3c0404ec-f19f-5370-9fb9-1c829cf05d5b', 'pandas-selecting', 'Selecting rows and columns', 'Pick exactly the data you need with [], loc and iloc - single values, rows, columns, slices and changing values safely.', $sk$Selecting data is what you will do most often in Pandas: "show me these columns", "give me the rows for Lahore", "what was the price in row 42?". Pandas offers three tools, and knowing which to use is the difference between clear code and confusing bugs. Square brackets `[]` are the quick way to pick columns. `.loc` selects by **labels** (row and column names). `.iloc` selects by **integer positions** (like list indexes). This page covers all three.
+
+The examples use this table, with order IDs as the row labels:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+        "price": [1.5, 12.0, 12.0, 1.5, 25.0],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df)
+```
+
+```text
+        city product  units  price
+101   Lahore     pen     10    1.5
+102  Karachi    book      3   12.0
+103   Lahore    book      5   12.0
+104   Multan     pen      8    1.5
+105   Quetta     bag      1   25.0
+```
+
+## Square brackets: columns
+
+`df["col"]` returns one column as a Series; a list returns a DataFrame:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {"city": ["Lahore", "Karachi", "Lahore"], "units": [10, 3, 5], "price": [1.5, 12.0, 12.0]},
+    index=[101, 102, 103],
+)
+print(df["units"])
+print(df[["city", "price"]])
+```
+
+```text
+101    10
+102     3
+103     5
+Name: units, dtype: int64
+        city  price
+101   Lahore    1.5
+102  Karachi   12.0
+103   Lahore   12.0
+```
+
+Square brackets with a **slice** select rows by position (`df[0:2]`), and with a **boolean condition** they filter rows (next page). For anything else, use `.loc` or `.iloc`, which say clearly what you mean.
+
+## .loc: selecting by label
+
+The general form is `df.loc[rows, columns]`. Each part can be a single label, a list of labels, a slice of labels or a condition:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+        "price": [1.5, 12.0, 12.0, 1.5, 25.0],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df.loc[103])
+print()
+print(df.loc[103, "price"])
+print()
+print(df.loc[[101, 105], ["city", "units"]])
+```
+
+```text
+city       Lahore
+product      book
+units           5
+price        12.0
+Name: 103, dtype: object
+
+12.0
+
+       city  units
+101  Lahore     10
+105  Quetta      1
+```
+
+- One row label gives the row as a Series.
+- A row label and a column label give a single value.
+- Lists of labels give a smaller DataFrame.
+
+### Slices with .loc include both ends
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+        "price": [1.5, 12.0, 12.0, 1.5, 25.0],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df.loc[102:104, "city":"units"])
+print(df.loc[:, "units":])
+```
+
+```text
+        city product  units
+102  Karachi    book      3
+103   Lahore    book      5
+104   Multan     pen      8
+     units  price
+101     10    1.5
+102      3   12.0
+103      5   12.0
+104      8    1.5
+105      1   25.0
+```
+
+With labels, `102:104` includes 104 and `"city":"units"` includes `units`. A bare `:` means "everything" in that position.
+
+## .iloc: selecting by position
+
+`.iloc` works like Python list indexing: positions start at 0, negative positions count from the end, and slices **exclude** the end:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+        "price": [1.5, 12.0, 12.0, 1.5, 25.0],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df.iloc[0])
+print()
+print(df.iloc[-1, 0])
+print()
+print(df.iloc[1:3, [0, 2]])
+print()
+print(df.iloc[:, -1].tolist())
+```
+
+```text
+city       Lahore
+product       pen
+units          10
+price         1.5
+Name: 101, dtype: object
+
+Quetta
+
+        city  units
+102  Karachi      3
+103   Lahore      5
+
+[1.5, 12.0, 12.0, 1.5, 25.0]
+```
+
+`.iloc` ignores the labels completely, which makes it ideal for "the first five rows" or "the last column", whatever the labels are.
+
+## Single values: .at and .iat
+
+For one value, `.at` (labels) and `.iat` (positions) are slightly faster and make the intent obvious:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Karachi"], "units": [10, 3]}, index=[101, 102])
+print(df.at[102, "city"])
+print(df.iat[0, 1])
+```
+
+```text
+Karachi
+10
+```
+
+## Selecting with a condition inside .loc
+
+A boolean mask in the row position keeps the matching rows, and you can choose columns at the same time:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "city": ["Lahore", "Karachi", "Lahore", "Multan", "Quetta"],
+        "product": ["pen", "book", "book", "pen", "bag"],
+        "units": [10, 3, 5, 8, 1],
+    },
+    index=[101, 102, 103, 104, 105],
+)
+print(df.loc[df["city"] == "Lahore", ["product", "units"]])
+```
+
+```text
+    product  units
+101     pen     10
+103    book      5
+```
+
+Filtering gets its own page next, with many more conditions.
+
+## Changing values
+
+Use `.loc` (or `.at`) with the row and column in **one** call to change values in the original DataFrame:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {"city": ["Lahore", "Karachi", "Quetta"], "price": [1.5, 12.0, 25.0]},
+    index=[101, 102, 103],
+)
+df.loc[102, "price"] = 11.0
+df.loc[df["city"] == "Quetta", "price"] = df["price"] * 0.9
+df.loc[104] = ["Multan", 2.0]
+print(df)
+```
+
+```text
+        city  price
+101   Lahore    1.5
+102  Karachi   11.0
+103   Quetta   22.5
+104   Multan    2.0
+```
+
+The last line shows that assigning to a new row label adds a row.
+
+### Avoid chained indexing
+
+Writing two sets of brackets in a row, such as `df[df["city"] == "Quetta"]["price"] = 5`, first creates a filtered **copy** and then changes the copy, so the original never changes. In Pandas 3 this never works (in older versions it gave a `SettingWithCopyWarning` and sometimes worked). Always use a single `.loc[rows, column]`:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Lahore", "Quetta"], "price": [1.5, 25.0]})
+df[df["city"] == "Quetta"]["price"] = 5          # changes a temporary copy only
+print(df["price"].tolist())
+df.loc[df["city"] == "Quetta", "price"] = 5      # changes df
+print(df["price"].tolist())
+```
+
+```text
+[1.5, 25.0]
+[1.5, 5.0]
+```
+
+## Selecting columns by type or name
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Lahore", "Karachi"],
+    "units_jan": [10, 3],
+    "units_feb": [7, 6],
+    "price": [1.5, 12.0],
+})
+print(df.select_dtypes(include="number").columns.tolist())
+print(df.filter(like="units").columns.tolist())
+print(df.drop(columns=["price"]).columns.tolist())
+```
+
+```text
+['units_jan', 'units_feb', 'price']
+['units_jan', 'units_feb']
+['city', 'units_jan', 'units_feb']
+```
+
+- `select_dtypes` picks columns by type, for example all numeric columns.
+- `filter(like=...)` picks columns whose names contain some text.
+- `drop(columns=...)` returns everything except the listed columns.
+
+## Which tool when?
+
+| You want | Use |
+|---|---|
+| one or more columns | `df["col"]`, `df[["a", "b"]]` |
+| rows and columns by name | `df.loc[rows, cols]` |
+| rows and columns by position | `df.iloc[rows, cols]` |
+| one value | `df.at[row, col]` / `df.iat[i, j]` |
+| to change values | `df.loc[rows, col] = value` |
+
+## Common mistakes
+
+- **Mixing up labels and positions** when the index is numbers. `df.loc[0]` means "the row labelled 0", which may not be the first row after sorting or filtering.
+- **Forgetting that `.loc` slices include the end** while `.iloc` slices do not.
+- **Chained indexing** when changing values. Use one `.loc` call.
+- **`KeyError`** from a misspelled column name: check `df.columns`.
+
+## Summary
+
+- `[]` selects columns (and filters rows with conditions).
+- `.loc[rows, cols]` selects by labels; slices include both ends.
+- `.iloc[rows, cols]` selects by integer positions; slices exclude the end.
+- `.at` and `.iat` get single values quickly.
+- Change data with a single `.loc[rows, col] = value`, never chained brackets.
+- `select_dtypes`, `filter` and `drop` choose columns by type or name.$sk$, 13, 9, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('aa07c854-22ec-5c52-b679-02277881374d', '16e5c964-f71e-5795-a245-cd110717d88f', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d53c4e26-ce8d-5a82-a03b-815175152555', 'aa07c854-22ec-5c52-b679-02277881374d', 1, 'What is the difference between `loc` and `iloc`?', 'single', '[{"id":"a","text":"loc uses labels, iloc uses positions"},{"id":"b","text":"loc is faster"},{"id":"c","text":"There is no difference"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d53c4e26-ce8d-5a82-a03b-815175152555', '{a}', 'loc selects by row/column labels; iloc selects by integer position.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b9c4487-18ca-5e4f-ae89-965cdbad83c0', 'aa07c854-22ec-5c52-b679-02277881374d', 2, 'How do you keep rows where `city` is Lahore AND `age` is over 25?', 'single', '[{"id":"a","text":"df[df.city == \"Lahore\" and df.age > 25]"},{"id":"b","text":"df[(df[\"city\"] == \"Lahore\") & (df[\"age\"] > 25)]"},{"id":"c","text":"df.filter(Lahore, 25)"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b9c4487-18ca-5e4f-ae89-965cdbad83c0', '{b}', 'Use & between conditions, each wrapped in brackets. Python''s and does not work on columns.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d53c4e26-ce8d-5a82-a03b-815175152555', 'aa07c854-22ec-5c52-b679-02277881374d', 1, 'What is the difference between .loc and .iloc?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":".loc uses labels; .iloc uses integer positions"},{"id":"c","text":".loc is for columns, .iloc for rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d53c4e26-ce8d-5a82-a03b-815175152555', '{b}', 'loc = label-based, iloc = integer position-based.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b9c4487-18ca-5e4f-ae89-965cdbad83c0', 'aa07c854-22ec-5c52-b679-02277881374d', 2, 'Does `df.loc[0:2]` include the row labelled 2?', 'single', '[{"id":"a","text":"Yes, label slices include the end"},{"id":"b","text":"No, it stops before 2"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b9c4487-18ca-5e4f-ae89-965cdbad83c0', '{a}', 'With .loc, both ends of a slice are included. With .iloc, the end is excluded.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4e0ee42d-3808-5eab-940d-da3bb90bc226', 'aa07c854-22ec-5c52-b679-02277881374d', 3, 'How do you get the value in row label 3, column "price"?', 'single', '[{"id":"a","text":"df[3, \"price\"]"},{"id":"b","text":"df.loc[3, \"price\"]"},{"id":"c","text":"df.price(3)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4e0ee42d-3808-5eab-940d-da3bb90bc226', '{b}', 'df.loc[row_label, column_label] returns one value.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('df7cf38f-fc5f-50f4-9d5c-c50a5cdcf4b5', 'aa07c854-22ec-5c52-b679-02277881374d', 4, 'What does `df.iloc[:, 0]` return?', 'single', '[{"id":"a","text":"The first row"},{"id":"b","text":"The first column"},{"id":"c","text":"The first value"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('df7cf38f-fc5f-50f4-9d5c-c50a5cdcf4b5', '{b}', '":" means all rows; 0 is the first column position.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('00faed0d-a80b-5370-804e-df817a55ff52', 'aa07c854-22ec-5c52-b679-02277881374d', 5, 'How do you change the price of every row where city is "Quetta"?', 'single', '[{"id":"a","text":"df[df.city == \"Quetta\"][\"price\"] = 5"},{"id":"b","text":"df.loc[df[\"city\"] == \"Quetta\", \"price\"] = 5"},{"id":"c","text":"df.price.Quetta = 5"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('00faed0d-a80b-5370-804e-df817a55ff52', '{b}', 'Use one .loc call with the row condition and the column; chained brackets do not change df.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a07ce59f-9098-5ba6-9161-4edbd6b033ee', '33d96119-eb9c-5f66-9afd-187b338ba9b6', 'pandas-cleaning', 'Pandas cleaning data', 'Missing values, duplicates, wrong types and renaming.', $sk$Real data is messy. Cleaning usually takes more time than the analysis itself.
 
 ```python
@@ -1620,7 +15521,7 @@ print(df["salary"].dtype)   # float64
 ```python
 df = df.rename(columns={"salary": "salary_pkr"})
 df["name"] = df["name"].str.strip().str.title()
-```$sk$, 8, 7, 'published', true) on conflict do nothing;
+```$sk$, 8, 10, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('cbc93ae3-04d0-5029-9433-fabc99c7be82', 'a07ce59f-9098-5ba6-9161-4edbd6b033ee', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', 'cbc93ae3-04d0-5029-9433-fabc99c7be82', 1, 'Which method counts missing values in each column?', 'single', '[{"id":"a","text":"df.missing()"},{"id":"b","text":"df.isna().sum()"},{"id":"c","text":"df.count_null()"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4523df0b-bba0-5055-9529-20baae0fb4e1', '{b}', 'isna() marks missing cells as True; sum() counts them per column.') on conflict do nothing;
@@ -1690,7 +15591,7 @@ Quetta    400     0
 ```python
 totals = sales.groupby("city", as_index=False)["amount"].sum()
 print(totals.sort_values("amount", ascending=False))
-```$sk$, 8, 8, 'published', true) on conflict do nothing;
+```$sk$, 8, 11, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('05ff03d5-6337-5eae-975d-54530318872e', 'b4888c09-4b34-5e2c-ad43-4ca9e8c88287', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '05ff03d5-6337-5eae-975d-54530318872e', 1, 'What does `df.groupby("city")["amount"].sum()` return?', 'single', '[{"id":"a","text":"The total amount for each city"},{"id":"b","text":"The number of cities"},{"id":"c","text":"The largest amount"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '{a}', 'groupby splits rows by city, then sum() totals amount within each group.') on conflict do nothing;
@@ -1757,7 +15658,7 @@ year = pd.concat([jan, feb], ignore_index=True)
 print(year)
 ```
 
-You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 9, 'published', true) on conflict do nothing;
+You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 12, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('7a62dcbf-646d-54c9-afc5-c6c4961e7727', '667f2418-2a77-593c-bd28-903f5dc4e920', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 1, 'Which `how` keeps every row from the left table, even without a match?', 'single', '[{"id":"a","text":"inner"},{"id":"b","text":"left"},{"id":"c","text":"right"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '{b}', 'A left join keeps all rows from the left table; missing matches become NaN.') on conflict do nothing;
