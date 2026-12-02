@@ -18143,76 +18143,1140 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('452ac18d-f05c-53f4-81cd-8eb1e8a0b2ca', '{b}', 'replace swaps listed values and keeps all others unchanged.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e9ffa5b2-d12f-5bd6-81fd-031b36a15d9f', 'e14df021-8170-540c-85d7-8db4cae69ec2', 5, 'What does `pipe` do in a method chain?', 'single', '[{"id":"a","text":"Saves to a file"},{"id":"b","text":"Passes the whole DataFrame to your function so you can use it inside a chain"},{"id":"c","text":"Runs code in parallel"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e9ffa5b2-d12f-5bd6-81fd-031b36a15d9f', '{b}', 'df.pipe(f) is the same as f(df), but it fits in a chain of methods.') on conflict do nothing;
-insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b4888c09-4b34-5e2c-ad43-4ca9e8c88287', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-groupby', 'Pandas grouping and aggregating', 'groupby, agg and pivot tables.', $sk$**Grouping** answers questions like "total sales per city" or "average score per class".
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d50379fe-747b-5812-b02c-a08aaec45bcb', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-statistics', 'Descriptive statistics', 'Summarise data with sum, mean, median, quantiles, standard deviation, counts, cumulative values, percentage change and correlation.', $sk$Before building charts or models, analysts **describe** their data with numbers: how much in total, what is typical, how spread out, how things change over time and which measures move together. Pandas has a method for each of these questions, and they all work the same way on a Series (one column) or a whole DataFrame (every column at once). This page covers the statistics you will use in almost every analysis, and how to read them sensibly.
+
+The examples use a month of daily sales:
+
+```python
+import pandas as pd
+
+daily = pd.DataFrame({
+    "day": pd.date_range("2026-12-01", periods=10, freq="D"),
+    "visitors": [120, 135, 128, 160, 410, 150, 142, 138, 155, 149],
+    "orders": [12, 15, 13, 18, 30, 16, 14, 13, 17, 15],
+    "revenue": [1500, 1880, 1610, 2300, 4100, 2050, 1720, 1650, 2150, 1900],
+})
+print(daily.head())
+```
+
+```text
+         day  visitors  orders  revenue
+0 2026-12-01       120      12     1500
+1 2026-12-02       135      15     1880
+2 2026-12-03       128      13     1610
+3 2026-12-04       160      18     2300
+4 2026-12-05       410      30     4100
+```
+
+## Totals and averages
+
+```python
+import pandas as pd
+
+daily = pd.DataFrame({
+    "visitors": [120, 135, 128, 160, 410, 150, 142, 138, 155, 149],
+    "revenue": [1500, 1880, 1610, 2300, 4100, 2050, 1720, 1650, 2150, 1900],
+})
+print("total revenue:", daily["revenue"].sum())
+print("mean visitors:", daily["visitors"].mean())
+print("median visitors:", daily["visitors"].median())
+print(daily.mean().round(1))
+```
+
+```text
+total revenue: 20860
+mean visitors: 168.7
+median visitors: 145.5
+visitors     168.7
+revenue     2086.0
+dtype: float64
+```
+
+Calling a statistic on the whole DataFrame gives one result per column.
+
+### Mean or median?
+
+The **mean** is the ordinary average. The **median** is the middle value when the data is sorted. Here one unusual day (410 visitors, perhaps a promotion) pulls the mean well above a typical day, while the median stays representative. When data has extreme values (salaries, house prices, delivery times), report the median, or both.
+
+## Spread: min, max, quantiles, standard deviation
+
+```python
+import pandas as pd
+
+visitors = pd.Series([120, 135, 128, 160, 410, 150, 142, 138, 155, 149])
+print(visitors.min(), visitors.max(), visitors.max() - visitors.min())
+print(visitors.quantile([0.25, 0.5, 0.75]).tolist())
+print(round(visitors.std(), 1))
+iqr = visitors.quantile(0.75) - visitors.quantile(0.25)
+print("IQR:", iqr)
+```
+
+```text
+120 410 290
+[135.75, 145.5, 153.75]
+85.7
+IQR: 18.0
+```
+
+- **Quantiles** split the sorted data: 25% of values are below the first quartile, 75% below the third.
+- The **standard deviation** measures how far values typically are from the mean.
+- The **interquartile range** (IQR) is the spread of the middle half of the data and, like the median, ignores extremes.
+
+### Spotting outliers
+
+A common rule flags values more than 1.5 IQRs beyond the quartiles:
+
+```python
+import pandas as pd
+
+visitors = pd.Series([120, 135, 128, 160, 410, 150, 142, 138, 155, 149])
+q1, q3 = visitors.quantile([0.25, 0.75])
+iqr = q3 - q1
+outliers = visitors[(visitors < q1 - 1.5 * iqr) | (visitors > q3 + 1.5 * iqr)]
+print(outliers)
+```
+
+```text
+4    410
+dtype: int64
+```
+
+An outlier is not automatically an error; it is a value worth explaining before you trust an average.
+
+## Counting
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", None, "Lahore"],
+    "rating": [5, 4, 5, 3, 4, 2],
+})
+print(df.count().to_dict())
+print(df["city"].nunique())
+print(df["rating"].value_counts().sort_index())
+print(df["rating"].mode().tolist())
+```
+
+```text
+{'city': 5, 'rating': 6}
+3
+rating
+2    1
+3    1
+4    2
+5    2
+Name: count, dtype: int64
+[4, 5]
+```
+
+`count` counts non-missing values, `nunique` distinct values, `value_counts` each value, and `mode` the most common value(s).
+
+## Running totals and changes over time
+
+For data in time order, these methods describe how values develop:
+
+```python
+import pandas as pd
+
+revenue = pd.Series([1500, 1880, 1610, 2300], index=["Mon", "Tue", "Wed", "Thu"])
+report = pd.DataFrame({
+    "revenue": revenue,
+    "running_total": revenue.cumsum(),
+    "change": revenue.diff(),
+    "pct_change": (revenue.pct_change() * 100).round(1),
+    "best_so_far": revenue.cummax(),
+})
+print(report)
+```
+
+```text
+     revenue  running_total  change  pct_change  best_so_far
+Mon     1500           1500     NaN         NaN         1500
+Tue     1880           3380   380.0        25.3         1880
+Wed     1610           4990  -270.0       -14.4         1880
+Thu     2300           7290   690.0        42.9         2300
+```
+
+- `cumsum` is a running total; `cummax` and `cummin` track the record so far.
+- `diff` is the change from the previous row; `pct_change` the change as a fraction.
+- The first row has no previous value, so it is `NaN`.
+
+## Shares of a total
+
+Dividing by the sum gives each value's share, a common way to compare categories:
+
+```python
+import pandas as pd
+
+by_city = pd.Series({"Lahore": 5400, "Karachi": 3100, "Multan": 1500})
+share = (by_city / by_city.sum() * 100).round(1)
+print(share)
+print(share.sum())
+```
+
+```text
+Lahore     54.0
+Karachi    31.0
+Multan     15.0
+dtype: float64
+100.0
+```
+
+## Correlation
+
+`corr` measures how strongly two numeric columns move together, from -1 (perfectly opposite) through 0 (no straight-line relationship) to 1 (perfectly together):
+
+```python
+import pandas as pd
+
+daily = pd.DataFrame({
+    "visitors": [120, 135, 128, 160, 410, 150, 142, 138, 155, 149],
+    "orders": [12, 15, 13, 18, 30, 16, 14, 13, 17, 15],
+    "revenue": [1500, 1880, 1610, 2300, 4100, 2050, 1720, 1650, 2150, 1900],
+})
+print(daily.corr().round(2))
+print(round(daily["orders"].corr(daily["revenue"]), 2))
+```
+
+```text
+          visitors  orders  revenue
+visitors      1.00    0.97     0.98
+orders        0.97    1.00     1.00
+revenue       0.98    1.00     1.00
+1.0
+```
+
+Orders and revenue are strongly related, as you would expect. Two cautions: correlation only detects **straight-line** relationships, and it never proves that one thing **causes** another.
+
+## Statistics across rows
+
+Most methods take `axis=1` to calculate across each row instead of down each column:
+
+```python
+import pandas as pd
+
+marks = pd.DataFrame(
+    {"python": [88, 72, 95], "sql": [75, 90, 60], "excel": [80, 85, 70]},
+    index=["Amina", "Bilal", "Chen"],
+)
+marks["average"] = marks.mean(axis=1).round(1)
+marks["best_subject"] = marks[["python", "sql", "excel"]].idxmax(axis=1)
+print(marks)
+```
+
+```text
+       python  sql  excel  average best_subject
+Amina      88   75     80     81.0       python
+Bilal      72   90     85     82.3          sql
+Chen       95   60     70     75.0       python
+```
+
+## agg: several statistics at once
+
+`agg` applies a list of statistics in one call, producing a compact summary table:
+
+```python
+import pandas as pd
+
+daily = pd.DataFrame({
+    "visitors": [120, 135, 128, 160, 410, 150, 142, 138, 155, 149],
+    "revenue": [1500, 1880, 1610, 2300, 4100, 2050, 1720, 1650, 2150, 1900],
+})
+print(daily.agg(["sum", "mean", "median", "max"]).round(1))
+```
+
+```text
+        visitors  revenue
+sum       1687.0  20860.0
+mean       168.7   2086.0
+median     145.5   1890.0
+max        410.0   4100.0
+```
+
+The grouping pages use the same `agg` idea per group.
+
+## Common mistakes
+
+- **Reporting only the mean** for skewed data. Check the median and look for outliers.
+- **Forgetting that statistics skip missing values**, so a mean may be based on fewer rows than you think. Check `count()`.
+- **Reading correlation as cause and effect.**
+- **Using `pct_change` on unsorted data**: sort by date first.
+
+## Summary
+
+- `sum`, `mean`, `median`, `min`, `max` describe totals and typical values; the median resists outliers.
+- `quantile`, `std` and the IQR describe spread; the 1.5 × IQR rule flags outliers.
+- `count`, `nunique`, `value_counts` and `mode` count values.
+- `cumsum`, `cummax`, `diff` and `pct_change` describe changes over time.
+- `corr` measures how columns move together; `axis=1` works across rows; `agg` combines several statistics.$sk$, 11, 20, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('bd0f4eb6-8c82-5387-97ea-6b0737b3813a', 'd50379fe-747b-5812-b02c-a08aaec45bcb', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d9bb97d9-ff72-58a8-9e28-2816bec6ccac', 'bd0f4eb6-8c82-5387-97ea-6b0737b3813a', 1, 'Why is the median often better than the mean for salaries?', 'single', '[{"id":"a","text":"It is faster"},{"id":"b","text":"A few very large values pull the mean up, but not the median"},{"id":"c","text":"The median ignores missing values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d9bb97d9-ff72-58a8-9e28-2816bec6ccac', '{b}', 'The median is the middle value, so extreme values affect it much less.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a363d4c0-189f-5f89-8746-7f45869c9358', 'bd0f4eb6-8c82-5387-97ea-6b0737b3813a', 2, 'What does `df["x"].quantile(0.9)` return?', 'single', '[{"id":"a","text":"The 9th value"},{"id":"b","text":"The value below which 90% of the data falls"},{"id":"c","text":"90% of the mean"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a363d4c0-189f-5f89-8746-7f45869c9358', '{b}', 'quantile(0.9) is the 90th percentile.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1b465e28-339c-53dd-9bb1-35a47394671f', 'bd0f4eb6-8c82-5387-97ea-6b0737b3813a', 3, 'What does `cumsum()` give for [10, 20, 30]?', 'single', '[{"id":"a","text":"[10, 20, 30]"},{"id":"b","text":"[10, 30, 60]"},{"id":"c","text":"60"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1b465e28-339c-53dd-9bb1-35a47394671f', '{b}', 'A cumulative sum adds up the values so far: a running total.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9ded9151-d564-5f7a-9636-dfc1edafd66e', 'bd0f4eb6-8c82-5387-97ea-6b0737b3813a', 4, 'What does `pct_change()` measure?', 'single', '[{"id":"a","text":"The share of the total"},{"id":"b","text":"The change from the previous value, as a fraction"},{"id":"c","text":"The percentile"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9ded9151-d564-5f7a-9636-dfc1edafd66e', '{b}', 'pct_change gives (new - old) / old for each step.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1ce94586-17ff-5943-9502-5f645f3b4818', 'bd0f4eb6-8c82-5387-97ea-6b0737b3813a', 5, 'A correlation of -0.9 between price and units sold means...', 'single', '[{"id":"a","text":"No relationship"},{"id":"b","text":"When price is higher, units tend to be much lower"},{"id":"c","text":"Price causes units"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1ce94586-17ff-5943-9502-5f645f3b4818', '{b}', 'Strong negative correlation means they move in opposite directions; correlation alone does not prove cause.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b4888c09-4b34-5e2c-ad43-4ca9e8c88287', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-groupby', 'Grouping data with groupby', 'Split rows into groups, summarise each group, group by several columns, count and size, and filter or loop over groups.', $sk$"Total sales **per city**", "average score **per course**", "number of orders **per day**": a huge share of analysis questions end with "per something". In Pandas, the answer is almost always `groupby`. It works in three steps, often called **split-apply-combine**: split the rows into groups that share a value, apply a calculation to each group, and combine the results into a new table. Once you are comfortable with `groupby`, you can answer most business questions in a single line.
+
+The examples use this table of orders:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Karachi", "Multan"],
+    "product": ["pen", "book", "book", "pen", "pen", "bag", "book", "bag"],
+    "units": [10, 3, 5, 8, 12, 1, 2, 2],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+print(orders)
+```
+
+```text
+      city product  units  revenue
+0   Lahore     pen     10     15.0
+1  Karachi    book      3     36.0
+2   Lahore    book      5     60.0
+3   Multan     pen      8     12.0
+4  Karachi     pen     12     18.0
+5   Lahore     bag      1     25.0
+6  Karachi    book      2     24.0
+7   Multan     bag      2     50.0
+```
+
+## A first group summary
+
+Name the column to group by, the column to summarise, and the calculation:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Karachi", "Multan"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+print(orders.groupby("city")["revenue"].sum())
+print(orders.groupby("city")["revenue"].mean().round(2))
+```
+
+```text
+city
+Karachi     78.0
+Lahore     100.0
+Multan      62.0
+Name: revenue, dtype: float64
+city
+Karachi    26.00
+Lahore     33.33
+Multan     31.00
+Name: revenue, dtype: float64
+```
+
+The group keys become the **index** of the result, sorted alphabetically. Any statistic works: `sum`, `mean`, `median`, `min`, `max`, `std`, `count`, `nunique`, `first`, `last` and more.
+
+To get a regular table with the key as a column, use `as_index=False` or `reset_index()`:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Karachi", "Multan"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+summary = orders.groupby("city", as_index=False)["revenue"].sum()
+print(summary.sort_values("revenue", ascending=False))
+```
+
+```text
+      city  revenue
+1   Lahore    100.0
+0  Karachi     78.0
+2   Multan     62.0
+```
+
+## Summarising several columns
+
+Select several columns (or none, to use all numeric ones):
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Karachi", "Multan"],
+    "units": [10, 3, 5, 8, 12, 1, 2, 2],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+print(orders.groupby("city")[["units", "revenue"]].sum())
+```
+
+```text
+         units  revenue
+city                   
+Karachi     17     78.0
+Lahore      16    100.0
+Multan      10     62.0
+```
+
+## Counting rows per group
+
+`size()` counts the rows in each group; it is the usual answer to "how many orders per city?". `count()` counts non-missing values per column, which can differ when data has gaps:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore"],
+    "coupon": ["SAVE10", None, None, "SAVE10", "WELCOME", None],
+})
+print(orders.groupby("city").size())
+print(orders.groupby("city")["coupon"].count())
+print(orders.groupby("city")["coupon"].nunique())
+```
+
+```text
+city
+Karachi    2
+Lahore     3
+Multan     1
+dtype: int64
+city
+Karachi    1
+Lahore     1
+Multan     1
+Name: coupon, dtype: int64
+city
+Karachi    1
+Lahore     1
+Multan     1
+Name: coupon, dtype: int64
+```
+
+## Grouping by several columns
+
+Pass a list of columns. The result has one row per **combination**, with a two-level index:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Karachi", "Multan"],
+    "product": ["pen", "book", "book", "pen", "pen", "bag", "book", "bag"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+by_city_product = orders.groupby(["city", "product"])["revenue"].sum()
+print(by_city_product)
+print(by_city_product.unstack(fill_value=0))
+```
+
+```text
+city     product
+Karachi  book       60.0
+         pen        18.0
+Lahore   bag        25.0
+         book       60.0
+         pen        15.0
+Multan   bag        50.0
+         pen        12.0
+Name: revenue, dtype: float64
+product   bag  book   pen
+city                     
+Karachi   0.0  60.0  18.0
+Lahore   25.0  60.0  15.0
+Multan   50.0   0.0  12.0
+```
+
+`unstack` turns the inner level into columns, producing a readable cross-table (the pivot tables page does the same with `pivot_table`).
+
+## Sorting and ranking groups
+
+Group results are ordinary Series or DataFrames, so sorting and `head` work as usual:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "product": ["pen", "book", "book", "pen", "pen", "bag", "book", "bag"],
+    "units": [10, 3, 5, 8, 12, 1, 2, 2],
+})
+best_sellers = orders.groupby("product")["units"].sum().sort_values(ascending=False)
+print(best_sellers)
+print("Top product:", best_sellers.index[0])
+```
+
+```text
+product
+pen     30
+book    10
+bag      3
+Name: units, dtype: int64
+Top product: pen
+```
+
+## Grouping by a calculated key
+
+You can group by any Series of the same length, not just an existing column: a date part, a bucket, or the result of a function:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "date": pd.to_datetime(["2026-12-01", "2026-12-01", "2026-12-06", "2026-12-07", "2026-12-08"]),
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0],
+})
+print(orders.groupby(orders["date"].dt.day_name())["revenue"].sum())
+big = orders["revenue"] >= 30
+print(orders.groupby(big)["revenue"].agg(["count", "sum"]))
+```
+
+```text
+date
+Monday     12.0
+Sunday     60.0
+Tuesday    69.0
+Name: revenue, dtype: float64
+         count   sum
+revenue             
+False        3  45.0
+True         2  96.0
+```
+
+## Keeping or dropping whole groups: filter
+
+`filter` keeps the rows of groups that meet a condition, which answers questions like "show orders from cities with at least three orders":
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0],
+})
+busy = orders.groupby("city").filter(lambda g: len(g) >= 3)
+print(busy)
+```
+
+```text
+     city  revenue
+0  Lahore     15.0
+2  Lahore     60.0
+5  Lahore     25.0
+```
+
+## First, last and top rows per group
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore"],
+    "order": [1, 2, 3, 4, 5, 6],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0],
+})
+print(orders.groupby("city").head(1))
+idx = orders.groupby("city")["revenue"].idxmax()
+print(orders.loc[idx])
+```
+
+```text
+      city  order  revenue
+0   Lahore      1     15.0
+1  Karachi      2     36.0
+3   Multan      4     12.0
+      city  order  revenue
+1  Karachi      2     36.0
+2   Lahore      3     60.0
+3   Multan      4     12.0
+```
+
+`idxmax` per group returns the row label of each group's largest value, and `.loc` fetches those full rows: "the biggest order in each city".
+
+## Looping over groups
+
+Iterating over a `groupby` gives each key and its sub-table. It is handy for reports, plots or saving one file per group:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan"],
+    "revenue": [15.0, 36.0, 60.0, 12.0],
+})
+for city, group in orders.groupby("city"):
+    print(f"{city}: {len(group)} orders, total {group['revenue'].sum()}")
+```
+
+```text
+Karachi: 1 orders, total 36.0
+Lahore: 2 orders, total 75.0
+Multan: 1 orders, total 12.0
+```
+
+For calculations, prefer the built-in aggregations; loops are for side effects such as printing or saving.
+
+## Missing keys
+
+Rows whose group key is missing are left out unless you pass `dropna=False` (see the missing data page).
+
+## Common mistakes
+
+- **Forgetting to select a column**, so every numeric column is summarised (or text columns cause errors).
+- **Confusing `size` and `count`.** `size` counts rows; `count` counts non-missing values.
+- **Expecting a flat table** when the keys became the index. Use `as_index=False` or `reset_index()`.
+- **Looping over groups to calculate totals** that `groupby().sum()` gives directly.
+
+## Summary
+
+- `groupby(key)[column].stat()` splits, applies and combines in one line.
+- Keys become the index; `as_index=False` or `reset_index()` give a flat table.
+- `size()` counts rows per group; `count()` counts values; `nunique()` counts distinct values.
+- Group by several columns for combinations; `unstack` makes a cross-table.
+- Group by calculated keys; `filter` keeps whole groups; `head` and `idxmax` find rows per group.$sk$, 13, 21, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('05ff03d5-6337-5eae-975d-54530318872e', 'b4888c09-4b34-5e2c-ad43-4ca9e8c88287', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '05ff03d5-6337-5eae-975d-54530318872e', 1, 'What does `df.groupby("city")["revenue"].sum()` return?', 'single', '[{"id":"a","text":"The total revenue"},{"id":"b","text":"Total revenue for each city"},{"id":"c","text":"The number of cities"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '{b}', 'groupby splits rows by city, then sum adds up revenue within each group.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('805c88f5-c7de-5238-bfd7-227ab7ff7327', '05ff03d5-6337-5eae-975d-54530318872e', 2, 'What is the difference between size() and count()?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"size counts all rows per group; count counts non-missing values per column"},{"id":"c","text":"count includes missing values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('805c88f5-c7de-5238-bfd7-227ab7ff7327', '{b}', 'size() is the number of rows; count() skips missing values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b84967ad-a2ec-5a58-b0ed-c85cecb38fbe', '05ff03d5-6337-5eae-975d-54530318872e', 3, 'What does `as_index=False` do in groupby?', 'single', '[{"id":"a","text":"Removes the groups"},{"id":"b","text":"Keeps the group keys as normal columns in the result"},{"id":"c","text":"Sorts the result"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b84967ad-a2ec-5a58-b0ed-c85cecb38fbe', '{b}', 'Without it, the keys become the index; with it, you get a flat table.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('658e19cb-96b8-5dc8-803f-ffe130b35d58', '05ff03d5-6337-5eae-975d-54530318872e', 4, 'Which call keeps only cities with more than 2 orders?', 'single', '[{"id":"a","text":"df.groupby(\"city\").filter(lambda g: len(g) > 2)"},{"id":"b","text":"df[df.groupby(\"city\") > 2]"},{"id":"c","text":"df.groupby(\"city\").head(2)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('658e19cb-96b8-5dc8-803f-ffe130b35d58', '{a}', 'filter keeps or drops whole groups based on a condition.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e7eb6908-4c4b-58c0-9ab3-0cd253210a5a', '05ff03d5-6337-5eae-975d-54530318872e', 5, 'What are the three steps of split-apply-combine?', 'single', '[{"id":"a","text":"Read, clean, save"},{"id":"b","text":"Split rows into groups, apply a calculation to each, combine the results"},{"id":"c","text":"Sort, filter, count"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e7eb6908-4c4b-58c0-9ab3-0cd253210a5a', '{b}', 'That is exactly what groupby does.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('79ffdc5f-29e8-587f-92f5-9064c3dc3cf8', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-aggregation', 'Advanced aggregation and transform', 'Several statistics per group with agg and named aggregation, custom functions, and transform for group-level values on every row.', $sk$The groupby page used one statistic at a time. Real reports usually need several at once ("number of orders, total and average revenue, and the best day, per city"), with tidy column names ready to share. And sometimes you need group information **on every row**, for example "this order's share of its city's total" or "how far above the city average is this order". This page covers both: `agg` for compact summaries and `transform` for group-level values that keep the original rows.
+
+The examples use this table:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Karachi", "Multan"],
+    "customer": ["Amina", "Bilal", "Chen", "Dara", "Bilal", "Amina", "Eman", "Dara"],
+    "units": [10, 3, 5, 8, 12, 1, 2, 2],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+print(orders.groupby("city")["revenue"].agg(["count", "sum", "mean", "max"]))
+```
+
+```text
+         count    sum       mean   max
+city                                  
+Karachi      3   78.0  26.000000  36.0
+Lahore       3  100.0  33.333333  60.0
+Multan       2   62.0  31.000000  50.0
+```
+
+## Several statistics with agg
+
+`agg` takes a list of function names and returns one column per statistic. Different columns can get different statistics with a dictionary:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Karachi", "Multan"],
+    "units": [10, 3, 5, 8, 12, 1, 2, 2],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+summary = orders.groupby("city").agg({"units": "sum", "revenue": ["sum", "mean"]})
+print(summary)
+```
+
+```text
+        units revenue           
+          sum     sum       mean
+city                            
+Karachi    17    78.0  26.000000
+Lahore     16   100.0  33.333333
+Multan     10    62.0  31.000000
+```
+
+The result has **two levels** of column names (`revenue` / `sum`), which is awkward to work with. Named aggregation, below, avoids that.
+
+## Named aggregation
+
+The clearest style names each output column and says which column and function produce it: `new_name=(column, function)`:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Karachi", "Multan"],
+    "customer": ["Amina", "Bilal", "Chen", "Dara", "Bilal", "Amina", "Eman", "Dara"],
+    "units": [10, 3, 5, 8, 12, 1, 2, 2],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+report = (
+    orders.groupby("city")
+    .agg(
+        orders=("revenue", "size"),
+        customers=("customer", "nunique"),
+        units=("units", "sum"),
+        revenue=("revenue", "sum"),
+        avg_order=("revenue", "mean"),
+    )
+    .round(2)
+    .sort_values("revenue", ascending=False)
+)
+print(report)
+```
+
+```text
+         orders  customers  units  revenue  avg_order
+city                                                 
+Lahore        3          2     16    100.0      33.33
+Karachi       3          2     17     78.0      26.00
+Multan        2          1     10     62.0      31.00
+```
+
+One line per output column, flat column names, and a table ready to export. This is the pattern to reach for in real reports.
+
+## Custom functions in agg
+
+Any function that turns a Series into a single value can be used, either named with `def` or as a `lambda`:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore", "Karachi", "Multan"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+
+def share_over_20(s):
+    return round((s > 20).mean(), 2)
+
+print(orders.groupby("city").agg(
+    spread=("revenue", lambda s: s.max() - s.min()),
+    big_share=("revenue", share_over_20),
+))
+```
+
+```text
+         spread  big_share
+city                      
+Karachi    18.0       0.67
+Lahore     45.0       0.67
+Multan     38.0       0.50
+```
+
+Built-in names (`"sum"`, `"mean"`) are much faster than custom functions on large data, so use custom ones only when nothing built in fits.
+
+## transform: group values on every row
+
+`agg` shrinks each group to one row. `transform` calculates a group value and **puts it back on every row of that group**, so the result lines up with the original table:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0],
+})
+orders["city_total"] = orders.groupby("city")["revenue"].transform("sum")
+orders["share_of_city"] = (orders["revenue"] / orders["city_total"]).round(2)
+orders["vs_city_avg"] = (orders["revenue"] - orders.groupby("city")["revenue"].transform("mean")).round(1)
+print(orders)
+```
+
+```text
+      city  revenue  city_total  share_of_city  vs_city_avg
+0   Lahore     15.0       100.0           0.15        -18.3
+1  Karachi     36.0        54.0           0.67          9.0
+2   Lahore     60.0       100.0           0.60         26.7
+3   Multan     12.0        12.0           1.00          0.0
+4  Karachi     18.0        54.0           0.33         -9.0
+5   Lahore     25.0       100.0           0.25         -8.3
+```
+
+Each Lahore row now knows Lahore's total, so ratios and differences are simple column arithmetic. This pattern answers questions like "which orders were unusually large **for their city**?".
+
+### Standardising within groups
+
+A common analytics step is comparing values within their own group, for example scores relative to each class:
+
+```python
+import pandas as pd
+
+scores = pd.DataFrame({
+    "class": ["A", "A", "A", "B", "B", "B"],
+    "student": ["s1", "s2", "s3", "s4", "s5", "s6"],
+    "score": [60, 70, 80, 85, 90, 95],
+})
+g = scores.groupby("class")["score"]
+scores["z"] = ((scores["score"] - g.transform("mean")) / g.transform("std")).round(2)
+print(scores)
+```
+
+```text
+  class student  score    z
+0     A      s1     60 -1.0
+1     A      s2     70  0.0
+2     A      s3     80  1.0
+3     B      s4     85 -1.0
+4     B      s5     90  0.0
+5     B      s6     95  1.0
+```
+
+Student s1 scored 60, which is low in class A; s4 scored 85, which is equally low in class B. Raw scores hide that; the within-group z-score shows it.
+
+## Running calculations within groups
+
+Cumulative methods and `shift` also work per group, which is essential for customer histories:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "customer": ["Amina", "Bilal", "Amina", "Amina", "Bilal"],
+    "date": pd.to_datetime(["2026-12-01", "2026-12-02", "2026-12-05", "2026-12-20", "2026-12-21"]),
+    "revenue": [15.0, 36.0, 60.0, 25.0, 18.0],
+}).sort_values(["customer", "date"])
+g = orders.groupby("customer")
+orders["order_no"] = g.cumcount() + 1
+orders["spent_so_far"] = g["revenue"].cumsum()
+orders["days_since_last"] = g["date"].diff().dt.days
+print(orders)
+```
+
+```text
+  customer       date  revenue  order_no  spent_so_far  days_since_last
+0    Amina 2026-12-01     15.0         1          15.0              NaN
+2    Amina 2026-12-05     60.0         2          75.0              4.0
+3    Amina 2026-12-20     25.0         3         100.0             15.0
+1    Bilal 2026-12-02     36.0         1          36.0              NaN
+4    Bilal 2026-12-21     18.0         2          54.0             19.0
+```
+
+- `cumcount` numbers each customer's orders: first, second, third.
+- `cumsum` gives lifetime spend so far.
+- `diff` on the dates gives the gap since the previous order: a classic input for churn analysis.
+
+## Percentage of the grand total per group
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Multan", "Karachi", "Lahore"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0],
+})
+totals = orders.groupby("city")["revenue"].sum()
+print((totals / totals.sum() * 100).round(1).sort_values(ascending=False))
+```
+
+```text
+city
+Lahore     60.2
+Karachi    32.5
+Multan      7.2
+Name: revenue, dtype: float64
+```
+
+## Common mistakes
+
+- **Dictionaries of lists in `agg`**, which create hard-to-use two-level column names. Prefer named aggregation.
+- **Using `agg` when you need a value per row.** Use `transform`.
+- **Forgetting to sort by date** before cumulative calculations within groups.
+- **Custom lambdas on big data** when a built-in name would be much faster.
+
+## Summary
+
+- `agg([...])` and `agg({col: ...})` compute several statistics per group.
+- Named aggregation, `new=(column, function)`, gives flat, readable report tables.
+- Custom functions work in `agg` but built-in names are faster.
+- `transform` returns a group value on every row, enabling shares, differences and z-scores within groups.
+- `cumcount`, `cumsum`, `diff` and `shift` work per group for histories and running totals.$sk$, 12, 22, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('1e25d076-7d3e-5321-8ee7-0cab513e0190', '79ffdc5f-29e8-587f-92f5-9064c3dc3cf8', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4b47a7c3-9e79-5bbf-9ba1-722153af6c93', '1e25d076-7d3e-5321-8ee7-0cab513e0190', 1, 'What does named aggregation look like?', 'single', '[{"id":"a","text":"agg(total=(\"revenue\", \"sum\"))"},{"id":"b","text":"agg(\"revenue\" = sum)"},{"id":"c","text":"sum(name=\"total\")"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4b47a7c3-9e79-5bbf-9ba1-722153af6c93', '{a}', 'new_name=(column, function) gives clean column names in one step.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3214fd18-1306-531c-a72e-fa1bfca98026', '1e25d076-7d3e-5321-8ee7-0cab513e0190', 2, 'What is the difference between agg and transform?', 'single', '[{"id":"a","text":"None"},{"id":"b","text":"agg returns one row per group; transform returns a value for every original row"},{"id":"c","text":"transform is only for text"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3214fd18-1306-531c-a72e-fa1bfca98026', '{b}', 'transform broadcasts the group result back to each row, keeping the original shape.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7344972a-bf75-5086-a326-672a36ed8ad7', '1e25d076-7d3e-5321-8ee7-0cab513e0190', 3, 'How do you calculate each order''s share of its city''s revenue?', 'single', '[{"id":"a","text":"df.revenue / df.revenue.sum()"},{"id":"b","text":"df.revenue / df.groupby(\"city\").revenue.transform(\"sum\")"},{"id":"c","text":"df.groupby(\"city\").revenue.share()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7344972a-bf75-5086-a326-672a36ed8ad7', '{b}', 'transform("sum") gives the city total on every row, so the division works row by row.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('352cc928-8a43-591c-8cbf-23518895891d', '1e25d076-7d3e-5321-8ee7-0cab513e0190', 4, 'Can agg use your own function?', 'single', '[{"id":"a","text":"No, only built-in names"},{"id":"b","text":"Yes, any function that turns a Series into one value"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('352cc928-8a43-591c-8cbf-23518895891d', '{b}', 'For example agg(spread=("price", lambda s: s.max() - s.min())).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1ac70a4d-4954-5fcc-9d5e-9c5bd92f4b18', '1e25d076-7d3e-5321-8ee7-0cab513e0190', 5, 'What does `groupby(...).cumcount()` give?', 'single', '[{"id":"a","text":"The size of each group"},{"id":"b","text":"A running number (0, 1, 2...) within each group"},{"id":"c","text":"The cumulative sum"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1ac70a4d-4954-5fcc-9d5e-9c5bd92f4b18', '{b}', 'cumcount numbers rows inside each group, e.g. a customer''s 1st, 2nd, 3rd order.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('44f0d84a-ca66-56e2-8b0b-19020ed8114d', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-pivot-tables', 'Pivot tables and crosstabs', 'Build spreadsheet-style summary tables with pivot_table and crosstab - rows, columns, values, totals and percentages.', $sk$If you have used Excel, you have probably used a **pivot table**: drag one field to the rows, another to the columns, and a number into the middle, and a summary table appears. Pandas has the same tool, `pivot_table`, plus `crosstab` for counting combinations. These are the fastest way to produce the cross-tabulated summaries that managers love: revenue by city and product, students by course and grade, tickets by team and priority.
+
+The examples use this sales table:
 
 ```python
 import pandas as pd
 
 sales = pd.DataFrame({
-    "city": ["Lahore", "Karachi", "Lahore", "Karachi", "Quetta"],
-    "month": ["Jan", "Jan", "Feb", "Feb", "Feb"],
-    "amount": [1200, 950, 700, 1300, 400],
+    "month": ["Nov", "Nov", "Nov", "Dec", "Dec", "Dec", "Dec", "Dec"],
+    "city": ["Lahore", "Karachi", "Lahore", "Lahore", "Karachi", "Multan", "Karachi", "Lahore"],
+    "product": ["pen", "book", "book", "pen", "pen", "bag", "book", "bag"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
 })
-```
-
-## groupby
-
-```python
-print(sales.groupby("city")["amount"].sum())
+print(sales)
 ```
 
 ```text
-city
-Karachi    2250
-Lahore     1900
-Quetta      400
-Name: amount, dtype: int64
+  month     city product  revenue
+0   Nov   Lahore     pen     15.0
+1   Nov  Karachi    book     36.0
+2   Nov   Lahore    book     60.0
+3   Dec   Lahore     pen     12.0
+4   Dec  Karachi     pen     18.0
+5   Dec   Multan     bag     25.0
+6   Dec  Karachi    book     24.0
+7   Dec   Lahore     bag     50.0
 ```
 
-The idea is **split → apply → combine**: split rows into groups, apply a function to each, combine the results.
+## A first pivot table
 
-## Several statistics at once
+Choose what goes on the rows (`index`), across the top (`columns`), what to summarise (`values`) and how (`aggfunc`):
 
 ```python
-print(sales.groupby("city")["amount"].agg(["sum", "mean", "count"]))
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Lahore", "Karachi", "Multan", "Karachi", "Lahore"],
+    "product": ["pen", "book", "book", "pen", "pen", "bag", "book", "bag"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+table = sales.pivot_table(index="city", columns="product", values="revenue", aggfunc="sum")
+print(table)
 ```
 
-## Grouping by more than one column
-
-```python
-print(sales.groupby(["city", "month"])["amount"].sum())
+```text
+product   bag  book   pen
+city                     
+Karachi   NaN  60.0  18.0
+Lahore   50.0  60.0  27.0
+Multan   25.0   NaN   NaN
 ```
 
-## Pivot tables
+Each cell is the total revenue for one city and product. Combinations that never occur (no pens sold in Multan) are `NaN`.
 
-A pivot table spreads one grouping across the columns:
+## Filling gaps and adding totals
+
+`fill_value=0` shows empty combinations as 0, and `margins=True` adds totals:
 
 ```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore", "Lahore", "Karachi", "Multan", "Karachi", "Lahore"],
+    "product": ["pen", "book", "book", "pen", "pen", "bag", "book", "bag"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
 table = sales.pivot_table(
-    index="city", columns="month", values="amount", aggfunc="sum", fill_value=0
+    index="city", columns="product", values="revenue",
+    aggfunc="sum", fill_value=0, margins=True, margins_name="Total",
 )
 print(table)
 ```
 
 ```text
-month     Feb   Jan
-city
-Karachi  1300   950
-Lahore    700  1200
-Quetta    400     0
+product   bag   book   pen  Total
+city                             
+Karachi   0.0   60.0  18.0   78.0
+Lahore   50.0   60.0  27.0  137.0
+Multan   25.0    0.0   0.0   25.0
+Total    75.0  120.0  45.0  240.0
 ```
 
-## Turning the result back into a table
+The `Total` row and column give the grand totals, just like a spreadsheet pivot.
+
+## Other summaries
+
+`aggfunc` accepts any statistic, or a list of them:
 
 ```python
-totals = sales.groupby("city", as_index=False)["amount"].sum()
-print(totals.sort_values("amount", ascending=False))
-```$sk$, 8, 20, 'published', true) on conflict do nothing;
-insert into public.quizzes (id, lesson_id, pass_percent) values ('05ff03d5-6337-5eae-975d-54530318872e', 'b4888c09-4b34-5e2c-ad43-4ca9e8c88287', 70) on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '05ff03d5-6337-5eae-975d-54530318872e', 1, 'What does `df.groupby("city")["amount"].sum()` return?', 'single', '[{"id":"a","text":"The total amount for each city"},{"id":"b","text":"The number of cities"},{"id":"c","text":"The largest amount"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('49a8bcd9-2dcc-59a0-8fc4-0be2ab045d91', '{a}', 'groupby splits rows by city, then sum() totals amount within each group.') on conflict do nothing;
-insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('805c88f5-c7de-5238-bfd7-227ab7ff7327', '05ff03d5-6337-5eae-975d-54530318872e', 2, 'Which method applies several functions at once, e.g. sum and mean?', 'single', '[{"id":"a","text":"agg()"},{"id":"b","text":"apply_many()"},{"id":"c","text":"both()"}]'::jsonb) on conflict do nothing;
-insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('805c88f5-c7de-5238-bfd7-227ab7ff7327', '{a}', 'agg(["sum", "mean"]) runs several aggregations per group.') on conflict do nothing;
+import pandas as pd
+
+sales = pd.DataFrame({
+    "month": ["Nov", "Nov", "Nov", "Dec", "Dec", "Dec", "Dec", "Dec"],
+    "city": ["Lahore", "Karachi", "Lahore", "Lahore", "Karachi", "Multan", "Karachi", "Lahore"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+print(sales.pivot_table(index="city", columns="month", values="revenue", aggfunc="count", fill_value=0))
+print(sales.pivot_table(index="city", values="revenue", aggfunc=["sum", "mean"]).round(1))
+```
+
+```text
+month    Dec  Nov
+city             
+Karachi    2    1
+Lahore     2    2
+Multan     1    0
+            sum    mean
+        revenue revenue
+city                   
+Karachi    78.0    26.0
+Lahore    137.0    34.2
+Multan     25.0    25.0
+```
+
+The second table has no `columns`, so it is simply a grouped summary, equivalent to `groupby("city")["revenue"].agg(["sum", "mean"])`.
+
+## Several row levels
+
+`index` (and `columns`) can be lists, creating nested groups:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "month": ["Nov", "Nov", "Nov", "Dec", "Dec", "Dec", "Dec", "Dec"],
+    "city": ["Lahore", "Karachi", "Lahore", "Lahore", "Karachi", "Multan", "Karachi", "Lahore"],
+    "product": ["pen", "book", "book", "pen", "pen", "bag", "book", "bag"],
+    "revenue": [15.0, 36.0, 60.0, 12.0, 18.0, 25.0, 24.0, 50.0],
+})
+print(sales.pivot_table(index=["month", "city"], columns="product", values="revenue",
+                        aggfunc="sum", fill_value=0))
+```
+
+```text
+product         bag  book   pen
+month city                     
+Dec   Karachi   0.0  24.0  18.0
+      Lahore   50.0   0.0  12.0
+      Multan   25.0   0.0   0.0
+Nov   Karachi   0.0  36.0   0.0
+      Lahore    0.0  60.0  15.0
+```
+
+Notice that the months appear in alphabetical order (Dec before Nov). For a natural order, make the column an ordered category or use real dates.
+
+## Crosstabs: counting combinations
+
+`pd.crosstab` counts how often each pair of values occurs, which is ideal for survey answers and categories:
+
+```python
+import pandas as pd
+
+students = pd.DataFrame({
+    "course": ["Python", "Python", "Pandas", "Python", "Pandas", "C++", "Pandas", "Python"],
+    "result": ["pass", "pass", "fail", "fail", "pass", "pass", "pass", "pass"],
+})
+print(pd.crosstab(students["course"], students["result"]))
+print(pd.crosstab(students["course"], students["result"], margins=True))
+```
+
+```text
+result  fail  pass
+course            
+C++        0     1
+Pandas     1     2
+Python     1     3
+result  fail  pass  All
+course                 
+C++        0     1    1
+Pandas     1     2    3
+Python     1     3    4
+All        2     6    8
+```
+
+### Percentages with normalize
+
+`normalize` turns counts into shares: `"index"` makes each row add up to 1, `"columns"` each column, and `"all"` the whole table:
+
+```python
+import pandas as pd
+
+students = pd.DataFrame({
+    "course": ["Python", "Python", "Pandas", "Python", "Pandas", "C++", "Pandas", "Python"],
+    "result": ["pass", "pass", "fail", "fail", "pass", "pass", "pass", "pass"],
+})
+pass_rates = pd.crosstab(students["course"], students["result"], normalize="index")
+print((pass_rates * 100).round(1))
+```
+
+```text
+result  fail   pass
+course             
+C++      0.0  100.0
+Pandas  33.3   66.7
+Python  25.0   75.0
+```
+
+Now the table reads directly as "pass rate per course".
+
+`crosstab` can also summarise a value instead of counting, with `values` and `aggfunc`, which makes it work like `pivot_table` on separate Series.
+
+## pivot: reshaping without aggregation
+
+`pivot` (without `_table`) only rearranges data and does **not** summarise. It is for tables where each row-column combination appears exactly once:
+
+```python
+import pandas as pd
+
+long = pd.DataFrame({
+    "city": ["Lahore", "Lahore", "Karachi", "Karachi"],
+    "month": ["Nov", "Dec", "Nov", "Dec"],
+    "rain_mm": [5, 12, 1, 3],
+})
+print(long.pivot(index="city", columns="month", values="rain_mm"))
+```
+
+```text
+month    Dec  Nov
+city             
+Karachi    3    1
+Lahore    12    5
+```
+
+If a combination appeared twice, `pivot` would raise an error; `pivot_table` would sum or average the duplicates instead. The next page covers reshaping in more depth.
+
+## Flattening a pivot for export
+
+Pivot results have the row keys in the index and the column keys as column labels. `reset_index` produces a plain table ready to save:
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Lahore", "Karachi", "Lahore"],
+    "product": ["pen", "book", "book"],
+    "revenue": [15.0, 36.0, 60.0],
+})
+table = sales.pivot_table(index="city", columns="product", values="revenue", aggfunc="sum", fill_value=0)
+flat = table.reset_index()
+flat.columns.name = None
+print(flat)
+```
+
+```text
+      city  book   pen
+0  Karachi  36.0   0.0
+1   Lahore  60.0  15.0
+```
+
+## Common mistakes
+
+- **Forgetting `aggfunc`**: the default is the **mean**, not the sum, which surprises Excel users.
+- **Using `pivot` with duplicate combinations**: use `pivot_table`.
+- **Months or weekdays in alphabetical order**: use ordered categories or real dates.
+- **Percentages in the wrong direction**: decide whether rows, columns or the whole table should add up to 100%.
+
+## Summary
+
+- `pivot_table(index, columns, values, aggfunc)` builds cross-tabulated summaries.
+- `fill_value=0` fills empty combinations; `margins=True` adds totals.
+- `aggfunc` can be any statistic or a list; the default is the mean.
+- `pd.crosstab` counts combinations; `normalize` turns counts into shares.
+- `pivot` only reshapes unique combinations; `reset_index` flattens results for export.$sk$, 11, 23, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('2f619a38-1c5c-5432-9836-897ba3e8377e', '44f0d84a-ca66-56e2-8b0b-19020ed8114d', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6820e596-17cb-5b2f-bc93-9dc5b53e7d15', '2f619a38-1c5c-5432-9836-897ba3e8377e', 1, 'In `pivot_table(index="city", columns="product", values="revenue", aggfunc="sum")`, what are the rows?', 'single', '[{"id":"a","text":"Products"},{"id":"b","text":"Cities"},{"id":"c","text":"Revenue values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6820e596-17cb-5b2f-bc93-9dc5b53e7d15', '{b}', 'index sets the rows, columns sets the columns, values and aggfunc fill the cells.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c5e42947-6f41-564d-b880-8bf8229af31f', '2f619a38-1c5c-5432-9836-897ba3e8377e', 2, 'What does `margins=True` add?', 'single', '[{"id":"a","text":"Spacing"},{"id":"b","text":"Row and column totals (labelled All)"},{"id":"c","text":"Percentages"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c5e42947-6f41-564d-b880-8bf8229af31f', '{b}', 'margins adds an All row and an All column with grand totals.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a26a6951-43bd-5afe-8f53-633c09f6b5f9', '2f619a38-1c5c-5432-9836-897ba3e8377e', 3, 'What does `pd.crosstab(df.city, df.product)` count by default?', 'single', '[{"id":"a","text":"The revenue"},{"id":"b","text":"How many rows have each city-product combination"},{"id":"c","text":"Unique values"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a26a6951-43bd-5afe-8f53-633c09f6b5f9', '{b}', 'crosstab counts how often each pair occurs.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c833a941-87e6-54bf-b151-df3e5e305aad', '2f619a38-1c5c-5432-9836-897ba3e8377e', 4, 'How do you turn crosstab counts into row percentages?', 'single', '[{"id":"a","text":"normalize=\"index\""},{"id":"b","text":"percent=True"},{"id":"c","text":"pct=\"rows\""}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c833a941-87e6-54bf-b151-df3e5e305aad', '{a}', 'normalize="index" makes each row sum to 1.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e7f78967-7cb7-50cb-99fc-7922d8684138', '2f619a38-1c5c-5432-9836-897ba3e8377e', 5, 'What does `fill_value=0` do in pivot_table?', 'single', '[{"id":"a","text":"Removes empty rows"},{"id":"b","text":"Shows 0 instead of NaN for combinations with no data"},{"id":"c","text":"Starts counting at 0"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e7f78967-7cb7-50cb-99fc-7922d8684138', '{b}', 'Missing combinations become 0, which is usually right for sums and counts.') on conflict do nothing;
 insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('667f2418-2a77-593c-bd28-903f5dc4e920', '22b98527-c50e-5f40-9a5f-4ac8a46b9380', 'pandas-merging', 'Pandas merging and joining', 'Combine tables with merge and concat.', $sk$Data often lives in several tables. **merge** joins them on a shared column, like SQL joins.
 
 ```python
@@ -18274,7 +19338,7 @@ year = pd.concat([jan, feb], ignore_index=True)
 print(year)
 ```
 
-You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 21, 'published', true) on conflict do nothing;
+You have finished the Pandas tutorial. You can now load, clean, analyse and combine real tables of data.$sk$, 7, 24, 'published', true) on conflict do nothing;
 insert into public.quizzes (id, lesson_id, pass_percent) values ('7a62dcbf-646d-54c9-afc5-c6c4961e7727', '667f2418-2a77-593c-bd28-903f5dc4e920', 70) on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '7a62dcbf-646d-54c9-afc5-c6c4961e7727', 1, 'Which `how` keeps every row from the left table, even without a match?', 'single', '[{"id":"a","text":"inner"},{"id":"b","text":"left"},{"id":"c","text":"right"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1e2484f1-929a-5a41-ac48-bbacb6cee9de', '{b}', 'A left join keeps all rows from the left table; missing matches become NaN.') on conflict do nothing;
