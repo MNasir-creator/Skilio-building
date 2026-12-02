@@ -23,6 +23,8 @@
 
 **Design phase, steps 1–2 (brand look and home page):** code complete, no database change. The approved plan uses the product owner's logo, white and very light green, Bricolage Grotesque headings, Atkinson Hyperlegible Next body text and JetBrains Mono for code. The new home page has the "path of growth" particle field (philosophy in `docs/design/path-of-growth.md`) and real counts of courses, lessons and problems. Merged to main. **Step 3 (dashboard, side menu, top bar):** code complete: a "Continue where you left off" card first, a streak card with the last seven days and a five-week activity map, a grouped side menu with icons (one Menu button on phones; admin links stay visible), and a streak/level chip in the top bar. Merged to main. **Step 4 (lessons and problems):** code complete: a green course bar, the current page in solid green, big Previous/Next buttons, a course progress bar and "Try it yourself" on Python examples in lessons (runs in the browser with Pyodide, practice only, no XP); a problem list with search, level, topic and status filters and a solved counter by difficulty; LeetCode-style "Example 1: Input / Output" blocks on each problem. Merged to main. **Step 5 (community, profiles, hiring, course cards):** code complete: every course and path has a generated green cover (a seeded SVG of S-shaped ribbons, the same name always gives the same picture, no stock photos), community and hiring profiles open with a banner and the picture overlapping it, people and talent cards have a banner strip, page titles are bolder, cards rounder, labels no longer in capitals, and big numbers use the heading font. Merged to main. **Step 6 (Premium, leads, admin):** code complete: the Premium page has a cover picture, a highlighted yearly plan and larger prices; leads and admin pages pick up the shared look (filter panels on mint, bold titles, rounded cards). This completes the design phase.
 
+**Content and pictures:** the four courses now have long pages: Python 50, Pandas 30, NumPy 25 and C++ 50 (155 pages, about 180,000 words). Every Python, Pandas and NumPy example is run by `npm run content:check` and its shown output must match; every complete C++ program is compiled with g++ (C++20, warnings as errors) and run the same way, so all 1,448 examples are checked. The home page, sign-in pages and courses use licensed photos and course logos, listed on the Picture credits page (`/credits`). Python, Pandas and NumPy are merged and need **Admin → Content → Update courses from content files** on the dev site to appear; C++ is in review.
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -155,6 +157,12 @@
   - Tests: 51 pgTAP tests (617 total), 4 unit tests (159 total), a browser test on desktop and mobile (free refused, admin adds and approves, Premium opens a lead counted and logged, a signed-out removal request hides it at once, the admin removes it).
 - 2026-11-30 — Pull request #2 (Phase 4, Community, Phase 5) merged into main after every check passed.
 
+- 2026-12-02 — Pictures and longer courses:
+  - Photos for the home page and sign-in pages, and logos for the four courses, downloaded from Wikimedia Commons with their licences, listed on `/credits` (linked from the footer).
+  - Python course rewritten as 50 long pages, Pandas as 30, NumPy as 25 and C++ as 50. Old pages keep their addresses; their recorded original versions (`content/tutorials/previous-versions.json`) let the update button replace only pages nobody has edited.
+  - "Update courses from content files" (Admin → Content) adds new pages, moves pages into the new order and updates unedited pages, and reports what it changed. Edited pages are kept as they are.
+  - `npm run content:check` runs every example and compares its output; it now also compiles and runs C++ examples. New code-box kinds: `cpp-error` (an example that must fail to compile), `console` (a sample run where the user types input; not checked), and labels for CMake and CSV boxes.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                         |
@@ -240,7 +248,10 @@
 - No Content-Security-Policy header yet (now that Monaco/Pyodide sources are known, it can be added next).
 - Content editor gaps: renaming or reordering paths, courses and modules, moving lessons, and deleting content are not in the UI yet (only by SQL). Lessons cannot be deleted from the UI on purpose for now.
 - Completing a lesson awards no XP yet (XP ledger arrives with gamification).
-- Courses: no "Try it yourself" runner yet (Python runs in the browser with Pyodide in the code-editor milestone; C++ needs server-side compiling in the grading sandbox). Examples show expected output instead.
+- C++ pages have no "Try it yourself" box (that needs compiling in the grading sandbox). Their examples show the real output instead, checked by `npm run content:check`. Python, Pandas and NumPy examples have Try it yourself.
+- Examples that read files from Excel, or draw charts, cannot show their result in the browser box (Try it yourself shows text only); chart examples save a picture file and print a short check instead.
+- Examples that need typed input are shown as "Example run" boxes and are compiled and run, but their typed sessions are not compared automatically.
+- Course summaries changed in `course.json` only reach fresh databases; the update button does not change existing course rows.
 - Password-reset and email-confirmation links are not covered by automated tests (they need an inbox). Test them by hand (below).
 - Google sign-in is not covered by automated tests (needs real Google credentials). Test by hand after SETUP.md Part E.
 - Not built yet: changing date of birth (column `dob_change_count` exists), changing username, changing account type, avatar upload, data export and account deletion (planned milestone 8).
@@ -251,6 +262,16 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: pictures and longer courses
+
+1. As an admin, open Admin → Content and press **Update courses from content files**. It reports how many pages were added and updated. Press it again: it says everything is up to date.
+2. Open Courses. Python has 50 pages, Pandas 30, NumPy 25 and C++ 50 (after the C++ change is merged), each in chapters in the side bar.
+3. Open a few pages in each course and check the examples: every Output box shows what the example prints. On Python, Pandas and NumPy pages, press **Try it yourself** on an example, run it, change it and run again.
+4. On a C++ page, check the boxes: "C++ example" code, "Output", and on the input page "Example run (you type the input)". The compiling page shows an example marked as an error on purpose.
+5. Take a page's check (quiz) and mark the page complete; the course progress goes up by one page.
+6. If you had edited one of the old pages before updating, open it: your text is still there (edited pages are never replaced).
+7. Open the home page and the sign-in page: the photos load. Open **Picture credits** in the footer: each photo and logo lists its author and licence.
 
 ## Manual test steps: design steps 1–2 (brand look and home page)
 
