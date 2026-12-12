@@ -157,7 +157,7 @@ export function ChatThread({
                 >
                   <p className="text-xs font-medium">
                     {mine ? "You" : otherName}{" "}
-                    <time dateTime={m.created_at} className="font-normal opacity-70">
+                    <time dateTime={m.created_at} className="font-normal">
                       {time.format(d)}
                     </time>
                   </p>
