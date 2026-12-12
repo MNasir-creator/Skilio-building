@@ -41,6 +41,9 @@
   /* Decoration only (particles, flames, progress fills). */
   --leaf: #1fdb78;
   --lime: #8ef07e;
+  /* Video call stage: deep forest in both themes so faces read well. */
+  --stage: #06170f;
+  --stage-foreground: #e6f5ec;
 }
 
 .dark {
@@ -72,6 +75,8 @@
   --ring: #3ddc8e;
   --leaf: #2fe58a;
   --lime: #9af58c;
+  --stage: #03100a;
+  --stage-foreground: #e6f5ec;
 }
 
 @theme inline {
@@ -110,6 +115,8 @@
   --color-ring: var(--ring);
   --color-leaf: var(--leaf);
   --color-lime: var(--lime);
+  --color-stage: var(--stage);
+  --color-stage-foreground: var(--stage-foreground);
 }
 
 @layer base {
@@ -188,9 +195,43 @@
   }
 }
 
+@layer components {
+  /* Ringing: soft leaf-green rings grow out of a call avatar. */
+  .m-ring {
+    position: relative;
+    isolation: isolate;
+  }
+  .m-ring::before,
+  .m-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 9999px;
+    border: 2px solid var(--leaf);
+    animation: m-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .m-ring::after {
+    animation-delay: 1.2s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .m-enter {
+  .m-enter,
+  .m-ring::before,
+  .m-ring::after {
     animation: none;
+  }
+}
+
+@keyframes m-pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
   }
 }
 
