@@ -25,6 +25,8 @@
 
 **Content and pictures:** the four courses now have long pages: Python 50, Pandas 30, NumPy 25 and C++ 50 (155 pages, about 180,000 words). Every Python, Pandas and NumPy example is run by `npm run content:check` and its shown output must match; every complete C++ program is compiled with g++ (C++20, warnings as errors) and run the same way, so all 1,448 examples are checked. The home page, sign-in pages and courses use licensed photos and course logos, listed on the Picture credits page (`/credits`). Python, Pandas and NumPy are merged and need **Admin → Content → Update courses from content files** on the dev site to appear; C++ is in review.
 
+**Client and learner messages and video calls:** code complete on branch `feature/client-messaging-video`, not merged. Migration `hire_chat_calls` is new: it must be applied to the dev project `skilio` after review. Calls use free STUN only; on very strict networks a call may not connect until a TURN relay is added in `WEBRTC_ICE_SERVERS` (see `.env.example`).
+
 ## Done
 
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
@@ -163,10 +165,19 @@
   - "Update courses from content files" (Admin → Content) adds new pages, moves pages into the new order and updates unedited pages, and reports what it changed. Edited pages are kept as they are.
   - `npm run content:check` runs every example and compares its output; it now also compiles and runs C++ examples. New code-box kinds: `cpp-error` (an example that must fail to compile), `console` (a sample run where the user types input; not checked), and labels for CMake and CSV boxes.
 
+- 2026-12-12 — Client and learner messages and video calls (on an accepted hire request):
+  - Migration `hire_chat_calls`: `hire_messages` and `hire_calls` (RLS: only the two sides read; writes only through service_role functions that re-check the request is accepted, blocks and suspensions). A finished request keeps its messages readable but takes no new ones. One live call per request; a new call replaces a stuck one. Call offers and answers (which hold network addresses) are wiped when a call stops. Finishing, withdrawing or blocking ends a live call. One notification per conversation for messages and for calls.
+  - `/requests/<id>`: conversation page with live messages (Realtime plus a catch-up every few seconds) and a Video call button. Hire request cards show "Message" and "Video call" once accepted, "Read conversation" once finished.
+  - Video calls are peer-to-peer WebRTC: the browser gathers all its network candidates, sends one offer through a server action, the other browser sends one answer, and audio/video never pass through our servers. Free public STUN servers (Google, Cloudflare); `WEBRTC_ICE_SERVERS` can add a TURN relay. A call provider in the signed-in layout rings on any page (soft Web Audio ring, ringing card with Accept/Decline), then a full-screen call with mute, camera and hang-up, a call timer, and clear messages for declined, missed, failed and ended calls. Unanswered calls stop after 45 seconds (the database refuses answers after 60).
+  - `Permissions-Policy` now allows camera and microphone for this site only (`self`); they stay blocked for embedded content.
+  - Community direct messages and hire messages share one `ChatThread` component. Message times no longer use faded text (it failed the 4.5:1 contrast check).
+  - Tests: 57 pgTAP tests (`11_hire_chat_calls`), unit tests for offers, ICE settings and call helpers, and a two-browser Playwright test with fake cameras that checks live messages, a real connected video call both ways, mute/camera state, hang-up, decline, privacy for outsiders and a finished job (desktop and mobile).
+
 ## Decisions log
 
 | Date       | Decision                                                                                                         |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | Video calls: browser WebRTC with Supabase Realtime signalling (free). Jitsi/JaaS, Daily, LiveKit need accounts.  |
 | 2026-11-29 | Payments: decide later. Mock provider behind `PaymentProvider`.                                                  |
 | 2026-11-29 | Grading: self-hosted Piston (the public Piston API is closed to commercial use since 15 Feb 2026).               |
 | 2026-11-29 | Grading changed to **E2B** (paid, per second) at the product owner's request; Docker backend for CI.             |
@@ -228,7 +239,7 @@
 - Hackathon dates show in the viewer's time zone; signed-out visitors see UTC.
 - Portfolio files are not virus-scanned (that needs a paid service). Only PDFs and images are accepted, checked by their bytes, and they download as attachments.
 - An upload whose browser never confirms it can leave an unused file in storage (no cleanup job yet).
-- No messaging between client and learner on the site: after acceptance they use the shared contact details. Projects and qualifications can be added and deleted but not edited or reordered yet.
+- Client and learner can message and video call on the site after acceptance (one-to-one only: no group calls, screen sharing or recording). Without a TURN relay a call can fail on strict networks; the screen then says so. Hire messages cannot be edited or deleted yet. Projects and qualifications can be added and deleted but not edited or reordered yet.
 - Client accounts cannot be switched to learner accounts (or back) yet.
 - Messages cannot be edited, deleted one by one or reported individually yet (report the profile; ending a connection deletes the conversation). No typing indicators or read receipts.
 - Profile pictures are not resized or cropped; they are shown as uploaded (up to 2 MB) inside a round frame.
@@ -262,6 +273,18 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: client and learner messages and video calls
+
+Use two browsers (or one normal and one private window), each with a camera.
+
+1. As a client, send a hire request; as the learner, accept it. On Hire requests both now see "Message" and "Video call".
+2. Click Message: the conversation page opens. Send a message; it appears in the other window within a second or two, without reloading. The other side gets one notification.
+3. With the learner on any page (for example the dashboard), the client clicks Video call. The browser asks for camera and microphone; allow them. The client sees "Ringing…"; the learner hears a soft ring and sees a card with Accept and Decline.
+4. Accept: both see each other's video full screen and their own video small, with a running timer. Try Mute and camera off. Hang up: both screens close and say "Call ended."
+5. Call again and press Decline: the caller sees "They declined the call." Call and do not answer: after 45 seconds the caller sees "No answer." and the learner "Missed call."
+6. Mark the job finished: the conversation stays readable but says new messages and calls are off.
+7. Sign in as a third person and open the conversation link: "Page not found".
 
 ## Manual test steps: pictures and longer courses
 
