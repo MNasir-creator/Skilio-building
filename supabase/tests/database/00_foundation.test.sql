@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(17);
+select plan(19);
 
 -- RLS guard -----------------------------------------------------------------
 select is_empty(
@@ -27,6 +27,15 @@ select throws_ok(
   $$ insert into public.audit_log (action) values ('x') $$, '42501', null,
   'authenticated cannot write audit_log'
 );
+reset role;
+
+-- Trusted server code (service_role) can write and read it --------------------
+set local role service_role;
+select lives_ok(
+  $$ insert into public.audit_log (action, target_type, target_id) values ('test.server', 'test', '2') $$,
+  'service_role can write audit_log'
+);
+select is((select count(*)::int from public.audit_log where action = 'test.server'), 1, 'service_role can read audit_log');
 reset role;
 
 -- Audit log is append-only, even for the owner role --------------------------

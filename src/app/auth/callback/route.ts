@@ -16,5 +16,8 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, origin));
   }
-  return NextResponse.redirect(new URL("/sign-in?error=link", origin));
+  // Google (or Supabase) sends ?error=... when sign-in was cancelled or is
+  // not set up; that is not an expired email link.
+  const reason = searchParams.get("error") ? "google" : "link";
+  return NextResponse.redirect(new URL(`/sign-in?error=${reason}`, origin));
 }
