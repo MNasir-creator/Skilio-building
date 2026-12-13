@@ -1,0 +1,1 @@
+{"title": "Solve a 9 × 9 number puzzle", "summary": "Fill a Sudoku-style grid so every row, column and box has 1 to 9.", "topic": "Python", "difficulty": "hard", "function": "solve_puzzle", "time_limit_ms": 8000, "memory_mb": 256, "compare": {}}

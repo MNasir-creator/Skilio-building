@@ -1,0 +1,1 @@
+{"title": "Move zeros to the end", "summary": "Push every 0 to the back while keeping the other numbers in order.", "topic": "Python", "difficulty": "easy", "function": "zeros_to_end", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

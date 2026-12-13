@@ -1,0 +1,17 @@
+{
+ "samples": [
+  {"args": [19], "expected": true},
+  {"args": [2], "expected": false},
+  {"args": [1], "expected": true}
+ ],
+ "hidden": [
+  {"args": [7], "expected": true},
+  {"args": [4], "expected": false},
+  {"args": [10], "expected": true},
+  {"args": [100], "expected": true},
+  {"args": [1111111], "expected": true},
+  {"args": [999999999], "expected": false},
+  {"args": [116], "expected": false},
+  {"args": [3], "expected": false}
+ ]
+}

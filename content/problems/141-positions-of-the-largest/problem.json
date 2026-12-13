@@ -1,0 +1,1 @@
+{"title": "Where are the k largest values?", "summary": "Return the positions of the k largest values, largest first, with NumPy sorting.", "topic": "NumPy", "difficulty": "medium", "function": "top_positions", "time_limit_ms": 2000, "memory_mb": 512, "compare": {}}

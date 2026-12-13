@@ -1,0 +1,1 @@
+{"title": "Can you jump to the end?", "summary": "Each number is your maximum jump length: can you reach the last step?", "topic": "Python", "difficulty": "medium", "function": "can_reach_end", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

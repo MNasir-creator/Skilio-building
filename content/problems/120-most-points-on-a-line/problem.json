@@ -1,0 +1,1 @@
+{"title": "Most points on one straight line", "summary": "Find the largest number of points that lie on the same straight line.", "topic": "Python", "difficulty": "hard", "function": "most_on_a_line", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

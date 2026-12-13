@@ -1,0 +1,1 @@
+{"title": "Fewest test drops to find the breaking floor", "summary": "With a few phones and a tall building, find the breaking floor in as few drops as possible.", "topic": "Python", "difficulty": "hard", "function": "fewest_drops", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

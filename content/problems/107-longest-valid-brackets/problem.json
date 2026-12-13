@@ -1,0 +1,1 @@
+{"title": "Longest balanced bracket run", "summary": "Find the length of the longest balanced run of ( and ).", "topic": "Python", "difficulty": "hard", "function": "longest_balanced", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

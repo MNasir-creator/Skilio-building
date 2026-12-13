@@ -1,0 +1,16 @@
+{
+ "samples": [
+  {"args": ["hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"]], "expected": 5},
+  {"args": ["hit", "cog", ["hot", "dot", "dog", "lot", "log"]], "expected": 0},
+  {"args": ["a", "c", ["a", "b", "c"]], "expected": 2}
+ ],
+ "hidden": [
+  {"args": ["hot", "dog", ["hot", "dog"]], "expected": 0},
+  {"args": ["hot", "dog", ["hot", "dot", "dog"]], "expected": 3},
+  {"args": ["same", "same", ["same"]], "expected": 1},
+  {"args": ["lost", "cost", ["most", "fist", "lost", "cost", "fish"]], "expected": 2},
+  {"args": ["red", "tax", ["ted", "tex", "red", "tax", "tad", "den", "rex", "pee"]], "expected": 4},
+  {"args": ["aaaa", "cccc", ["aaba", "aabb", "aabc", "aaca", "aacc", "abab", "abac", "abba", "abbb", "acab", "acba", "acbb", "acbc", "accb", "accc", "baaa", "baac", "baba", "babc", "baca", "bacb", "bbaa", "bbac", "bbba", "bbbb", "bbbc", "bbca", "bbcb", "bbcc", "bcab", "bcba", "bcca", "caaa", "caba", "cabb", "cabc", "cbaa", "cbab", "cbbb", "cbbc", "cbca", "cbcb", "cbcc", "ccab", "ccba", "ccbb", "cccc"]], "expected": 5},
+  {"args": ["abca", "bacb", ["aaaa", "aaab", "aaba", "aabc", "aacb", "abaa", "abab", "abbb", "abbc", "abcb", "abcc", "acaa", "acab", "acba", "acbb", "accb", "baaa", "baab", "baac", "baba", "bacb", "bbaa", "bbab", "bbba", "bbcc", "bcab", "bcac", "bcbb", "bccc", "caac", "caba", "cabb", "cacb", "cbaa", "cbab", "cbba", "cbbb", "cbbc", "cbcb", "ccaa", "ccac", "ccba", "ccbc", "ccca"]], "expected": 4}
+ ]
+}

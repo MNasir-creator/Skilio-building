@@ -1,0 +1,1 @@
+{"title": "Best profit with at most k trades", "summary": "Buy and sell a stock at most k times (one share at a time) for the biggest profit.", "topic": "Python", "difficulty": "hard", "function": "best_k_trades", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

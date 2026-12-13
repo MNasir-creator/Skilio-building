@@ -1,0 +1,17 @@
+{
+ "samples": [
+  {"args": ["egg", "add"], "expected": true},
+  {"args": ["foo", "bar"], "expected": false},
+  {"args": ["badc", "baba"], "expected": false}
+ ],
+ "hidden": [
+  {"args": ["", ""], "expected": true},
+  {"args": ["a", "b"], "expected": true},
+  {"args": ["ab", "aa"], "expected": false},
+  {"args": ["paper", "title"], "expected": true},
+  {"args": ["abc", "ab"], "expected": false},
+  {"args": ["abab", "cdcd"], "expected": true},
+  {"args": ["abab", "cddc"], "expected": false},
+  {"args": ["abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij", "klmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrstklmnopqrst"], "expected": true}
+ ]
+}

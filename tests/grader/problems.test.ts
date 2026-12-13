@@ -21,7 +21,11 @@ function input(p: (typeof problems)[number], code: string) {
 }
 
 describe(`sample problems (grader: ${grader.name})`, () => {
-  it("has five problems", () => expect(problems).toHaveLength(5));
+  it("has 155 problems", () => expect(problems).toHaveLength(155));
+
+  it("every problem has a written explanation", () => {
+    for (const p of problems) expect(p.explanation.length, p.slug).toBeGreaterThanOrEqual(200);
+  });
 
   for (const p of problems) {
     it(`${p.slug}: the reference solution is accepted`, async () => {

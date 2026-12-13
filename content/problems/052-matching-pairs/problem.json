@@ -1,0 +1,1 @@
+{"title": "Count matching pairs", "summary": "Count pairs of positions that hold the same value.", "topic": "Python", "difficulty": "easy", "function": "matching_pairs", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

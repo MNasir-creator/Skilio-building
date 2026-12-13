@@ -1,0 +1,1 @@
+{"title": "Count the vowels", "summary": "Count a, e, i, o and u in a piece of text.", "topic": "Python", "difficulty": "easy", "function": "count_vowels", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

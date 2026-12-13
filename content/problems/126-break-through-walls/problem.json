@@ -1,0 +1,1 @@
+{"title": "Shortest path that may break walls", "summary": "Reach the far corner of a grid in the fewest steps, breaking at most k walls.", "topic": "Python", "difficulty": "hard", "function": "shortest_with_breaks", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

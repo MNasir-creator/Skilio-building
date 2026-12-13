@@ -1,0 +1,1 @@
+{"title": "Every subset", "summary": "List every subset of a list of distinct values.", "topic": "Python", "difficulty": "medium", "function": "all_subsets", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

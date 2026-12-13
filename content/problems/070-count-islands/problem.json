@@ -1,0 +1,1 @@
+{"title": "Count the islands", "summary": "Count groups of connected land cells on a map.", "topic": "Python", "difficulty": "medium", "function": "count_islands", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

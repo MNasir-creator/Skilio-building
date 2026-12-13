@@ -1,0 +1,1 @@
+{"title": "Longest shared beginning", "summary": "Find the longest text that all words start with.", "topic": "Python", "difficulty": "easy", "function": "common_prefix", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

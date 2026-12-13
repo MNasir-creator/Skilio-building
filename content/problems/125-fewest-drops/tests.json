@@ -1,0 +1,25 @@
+{
+ "samples": [
+  {"args": [1, 2], "expected": 2},
+  {"args": [2, 6], "expected": 3},
+  {"args": [3, 14], "expected": 4}
+ ],
+ "hidden": [
+  {"args": [1, 1], "expected": 1},
+  {"args": [2, 1], "expected": 1},
+  {"args": [1, 0], "expected": 0},
+  {"args": [2, 10], "expected": 4},
+  {"args": [2, 2], "expected": 2},
+  {"args": [3, 7], "expected": 3},
+  {"args": [4, 15], "expected": 4},
+  {"args": [2, 36], "expected": 8},
+  {"args": [2, 100], "expected": 14},
+  {"args": [3, 60], "expected": 7},
+  {"args": [4, 80], "expected": 7},
+  {"args": [1, 30], "expected": 30},
+  {"args": [2, 10000], "expected": 141},
+  {"args": [3, 10000], "expected": 40},
+  {"args": [100, 10000], "expected": 14},
+  {"args": [5, 1], "expected": 1}
+ ]
+}

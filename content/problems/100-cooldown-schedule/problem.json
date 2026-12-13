@@ -1,0 +1,1 @@
+{"title": "Tasks with a cooldown", "summary": "Schedule tasks so equal tasks are spaced apart: what is the shortest total time?", "topic": "Python", "difficulty": "medium", "function": "least_time", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

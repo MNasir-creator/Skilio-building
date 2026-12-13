@@ -1,0 +1,1 @@
+{"title": "Paths around the rocks", "summary": "Count the routes from top-left to bottom-right, moving only right or down.", "topic": "Python", "difficulty": "medium", "function": "count_paths", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

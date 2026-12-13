@@ -1,0 +1,1 @@
+{"title": "A row of Pascal's triangle", "summary": "Build row k of the number triangle where each number is the sum of the two above.", "topic": "Python", "difficulty": "easy", "function": "triangle_row", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

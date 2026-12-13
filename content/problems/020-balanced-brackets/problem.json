@@ -1,0 +1,1 @@
+{"title": "Balanced brackets", "summary": "Check that every bracket is closed in the right order.", "topic": "Python", "difficulty": "easy", "function": "is_balanced", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

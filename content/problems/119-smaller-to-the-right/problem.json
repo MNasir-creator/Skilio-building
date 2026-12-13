@@ -1,0 +1,1 @@
+{"title": "Count smaller numbers to the right", "summary": "For each number, count how many smaller numbers come after it.", "topic": "Python", "difficulty": "hard", "function": "smaller_after", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

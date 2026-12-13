@@ -1,0 +1,1 @@
+{"title": "Find scrambled copies", "summary": "List every position where an anagram of a word begins.", "topic": "Python", "difficulty": "medium", "function": "scrambled_starts", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

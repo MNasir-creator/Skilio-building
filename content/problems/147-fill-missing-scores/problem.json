@@ -1,0 +1,1 @@
+{"title": "Fill in missing scores", "summary": "Replace missing values in a column with the column average.", "topic": "Pandas", "difficulty": "easy", "function": "fill_scores", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06, "ignore_index": true}}

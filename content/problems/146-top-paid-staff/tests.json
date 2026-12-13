@@ -1,0 +1,14 @@
+{
+ "samples": [
+  {"args": [{"__dataframe__": {"columns": ["name", "salary"], "data": [["Ana", 5000], ["Bilal", 7000], ["Chen", 5000], ["Dana", 4000]]}}, 3], "expected": {"__dataframe__": {"columns": ["name", "salary"], "index": [0, 1, 2], "data": [["Bilal", 7000], ["Ana", 5000], ["Chen", 5000]]}}},
+  {"args": [{"__dataframe__": {"columns": ["name", "salary"], "data": [["Eli", 100]]}}, 5], "expected": {"__dataframe__": {"columns": ["name", "salary"], "index": [0], "data": [["Eli", 100]]}}}
+ ],
+ "hidden": [
+  {"args": [{"__dataframe__": {"columns": ["name", "salary"], "data": [["Zed", 10], ["Amy", 10], ["Bo", 10]]}}, 2], "expected": {"__dataframe__": {"columns": ["name", "salary"], "index": [0, 1], "data": [["Amy", 10], ["Bo", 10]]}}},
+  {"args": [{"__dataframe__": {"columns": ["name", "salary"], "data": [["A", 1], ["B", 2]]}}, 0], "expected": {"__dataframe__": {"columns": ["name", "salary"], "index": [], "data": []}}},
+  {"args": [{"__dataframe__": {"columns": ["name", "salary"], "data": [["Femi", 7000], ["Jun", 4000], ["Nia", 5000], ["Eli", 5000], ["Ana", 3000], ["Ivo", 6000]]}}, 3], "expected": {"__dataframe__": {"columns": ["name", "salary"], "index": [0, 1, 2], "data": [["Femi", 7000], ["Ivo", 6000], ["Eli", 5000]]}}},
+  {"args": [{"__dataframe__": {"columns": ["name", "salary"], "data": [["Dana", 7000], ["Femi", 3000], ["Bilal", 4000], ["Eli", 7000], ["Nia", 4000], ["Ivo", 5000], ["Omar", 5000], ["Mo", 7000], ["Chen", 6000], ["Lena", 7000], ["Ana", 4000], ["Hira", 6000]]}}, 5], "expected": {"__dataframe__": {"columns": ["name", "salary"], "index": [0, 1, 2, 3, 4], "data": [["Dana", 7000], ["Eli", 7000], ["Lena", 7000], ["Mo", 7000], ["Chen", 6000]]}}},
+  {"args": [{"__dataframe__": {"columns": ["name", "salary"], "data": [["Mo", 5000], ["Bilal", 4000], ["Kai", 3000], ["Lena", 7000], ["Nia", 3000], ["Femi", 5000], ["Chen", 4000], ["Ivo", 5000], ["Hira", 4000], ["Ana", 4000], ["Gus", 4000], ["Omar", 6000], ["Dana", 7000], ["Eli", 6000], ["Pia", 6000], ["Jun", 5000]]}}, 16], "expected": {"__dataframe__": {"columns": ["name", "salary"], "index": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "data": [["Dana", 7000], ["Lena", 7000], ["Eli", 6000], ["Omar", 6000], ["Pia", 6000], ["Femi", 5000], ["Ivo", 5000], ["Jun", 5000], ["Mo", 5000], ["Ana", 4000], ["Bilal", 4000], ["Chen", 4000], ["Gus", 4000], ["Hira", 4000], ["Kai", 3000], ["Nia", 3000]]}}},
+  {"args": [{"__dataframe__": {"columns": ["name", "salary"], "data": [["Kai", 7000], ["Ivo", 7000], ["Mo", 4000], ["Gus", 6000]]}}, 10], "expected": {"__dataframe__": {"columns": ["name", "salary"], "index": [0, 1, 2, 3], "data": [["Ivo", 7000], ["Kai", 7000], ["Gus", 6000], ["Mo", 4000]]}}}
+ ]
+}

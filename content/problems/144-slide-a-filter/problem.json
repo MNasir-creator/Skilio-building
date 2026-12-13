@@ -1,0 +1,1 @@
+{"title": "Slide a filter over an image", "summary": "Apply a small weight grid to every window of an image, without Python loops over pixels.", "topic": "NumPy", "difficulty": "hard", "function": "apply_filter", "time_limit_ms": 3000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06}}

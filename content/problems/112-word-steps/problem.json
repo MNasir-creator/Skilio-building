@@ -1,0 +1,1 @@
+{"title": "Word steps", "summary": "Change one letter at a time to reach a target word: how many words in the shortest chain?", "topic": "Python", "difficulty": "hard", "function": "word_steps", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

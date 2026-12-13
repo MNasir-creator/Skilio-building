@@ -1,0 +1,1 @@
+{"title": "Fair average", "summary": "Average of the scores after dropping one lowest and one highest.", "topic": "Python", "difficulty": "easy", "function": "fair_average", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

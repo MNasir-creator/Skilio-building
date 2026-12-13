@@ -1,0 +1,1 @@
+{"title": "Rank players inside their team", "summary": "Add a dense rank within each group and keep only the top ranks.", "topic": "Pandas", "difficulty": "hard", "function": "rank_in_team", "time_limit_ms": 3000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06, "ignore_index": true}}

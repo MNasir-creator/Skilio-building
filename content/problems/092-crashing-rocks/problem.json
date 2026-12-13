@@ -1,0 +1,1 @@
+{"title": "Crashing rocks", "summary": "Rocks move left or right and smash into each other: which survive?", "topic": "Python", "difficulty": "medium", "function": "after_crashes", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

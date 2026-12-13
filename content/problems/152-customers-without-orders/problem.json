@@ -1,0 +1,1 @@
+{"title": "Customers who never ordered", "summary": "Use a merge to find the rows of one table that have no match in another.", "topic": "Pandas", "difficulty": "medium", "function": "never_ordered", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06, "ignore_index": true}}

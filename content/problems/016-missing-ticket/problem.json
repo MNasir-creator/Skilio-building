@@ -1,0 +1,1 @@
+{"title": "The missing ticket", "summary": "Numbers 0 to n with one missing: find it.", "topic": "Python", "difficulty": "easy", "function": "missing_ticket", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

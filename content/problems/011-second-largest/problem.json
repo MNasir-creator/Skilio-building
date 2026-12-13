@@ -1,0 +1,1 @@
+{"title": "Second largest value", "summary": "Find the second largest distinct number, if there is one.", "topic": "Python", "difficulty": "easy", "function": "second_largest", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

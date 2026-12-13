@@ -1,0 +1,15 @@
+{
+ "samples": [
+  {"args": [5], "expected": ["1", "2", "Clap", "4", "Snap"]},
+  {"args": [15], "expected": ["1", "2", "Clap", "4", "Snap", "Clap", "7", "8", "Clap", "Snap", "11", "Clap", "13", "14", "ClapSnap"]},
+  {"args": [1], "expected": ["1"]}
+ ],
+ "hidden": [
+  {"args": [0], "expected": []},
+  {"args": [-3], "expected": []},
+  {"args": [3], "expected": ["1", "2", "Clap"]},
+  {"args": [30], "expected": ["1", "2", "Clap", "4", "Snap", "Clap", "7", "8", "Clap", "Snap", "11", "Clap", "13", "14", "ClapSnap", "16", "17", "Clap", "19", "Snap", "Clap", "22", "23", "Clap", "Snap", "26", "Clap", "28", "29", "ClapSnap"]},
+  {"args": [100], "expected": ["1", "2", "Clap", "4", "Snap", "Clap", "7", "8", "Clap", "Snap", "11", "Clap", "13", "14", "ClapSnap", "16", "17", "Clap", "19", "Snap", "Clap", "22", "23", "Clap", "Snap", "26", "Clap", "28", "29", "ClapSnap", "31", "32", "Clap", "34", "Snap", "Clap", "37", "38", "Clap", "Snap", "41", "Clap", "43", "44", "ClapSnap", "46", "47", "Clap", "49", "Snap", "Clap", "52", "53", "Clap", "Snap", "56", "Clap", "58", "59", "ClapSnap", "61", "62", "Clap", "64", "Snap", "Clap", "67", "68", "Clap", "Snap", "71", "Clap", "73", "74", "ClapSnap", "76", "77", "Clap", "79", "Snap", "Clap", "82", "83", "Clap", "Snap", "86", "Clap", "88", "89", "ClapSnap", "91", "92", "Clap", "94", "Snap", "Clap", "97", "98", "Clap", "Snap"]},
+  {"args": [2], "expected": ["1", "2"]}
+ ]
+}

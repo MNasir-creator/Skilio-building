@@ -1,0 +1,1 @@
+{"title": "Count out-of-order pairs", "summary": "Count the pairs where a bigger number comes before a smaller one.", "topic": "Python", "difficulty": "hard", "function": "count_out_of_order", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

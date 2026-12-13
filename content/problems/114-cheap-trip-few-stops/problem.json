@@ -1,0 +1,1 @@
+{"title": "Cheapest trip with few stops", "summary": "Find the cheapest flight route that makes at most k stops on the way.", "topic": "Python", "difficulty": "hard", "function": "cheapest_with_stops", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

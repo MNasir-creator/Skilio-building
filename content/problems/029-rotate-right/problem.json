@@ -1,0 +1,1 @@
+{"title": "Rotate a list", "summary": "Shift every item k places to the right, wrapping around.", "topic": "Python", "difficulty": "easy", "function": "rotate_right", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

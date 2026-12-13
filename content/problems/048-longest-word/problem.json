@@ -1,0 +1,1 @@
+{"title": "The longest word", "summary": "Return the longest word in a sentence (the first one if there is a tie).", "topic": "Python", "difficulty": "easy", "function": "longest_word", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

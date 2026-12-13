@@ -1,0 +1,17 @@
+{
+ "samples": [
+  {"args": ["aaabccccd"], "expected": "a3b1c4d1"},
+  {"args": ["abc"], "expected": "abc"},
+  {"args": [""], "expected": ""}
+ ],
+ "hidden": [
+  {"args": ["a"], "expected": "a"},
+  {"args": ["aa"], "expected": "aa"},
+  {"args": ["aaa"], "expected": "a3"},
+  {"args": ["aabaa"], "expected": "aabaa"},
+  {"args": ["aabb"], "expected": "aabb"},
+  {"args": ["aaaaaaaaaaaab"], "expected": "a12b1"},
+  {"args": ["zzzzzzzzzzzzzzzzzzzzzzzz"], "expected": "z24"},
+  {"args": ["abababababababababababababababababababababababababababababababababababababababababababababababababab"], "expected": "abababababababababababababababababababababababababababababababababababababababababababababababababab"}
+ ]
+}

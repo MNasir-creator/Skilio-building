@@ -1,0 +1,1 @@
+{"title": "Turn a picture clockwise", "summary": "Rotate a square grid by 90 degrees clockwise, in place.", "topic": "Python", "difficulty": "medium", "function": "turn_clockwise", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

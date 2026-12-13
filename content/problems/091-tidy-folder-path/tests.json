@@ -1,0 +1,16 @@
+{
+ "samples": [
+  {"args": ["/home//user/./docs/../pics/"], "expected": "/home/user/pics"},
+  {"args": ["/../"], "expected": "/"},
+  {"args": ["/a/./b/../../c/"], "expected": "/c"}
+ ],
+ "hidden": [
+  {"args": ["/"], "expected": "/"},
+  {"args": ["/home/"], "expected": "/home"},
+  {"args": ["/..."], "expected": "/..."},
+  {"args": ["/a/../../b/../c//.//"], "expected": "/c"},
+  {"args": ["/a//b////c/d//././/.."], "expected": "/a/b/c"},
+  {"args": ["/.hidden/./x"], "expected": "/.hidden/x"},
+  {"args": ["/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../../.."], "expected": "/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d"}
+ ]
+}

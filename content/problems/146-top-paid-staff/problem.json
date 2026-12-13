@@ -1,0 +1,1 @@
+{"title": "Top paid staff members", "summary": "Sort a staff table by salary with Pandas and keep the first n rows.", "topic": "Pandas", "difficulty": "easy", "function": "top_paid", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06, "ignore_index": true}}

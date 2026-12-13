@@ -1,0 +1,1 @@
+{"title": "The majority vote", "summary": "Find the value that appears in more than half of the votes.", "topic": "Python", "difficulty": "easy", "function": "majority", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

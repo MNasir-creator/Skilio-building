@@ -1,0 +1,1 @@
+{"title": "Cap extreme values", "summary": "Pull values that are too far from the mean back to a limit with np.clip.", "topic": "NumPy", "difficulty": "medium", "function": "cap_outliers", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06}}

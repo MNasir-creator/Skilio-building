@@ -1,0 +1,1 @@
+{"title": "Smallest and largest", "summary": "Find the smallest and largest value in one pass.", "topic": "Python", "difficulty": "easy", "function": "min_max", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

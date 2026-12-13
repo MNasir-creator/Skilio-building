@@ -1,0 +1,1 @@
+{"title": "Justify text to a fixed width", "summary": "Lay words out in lines of exact width, spreading spaces like a newspaper.", "topic": "Python", "difficulty": "hard", "function": "justify", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

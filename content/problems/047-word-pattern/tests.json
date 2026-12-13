@@ -1,0 +1,16 @@
+{
+ "samples": [
+  {"args": ["abba", "dog cat cat dog"], "expected": true},
+  {"args": ["abba", "dog cat cat fish"], "expected": false},
+  {"args": ["aaaa", "dog cat cat dog"], "expected": false}
+ ],
+ "hidden": [
+  {"args": ["ab", "dog dog"], "expected": false},
+  {"args": ["a", "dog"], "expected": true},
+  {"args": ["abc", "dog cat"], "expected": false},
+  {"args": ["", ""], "expected": true},
+  {"args": ["abab", "red blue red blue"], "expected": true},
+  {"args": ["abcd", "w x y z"], "expected": true},
+  {"args": ["aaa", "x x x"], "expected": true}
+ ]
+}

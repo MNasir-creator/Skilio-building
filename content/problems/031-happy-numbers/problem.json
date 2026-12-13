@@ -1,0 +1,1 @@
+{"title": "Happy numbers", "summary": "Repeat 'sum of squared digits': do you reach 1?", "topic": "Python", "difficulty": "easy", "function": "is_happy", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

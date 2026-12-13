@@ -1,0 +1,1 @@
+{"title": "The k-th biggest value", "summary": "Find the value that would be in place k if the list were sorted from big to small.", "topic": "Python", "difficulty": "medium", "function": "kth_biggest", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

@@ -1,0 +1,1 @@
+{"title": "Find the weak links in a network", "summary": "List the connections whose removal would split the network.", "topic": "Python", "difficulty": "hard", "function": "weak_links", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

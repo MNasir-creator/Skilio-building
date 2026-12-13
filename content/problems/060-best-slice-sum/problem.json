@@ -1,0 +1,1 @@
+{"title": "Best sum of a slice", "summary": "Find the largest sum of any run of consecutive numbers.", "topic": "Python", "difficulty": "medium", "function": "best_slice", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

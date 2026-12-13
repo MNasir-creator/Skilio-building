@@ -1,0 +1,1 @@
+{"title": "Greatest common divisor of a list", "summary": "Find the largest number that divides every number in a list.", "topic": "Python", "difficulty": "easy", "function": "gcd_of_list", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

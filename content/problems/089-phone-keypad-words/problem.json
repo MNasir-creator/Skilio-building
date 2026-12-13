@@ -1,0 +1,1 @@
+{"title": "Phone keypad words", "summary": "List every letter combination a number could type on an old phone keypad.", "topic": "Python", "difficulty": "medium", "function": "keypad_words", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

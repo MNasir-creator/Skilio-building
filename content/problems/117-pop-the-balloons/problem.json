@@ -1,0 +1,1 @@
+{"title": "Pop the balloons for the most points", "summary": "Popping a balloon scores the product with its neighbours: choose the best order.", "topic": "Python", "difficulty": "hard", "function": "most_points", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

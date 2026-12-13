@@ -1,0 +1,1 @@
+{"title": "Running median", "summary": "After each new number arrives, report the median so far.", "topic": "Python", "difficulty": "hard", "function": "running_medians", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

@@ -1,0 +1,1 @@
+{"title": "Count slices with a given sum", "summary": "How many runs of consecutive numbers add up to exactly k?", "topic": "Python", "difficulty": "medium", "function": "count_slices", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

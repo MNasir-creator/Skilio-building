@@ -1,0 +1,1 @@
+{"title": "Two numbers that make the target", "summary": "Find the positions of two numbers that add up to a target.", "topic": "Python", "difficulty": "easy", "function": "pair_for_target", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

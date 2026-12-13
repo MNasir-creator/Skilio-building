@@ -1,0 +1,1 @@
+{"title": "Postfix calculator", "summary": "Evaluate a calculation written in reverse Polish (postfix) notation.", "topic": "Python", "difficulty": "medium", "function": "eval_postfix", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

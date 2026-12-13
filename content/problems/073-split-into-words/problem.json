@@ -1,0 +1,1 @@
+{"title": "Can the text be split into words?", "summary": "Check whether a string is made only of dictionary words.", "topic": "Python", "difficulty": "medium", "function": "can_split", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

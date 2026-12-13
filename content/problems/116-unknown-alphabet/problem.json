@@ -1,0 +1,1 @@
+{"title": "The order of an unknown alphabet", "summary": "Work out the letter order of a language from a sorted word list.", "topic": "Python", "difficulty": "hard", "function": "alphabet_order", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

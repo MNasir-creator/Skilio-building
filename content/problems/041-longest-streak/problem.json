@@ -1,0 +1,1 @@
+{"title": "Longest winning streak", "summary": "Find the longest run of wins (1s) in a row.", "topic": "Python", "difficulty": "easy", "function": "longest_streak", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

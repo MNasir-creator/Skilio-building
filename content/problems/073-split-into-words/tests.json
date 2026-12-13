@@ -1,0 +1,18 @@
+{
+ "samples": [
+  {"args": ["applepenapple", ["apple", "pen"]], "expected": true},
+  {"args": ["catsandog", ["cats", "dog", "sand", "and", "cat"]], "expected": false},
+  {"args": ["", ["a"]], "expected": true}
+ ],
+ "hidden": [
+  {"args": ["a", []], "expected": false},
+  {"args": ["leetcode", ["leet", "code"]], "expected": true},
+  {"args": ["cars", ["car", "ca", "rs"]], "expected": true},
+  {"args": ["aaaaaaa", ["aaaa", "aaa"]], "expected": true},
+  {"args": ["goalspecial", ["go", "goal", "goals", "special"]], "expected": true},
+  {"args": ["bb", ["a", "b", "bbb", "bbbb"]], "expected": true},
+  {"args": ["ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababc", ["a", "b", "ab", "aba"]], "expected": false},
+  {"args": ["ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa", ["a", "b", "ab", "aba"]], "expected": true},
+  {"args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab", ["a", "aa", "aaa", "aaaa"]], "expected": false}
+ ]
+}

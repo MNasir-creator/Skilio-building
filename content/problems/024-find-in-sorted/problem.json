@@ -1,0 +1,1 @@
+{"title": "Find it fast in a sorted list", "summary": "Binary search: return the position of a value in a sorted list.", "topic": "Python", "difficulty": "easy", "function": "find_sorted", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

@@ -1,0 +1,1 @@
+{"title": "Same letters, different order", "summary": "Check whether two words use exactly the same letters.", "topic": "Python", "difficulty": "easy", "function": "is_anagram", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

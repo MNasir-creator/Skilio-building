@@ -1,0 +1,1 @@
+{"title": "Words with the same shape", "summary": "Can you swap letters one-for-one to turn one word into the other?", "topic": "Python", "difficulty": "easy", "function": "same_shape", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

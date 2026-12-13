@@ -1,0 +1,1 @@
+{"title": "Connect every town for the least money", "summary": "Choose cables so every town is connected, at the lowest total cost.", "topic": "Python", "difficulty": "hard", "function": "cheapest_network", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

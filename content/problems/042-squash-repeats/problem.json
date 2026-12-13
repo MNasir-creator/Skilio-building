@@ -1,0 +1,1 @@
+{"title": "Squash repeated letters", "summary": "Write runs of the same letter as the letter and a count.", "topic": "Python", "difficulty": "easy", "function": "squash", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

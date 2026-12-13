@@ -1,0 +1,1 @@
+{"title": "Reverse the words", "summary": "Turn a sentence around word by word.", "topic": "Python", "difficulty": "easy", "function": "reverse_words", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

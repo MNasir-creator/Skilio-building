@@ -1,0 +1,1 @@
+{"title": "Build a small calculator", "summary": "Evaluate a text expression with + - * / and brackets, respecting the order of operations.", "topic": "Python", "difficulty": "hard", "function": "calculate", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

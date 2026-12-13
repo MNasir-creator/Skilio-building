@@ -1,0 +1,15 @@
+{
+ "samples": [
+  {"args": [[12, 18, 24]], "expected": 6},
+  {"args": [[7, 13]], "expected": 1},
+  {"args": [[5]], "expected": 5}
+ ],
+ "hidden": [
+  {"args": [[48, 18]], "expected": 6},
+  {"args": [[100, 75, 50]], "expected": 25},
+  {"args": [[1, 1000000000]], "expected": 1},
+  {"args": [[1099511627776, 103079215104]], "expected": 34359738368},
+  {"args": [[17, 34, 51, 68]], "expected": 17},
+  {"args": [[123456, 7890]], "expected": 6}
+ ]
+}

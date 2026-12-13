@@ -1,0 +1,1 @@
+{"title": "Tidy a folder path", "summary": "Simplify a Unix-style folder path with ., .. and extra slashes.", "topic": "Python", "difficulty": "medium", "function": "tidy_path", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

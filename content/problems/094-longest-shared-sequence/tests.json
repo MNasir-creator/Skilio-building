@@ -1,0 +1,18 @@
+{
+ "samples": [
+  {"args": ["abcde", "ace"], "expected": 3},
+  {"args": ["abc", "def"], "expected": 0},
+  {"args": ["abc", "abc"], "expected": 3}
+ ],
+ "hidden": [
+  {"args": ["", "abc"], "expected": 0},
+  {"args": ["a", "a"], "expected": 1},
+  {"args": ["ab", "ba"], "expected": 1},
+  {"args": ["AGGTAB", "GXTXAYB"], "expected": 4},
+  {"args": ["bsbininm", "jmjkbkjkv"], "expected": 1},
+  {"args": ["abcba", "abcbcba"], "expected": 5},
+  {"args": ["atttaaccatctacgttttaatctacagat", "agacggttccatgctcagggtctgatctgtctgttggggt"], "expected": 20},
+  {"args": ["tccagctgccggactttatggacgcagccccgacaaacggattctactggacctgtgacaaggccgatcctccattaacacgtaccttgttcatcgtaggcccccagtgttatgacccttatattgcctcgcaaatgcaccgcttgggga", "gtaatccttccgatcaatcagactccatagaaacataaggtacagacccacttatctgctcaaataagttaacattcggaggaatctgttcaattacaccggtttgtctacgcttccact"], "expected": 82},
+  {"args": ["abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnop", "ahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwdkryfmtahovcjqxelszgnubipwd"], "expected": 258}
+ ]
+}
