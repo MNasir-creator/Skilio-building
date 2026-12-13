@@ -181,6 +181,16 @@
   - TURN passwords no longer go to browsers as fixed values. `WEBRTC_ICE_SERVERS` takes public STUN servers only (entries with a password are refused); a relay uses `WEBRTC_TURN_URLS` and `WEBRTC_TURN_SECRET`, and each person gets a password that expires after 4 hours, fetched only when a call starts.
   - Tests: 66 pgTAP tests (late answer, timeout and camera-failure reasons, block and suspension end live calls), unit tests for TURN passwords and hang-up reasons, and a new two-browser test: closing the tab mid-call ends it on the other side and wipes the connection details, a hang-up from another site is refused (403), and accepting is not undone.
 
+- 2026-12-13 — Sign-in fixes (found in the live site's logs):
+  - Sign-ups were failing because Supabase's built-in email sender (about 2 emails an hour) ran out. The sign-up, password reset and resend forms now say so plainly instead of "We could not create your account".
+  - Signing in with an unconfirmed email now offers **Send the confirmation link again** (rate limited: 5 an hour per address, 3 per email; same answer whether or not the email has an account).
+  - A wrong password now also suggests Continue with Google, for people who signed up with Google.
+  - A cancelled or failed Google sign-in now says "Google sign-in did not finish" instead of "That link is invalid or has expired".
+  - Sign-ups per connection raised from 5 to 10 an hour (friends testing from one connection hit the limit).
+  - Migration `audit_log_grant`: trusted server code could not write the audit log on the dev project (every entry failed with "permission denied", for example on picture changes). Browsers still have no access.
+  - Google sign-in was switched off in Supabase ("provider is not enabled"); the steps to switch it on are in `docs/SETUP.md` Part E, including publishing the Google app so everyone can use it.
+  - Tests: 2 pgTAP tests (server can write and read the audit log), 2 new browser tests (unconfirmed email and resend; cancelled Google sign-in), desktop and mobile.
+
 ## Decisions log
 
 | Date       | Decision                                                                                                         |
@@ -281,6 +291,17 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: sign-in
+
+Do these after the Supabase and Google settings (SETUP.md Parts D and E) are done.
+
+1. In a private window, open the live site and click **Continue with Google**. Pick a Google account that is not a test user: you land on onboarding (new) or the dashboard.
+2. Sign out, then sign in with Google again: straight to the dashboard.
+3. Sign in with a wrong password: the message says the email or password is wrong and mentions Continue with Google.
+4. Create an account with email and password: the page says to check your inbox; the email arrives; its link opens the live site (not localhost) and goes to onboarding.
+5. Create another email account but do not click the link. Try to sign in: the page says to confirm first and shows **Send the confirmation link again**. Press it: a new email arrives.
+6. Change your profile picture as an admin, then check Supabase → Table editor → `audit_log`: a `profile.avatar` row appears.
 
 ## Manual test steps: client and learner messages and video calls
 

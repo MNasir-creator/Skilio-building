@@ -86,8 +86,10 @@ Menu names in Supabase and Vercel change from time to time. If a button is not e
 3. Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** → **Add URL**, add each of these (replace the team slug with yours from Vercel):
    - `http://localhost:3000/auth/callback`
    - `https://*-<your-vercel-team-slug>.vercel.app/auth/callback`
+   - your live site: `https://skilio-project.vercel.app/auth/callback` (the line above does not cover it)
    - later, at launch: `https://<your-domain>/auth/callback`
-4. Supabase's built-in email sender only sends a few emails per hour and is for testing. Before real users arrive we need a proper email service (a paid service — I will ask you first).
+   - Set **Site URL** to the live site, `https://skilio-project.vercel.app`. While it says `http://localhost:3000`, any link Supabase cannot match sends people to localhost.
+4. Supabase's built-in email sender only sends about 2 emails per hour for the whole project and is for testing. When it runs out, sign-ups fail and the app says so. Before real users arrive we need a proper email service (a paid service — I will ask you first).
 
 ## Part E: Google sign-in (15 minutes, optional until launch)
 
@@ -97,12 +99,13 @@ Menu names in Supabase and Vercel change from time to time. If a button is not e
    - App name `Skilio`, your support email, developer contact email → **Save**.
    - Scopes: add only `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.
    - While testing, add your own Google account under **Test users**.
+   - When it works for you, open **Audience** (or **OAuth consent screen**) → **Publish app** → **In production**. While the app is in **Testing**, only the test users can sign in; everyone else gets a Google error. With only the three basic scopes above, Google does not need to review the app.
 3. Left menu → **Credentials** (or **Clients**) → **Create credentials** → **OAuth client ID**:
    - **Application type: Web application**, name `skilio-supabase`.
    - **Authorized redirect URIs** → **Add URI**: paste the **Callback URL** shown in Supabase at **Authentication → Sign In / Providers → Google** (it looks like `https://<project-ref>.supabase.co/auth/v1/callback`).
    - **Create**. Copy the **Client ID** and **Client secret**.
 4. Back in Supabase → **Authentication → Sign In / Providers → Google**: turn it **on**, paste the Client ID and Client secret, **Save**.
-5. Test: on your preview site, click **Continue with Google**.
+5. Test: on your live site, click **Continue with Google**. If it says "Google sign-in did not finish", check that the provider is on (step 4), the redirect URL in Google matches Supabase's Callback URL exactly, and the live site is in Supabase's Redirect URLs (Part D, step 3).
 
 The client secret goes only into Supabase. It never goes into the code, Vercel or a chat.
 

@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: "Sign in" };
 
 const errors: Record<string, string> = {
   link: "That link is invalid or has expired. Please try again.",
-  google: "Google sign-in is not available right now. Use your email instead.",
+  google:
+    "Google sign-in did not finish. Try again, or sign in with your email and password instead.",
 };
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
