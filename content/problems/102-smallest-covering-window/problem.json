@@ -1,0 +1,1 @@
+{"title": "Smallest window that covers a word", "summary": "Find the shortest piece of text that contains all letters of a word.", "topic": "Python", "difficulty": "hard", "function": "smallest_window", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

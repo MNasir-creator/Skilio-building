@@ -1,0 +1,17 @@
+{
+ "samples": [
+  {"args": [["This", "is", "an", "example", "of", "text", "justification."], 16], "expected": ["This    is    an", "example  of text", "justification.  "]},
+  {"args": [["What", "must", "be", "acknowledgment", "shall", "be"], 16], "expected": ["What   must   be", "acknowledgment  ", "shall be        "]},
+  {"args": [[], 5], "expected": []}
+ ],
+ "hidden": [
+  {"args": [["Science", "is", "what", "we", "understand", "well", "enough", "to", "explain", "to", "a", "computer.", "Art", "is", "everything", "else", "we", "do"], 20], "expected": ["Science  is  what we", "understand      well", "enough to explain to", "a  computer.  Art is", "everything  else  we", "do                  "]},
+  {"args": [["a"], 1], "expected": ["a"]},
+  {"args": [["a", "b", "c", "d", "e"], 3], "expected": ["a b", "c d", "e  "]},
+  {"args": [["hello"], 10], "expected": ["hello     "]},
+  {"args": [["a", "b", "c"], 5], "expected": ["a b c"]},
+  {"args": [["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], 12], "expected": ["one      two", "three   four", "five     six", "seven  eight", "nine ten    "]},
+  {"args": [["Listen", "to", "many,", "speak", "to", "a", "few."], 6], "expected": ["Listen", "to    ", "many, ", "speak ", "to   a", "few.  "]},
+  {"args": [["abc", "de", "f", "ghij", "k", "lmnop", "q", "rs", "tuv", "w", "xyz"], 11], "expected": ["abc   de  f", "ghij      k", "lmnop  q rs", "tuv w xyz  "]}
+ ]
+}

@@ -1,0 +1,1 @@
+{"title": "Secret shift message", "summary": "Encode a message by shifting letters around the alphabet.", "topic": "Python", "difficulty": "easy", "function": "shift_cipher", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

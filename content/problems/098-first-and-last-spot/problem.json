@@ -1,0 +1,1 @@
+{"title": "First and last position of a value", "summary": "Find where a value starts and ends in a sorted list, in O(log n).", "topic": "Python", "difficulty": "medium", "function": "first_and_last", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

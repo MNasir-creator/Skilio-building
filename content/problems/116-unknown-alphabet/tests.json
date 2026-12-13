@@ -1,0 +1,19 @@
+{
+ "samples": [
+  {"args": [["wrt", "wrf", "er", "ett", "rftt"]], "expected": "wertf"},
+  {"args": [["z", "x", "z"]], "expected": ""},
+  {"args": [["z", "x"]], "expected": "zx"}
+ ],
+ "hidden": [
+  {"args": [["abc", "ab"]], "expected": ""},
+  {"args": [["ab", "abc"]], "expected": "abc"},
+  {"args": [["a"]], "expected": "a"},
+  {"args": [["ba", "bc", "ac", "cab"]], "expected": "bac"},
+  {"args": [["z", "z"]], "expected": "z"},
+  {"args": [["ac", "ab", "zc", "zb"]], "expected": "acbz"},
+  {"args": [["d", "dde", "dbae", "dad", "bbb", "bed", "ae", "aade", "c", "c", "cbed", "ccac"]], "expected": "dbeac"},
+  {"args": [["e", "edc", "ec", "ecd", "df", "dfcd", "ddec", "cffb", "ce", "beb", "bdee", "bc"]], "expected": "fedcb"},
+  {"args": [["cbb", "cec", "a", "d", "d", "de", "bc", "bc", "bcb", "bbd", "ecc", "eca"]], "expected": "cadbe"},
+  {"args": [["bsusz", "rhn", "gfbrwec", "kuw", "qvpxbexnhx", "gnp", "laxutz", "qzxccww"]], "expected": ""}
+ ]
+}

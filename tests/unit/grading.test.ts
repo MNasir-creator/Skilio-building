@@ -207,15 +207,28 @@ describe("grade() with an untrusted sandbox", () => {
 });
 
 describe("problem content", () => {
-  it("loads five valid problems", () => {
+  it("loads 155 valid problems, the first five in their original order", () => {
     const problems = loadProblems();
-    expect(problems.map((p: { slug: string }) => p.slug)).toEqual([
+    const slugs = problems.map((p: { slug: string }) => p.slug);
+    expect(slugs).toHaveLength(155);
+    expect(new Set(slugs).size).toBe(155);
+    expect(slugs.slice(0, 5)).toEqual([
       "sum-of-evens",
       "word-counts",
       "moving-average",
       "revenue-by-city",
       "monthly-growth",
     ]);
+    const levels = (d: string) =>
+      problems.filter((p: { difficulty: string }) => p.difficulty === d).length;
+    expect([levels("easy"), levels("medium"), levels("hard")]).toEqual([58, 55, 42]);
+  });
+
+  it("every problem has a detailed explanation", () => {
+    for (const p of loadProblems() as { slug: string; explanation: string }[]) {
+      expect(p.explanation.length, p.slug).toBeGreaterThanOrEqual(200);
+      expect(p.explanation, p.slug).toContain("## Full solution");
+    }
   });
 
   it("the generated problem seed is up to date (run npm run content:build)", () => {

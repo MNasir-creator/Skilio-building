@@ -1,0 +1,1 @@
+{"title": "Count products per category", "summary": "Group rows by a column and count them, largest group first.", "topic": "Pandas", "difficulty": "easy", "function": "count_per_category", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06, "ignore_index": true}}

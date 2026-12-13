@@ -1,0 +1,1 @@
+{"title": "Merge many sorted lists", "summary": "Merge k sorted lists into one sorted list efficiently.", "topic": "Python", "difficulty": "hard", "function": "merge_many", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

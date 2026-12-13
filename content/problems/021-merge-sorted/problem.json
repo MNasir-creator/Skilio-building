@@ -1,0 +1,1 @@
+{"title": "Merge two sorted lists", "summary": "Combine two sorted lists into one sorted list.", "topic": "Python", "difficulty": "easy", "function": "merge_sorted", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

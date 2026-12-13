@@ -1,0 +1,1 @@
+{"title": "Simulate a colony of cells", "summary": "Run a grid cell-life simulation for many steps with vectorised NumPy code.", "topic": "NumPy", "difficulty": "hard", "function": "colony_after", "time_limit_ms": 3000, "memory_mb": 512, "compare": {}}

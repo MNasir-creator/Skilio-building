@@ -1,0 +1,1 @@
+{"title": "Search a turned sorted list", "summary": "Binary search in a sorted list that was rotated at an unknown point.", "topic": "Python", "difficulty": "medium", "function": "search_turned", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

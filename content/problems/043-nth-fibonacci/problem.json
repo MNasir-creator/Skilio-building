@@ -1,0 +1,1 @@
+{"title": "The n-th Fibonacci number", "summary": "Compute Fibonacci numbers quickly, even for large n.", "topic": "Python", "difficulty": "easy", "function": "fib", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

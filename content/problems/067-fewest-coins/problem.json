@@ -1,0 +1,1 @@
+{"title": "Fewest coins", "summary": "Make an amount with as few coins as possible.", "topic": "Python", "difficulty": "medium", "function": "fewest_coins", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

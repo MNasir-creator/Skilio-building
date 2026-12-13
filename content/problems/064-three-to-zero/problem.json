@@ -1,0 +1,1 @@
+{"title": "Three numbers that sum to zero", "summary": "List every different group of three numbers that adds up to zero.", "topic": "Python", "difficulty": "medium", "function": "zero_triples", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

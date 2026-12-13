@@ -1,0 +1,1 @@
+{"title": "Daily visitors with a 3-day average", "summary": "Fill in missing days with 0 and add a rolling 3-day average.", "topic": "Pandas", "difficulty": "medium", "function": "visitor_trend", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06, "ignore_index": true}}

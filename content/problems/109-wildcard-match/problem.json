@@ -1,0 +1,1 @@
+{"title": "Wildcard matching with ? and *", "summary": "Match file-name style patterns where ? is one character and * is any run.", "topic": "Python", "difficulty": "hard", "function": "wildcard_match", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

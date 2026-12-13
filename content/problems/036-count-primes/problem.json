@@ -1,0 +1,1 @@
+{"title": "How many primes?", "summary": "Count the prime numbers smaller than n.", "topic": "Python", "difficulty": "easy", "function": "count_primes", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

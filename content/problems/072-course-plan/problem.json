@@ -1,0 +1,1 @@
+{"title": "Can you finish every course?", "summary": "Courses have prerequisites: is there an order that works?", "topic": "Python", "difficulty": "medium", "function": "can_finish", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

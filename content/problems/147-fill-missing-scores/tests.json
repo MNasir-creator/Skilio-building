@@ -1,0 +1,14 @@
+{
+ "samples": [
+  {"args": [{"__dataframe__": {"columns": ["student", "score"], "data": [["Ana", 80], ["Bilal", null], ["Chen", 91], ["Dana", null]]}}], "expected": {"__dataframe__": {"columns": ["student", "score"], "index": [0, 1, 2, 3], "data": [["Ana", 80.0], ["Bilal", 85.5], ["Chen", 91.0], ["Dana", 85.5]]}}},
+  {"args": [{"__dataframe__": {"columns": ["student", "score"], "data": [["Eli", null], ["Femi", null]]}}], "expected": {"__dataframe__": {"columns": ["student", "score"], "index": [0, 1], "data": [["Eli", 0], ["Femi", 0]]}}}
+ ],
+ "hidden": [
+  {"args": [{"__dataframe__": {"columns": ["student", "score"], "data": [["Gus", 70]]}}], "expected": {"__dataframe__": {"columns": ["student", "score"], "index": [0], "data": [["Gus", 70]]}}},
+  {"args": [{"__dataframe__": {"columns": ["student", "score"], "data": [["A", 1], ["B", 2], ["C", 2], ["D", null]]}}], "expected": {"__dataframe__": {"columns": ["student", "score"], "index": [0, 1, 2, 3], "data": [["A", 1.0], ["B", 2.0], ["C", 2.0], ["D", 1.67]]}}},
+  {"args": [{"__dataframe__": {"columns": ["student", "score"], "data": [["A", 10.5], ["B", null]]}}], "expected": {"__dataframe__": {"columns": ["student", "score"], "index": [0, 1], "data": [["A", 10.5], ["B", 10.5]]}}},
+  {"args": [{"__dataframe__": {"columns": ["student", "score"], "data": [["Gus", 64], ["Omar", 80], ["Mo", null], ["Kai", 73], ["Dana", null]]}}], "expected": {"__dataframe__": {"columns": ["student", "score"], "index": [0, 1, 2, 3, 4], "data": [["Gus", 64.0], ["Omar", 80.0], ["Mo", 72.33], ["Kai", 73.0], ["Dana", 72.33]]}}},
+  {"args": [{"__dataframe__": {"columns": ["student", "score"], "data": [["Chen", 57], ["Jun", null], ["Kai", 53], ["Pia", 89], ["Eli", 83], ["Gus", 60], ["Omar", 68], ["Ivo", 99], ["Ana", null], ["Lena", 96]]}}], "expected": {"__dataframe__": {"columns": ["student", "score"], "index": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "data": [["Chen", 57.0], ["Jun", 75.62], ["Kai", 53.0], ["Pia", 89.0], ["Eli", 83.0], ["Gus", 60.0], ["Omar", 68.0], ["Ivo", 99.0], ["Ana", 75.62], ["Lena", 96.0]]}}},
+  {"args": [{"__dataframe__": {"columns": ["student", "score"], "data": [["Mo", null], ["Chen", 50], ["Pia", 63], ["Hira", null], ["Nia", 97], ["Kai", 64], ["Lena", 92], ["Gus", 73], ["Ivo", 86], ["Omar", null], ["Dana", null], ["Eli", null], ["Femi", 84], ["Bilal", null], ["Jun", 96], ["Ana", 95]]}}], "expected": {"__dataframe__": {"columns": ["student", "score"], "index": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "data": [["Mo", 80.0], ["Chen", 50.0], ["Pia", 63.0], ["Hira", 80.0], ["Nia", 97.0], ["Kai", 64.0], ["Lena", 92.0], ["Gus", 73.0], ["Ivo", 86.0], ["Omar", 80.0], ["Dana", 80.0], ["Eli", 80.0], ["Femi", 84.0], ["Bilal", 80.0], ["Jun", 96.0], ["Ana", 95.0]]}}}
+ ]
+}

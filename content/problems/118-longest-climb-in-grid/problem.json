@@ -1,0 +1,1 @@
+{"title": "Longest climb in a grid", "summary": "Find the longest path of strictly rising numbers moving up, down, left or right.", "topic": "Python", "difficulty": "hard", "function": "longest_climb", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

@@ -1,0 +1,1 @@
+{"title": "Scale numbers into 0 to 1", "summary": "Rescale a list with NumPy so the smallest value becomes 0 and the largest 1.", "topic": "NumPy", "difficulty": "easy", "function": "scale_to_unit", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06}}

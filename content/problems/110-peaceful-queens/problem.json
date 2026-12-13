@@ -1,0 +1,1 @@
+{"title": "Peaceful queens", "summary": "Count the ways to place n chess queens so that none attack each other.", "topic": "Python", "difficulty": "hard", "function": "count_queen_layouts", "time_limit_ms": 6000, "memory_mb": 256, "compare": {}}

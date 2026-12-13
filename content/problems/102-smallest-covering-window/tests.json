@@ -1,0 +1,20 @@
+{
+ "samples": [
+  {"args": ["ADOBECODEBANC", "ABC"], "expected": "BANC"},
+  {"args": ["a", "aa"], "expected": ""},
+  {"args": ["a", "a"], "expected": "a"}
+ ],
+ "hidden": [
+  {"args": ["", "a"], "expected": ""},
+  {"args": ["abc", ""], "expected": ""},
+  {"args": ["aa", "aa"], "expected": "aa"},
+  {"args": ["ab", "b"], "expected": "b"},
+  {"args": ["bba", "ab"], "expected": "ba"},
+  {"args": ["acbbaca", "aba"], "expected": "baca"},
+  {"args": ["cabwefgewcwaefgcf", "cae"], "expected": "cwae"},
+  {"args": ["xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzabc", "cab"], "expected": "abc"},
+  {"args": ["accdacdcdadcabaaccaabadcbbdacdbbdaddbacb", "bad"], "expected": "bad"},
+  {"args": ["dbabbdbcdcadcdbdcdcbadacacbdacbdabaccbdadaaacadabbcaaccaaccbbbddddbaccbdabdcbbca", "bbccdd"], "expected": "bdbcdc"},
+  {"args": ["aacabbdbcddcbcabcaddcbacaccdcbaabaccccbcdccabdbabbbcdacdbdac", "aadddaddbc"], "expected": "abbdbcddcbcabcadd"}
+ ]
+}

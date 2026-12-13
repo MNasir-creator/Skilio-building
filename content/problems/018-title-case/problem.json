@@ -1,0 +1,1 @@
+{"title": "Capitalise each word", "summary": "Make the first letter of every word uppercase.", "topic": "Python", "difficulty": "easy", "function": "capitalise_words", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

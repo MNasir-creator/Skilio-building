@@ -1,0 +1,1 @@
+{"title": "Distances between two sets of points", "summary": "Compute every point-to-point distance between two groups at once with broadcasting.", "topic": "NumPy", "difficulty": "medium", "function": "distance_table", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06}}

@@ -1,0 +1,1 @@
+{"title": "Clear the schedule", "summary": "Remove the fewest events so that the rest do not overlap.", "topic": "Python", "difficulty": "medium", "function": "fewest_removals", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

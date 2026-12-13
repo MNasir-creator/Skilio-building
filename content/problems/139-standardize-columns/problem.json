@@ -1,0 +1,1 @@
+{"title": "Standardise each column", "summary": "Give every column mean 0 and standard deviation 1 using NumPy broadcasting.", "topic": "NumPy", "difficulty": "medium", "function": "standardize", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06}}

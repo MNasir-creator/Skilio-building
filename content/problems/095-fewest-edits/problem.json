@@ -1,0 +1,1 @@
+{"title": "Fewest edits between two words", "summary": "Count the minimum inserts, deletes and replacements to turn one word into another.", "topic": "Python", "difficulty": "medium", "function": "fewest_edits", "time_limit_ms": 6000, "memory_mb": 256, "compare": {}}

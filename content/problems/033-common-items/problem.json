@@ -1,0 +1,1 @@
+{"title": "Items in both lists", "summary": "Return the values that appear in both lists, sorted, once each.", "topic": "Python", "difficulty": "easy", "function": "common_items", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

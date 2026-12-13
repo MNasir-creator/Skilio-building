@@ -1,0 +1,1 @@
+{"title": "The biggest water tank", "summary": "Pick two walls that hold the most water between them.", "topic": "Python", "difficulty": "medium", "function": "biggest_tank", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

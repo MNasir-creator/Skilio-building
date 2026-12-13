@@ -49,10 +49,12 @@ describe("repository guards", () => {
 describe("grading secrets stay on the server", () => {
   const files = walk(join(root, "src")).filter((f) => /\.(ts|tsx)$/.test(f));
 
-  it("hidden tests and reference solutions are only read inside src/server", () => {
+  it("hidden tests, reference solutions and explanations are only read inside src/server", () => {
     const offenders = files
       .filter((f) =>
-        /problem_hidden_tests|problem_grading|reference_solution/.test(readFileSync(f, "utf8")),
+        /problem_hidden_tests|problem_grading|reference_solution|problem_explanations/.test(
+          readFileSync(f, "utf8"),
+        ),
       )
       .map((f) => relative(root, f))
       .filter((f) => !f.startsWith(join("src", "server")));

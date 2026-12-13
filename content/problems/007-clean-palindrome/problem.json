@@ -1,0 +1,1 @@
+{"title": "Palindrome after cleaning", "summary": "Check if text reads the same both ways, ignoring case and punctuation.", "topic": "Python", "difficulty": "easy", "function": "is_clean_palindrome", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

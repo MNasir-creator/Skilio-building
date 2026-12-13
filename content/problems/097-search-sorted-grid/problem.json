@@ -1,0 +1,1 @@
+{"title": "Search a sorted grid", "summary": "Find a value in a grid where every row and column is sorted.", "topic": "Python", "difficulty": "medium", "function": "grid_contains", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

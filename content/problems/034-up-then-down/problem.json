@@ -1,0 +1,1 @@
+{"title": "Up, then down", "summary": "Check that heights strictly rise and then strictly fall.", "topic": "Python", "difficulty": "easy", "function": "is_mountain", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

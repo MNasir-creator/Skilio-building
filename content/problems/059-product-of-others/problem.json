@@ -1,0 +1,1 @@
+{"title": "Product of all the others", "summary": "For each position, multiply every other number, without division.", "topic": "Python", "difficulty": "medium", "function": "product_of_others", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

@@ -1,0 +1,1 @@
+{"title": "The k-th number in a times table", "summary": "Find the k-th smallest number in an m by n multiplication table without building it.", "topic": "Python", "difficulty": "hard", "function": "kth_in_table", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

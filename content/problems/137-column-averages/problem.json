@@ -1,0 +1,1 @@
+{"title": "Average of each column", "summary": "Use NumPy's axis argument to average every column of a table.", "topic": "NumPy", "difficulty": "easy", "function": "column_means", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06}}

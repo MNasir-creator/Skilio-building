@@ -1,0 +1,15 @@
+{
+ "samples": [
+  {"args": ["I love programming!"], "expected": "programming"},
+  {"args": ["cat dog bat"], "expected": "cat"},
+  {"args": [""], "expected": ""}
+ ],
+ "hidden": [
+  {"args": ["hello"], "expected": "hello"},
+  {"args": ["Hi, there."], "expected": "there"},
+  {"args": ["a bb ccc bb a"], "expected": "ccc"},
+  {"args": ["end with long-word!!"], "expected": "long-word"},
+  {"args": ["?! ."], "expected": ""},
+  {"args": ["one three five seven eleven"], "expected": "eleven"}
+ ]
+}

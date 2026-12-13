@@ -1,0 +1,1 @@
+{"title": "Distance to the nearest letter", "summary": "For every position, how far is the closest copy of a given letter?", "topic": "Python", "difficulty": "easy", "function": "distance_to", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

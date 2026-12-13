@@ -1,0 +1,1 @@
+{"title": "Every balanced bracket string", "summary": "Generate all balanced strings made of n pairs of brackets.", "topic": "Python", "difficulty": "medium", "function": "bracket_strings", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

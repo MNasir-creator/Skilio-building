@@ -1,0 +1,1 @@
+{"title": "Add the digits until one is left", "summary": "Keep adding the digits of a number until it has one digit.", "topic": "Python", "difficulty": "easy", "function": "digit_root", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

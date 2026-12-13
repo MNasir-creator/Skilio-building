@@ -1,0 +1,1 @@
+{"title": "Spiral walk through a grid", "summary": "List the cells of a grid in clockwise spiral order.", "topic": "Python", "difficulty": "medium", "function": "spiral", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

@@ -1,0 +1,1 @@
+{"title": "Read a binary number", "summary": "Turn a string of 0s and 1s into a number, without int(s, 2).", "topic": "Python", "difficulty": "easy", "function": "binary_to_int", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

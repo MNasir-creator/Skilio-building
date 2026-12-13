@@ -1,0 +1,1 @@
+{"title": "Count hidden copies of a word", "summary": "Count the ways a word appears as a subsequence of a text.", "topic": "Python", "difficulty": "hard", "function": "count_hidden", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

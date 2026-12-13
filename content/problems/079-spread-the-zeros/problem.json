@@ -1,0 +1,1 @@
+{"title": "Spread the zeros", "summary": "If a cell is 0, make its whole row and column 0.", "topic": "Python", "difficulty": "medium", "function": "spread_zeros", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

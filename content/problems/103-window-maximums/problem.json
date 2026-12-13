@@ -1,0 +1,1 @@
+{"title": "Maximum in every window", "summary": "Slide a window of size k along a list and report its maximum each time.", "topic": "Python", "difficulty": "hard", "function": "window_maxima", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

@@ -1,0 +1,1 @@
+{"title": "Is it a power of two?", "summary": "Check if a number is 1, 2, 4, 8, 16 and so on.", "topic": "Python", "difficulty": "easy", "function": "is_power_of_two", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

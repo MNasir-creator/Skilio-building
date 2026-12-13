@@ -1,0 +1,16 @@
+{
+ "samples": [
+  {"args": [38], "expected": 2},
+  {"args": [0], "expected": 0},
+  {"args": [9], "expected": 9}
+ ],
+ "hidden": [
+  {"args": [10], "expected": 1},
+  {"args": [99], "expected": 9},
+  {"args": [123456789], "expected": 9},
+  {"args": [9007199254740991], "expected": 4},
+  {"args": [999999999999], "expected": 9},
+  {"args": [19], "expected": 1},
+  {"args": [18], "expected": 9}
+ ]
+}

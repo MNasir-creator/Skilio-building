@@ -1,0 +1,18 @@
+{
+ "samples": [
+  {"args": ["babad"], "expected": "bab"},
+  {"args": ["cbbd"], "expected": "bb"},
+  {"args": ["a"], "expected": "a"}
+ ],
+ "hidden": [
+  {"args": [""], "expected": ""},
+  {"args": ["ac"], "expected": "a"},
+  {"args": ["aa"], "expected": "aa"},
+  {"args": ["racecar"], "expected": "racecar"},
+  {"args": ["forgeeksskeegfor"], "expected": "geeksskeeg"},
+  {"args": ["abacdfgdcaba"], "expected": "aba"},
+  {"args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  {"args": ["babbababbbbbabbaababbabaaaabbb"], "expected": "aababbabaa"},
+  {"args": ["aabaabbabbababbaaaaabbbbaabababaaabbbbbaaaababaabbabbaabaaabbbaabbababababbaaaabababaabbaaaaaaababababbbaaabbbabbbbabaabaabbbaaaaaaabbbabaaabaabbbbaabbabbaaabbababaabbaababababbaaaaaaaababababaabbbaba"], "expected": "bababaabbaababab"}
+ ]
+}

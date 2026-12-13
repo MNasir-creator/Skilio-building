@@ -1,0 +1,1 @@
+{"title": "Make a chessboard pattern", "summary": "Build an n by n grid of alternating 1s and 0s with NumPy.", "topic": "NumPy", "difficulty": "easy", "function": "chessboard", "time_limit_ms": 2000, "memory_mb": 512, "compare": {}}

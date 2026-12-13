@@ -1,0 +1,1 @@
+{"title": "Add one to a number stored as digits", "summary": "A number is a list of digits: add 1 and return the new digits.", "topic": "Python", "difficulty": "easy", "function": "plus_one", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

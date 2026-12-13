@@ -1,0 +1,1 @@
+{"title": "Days until a warmer day", "summary": "For each day, how many days until it gets warmer?", "topic": "Python", "difficulty": "medium", "function": "wait_for_warmer", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

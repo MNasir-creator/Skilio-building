@@ -37,6 +37,9 @@ export function problemSeedSql(problems = loadProblems()) {
     out.push(
       `insert into public.problem_grading (problem_id, compare, reference_solution) values (${lit(p.id)}, ${json(p.compare)}, ${lit(p.solution)}) on conflict (problem_id) do update set compare = excluded.compare, reference_solution = excluded.reference_solution;`,
     );
+    out.push(
+      `insert into public.problem_explanations (problem_id, explanation_md) values (${lit(p.id)}, ${lit(p.explanation)}) on conflict (problem_id) do update set explanation_md = excluded.explanation_md;`,
+    );
     out.push("");
   }
   return out.join("\n");

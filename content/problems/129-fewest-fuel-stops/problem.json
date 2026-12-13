@@ -1,0 +1,1 @@
+{"title": "Fewest fuel stops on a long drive", "summary": "Reach the destination with the fewest stops at fuel stations along the road.", "topic": "Python", "difficulty": "hard", "function": "fewest_fuel_stops", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

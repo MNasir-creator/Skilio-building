@@ -1,0 +1,1 @@
+{"title": "Most boxes nested inside each other", "summary": "Find the longest chain of boxes where each fits strictly inside the next.", "topic": "Python", "difficulty": "hard", "function": "most_nested", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

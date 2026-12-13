@@ -1,0 +1,1 @@
+{"title": "Pattern matching with . and *", "summary": "Implement simple regular-expression matching with . and *.", "topic": "Python", "difficulty": "hard", "function": "pattern_match", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

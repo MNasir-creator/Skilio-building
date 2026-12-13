@@ -1,0 +1,1 @@
+{"title": "Longest shared sequence", "summary": "Find the length of the longest common subsequence of two strings.", "topic": "Python", "difficulty": "medium", "function": "shared_length", "time_limit_ms": 6000, "memory_mb": 256, "compare": {}}

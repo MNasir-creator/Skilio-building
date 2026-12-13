@@ -1,0 +1,1 @@
+{"title": "Each customer's first order", "summary": "Find each customer's first order date, its amount and their total number of orders.", "topic": "Pandas", "difficulty": "medium", "function": "first_orders", "time_limit_ms": 2000, "memory_mb": 512, "compare": {"float_tolerance": 1e-06, "ignore_index": true}}

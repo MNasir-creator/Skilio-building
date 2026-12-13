@@ -1,0 +1,1 @@
+{"title": "Running total", "summary": "Turn a list into the running sums of its items.", "topic": "Python", "difficulty": "easy", "function": "running_total", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

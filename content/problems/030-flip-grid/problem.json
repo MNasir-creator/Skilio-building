@@ -1,0 +1,1 @@
+{"title": "Flip a grid", "summary": "Turn rows into columns (transpose a matrix).", "topic": "Python", "difficulty": "easy", "function": "transpose", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

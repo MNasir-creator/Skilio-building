@@ -1,0 +1,1 @@
+{"title": "How fast does the mould spread?", "summary": "Mould spreads to neighbouring fruit every minute: when is all fruit spoiled?", "topic": "Python", "difficulty": "medium", "function": "minutes_to_spoil", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

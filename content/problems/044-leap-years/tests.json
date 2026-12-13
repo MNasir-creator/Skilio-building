@@ -1,0 +1,15 @@
+{
+ "samples": [
+  {"args": [1996, 2004], "expected": 3},
+  {"args": [1900, 1900], "expected": 0},
+  {"args": [2000, 2000], "expected": 1}
+ ],
+ "hidden": [
+  {"args": [2001, 2003], "expected": 0},
+  {"args": [1, 400], "expected": 97},
+  {"args": [1600, 2400], "expected": 195},
+  {"args": [2024, 2020], "expected": 0},
+  {"args": [1899, 1901], "expected": 0},
+  {"args": [1, 100000], "expected": 24250}
+ ]
+}

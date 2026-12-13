@@ -1,0 +1,1 @@
+{"title": "Largest solid rectangle of ones", "summary": "Find the area of the biggest rectangle containing only 1s in a 0/1 grid.", "topic": "Python", "difficulty": "hard", "function": "largest_block", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

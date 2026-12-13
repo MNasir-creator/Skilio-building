@@ -1,0 +1,1 @@
+{"title": "Split into two equal halves", "summary": "Can the numbers be split into two groups with the same total?", "topic": "Python", "difficulty": "medium", "function": "can_halve", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

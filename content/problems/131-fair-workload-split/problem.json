@@ -1,0 +1,1 @@
+{"title": "Split work into days fairly", "summary": "Split tasks into k consecutive groups so the largest group total is as small as possible.", "topic": "Python", "difficulty": "hard", "function": "smallest_busiest_day", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

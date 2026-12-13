@@ -1,0 +1,18 @@
+{
+ "samples": [
+  {"args": ["horse", "ros"], "expected": 3},
+  {"args": ["intention", "execution"], "expected": 5},
+  {"args": ["", "abc"], "expected": 3}
+ ],
+ "hidden": [
+  {"args": ["abc", ""], "expected": 3},
+  {"args": ["same", "same"], "expected": 0},
+  {"args": ["kitten", "sitting"], "expected": 3},
+  {"args": ["flaw", "lawn"], "expected": 2},
+  {"args": ["a", "b"], "expected": 1},
+  {"args": ["abcdef", "azced"], "expected": 3},
+  {"args": ["aaabbcccccccbbcccabc", "aabaaccbcbbbabbacaccbccca"], "expected": 14},
+  {"args": ["cccccbbcacacbcccaccbcbbccaacaccbabbaacabcababaacaaaabbabbcbbcbabbbcbbccbabaccbabaabbbcaaacbababcbbcccababaaacbbbcbcaacbb", "cbbbbcacbacaababbbbcbaabbbbcbcabbbbbcccabbcbcaccccbaabbcaccbacabbcaabccccbabacccbcbabacbacaccabbcbbb"], "expected": 56},
+  {"args": ["kittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkittenkitten", "sittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsittingsitting"], "expected": 230}
+ ]
+}

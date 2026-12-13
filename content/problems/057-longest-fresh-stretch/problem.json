@@ -1,0 +1,1 @@
+{"title": "Longest stretch without repeats", "summary": "Find the length of the longest piece of text with no repeated character.", "topic": "Python", "difficulty": "medium", "function": "longest_unique", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

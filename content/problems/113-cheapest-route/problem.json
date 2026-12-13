@@ -1,0 +1,1 @@
+{"title": "Cheapest route across the city", "summary": "Find the lowest total cost from place 0 to place n − 1 on one-way roads.", "topic": "Python", "difficulty": "hard", "function": "cheapest_route", "time_limit_ms": 3000, "memory_mb": 256, "compare": {}}

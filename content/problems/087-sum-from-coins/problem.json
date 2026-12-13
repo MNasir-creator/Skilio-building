@@ -1,0 +1,1 @@
+{"title": "All ways to reach a total", "summary": "List every combination of values (repeats allowed) that adds up to a target.", "topic": "Python", "difficulty": "medium", "function": "ways_to_total", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

@@ -1,0 +1,1 @@
+{"title": "Squares in order", "summary": "Square every number of a sorted list and keep the result sorted.", "topic": "Python", "difficulty": "easy", "function": "sorted_squares", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}

@@ -1,0 +1,1 @@
+{"title": "First letter that appears once", "summary": "Find the position of the first character that is not repeated.", "topic": "Python", "difficulty": "easy", "function": "first_unique", "time_limit_ms": 2000, "memory_mb": 256, "compare": {}}
