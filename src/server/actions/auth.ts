@@ -19,6 +19,13 @@ const TOO_MANY: FormState = {
   message: "Too many attempts. Please wait a few minutes and try again.",
 };
 
+/** Supabase could not send an auth email (its hourly email limit). */
+const EMAIL_LIMIT =
+  "We cannot send emails right now because too many were sent in the last hour. Please try again later, or use Continue with Google.";
+
+const isEmailLimit = (code: string | undefined) =>
+  code === "over_email_send_rate_limit" || code === "over_request_rate_limit";
+
 function text(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";
@@ -54,6 +61,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
       return checkEmail(values);
     }
     console.error("sign-up failed", error.code);
+    if (isEmailLimit(error.code)) return { status: "error", message: EMAIL_LIMIT, values };
     return {
       status: "error",
       message: "We could not create your account. Please try again.",
@@ -102,13 +110,64 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     if (error.code === "email_not_confirmed") {
       return {
         status: "error",
-        message: "Confirm your email first. Check your inbox for the link.",
-        values,
+        message:
+          "Confirm your email first. Check your inbox (and spam folder) for the link, or send it again below.",
+        values: { ...values, unconfirmed: "1" },
       };
     }
-    return { status: "error", message: "The email or password is not correct.", values };
+    if (isEmailLimit(error.code)) return { ...TOO_MANY, values };
+    return {
+      status: "error",
+      message:
+        "The email or password is not correct. If you created your account with Google, use Continue with Google.",
+      values,
+    };
   }
   redirect(next);
+}
+
+/**
+ * Sends the email confirmation link again. Always the same answer, so the
+ * form does not reveal which emails have accounts.
+ */
+export async function resendConfirmationAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = { email: text(formData, "email") };
+  const parsed = forgotPasswordSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", fields: fieldErrors(parsed.error), values };
+
+  const ip = await getClientIp();
+  const okIp = await consumeRateLimit(
+    `confirm:ip:${ip}`,
+    RATE_LIMITS.confirmResendPerIp.limit,
+    RATE_LIMITS.confirmResendPerIp.windowSeconds,
+  );
+  const okEmail = await consumeRateLimit(
+    `confirm:email:${parsed.data.email}`,
+    RATE_LIMITS.confirmResendPerEmail.limit,
+    RATE_LIMITS.confirmResendPerEmail.windowSeconds,
+  );
+  if (!okIp || !okEmail) return { ...TOO_MANY, values };
+
+  const supabase = await createSupabaseServerClient();
+  const origin = await getOrigin();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { emailRedirectTo: `${origin}/auth/callback?next=/onboarding` },
+  });
+  if (error) {
+    console.error("confirmation resend failed", error.code);
+    if (isEmailLimit(error.code)) return { status: "error", message: EMAIL_LIMIT, values };
+  }
+  return {
+    status: "success",
+    message:
+      "If this email has an account waiting for confirmation, we sent a new link. Check your inbox and spam folder.",
+    values,
+  };
 }
 
 export async function signInWithGoogleAction(formData: FormData): Promise<void> {
@@ -149,7 +208,10 @@ export async function forgotPasswordAction(
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${origin}/auth/callback?next=/reset-password`,
   });
-  if (error) console.error("password reset request failed", error.code);
+  if (error) {
+    console.error("password reset request failed", error.code);
+    if (isEmailLimit(error.code)) return { status: "error", message: EMAIL_LIMIT, values };
+  }
 
   // Always the same answer, so the form does not reveal which emails have accounts.
   return {

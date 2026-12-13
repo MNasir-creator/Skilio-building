@@ -146,6 +146,34 @@ test("wrong password shows one generic error", async ({ page }) => {
   await expect(page.getByText("The email or password is not correct.")).toBeVisible();
 });
 
+test("an unconfirmed email is told to confirm and can get the link again", async ({ page }) => {
+  // Local Supabase confirms emails automatically, so make an unconfirmed account directly.
+  const email = `${uniqueName("unconf")}@example.test`;
+  const { error } = await adminClient().auth.admin.createUser({
+    email,
+    password,
+    email_confirm: false,
+  });
+  expect(error).toBeNull();
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText(/Confirm your email first/)).toBeVisible();
+  await page.getByRole("button", { name: "Send the confirmation link again" }).click();
+  await expect(page.getByText(/we sent a new link/)).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in/);
+  await expectNoA11yViolations(page);
+});
+
+test("a cancelled Google sign-in explains itself instead of blaming an email link", async ({
+  page,
+}) => {
+  await page.goto("/auth/callback?error=access_denied&error_description=cancelled");
+  await expect(page).toHaveURL(/\/sign-in\?error=google/);
+  await expect(page.getByText(/Google sign-in did not finish/)).toBeVisible();
+});
+
 test("under-13s are refused and their account is removed", async ({ page }) => {
   const username = uniqueName("kid");
   await signUp(page, `${username}@example.test`);

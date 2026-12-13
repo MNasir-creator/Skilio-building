@@ -31,7 +31,10 @@ export async function consumeRateLimit(
 export const RATE_LIMITS = {
   signInPerIp: { limit: 20, windowSeconds: 600 },
   signInPerEmail: { limit: 8, windowSeconds: 600 },
-  signUpPerIp: { limit: 5, windowSeconds: 3600 },
+  // Friends often share one connection (home, school, office).
+  signUpPerIp: { limit: 10, windowSeconds: 3600 },
+  confirmResendPerIp: { limit: 5, windowSeconds: 3600 },
+  confirmResendPerEmail: { limit: 3, windowSeconds: 3600 },
   passwordResetPerIp: { limit: 5, windowSeconds: 3600 },
   passwordResetPerEmail: { limit: 3, windowSeconds: 3600 },
   settingsPerUser: { limit: 30, windowSeconds: 600 },
