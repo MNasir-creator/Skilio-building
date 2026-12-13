@@ -35,6 +35,7 @@
 
 ## Done
 
+- 2026-12-13 — Course banners: the product owner's Python, NumPy, Pandas and C++ banners (resized to 1280 px WebP in `public/covers`) now show on the course cards in **Courses** and **Learning paths**. They replace the drawn covers and the white logo badge on those cards; other cards (people, Premium) keep their drawn covers, and a path without a banner falls back to one. Credited on **Picture credits**. Unit test `course-banners.test.ts`.
 - 2026-12-13 — Calls still stuck on "Connecting" after the LiveKit merge. Added `/api/health/calls` (mode, LiveKit host, whether LiveKit accepts the key and secret; never the values; checked at most once a minute). It showed the address was right but LiveKit rejected the key and secret saved on Vercel; the product owner made a new key and pasted it again. `LIVEKIT_URL` pasted as https:// or in quotes now also works.
 - 2026-12-13 — Video calls through LiveKit (branch `claude/vigilant-bardeen-goz3wm`):
   - Ringing, Accept, Decline and call records are unchanged (database `hire_calls`). When LiveKit is set up, the caller stores the marker `livekit:v1` instead of connection details, and once the call is answered both sides join the room `hire-call-<call id>`. An incoming call follows the caller's choice.
@@ -438,6 +439,13 @@ You need an admin account, a Premium member (buy Premium in test mode first) and
 3. Admin: **Leads (admin)** → **Add a lead** (all permission fields are required) → **Save lead for review** → **Approve**. The Premium member can now find it. The access log at the bottom shows who opened what.
 4. In a private window (signed out): footer → **Remove a business listing** → enter the lead's email → **Ask for removal**. The Premium member's list no longer shows that lead.
 5. Admin: the request appears under **Removal requests** with its due date → **Remove listing** (or **Reject and restore**).
+
+## Manual test steps: course banners
+
+1. Open **Courses**: each of the four cards shows its banner (Python, NumPy, Pandas, C++), with the name and page count under it. Hover a card: the picture zooms in slightly.
+2. Open **Learning paths**: the same four banners show on the path cards.
+3. Switch to dark mode and to a phone-sized window: the banners still fit their cards with nothing cut off.
+4. Open **Picture credits** (page footer): the **Course banners** section is there.
 
 ## Manual test steps: Premium (test mode)
 
