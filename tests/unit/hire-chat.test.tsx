@@ -2,13 +2,16 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { CallEndedToast, IncomingCallCard } from "@/components/calls/call-screen";
+import { createHmac } from "node:crypto";
 import {
   DEFAULT_ICE_SERVERS,
+  endCallSchema,
   messageSchema,
   parseIceServers,
   sdpSchema,
 } from "@/lib/validation/hire-chat";
 import { callEndMessage, formatCallDuration, mediaErrorMessage } from "@/lib/webrtc";
+import { TURN_TTL_SECONDS, turnServerFor } from "@/server/turn";
 
 vi.mock("next/image", () => ({
   default: (props: { alt: string }) => <span role="img" aria-label={props.alt} />,
@@ -40,15 +43,56 @@ describe("ICE servers", () => {
       DEFAULT_ICE_SERVERS.flatMap((s) => [s.urls].flat()).every((u) => u.startsWith("stun:")),
     ).toBe(true);
   });
-  it("reads a TURN relay from JSON", () => {
+  it("reads public STUN servers from JSON", () => {
+    const stun = [{ urls: "stun:stun.example.com:3478" }];
+    expect(parseIceServers(JSON.stringify(stun))).toEqual(stun);
+  });
+  it("refuses fixed TURN passwords, which would reach every browser", () => {
     const turn = [{ urls: "turn:turn.example.com:3478", username: "u", credential: "p" }];
-    expect(parseIceServers(JSON.stringify(turn))).toEqual(turn);
+    expect(parseIceServers(JSON.stringify(turn))).toBe(DEFAULT_ICE_SERVERS);
   });
   it("falls back on broken or unexpected values", () => {
     expect(parseIceServers("not json")).toBe(DEFAULT_ICE_SERVERS);
     expect(parseIceServers('[{"urls":"https://evil.example"}]')).toBe(DEFAULT_ICE_SERVERS);
     expect(parseIceServers('[{"urls":"stun:a","extra":1}]')).toBe(DEFAULT_ICE_SERVERS);
     expect(parseIceServers("[]")).toBe(DEFAULT_ICE_SERVERS);
+  });
+});
+
+describe("TURN relay passwords", () => {
+  const secret = "a-shared-secret-of-16+";
+  const user = "00000000-0000-0000-0000-0000000000c1";
+  it("are made per person and expire", () => {
+    const server = turnServerFor(
+      user,
+      "turn:t.example.com:3478, turns:t.example.com:5349",
+      secret,
+      1000,
+    );
+    const username = `${1000 + TURN_TTL_SECONDS}:${user}`;
+    expect(server).toEqual({
+      urls: ["turn:t.example.com:3478", "turns:t.example.com:5349"],
+      username,
+      credential: createHmac("sha1", secret).update(username).digest("base64"),
+    });
+    expect(server?.credential).not.toContain(secret);
+  });
+  it("are off unless the relay is fully set up", () => {
+    expect(turnServerFor(user, undefined, secret)).toBeNull();
+    expect(turnServerFor(user, "turn:t.example.com", undefined)).toBeNull();
+    expect(turnServerFor(user, "turn:t.example.com", "short")).toBeNull();
+    expect(turnServerFor(user, "https://evil.example", secret)).toBeNull();
+  });
+});
+
+describe("hanging up", () => {
+  it("accepts only a call id and a known reason", () => {
+    const callId = "00000000-0000-4000-8000-000000000001";
+    expect(endCallSchema.safeParse({ callId }).success).toBe(true);
+    expect(endCallSchema.safeParse({ callId, reason: "timeout" }).success).toBe(true);
+    expect(endCallSchema.safeParse({ callId, reason: "media" }).success).toBe(true);
+    expect(endCallSchema.safeParse({ callId, reason: "other" }).success).toBe(false);
+    expect(endCallSchema.safeParse({ callId: "x" }).success).toBe(false);
   });
 });
 
@@ -64,6 +108,9 @@ describe("call helpers", () => {
     expect(callEndMessage("missed", true)).toBe("No answer.");
     expect(callEndMessage("missed", false)).toBe("Missed call.");
     expect(callEndMessage("ended", false)).toBe("Call ended.");
+    expect(callEndMessage("failed", true)).toMatch(/could not join/);
+    expect(callEndMessage("failed", true)).not.toMatch(/declined/);
+    expect(callEndMessage("failed", false)).toMatch(/could not start/);
   });
   it("explains camera problems in plain words", () => {
     expect(mediaErrorMessage(new DOMException("x", "NotAllowedError"))).toMatch(/Allow camera/);

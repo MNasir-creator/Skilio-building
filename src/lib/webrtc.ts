@@ -66,12 +66,16 @@ export function formatCallDuration(totalSeconds: number): string {
   return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
 }
 
-export type CallEndStatus = "ended" | "declined" | "missed";
+export type CallEndStatus = "ended" | "declined" | "missed" | "failed";
 
 /** What the person sees when a call stops. */
 export function callEndMessage(status: CallEndStatus, iCalled: boolean): string {
   if (status === "declined") return iCalled ? "They declined the call." : "Call declined.";
   if (status === "missed") return iCalled ? "No answer." : "Missed call.";
+  if (status === "failed")
+    return iCalled
+      ? "They could not join: their camera or microphone did not start."
+      : "The call could not start on this device.";
   return "Call ended.";
 }
 

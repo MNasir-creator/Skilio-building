@@ -11,10 +11,10 @@
 --     through it. Offers and answers hold network addresses, so they are wiped
 --     as soon as a call stops.
 --   * One live call per request. Starting a new call replaces a stuck one.
---   * When a request stops being accepted (finished, withdrawn, block), its
---     live calls end.
+--   * When a request stops being accepted (finished, withdrawn), when one side
+--     blocks the other, or when either side's hiring is suspended, live calls end.
 
-create type public.hire_call_status as enum ('ringing', 'active', 'ended', 'declined', 'missed');
+create type public.hire_call_status as enum ('ringing', 'active', 'ended', 'declined', 'missed', 'failed');
 
 create table public.hire_messages (
   id bigint generated always as identity primary key,
@@ -172,8 +172,10 @@ begin
 end;
 $$;
 
+-- Returns true when the call is now live. A late answer closes the call as
+-- missed and returns false (raising would roll the close back).
 create or replace function public.answer_hire_call(p_user uuid, p_call uuid, p_answer text)
-returns void
+returns boolean
 language plpgsql
 security definer
 set search_path = ''
@@ -191,18 +193,22 @@ begin
   end if;
   if c.created_at < now() - interval '60 seconds' then
     perform private.close_hire_call(c.id, 'missed');
-    raise exception 'call_over' using errcode = 'P0001';
+    return false;
   end if;
   if char_length(coalesce(p_answer, '')) not between 10 and 20000 then
     raise exception 'invalid_offer' using errcode = 'invalid_parameter_value';
   end if;
   update public.hire_calls set status = 'active', answer = p_answer, answered_at = now() where id = c.id;
+  return true;
 end;
 $$;
 
 -- Either side hangs up. A ringing call the callee refuses is "declined"; one the
--- caller cancels (or nobody answered) is "missed". Ending a finished call is a no-op.
-create or replace function public.end_hire_call(p_user uuid, p_call uuid)
+-- caller cancels (or nobody answered) is "missed". p_reason tells why a ringing
+-- call stopped when it was not a refusal: 'timeout' (nobody answered in time)
+-- gives "missed", 'media' (the callee's camera or microphone failed) gives
+-- "failed". Ending a finished call is a no-op.
+create or replace function public.end_hire_call(p_user uuid, p_call uuid, p_reason text default null)
 returns public.hire_call_status
 language plpgsql
 security definer
@@ -219,10 +225,14 @@ begin
   if c.status not in ('ringing', 'active') then
     return c.status;
   end if;
+  if p_reason is not null and p_reason not in ('timeout', 'media') then
+    raise exception 'invalid_reason' using errcode = 'invalid_parameter_value';
+  end if;
   v_status := case
     when c.status = 'active' then 'ended'
-    when p_user = c.callee_id then 'declined'
-    else 'missed' end::public.hire_call_status;
+    when p_reason = 'media' then 'failed'
+    when p_reason = 'timeout' or p_user <> c.callee_id then 'missed'
+    else 'declined' end::public.hire_call_status;
   perform private.close_hire_call(c.id, v_status);
   return v_status;
 end;
@@ -249,6 +259,53 @@ $$;
 
 create trigger hire_requests_end_calls after update of status on public.hire_requests
   for each row execute function private.hire_request_closed_ends_calls();
+
+-- Blocking ends live calls between the two people at once. block_user only
+-- closes pending requests, so accepted ones would otherwise keep a call going.
+create or replace function private.block_ends_calls()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_call uuid;
+begin
+  for v_call in select id from public.hire_calls
+                 where status in ('ringing', 'active')
+                   and ((caller_id = new.blocker_id and callee_id = new.blocked_id)
+                     or (caller_id = new.blocked_id and callee_id = new.blocker_id)) loop
+    perform private.close_hire_call(v_call, 'ended');
+  end loop;
+  return new;
+end;
+$$;
+
+create trigger blocks_end_calls after insert on public.blocks
+  for each row execute function private.block_ends_calls();
+
+-- A hiring suspension ends every live call of that person.
+create or replace function private.suspension_ends_calls()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_call uuid;
+begin
+  if new.suspended and (tg_op = 'INSERT' or not old.suspended) then
+    for v_call in select id from public.hire_calls
+                   where status in ('ringing', 'active') and new.user_id in (caller_id, callee_id) loop
+      perform private.close_hire_call(v_call, 'ended');
+    end loop;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger hiring_restrictions_end_calls after insert or update of suspended on public.hiring_restrictions
+  for each row execute function private.suspension_ends_calls();
 
 -- Realtime --------------------------------------------------------------------
 do $$
@@ -284,18 +341,19 @@ create policy "hire_calls: the two sides read" on public.hire_calls for select t
 
 -- Functions -------------------------------------------------------------------
 revoke execute on function private.is_hire_party(uuid, uuid), private.open_hire_request(uuid, uuid),
-  private.close_hire_call(uuid, public.hire_call_status), private.hire_request_closed_ends_calls()
+  private.close_hire_call(uuid, public.hire_call_status), private.hire_request_closed_ends_calls(),
+  private.block_ends_calls(), private.suspension_ends_calls()
   from public, anon, authenticated;
 grant execute on function private.is_hire_party(uuid, uuid) to authenticated;
 
 revoke execute on function
   public.send_hire_message(uuid, uuid, text), public.mark_hire_chat_read(uuid),
   public.start_hire_call(uuid, uuid, text), public.answer_hire_call(uuid, uuid, text),
-  public.end_hire_call(uuid, uuid)
+  public.end_hire_call(uuid, uuid, text)
   from public, anon, authenticated;
 grant execute on function
   public.send_hire_message(uuid, uuid, text), public.mark_hire_chat_read(uuid),
   public.start_hire_call(uuid, uuid, text), public.answer_hire_call(uuid, uuid, text),
-  public.end_hire_call(uuid, uuid)
+  public.end_hire_call(uuid, uuid, text)
   to service_role;
 grant execute on function public.mark_hire_chat_read(uuid) to authenticated;

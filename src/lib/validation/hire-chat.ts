@@ -12,6 +12,13 @@ export const sdpSchema = z
   .max(20000, "The call could not be set up.")
   .refine((v) => v.startsWith("v=0"), "The call could not be set up.");
 
+/** Why a ringing call stopped when it was not a refusal. */
+export const endCallSchema = z.object({
+  callId: z.uuid(),
+  reason: z.enum(["timeout", "media"]).optional(),
+});
+export type EndCallReason = NonNullable<z.infer<typeof endCallSchema>["reason"]>;
+
 export type IceServer = { urls: string | string[]; username?: string; credential?: string };
 
 /** Free public STUN servers: they only tell a browser its public address. */
@@ -21,17 +28,17 @@ export const DEFAULT_ICE_SERVERS: IceServer[] = [
 ];
 
 const iceUrl = z.string().regex(/^(stun|turn|turns):[^\s]{1,250}$/);
+// No username or password here: this list reaches every signed-in browser.
+// A TURN relay gets short-lived passwords instead (WEBRTC_TURN_URLS and
+// WEBRTC_TURN_SECRET, see src/server/turn.ts).
 const iceServerSchema = z
-  .object({
-    urls: z.union([iceUrl, z.array(iceUrl).min(1).max(8)]),
-    username: z.string().max(200).optional(),
-    credential: z.string().max(500).optional(),
-  })
+  .object({ urls: z.union([iceUrl, z.array(iceUrl).min(1).max(8)]) })
   .strict();
 
 /**
- * Reads WEBRTC_ICE_SERVERS (a JSON array, e.g. to add a TURN relay). Missing
- * or invalid values fall back to the free STUN servers.
+ * Reads WEBRTC_ICE_SERVERS (a JSON array of public STUN servers). Missing or
+ * invalid values, including entries with a password, fall back to the free
+ * STUN servers.
  */
 export function parseIceServers(raw: string | undefined): IceServer[] {
   if (!raw?.trim()) return DEFAULT_ICE_SERVERS;

@@ -197,3 +197,68 @@ test("client and learner message live, video call, decline, and stay private", a
 
   await Promise.all([client.context.close(), learner.context.close(), outsider.context.close()]);
 });
+
+test("closing the tab mid-call ends it for both sides and wipes the connection details", async ({
+  browser,
+}, info) => {
+  test.setTimeout(300_000);
+  const client = await person(browser, "corp", info.project.name);
+  const learner = await person(browser, "nora", info.project.name);
+  const admin = adminClient();
+  await admin.from("profiles").update({ account_type: "client" }).eq("id", client.id);
+  const { data: request } = await admin
+    .from("hire_requests")
+    .insert({
+      client_id: client.id,
+      learner_id: learner.id,
+      title: "Churn model",
+      message: "We need a churn model built in Pandas.",
+      status: "accepted",
+      responded_at: new Date().toISOString(),
+    })
+    .select("id")
+    .single();
+  const chatUrl = `/requests/${request!.id}`;
+
+  await learner.page.goto("/dashboard");
+  await client.page.goto(chatUrl);
+  await client.page.getByRole("button", { name: "Video call" }).click();
+  const ring = learner.page.getByRole("alertdialog", { name: client.username });
+  await expect(ring).toBeVisible({ timeout: 20_000 });
+  await ring.getByRole("button", { name: "Accept" }).click();
+  const learnerCall = learner.page.getByRole("dialog", { name: client.username });
+  await videoPlays(learner.page, new RegExp(`Video from ${client.username}`));
+  // Accepting is never undone by the ringing-call catch-up on the callee's side.
+  await learner.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(learnerCall).toBeVisible();
+
+  // Another site cannot hang up someone's call through the page-close endpoint.
+  const { data: live } = await admin
+    .from("hire_calls")
+    .select("id, status")
+    .eq("request_id", request!.id)
+    .single();
+  expect(live!.status).toBe("active");
+  const forged = await learner.context.request.post("/api/hire-calls/end", {
+    headers: { origin: "https://evil.example", "content-type": "application/json" },
+    data: { callId: live!.id },
+  });
+  expect(forged.status()).toBe(403);
+
+  // The client closes the tab: the call ends on the learner's side and in the database.
+  await client.page.close({ runBeforeUnload: true });
+  // The database closes the call straight away (well before the 12-second wait
+  // for a lost connection), so the learner sees "Call ended.", not "lost".
+  await expect
+    .poll(
+      async () =>
+        (await admin.from("hire_calls").select("status, offer, answer").eq("id", live!.id).single())
+          .data,
+      { timeout: 8_000, message: "the call row is closed" },
+    )
+    .toMatchObject({ status: "ended", offer: null, answer: null });
+  await expect(learnerCall).toBeHidden({ timeout: 10_000 });
+  await expect(learner.page.getByRole("status")).toContainText("Call ended.");
+
+  await Promise.all([client.context.close(), learner.context.close()]);
+});
