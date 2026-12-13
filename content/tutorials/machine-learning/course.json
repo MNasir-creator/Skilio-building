@@ -1,0 +1,6 @@
+{
+  "path": { "slug": "machine-learning", "title": "Machine learning", "summary": "Train, test and improve models that learn from data, with scikit-learn." },
+  "course": { "slug": "machine-learning-tutorial", "title": "Machine learning tutorial", "summary": "Supervised and unsupervised learning with scikit-learn: train/test splits, regression, classification, trees and forests, pipelines, cross-validation and clustering.", "position": 1 },
+  "short": "Machine learning",
+  "accent": "emerald"
+}

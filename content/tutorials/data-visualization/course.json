@@ -1,0 +1,6 @@
+{
+  "path": { "slug": "data-visualization", "title": "Data visualization", "summary": "Turn numbers into clear, honest charts with Matplotlib and Pandas." },
+  "course": { "slug": "data-visualization-tutorial", "title": "Data visualization tutorial", "summary": "Line, bar, scatter, histogram and box charts with Matplotlib; labels, colour, several charts in one figure, and charts straight from Pandas.", "position": 1 },
+  "short": "Data visualization",
+  "accent": "orange"
+}
