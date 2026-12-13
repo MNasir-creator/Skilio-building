@@ -11,28 +11,12 @@ import { cn } from "@/lib/utils";
 import { JOB_STATUSES, jobStatusLabel, searchSchema } from "@/lib/validation/portfolio";
 import { isAdmin, requireOnboardedUser } from "@/server/auth";
 import { getHiringNeeds } from "@/server/hire-portal";
-import {
-  SEARCH_PAGE_SIZE,
-  listSkills,
-  searchTalent,
-  type TalentFilters,
-  type TalentResult,
-} from "@/server/portfolio";
+import { SEARCH_PAGE_SIZE, listSkills, searchTalent, type TalentResult } from "@/server/portfolio";
 
 export const metadata: Metadata = { title: "Discover talent" };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 const FILTER_KEYS = ["q", "skill", "level", "status", "country", "verified", "rating"] as const;
-
-/** People who match any of the saved skills (one search per skill, merged). */
-async function searchMatches(skills: string[], base: TalentFilters): Promise<TalentResult[]> {
-  if (!skills.length) return searchTalent(base);
-  const lists = await Promise.all(
-    skills.slice(0, 4).map((skill) => searchTalent({ ...base, skill })),
-  );
-  const seen = new Set<string>();
-  return lists.flat().filter((p) => !seen.has(p.username) && seen.add(p.username));
-}
 
 export default async function DiscoverPage({ searchParams }: PageProps<"/hire">) {
   // The layout shows the gate to everyone else; skip the search for them.
@@ -61,7 +45,9 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/hire">)
   let failed = false;
   try {
     found = matchMode
-      ? await searchMatches(needs!.skills, {
+      ? // One query for all saved skills, so every page is exact; best matches first.
+        await searchTalent({
+          skills: needs!.skills,
           level: needs!.minLevel,
           status: needs!.jobStatus,
           country: needs!.country || undefined,

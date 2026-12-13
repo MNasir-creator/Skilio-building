@@ -25,9 +25,9 @@
 
 **Content and pictures:** the four courses now have long pages: Python 50, Pandas 30, NumPy 25 and C++ 50 (155 pages, about 180,000 words). Every Python, Pandas and NumPy example is run by `npm run content:check` and its shown output must match; every complete C++ program is compiled with g++ (C++20, warnings as errors) and run the same way, so all 1,448 examples are checked. The home page, sign-in pages and courses use licensed photos and course logos, listed on the Picture credits page (`/credits`). Python, Pandas and NumPy are merged and need **Admin → Content → Update courses from content files** on the dev site to appear; C++ is in review.
 
-**Hire portal:** code complete on branch `feature/client-messaging-video`, not merged. Migration `hiring_needs` is new and must be applied after review. Hiring accounts now land on `/hire` after setup and sign-in instead of `/dashboard`.
+**Hire portal:** code complete on branch `feature/hire-portal`, not merged. Migrations `hiring_needs` and `search_talent_skills` are new and must be applied to the dev project `skilio` after merge. Hiring accounts now land on `/hire` after setup and sign-in instead of `/dashboard`.
 
-**Client and learner messages and video calls:** merged into `main`. Migration `hire_chat_calls` is new: it must be applied to the dev project `skilio` after review. Calls use free STUN only; on very strict networks a call may not connect until a TURN relay is set up with `WEBRTC_TURN_URLS` and `WEBRTC_TURN_SECRET` (see `.env.example`).
+**Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. Calls use free STUN only; on very strict networks a call may not connect until a TURN relay is set up with `WEBRTC_TURN_URLS` and `WEBRTC_TURN_SECRET` (see `.env.example`).
 
 ## Done
 
@@ -199,6 +199,7 @@
   - `/hire/talent/<username>`: profile summary with checked skills and work, and the invitation form; after acceptance, Message and Video call.
   - `/hire/requests` and `/hire/requests/<id>`: invitations grouped as Talking now / Waiting / Past, with the same messages and video calls as the main site.
   - Learners who open `/hire` see a short explanation instead. Clients get "Hire portal" in the main menu and a banner on the dashboard.
+  - Review fix: "Matches for your hiring needs" searches all saved skills (up to 8) in one query (migration `search_talent_skills`: `search_talent` takes `p_skills`, people with more of the skills come first), so paging is exact. Before, one search per skill was merged, which hid people after the first 20 and used only 4 skills. Hiring accounts that sign in with Google also land on `/hire`.
   - Tests: 15 pgTAP tests (`12_hiring_needs`), unit tests for the hiring needs schema and the audience switch, and a Playwright test from "I want to hire" to a live chat (desktop and mobile, axe checks). The portfolios test now expects clients to land on `/hire`.
 
 ## Decisions log

@@ -14,7 +14,18 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next, origin));
+    if (!error) {
+      // Like password sign-in: hiring accounts open their Hire portal by default.
+      if (next === "/dashboard") {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("account_type")
+          .maybeSingle();
+        if (profile?.account_type === "client")
+          return NextResponse.redirect(new URL("/hire", origin));
+      }
+      return NextResponse.redirect(new URL(next, origin));
+    }
   }
   // Google (or Supabase) sends ?error=... when sign-in was cancelled or is
   // not set up; that is not an expired email link.
