@@ -27,6 +27,8 @@
 
 **Hire portal:** merged into `main`. Migrations `hiring_needs` and `search_talent_skills` applied to the dev project `skilio` on 2026-12-13. Hiring accounts land on `/hire` after setup and sign-in instead of `/dashboard`.
 
+**Practice problems (150 new, explanations):** code complete on `feature/practice-problems`, not merged. 155 problems in total (58 easy, 55 medium, 42 hard; Python 132, NumPy 11, Pandas 12), each with a detailed explanation that unlocks after the learner passes it. New migration `problem_explanations` (apply to `skilio` after merge), then run `supabase/seeds/problems.sql` on the dev project to load the new problems.
+
 **Get hired, name search fix and call relay:** merged into `main` (pull request 16). Migration `search_literal_underscores` applied to the dev project `skilio` on 2026-12-13 (version matches the repository; signed-out visitors still cannot search).
 
 **Video calls through LiveKit:** merged into `main` and working on the live site (confirmed by the product owner on 2026-12-13 after a new LiveKit key was pasted on Vercel; `/api/health/calls` on a preview build reports `"keys":"accepted"`). The check page itself is on `claude/vigilant-bardeen-goz3wm`, not merged yet.
@@ -35,6 +37,12 @@
 
 ## Done
 
+- 2026-12-13 — 150 new practice problems with explanations (branch `feature/practice-problems`):
+  - Problems 006–155 in `content/problems/`: 56 easy, 53 medium, 41 hard (130 Python, 10 NumPy, 10 Pandas). Original wording on classic interview patterns (two pointers, sliding window, stacks, heaps, binary search, graphs, dynamic programming, union-find, Fenwick tree, NumPy broadcasting, Pandas groupby/pivot/merge/rolling). Every problem is labelled Sample like the first five.
+  - Every problem has `explanation.md`: the idea, steps, a worked example, common mistakes, the full solution and its time and memory cost. The first five got one too, and their folders are now `001-`…`005-` (slugs unchanged).
+  - New table `problem_explanations` (migration `problem_explanations`): a learner can read a problem's explanation only after one of their own submissions for it is **accepted** (RLS). The problem page has a new **Explanation** tab that shows a lock until then.
+  - Tests were made by running each reference solution; a separate slow brute-force solution had to agree on every test, and the starter code must fail at least one. No test value is above 2^53 (JSON numbers in JavaScript lose precision beyond that).
+  - Tests: 14 pgTAP tests (`15_problem_explanations`), grader tests for all 155 problems (solution accepted, starter not), the repo guard now also covers `problem_explanations`, and the problems Playwright test checks the locked and unlocked tab.
 - 2026-12-13 — Course banners: the product owner's Python, NumPy, Pandas and C++ banners (resized to 1280 px WebP in `public/covers`) now show on the course cards in **Courses** and **Learning paths**. They replace the drawn covers and the white logo badge on those cards; other cards (people, Premium) keep their drawn covers, and a path without a banner falls back to one. Credited on **Picture credits**. Unit test `course-banners.test.ts`.
 - 2026-12-13 — Calls still stuck on "Connecting" after the LiveKit merge. Added `/api/health/calls` (mode, LiveKit host, whether LiveKit accepts the key and secret; never the values; checked at most once a minute). It showed the address was right but LiveKit rejected the key and secret saved on Vercel; the product owner made a new key and pasted it again. `LIVEKIT_URL` pasted as https:// or in quotes now also works.
 - 2026-12-13 — Video calls through LiveKit (branch `claude/vigilant-bardeen-goz3wm`):
@@ -224,6 +232,7 @@
 
 | Date       | Decision                                                                                                         |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| 2026-12-13 | Problem explanations unlock only after the learner's own accepted submission (RLS), never before.                |
 | 2026-12-13 | Hire portal is a separate area of the same app (`/hire`, own look), not a second site or domain.                 |
 | 2026-12-12 | Video calls: browser WebRTC with Supabase Realtime signalling (free). Jitsi/JaaS, Daily, LiveKit need accounts.  |
 | 2026-11-29 | Payments: decide later. Mock provider behind `PaymentProvider`.                                                  |
@@ -321,6 +330,15 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: practice problems and explanations
+
+1. Apply migration `problem_explanations` and run `supabase/seeds/problems.sql` on the dev project.
+2. Open `/problems`: 155 problems. Filter by Easy, Medium and Hard, by topic (Python, NumPy, Pandas) and search "graph" or "window".
+3. Open any problem while signed out: the **Explanation (locked)** tab says to sign in and pass the problem.
+4. Sign in and submit a wrong answer: the tab stays locked.
+5. Submit a correct answer (the solution is in the explanation file in `content/problems/<folder>/explanation.md`): after **Accepted**, the tab is called **Explanation** and shows the walkthrough with the full solution.
+6. Open a different problem you have not solved: its explanation is still locked.
 
 ## Manual test steps: video calls through LiveKit
 
@@ -523,7 +541,7 @@ You need three accounts: two learners (A and B) and a mentor (M). Make M a mento
 
 ## Manual test steps: problems, Run and Submit (milestones 4–5)
 
-1. Open `/problems` on the preview site: five problems, each marked **Sample**, with Easy/Medium/Hard.
+1. Open `/problems` on the preview site: the problems, each marked **Sample**, with Easy/Medium/Hard.
 2. Open **Sum of even numbers** while signed out. The editor shows starter code and the button says **Sign in to submit**.
 3. Click **Run**. The first time, "Loading Python in your browser…" appears for a few seconds. The examples show **Wrong answer** (the starter returns 0).
 4. Change the code to `return sum(n for n in numbers if n % 2 == 0)` and click **Run**: all examples **Passed**. Press Ctrl+Enter (Cmd+Enter on Mac): it runs again.
