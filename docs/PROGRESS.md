@@ -31,6 +31,8 @@
 
 **Get hired, name search fix and call relay:** merged into `main` (pull request 16). Migration `search_literal_underscores` applied to the dev project `skilio` on 2026-12-13 (version matches the repository; signed-out visitors still cannot search).
 
+**Practice problems and explanations:** pull request 18 merged into `main`. Migration `problem_explanations` applied to the dev project `skilio` on 2026-12-13 (version matches the repository) and `supabase/seeds/problems.sql` from that merge loaded: 155 problems, 155 explanations; submissions and XP untouched. The original-examples fix (pull request 19) needs its 9 problems re-seeded after it is merged.
+
 **Video calls through LiveKit:** merged into `main` and working on the live site (confirmed by the product owner on 2026-12-13 after a new LiveKit key was pasted on Vercel; `/api/health/calls` on a preview build reports `"keys":"accepted"`). The check page itself is on `claude/vigilant-bardeen-goz3wm`, not merged yet.
 
 **Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. **Before LiveKit, no TURN relay was set up on the live site**, so video only connects when both networks allow a direct connection; on mobile data and many home routers the call stays on "Connecting" and then fails. Fix: SETUP.md Part N.
