@@ -239,7 +239,7 @@ export interface HireRequestView {
   status: RequestStatus;
   created_at: string;
   role: "client" | "learner";
-  other: { id: string; name: string; username: string | null };
+  other: { id: string; name: string; username: string | null; hasAvatar: boolean };
   review: {
     id: string;
     rating: number;
@@ -277,11 +277,11 @@ export async function listMyRequests(): Promise<HireRequestView[]> {
     ...new Set(rows.map((r) => (r.client_id === user.id ? r.learner_id : r.client_id))),
   ];
   // Names of the other side (display name or company); never contact details.
-  const names = new Map<string, { name: string; username: string | null }>();
+  const names = new Map<string, { name: string; username: string | null; hasAvatar: boolean }>();
   if (others.length) {
     const admin = createSupabaseAdminClient();
     const [{ data: profiles }, { data: companies }] = await Promise.all([
-      admin.from("profiles").select("id, username, display_name").in("id", others),
+      admin.from("profiles").select("id, username, display_name, avatar_path").in("id", others),
       admin.from("client_profiles").select("user_id, company_name").in("user_id", others),
     ]);
     const company = new Map(
@@ -291,6 +291,7 @@ export async function listMyRequests(): Promise<HireRequestView[]> {
       names.set(p.id, {
         name: company.get(p.id) || p.display_name || p.username,
         username: p.username,
+        hasAvatar: Boolean(p.avatar_path),
       });
     }
   }
@@ -317,7 +318,7 @@ export async function listMyRequests(): Promise<HireRequestView[]> {
         role,
         other: {
           id: otherId,
-          ...(names.get(otherId) ?? { name: "Deleted account", username: null }),
+          ...(names.get(otherId) ?? { name: "Deleted account", username: null, hasAvatar: false }),
         },
         review,
         contact,
