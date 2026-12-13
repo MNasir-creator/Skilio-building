@@ -93,6 +93,10 @@ test("hidden tests and reference solutions are not in the page", async ({ page }
   expect(html).not.toContain("1000000000");
   expect(html).not.toContain("n % 2 == 0");
   expect(html).not.toContain("problem_hidden_tests");
+  // The written explanation unlocks only after an accepted submission.
+  expect(html).not.toContain("generator expression");
+  await page.getByRole("tab", { name: "Explanation (locked)" }).click();
+  await expect(page.getByText("Solve it to unlock the explanation")).toBeVisible();
 });
 
 test("correct code is accepted, wrong code fails, and both appear in history", async ({ page }) => {
@@ -105,6 +109,9 @@ test("correct code is accepted, wrong code fails, and both appear in history", a
   await expect(page.getByText(/Hidden test 1/)).toBeVisible();
   // Hidden-test inputs are never shown.
   await expect(page.getByText("1000000000")).toHaveCount(0);
+  // A wrong answer does not unlock the explanation.
+  await page.reload();
+  await expect(page.getByRole("tab", { name: "Explanation (locked)" })).toBeVisible();
 
   await openWithCode(
     page,
@@ -123,6 +130,13 @@ test("correct code is accepted, wrong code fails, and both appear in history", a
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0).getByText("Accepted")).toBeVisible();
   await expect(rows.nth(1).getByText("Wrong answer")).toBeVisible();
+
+  // Solving it unlocks the full walkthrough.
+  await page.getByRole("tab", { name: "Explanation", exact: true }).click();
+  await expect(page.getByText(/You solved this one/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full solution" })).toBeVisible();
+  await expect(page.getByText(/generator expression/).first()).toBeVisible();
+  await expectAccessible(page);
 
   await page.goto("/problems");
   await expect(

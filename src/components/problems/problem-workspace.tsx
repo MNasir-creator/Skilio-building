@@ -88,6 +88,8 @@ export function ProblemWorkspace({
   description,
   history,
   historyCount,
+  explanation,
+  explanationUnlocked = false,
   tutor,
 }: {
   problem: WorkspaceProblem;
@@ -96,12 +98,15 @@ export function ProblemWorkspace({
   description: ReactNode;
   history: ReactNode;
   historyCount: number;
+  /** Detailed walkthrough; the server only sends it once the learner passed. */
+  explanation?: ReactNode;
+  explanationUnlocked?: boolean;
   /** AI Tutor Plus for signed-in members (the server checks Premium again). */
   tutor?: { problemId: string; premium: boolean };
 }) {
   const router = useRouter();
   const [code, setCode] = useState(problem.starterCode);
-  const [tab, setTab] = useState<"description" | "submissions">("description");
+  const [tab, setTab] = useState<"description" | "submissions" | "explanation">("description");
   const [panel, setPanel] = useState<Panel>({ kind: "none" });
   const [submitting, startSubmit] = useTransition();
   const runner = usePythonRunner();
@@ -157,13 +162,19 @@ export function ProblemWorkspace({
     });
   };
 
-  const tabs = [
+  type TabId = "description" | "submissions" | "explanation";
+  const tabs: { id: TabId; label: string }[] = [
     { id: "description", label: "Description" },
     {
       id: "submissions",
       label: historyCount > 0 ? `Submissions (${historyCount})` : "Submissions",
     },
-  ] as const;
+  ];
+  if (explanation)
+    tabs.push({
+      id: "explanation",
+      label: explanationUnlocked ? "Explanation" : "Explanation (locked)",
+    });
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -200,7 +211,7 @@ export function ProblemWorkspace({
           aria-labelledby={`${ids}-tab-${tab}`}
           className="min-w-0 flex-1 overflow-y-auto p-5"
         >
-          {tab === "description" ? description : history}
+          {tab === "description" ? description : tab === "submissions" ? history : explanation}
         </div>
       </section>
 

@@ -148,3 +148,32 @@ export async function getCompareOptions(problemId: string): Promise<unknown> {
     return {};
   }
 }
+
+/**
+ * The detailed explanation, read with the learner's own session: RLS only
+ * returns it after they have an accepted submission for this problem.
+ * "locked" when signed out or not solved yet, "none" when the problem has none.
+ */
+export type Explanation =
+  { state: "unlocked"; markdown: string } | { state: "locked" } | { state: "none" };
+
+export async function getExplanation(problemId: string): Promise<Explanation> {
+  if (!configured() || !(await getSessionUser())) return { state: "locked" };
+  const supabase = await createSupabaseServerClient();
+  const { count } = await supabase
+    .from("submissions")
+    .select("id", { count: "exact", head: true })
+    .eq("problem_id", problemId)
+    .eq("status", "accepted");
+  if (!count) return { state: "locked" };
+  const { data, error } = await supabase
+    .from("problem_explanations")
+    .select("explanation_md")
+    .eq("problem_id", problemId)
+    .maybeSingle();
+  if (error) {
+    console.error("problems: explanation read failed", error.message);
+    return { state: "locked" };
+  }
+  return data ? { state: "unlocked", markdown: data.explanation_md as string } : { state: "none" };
+}

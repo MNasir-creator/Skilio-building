@@ -9,7 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { formatValue } from "@/lib/grading/values";
 import { getOwnProfile, getSessionUser } from "@/server/auth";
 import { getMyPremium } from "@/server/premium";
-import { getCompareOptions, getOwnSubmissions, getProblem } from "@/server/problems";
+import { ExplanationPanel } from "@/components/problems/explanation-panel";
+import {
+  getCompareOptions,
+  getExplanation,
+  getOwnSubmissions,
+  getProblem,
+} from "@/server/problems";
 
 // Submit runs the sandbox inside a Server Action on this page.
 export const maxDuration = 60;
@@ -27,11 +33,12 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
   const [problem, user] = await Promise.all([getProblem(slug), getSessionUser()]);
   if (!problem) notFound();
 
-  const [profile, submissions, compare, premium] = await Promise.all([
+  const [profile, submissions, compare, premium, explanation] = await Promise.all([
     user ? getOwnProfile() : Promise.resolve(null),
     user ? getOwnSubmissions(problem.id) : Promise.resolve([]),
     getCompareOptions(problem.id),
     user ? getMyPremium() : Promise.resolve(null),
+    getExplanation(problem.id),
   ]);
   const here = `/problems/${problem.slug}`;
   const canSubmit = Boolean(user && profile?.onboarded_at);
@@ -96,6 +103,8 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
         description={description}
         history={<SubmissionHistory submissions={submissions} signedIn={Boolean(user)} />}
         historyCount={submissions.length}
+        explanation={<ExplanationPanel explanation={explanation} signedIn={Boolean(user)} />}
+        explanationUnlocked={explanation.state === "unlocked"}
         tutor={
           canSubmit ? { problemId: problem.id, premium: Boolean(premium?.isPremium) } : undefined
         }
