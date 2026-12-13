@@ -1,0 +1,148 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { CallEndedToast, IncomingCallCard } from "@/components/calls/call-screen";
+import { createHmac } from "node:crypto";
+import {
+  DEFAULT_ICE_SERVERS,
+  endCallSchema,
+  messageSchema,
+  parseIceServers,
+  sdpSchema,
+} from "@/lib/validation/hire-chat";
+import { callEndMessage, formatCallDuration, mediaErrorMessage } from "@/lib/webrtc";
+import { TURN_TTL_SECONDS, turnServerFor } from "@/server/turn";
+
+vi.mock("next/image", () => ({
+  default: (props: { alt: string }) => <span role="img" aria-label={props.alt} />,
+}));
+vi.mock("@/server/actions/hire-chat", () => ({}));
+
+describe("hire messages", () => {
+  it("trims messages and keeps them between 1 and 2,000 characters", () => {
+    expect(messageSchema.parse("  hello  ")).toBe("hello");
+    expect(messageSchema.safeParse("   ").success).toBe(false);
+    expect(messageSchema.safeParse("x".repeat(2001)).success).toBe(false);
+  });
+});
+
+describe("call offers", () => {
+  it("accepts a session description and refuses anything else", () => {
+    expect(sdpSchema.safeParse("v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n").success).toBe(true);
+    expect(sdpSchema.safeParse("<script>alert(1)</script>").success).toBe(false);
+    expect(sdpSchema.safeParse("v=0").success).toBe(false);
+    expect(sdpSchema.safeParse("v=0" + "a".repeat(20000)).success).toBe(false);
+  });
+});
+
+describe("ICE servers", () => {
+  it("uses free STUN servers when nothing is set", () => {
+    expect(parseIceServers(undefined)).toBe(DEFAULT_ICE_SERVERS);
+    expect(parseIceServers("  ")).toBe(DEFAULT_ICE_SERVERS);
+    expect(
+      DEFAULT_ICE_SERVERS.flatMap((s) => [s.urls].flat()).every((u) => u.startsWith("stun:")),
+    ).toBe(true);
+  });
+  it("reads public STUN servers from JSON", () => {
+    const stun = [{ urls: "stun:stun.example.com:3478" }];
+    expect(parseIceServers(JSON.stringify(stun))).toEqual(stun);
+  });
+  it("refuses fixed TURN passwords, which would reach every browser", () => {
+    const turn = [{ urls: "turn:turn.example.com:3478", username: "u", credential: "p" }];
+    expect(parseIceServers(JSON.stringify(turn))).toBe(DEFAULT_ICE_SERVERS);
+  });
+  it("falls back on broken or unexpected values", () => {
+    expect(parseIceServers("not json")).toBe(DEFAULT_ICE_SERVERS);
+    expect(parseIceServers('[{"urls":"https://evil.example"}]')).toBe(DEFAULT_ICE_SERVERS);
+    expect(parseIceServers('[{"urls":"stun:a","extra":1}]')).toBe(DEFAULT_ICE_SERVERS);
+    expect(parseIceServers("[]")).toBe(DEFAULT_ICE_SERVERS);
+  });
+});
+
+describe("TURN relay passwords", () => {
+  const secret = "a-shared-secret-of-16+";
+  const user = "00000000-0000-0000-0000-0000000000c1";
+  it("are made per person and expire", () => {
+    const server = turnServerFor(
+      user,
+      "turn:t.example.com:3478, turns:t.example.com:5349",
+      secret,
+      1000,
+    );
+    const username = `${1000 + TURN_TTL_SECONDS}:${user}`;
+    expect(server).toEqual({
+      urls: ["turn:t.example.com:3478", "turns:t.example.com:5349"],
+      username,
+      credential: createHmac("sha1", secret).update(username).digest("base64"),
+    });
+    expect(server?.credential).not.toContain(secret);
+  });
+  it("are off unless the relay is fully set up", () => {
+    expect(turnServerFor(user, undefined, secret)).toBeNull();
+    expect(turnServerFor(user, "turn:t.example.com", undefined)).toBeNull();
+    expect(turnServerFor(user, "turn:t.example.com", "short")).toBeNull();
+    expect(turnServerFor(user, "https://evil.example", secret)).toBeNull();
+  });
+});
+
+describe("hanging up", () => {
+  it("accepts only a call id and a known reason", () => {
+    const callId = "00000000-0000-4000-8000-000000000001";
+    expect(endCallSchema.safeParse({ callId }).success).toBe(true);
+    expect(endCallSchema.safeParse({ callId, reason: "timeout" }).success).toBe(true);
+    expect(endCallSchema.safeParse({ callId, reason: "media" }).success).toBe(true);
+    expect(endCallSchema.safeParse({ callId, reason: "other" }).success).toBe(false);
+    expect(endCallSchema.safeParse({ callId: "x" }).success).toBe(false);
+  });
+});
+
+describe("call helpers", () => {
+  it("formats call length", () => {
+    expect(formatCallDuration(7)).toBe("0:07");
+    expect(formatCallDuration(765)).toBe("12:45");
+    expect(formatCallDuration(3723)).toBe("1:02:03");
+    expect(formatCallDuration(-5)).toBe("0:00");
+  });
+  it("says why a call stopped, from each side", () => {
+    expect(callEndMessage("declined", true)).toBe("They declined the call.");
+    expect(callEndMessage("missed", true)).toBe("No answer.");
+    expect(callEndMessage("missed", false)).toBe("Missed call.");
+    expect(callEndMessage("ended", false)).toBe("Call ended.");
+    expect(callEndMessage("failed", true)).toMatch(/could not join/);
+    expect(callEndMessage("failed", true)).not.toMatch(/declined/);
+    expect(callEndMessage("failed", false)).toMatch(/could not start/);
+  });
+  it("explains camera problems in plain words", () => {
+    expect(mediaErrorMessage(new DOMException("x", "NotAllowedError"))).toMatch(/Allow camera/);
+    expect(mediaErrorMessage(new DOMException("x", "NotReadableError"))).toMatch(/busy/);
+    expect(mediaErrorMessage(new Error("unsupported"))).toMatch(/cannot make video calls/);
+    expect(mediaErrorMessage("weird")).toMatch(/could not start/);
+  });
+});
+
+describe("incoming call card", () => {
+  it("shows who is calling and focuses Accept", async () => {
+    const onAccept = vi.fn();
+    const onDecline = vi.fn();
+    render(
+      <IncomingCallCard
+        peer={{ name: "Acme Data", username: "buyer", hasAvatar: false }}
+        title="Sales dashboard"
+        onAccept={onAccept}
+        onDecline={onDecline}
+      />,
+    );
+    const dialog = screen.getByRole("alertdialog", { name: "Acme Data" });
+    expect(dialog).toHaveTextContent("Incoming video call");
+    expect(dialog).toHaveTextContent("About: Sales dashboard");
+    expect(screen.getByRole("button", { name: "Accept" })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Decline" }));
+    expect(onDecline).toHaveBeenCalledOnce();
+    await userEvent.click(screen.getByRole("button", { name: "Accept" }));
+    expect(onAccept).toHaveBeenCalledOnce();
+  });
+  it("announces when a call ends", () => {
+    render(<CallEndedToast message="Missed call." />);
+    expect(screen.getByRole("status")).toHaveTextContent("Missed call.");
+  });
+});

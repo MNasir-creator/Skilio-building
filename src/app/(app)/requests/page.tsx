@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inbox, Mail, Phone, Send } from "lucide-react";
+import { Inbox, Mail, MessageSquare, Phone, Send } from "lucide-react";
+import { CallButton } from "@/components/calls/call-button";
 import { PageHeader } from "@/components/app/page-header";
 import { ReplyForm, ReportButton, ReviewForm } from "@/components/portfolio/portfolio-forms";
 import { Stars } from "@/components/portfolio/stars";
 import { EmptyState } from "@/components/states/empty-state";
 import { ActionButton } from "@/components/teams/action-button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { requireOnboardedUser } from "@/server/auth";
 import { blockAction, hireRequestStepAction } from "@/server/actions/portfolio";
 import { listMyRequests, type HireRequestView, type RequestStatus } from "@/server/portfolio";
@@ -102,6 +104,34 @@ function RequestCard({ r }: { r: HireRequestView }) {
         </p>
       ) : null}
 
+      {open || r.status === "completed" ? (
+        <div className="flex flex-wrap gap-2 rounded-xl border border-primary/20 bg-accent/60 p-3">
+          <Button asChild variant={open ? "default" : "outline"} size="sm">
+            <Link href={`/requests/${r.id}`}>
+              <MessageSquare aria-hidden="true" />
+              {open ? "Message" : "Read conversation"}
+            </Link>
+          </Button>
+          {open ? (
+            <CallButton
+              requestId={r.id}
+              size="sm"
+              variant="outline"
+              peer={{
+                name: r.other.name,
+                username: r.other.username ?? "",
+                hasAvatar: r.other.hasAvatar,
+              }}
+            />
+          ) : null}
+          {open ? (
+            <p className="basis-full text-xs text-accent-foreground">
+              Talk here on the site: messages and video calls stay between the two of you.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap gap-2">
         {r.role === "learner" && r.status === "pending" ? (
           <>
@@ -175,7 +205,7 @@ export default async function RequestsPage() {
     <>
       <PageHeader
         title="Hire requests"
-        description="Contact details are shared only when a learner accepts a request, and only with that client. No payments happen on this site."
+        description="Once a learner accepts a request, the two of you can message and video call here. Contact details are shared only with that client. No payments happen on this site."
       />
       <div className="flex flex-col gap-10">
         {client ? (
