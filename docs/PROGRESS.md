@@ -31,6 +31,8 @@
 
 **Get hired, name search fix and call relay:** merged into `main` (pull request 16). Migration `search_literal_underscores` applied to the dev project `skilio` on 2026-12-13 (version matches the repository; signed-out visitors still cannot search).
 
+**Data Science career track (branch `feature/career-tracks`):** code complete, in review. Four new courses (Statistics, SQL, Data visualization, Machine learning; 8 pages each) and a course tree at `/learn/tracks/data-science`. After merge: apply migration `career_track_skills` to the dev project `skilio`, then **Admin → Content → Update courses from content files**.
+
 **Practice problems and explanations:** pull request 18 merged into `main`. Migration `problem_explanations` applied to the dev project `skilio` on 2026-12-13 (version matches the repository) and `supabase/seeds/problems.sql` from that merge loaded: 155 problems, 155 explanations; submissions and XP untouched. The original-examples fix (pull request 19) needs its 9 problems re-seeded after it is merged.
 
 **Video calls through LiveKit:** merged into `main` and working on the live site (confirmed by the product owner on 2026-12-13 after a new LiveKit key was pasted on Vercel; `/api/health/calls` on a preview build reports `"keys":"accepted"`). The check page itself is on `claude/vigilant-bardeen-goz3wm`, not merged yet.
@@ -39,6 +41,13 @@
 
 ## Done
 
+- 2026-12-14 — Data Science career track (branch `feature/career-tracks`):
+  - **Career tracks** section on **Learning paths** (`/learn`) and a tree page per track (`/learn/tracks/<slug>`). The Data Science tree: Python → NumPy → Pandas, which branches into Statistics → Machine learning and into Data visualization; SQL is a second branch from Python. Each course shows why it is on the track, its lessons and (signed in) the learner's progress; the first unfinished course whose parent is finished (or a started one) is marked **Next step**. Courses that are not published yet show as "Coming soon" without a link. Nothing is locked.
+  - Tracks are config, not database rows: `src/config/tracks.ts`. Adding a field (for example Web development) means writing its courses in `content/tutorials` and adding one entry there; `tests/unit/tracks.test.tsx` checks every course in a track exists. Steps in `content/tutorials/README.md`.
+  - Four new courses, labelled Sample like the others, 8 pages each with quizzes: **Statistics** (averages, spread, distributions, probability, correlation, confidence intervals and A/B tests, t-tests and chi-square), **SQL** (SELECT to window functions, run with Python's built-in sqlite3, and SQL from Pandas), **Data visualization** (Matplotlib: chart types, honest design, subplots, heatmaps, time series, Pandas plotting; 33 SVG charts made from the code on each page) and **Machine learning** (scikit-learn: k-NN, overfitting, linear and logistic regression, metrics, trees and forests, pipelines, cross-validation, k-means). Every example was run and its shown output is the real output (`npm run content:check statistics sql data-visualization machine-learning`, needs matplotlib, scikit-learn and scipy installed). "Try it yourself" works on them, because Pyodide loads these packages.
+  - New banners in the same style as the others (`public/covers/{statistics,sql,dataviz,ml}-1280.webp`). Lesson images get a frame and white background so charts also read in dark mode.
+  - Migration `career_track_skills` adds the skills Statistics, SQL, Data visualization and Machine learning (positions 5–8), so XP from the new courses goes to them. pgTAP `16_career_track_skills`. New paths are added after C++ (positions 5–8), so existing paths keep their order.
+  - Tests: 14 unit tests (config, next-step rules, tree rendering), banner and tutorial tests extended, a unit test that quiz options never contain the word "correct" (the database test forbids it), and an e2e test of the tree page with axe.
 - 2026-12-13 — Original examples for 8 practice problems: 014, 055, 057, 060, 063, 076, 101 and 102 used the exact example inputs of well-known LeetCode problems. Their statements, sample tests and explanation walkthroughs now use new inputs, with the answers worked out by each problem's reference solution. One hidden test in 017 changed the same way (same answer). Grader tests: all 155 solutions still accepted, all starters still rejected.
 - 2026-12-13 — 150 new practice problems with explanations (branch `feature/practice-problems`):
   - Problems 006–155 in `content/problems/`: 56 easy, 53 medium, 41 hard (130 Python, 10 NumPy, 10 Pandas). Original wording on classic interview patterns (two pointers, sliding window, stacks, heaps, binary search, graphs, dynamic programming, union-find, Fenwick tree, NumPy broadcasting, Pandas groupby/pivot/merge/rolling). Every problem is labelled Sample like the first five.
@@ -233,61 +242,62 @@
 
 ## Decisions log
 
-| Date       | Decision                                                                                                         |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| 2026-12-13 | Problem explanations unlock only after the learner's own accepted submission (RLS), never before.                |
-| 2026-12-13 | Hire portal is a separate area of the same app (`/hire`, own look), not a second site or domain.                 |
-| 2026-12-12 | Video calls: browser WebRTC with Supabase Realtime signalling (free). Jitsi/JaaS, Daily, LiveKit need accounts.  |
-| 2026-11-29 | Payments: decide later. Mock provider behind `PaymentProvider`.                                                  |
-| 2026-11-29 | Grading: self-hosted Piston (the public Piston API is closed to commercial use since 15 Feb 2026).               |
-| 2026-11-29 | Grading changed to **E2B** (paid, per second) at the product owner's request; Docker backend for CI.             |
-| 2026-11-29 | Expected outputs never enter the sandbox; the server compares return values. Forging a pass = solving it.        |
-| 2026-11-29 | Hidden tests show only number + status; their inputs, outputs and error messages are never returned.             |
-| 2026-11-29 | Problem content lives in `content/problems/`; the seed keeps tests in sync, admin publish choice is kept.        |
-| 2026-11-29 | Freezes: one per missed day; frozen days keep but don't lengthen a streak or count toward the 7th-day bonus.     |
-| 2026-11-29 | Streak days count only for first-ever passes of a quiz or problem (no farming by repeating old work).            |
-| 2026-11-29 | Past work earns XP once at launch of the XP engine; no past streak days.                                         |
-| 2026-11-29 | Leaderboard: signed-in users only, opt-in, weekly board resets Monday 00:00 UTC.                                 |
-| 2026-11-29 | XP is awarded by database triggers (not app code), so no code path can skip or double an award.                  |
-| 2026-11-29 | A broken streak keeps unused freezes. Medals are permanent once earned.                                          |
-| 2026-11-30 | Team project personal XP: every member with an accepted contribution on it, once each.                           |
-| 2026-11-30 | Verified projects keep counting 0 toward Silver/Gold until Phase 5 (one setting switches it on).                 |
-| 2026-11-30 | Rubric: 0–4 per criterion, pass at 70% of weighted points with no zero; pass mark per project.                   |
-| 2026-11-30 | Work stays on the feature branch; the product owner merges pull request #1.                                      |
-| 2026-11-30 | Reviewer conflicts include former team membership and any contribution, checked in the database.                 |
-| 2026-11-30 | Nobody accepts their own contribution (a 2-person team makes the second person a maintainer).                    |
-| 2026-11-30 | Hackathons: company accounts and admins organise; a company's event needs admin approval first.                  |
-| 2026-11-30 | Hackathon ties: higher score on the first (most important) criterion, then the earlier submission.               |
-| 2026-11-30 | Public results show final rank and total; entrants see feedback without judge names.                             |
-| 2026-11-30 | Merge pull request #1 into main once every CI check is green.                                                    |
-| 2026-11-30 | Portfolio files: Supabase Storage, private bucket, PDF/PNG/JPG/WebP, 10 MB each, 20 per learner, no virus scan.  |
-| 2026-11-30 | Reviews only from the client of an accepted request, after the job is marked finished; learner replies once.     |
-| 2026-11-30 | Notifications in the app only (email needs a paid provider).                                                     |
-| 2026-11-30 | Learners choose per field (job status, location, qualifications): everyone, or signed-in clients only.           |
-| 2026-11-30 | Community is for adults only (listing, browsing, connecting, messaging). Minors keep teams and hackathons.       |
-| 2026-11-30 | Community profiles are visible to signed-in members only, and only after the member switches them on.            |
-| 2026-11-30 | Messaging needs an accepted connection request first.                                                            |
-| 2026-11-30 | Community and Find talent both stay; profiles link between them.                                                 |
-| 2026-11-30 | No payment provider has approved the business yet: build in test mode with a built-in provider.                  |
-| 2026-11-30 | Premium: monthly $9 and yearly $90 (test mode, editable in settings).                                            |
-| 2026-11-30 | AI Tutor Plus: mock model for now; 30/day and 300/month per member, $50 a month for the whole site.              |
-| 2026-11-30 | Leads: no lead source with proof of permission, so no import; admins add listings by hand.                       |
-| 2026-11-30 | Leads: 50 different leads a month per Premium member; removal requests hide a match at once, admins have 7 days. |
-| 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                       |
-| 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                      |
-| 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash).  |
-| 2026-11-29 | Rate limiting stored in Postgres (no extra paid service such as Redis).                                          |
-| 2026-11-29 | Site is marked `noindex` until launch.                                                                           |
-| 2026-11-29 | Date of birth in its own private table `profile_private` (option A).                                             |
-| 2026-11-29 | Usernames cannot be changed after onboarding (prevents impersonation; revisit later).                            |
-| 2026-11-29 | Under-13 sign-ups: the auth account is deleted at once and no details are stored.                                |
-| 2026-11-29 | Admin pages return 404 (not 403) to non-admins so the area is not advertised.                                    |
-| 2026-11-29 | Quiz answers: hidden until submission; after a fail only right/wrong per question; full answers after a pass.    |
-| 2026-11-29 | Lesson slugs are unique site-wide; lessons live at `/learn/lesson/<slug>`.                                       |
-| 2026-11-29 | Sample content is seed data (not a migration), so a future production database starts empty.                     |
-| 2026-11-29 | Lesson catalogue is public (signed-out visitors can read published lessons); quizzes and progress need sign-in.  |
-| 2026-11-29 | Courses section reuses the lesson/quiz/progress system: a tutorial is a course, a chapter is a module.           |
-| 2026-11-29 | Tutorial pages are authored as Markdown files in the repo; the database is the source of truth after import.     |
+| Date       | Decision                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-14 | Career tracks are a config file (`src/config/tracks.ts`), not tables: a fixed tree, reviewed in code, no admin UI. |
+| 2026-12-13 | Problem explanations unlock only after the learner's own accepted submission (RLS), never before.                  |
+| 2026-12-13 | Hire portal is a separate area of the same app (`/hire`, own look), not a second site or domain.                   |
+| 2026-12-12 | Video calls: browser WebRTC with Supabase Realtime signalling (free). Jitsi/JaaS, Daily, LiveKit need accounts.    |
+| 2026-11-29 | Payments: decide later. Mock provider behind `PaymentProvider`.                                                    |
+| 2026-11-29 | Grading: self-hosted Piston (the public Piston API is closed to commercial use since 15 Feb 2026).                 |
+| 2026-11-29 | Grading changed to **E2B** (paid, per second) at the product owner's request; Docker backend for CI.               |
+| 2026-11-29 | Expected outputs never enter the sandbox; the server compares return values. Forging a pass = solving it.          |
+| 2026-11-29 | Hidden tests show only number + status; their inputs, outputs and error messages are never returned.               |
+| 2026-11-29 | Problem content lives in `content/problems/`; the seed keeps tests in sync, admin publish choice is kept.          |
+| 2026-11-29 | Freezes: one per missed day; frozen days keep but don't lengthen a streak or count toward the 7th-day bonus.       |
+| 2026-11-29 | Streak days count only for first-ever passes of a quiz or problem (no farming by repeating old work).              |
+| 2026-11-29 | Past work earns XP once at launch of the XP engine; no past streak days.                                           |
+| 2026-11-29 | Leaderboard: signed-in users only, opt-in, weekly board resets Monday 00:00 UTC.                                   |
+| 2026-11-29 | XP is awarded by database triggers (not app code), so no code path can skip or double an award.                    |
+| 2026-11-29 | A broken streak keeps unused freezes. Medals are permanent once earned.                                            |
+| 2026-11-30 | Team project personal XP: every member with an accepted contribution on it, once each.                             |
+| 2026-11-30 | Verified projects keep counting 0 toward Silver/Gold until Phase 5 (one setting switches it on).                   |
+| 2026-11-30 | Rubric: 0–4 per criterion, pass at 70% of weighted points with no zero; pass mark per project.                     |
+| 2026-11-30 | Work stays on the feature branch; the product owner merges pull request #1.                                        |
+| 2026-11-30 | Reviewer conflicts include former team membership and any contribution, checked in the database.                   |
+| 2026-11-30 | Nobody accepts their own contribution (a 2-person team makes the second person a maintainer).                      |
+| 2026-11-30 | Hackathons: company accounts and admins organise; a company's event needs admin approval first.                    |
+| 2026-11-30 | Hackathon ties: higher score on the first (most important) criterion, then the earlier submission.                 |
+| 2026-11-30 | Public results show final rank and total; entrants see feedback without judge names.                               |
+| 2026-11-30 | Merge pull request #1 into main once every CI check is green.                                                      |
+| 2026-11-30 | Portfolio files: Supabase Storage, private bucket, PDF/PNG/JPG/WebP, 10 MB each, 20 per learner, no virus scan.    |
+| 2026-11-30 | Reviews only from the client of an accepted request, after the job is marked finished; learner replies once.       |
+| 2026-11-30 | Notifications in the app only (email needs a paid provider).                                                       |
+| 2026-11-30 | Learners choose per field (job status, location, qualifications): everyone, or signed-in clients only.             |
+| 2026-11-30 | Community is for adults only (listing, browsing, connecting, messaging). Minors keep teams and hackathons.         |
+| 2026-11-30 | Community profiles are visible to signed-in members only, and only after the member switches them on.              |
+| 2026-11-30 | Messaging needs an accepted connection request first.                                                              |
+| 2026-11-30 | Community and Find talent both stay; profiles link between them.                                                   |
+| 2026-11-30 | No payment provider has approved the business yet: build in test mode with a built-in provider.                    |
+| 2026-11-30 | Premium: monthly $9 and yearly $90 (test mode, editable in settings).                                              |
+| 2026-11-30 | AI Tutor Plus: mock model for now; 30/day and 300/month per member, $50 a month for the whole site.                |
+| 2026-11-30 | Leads: no lead source with proof of permission, so no import; admins add listings by hand.                         |
+| 2026-11-30 | Leads: 50 different leads a month per Premium member; removal requests hide a match at once, admins have 7 days.   |
+| 2026-11-29 | AI tutor: provider-neutral adapter + mock.                                                                         |
+| 2026-11-29 | Age: 13+ to sign up. Hiring, client role and public portfolio are 18+ only.                                        |
+| 2026-11-29 | Theme handled with a small built-in script instead of the `next-themes` package (fewer dependencies, no flash).    |
+| 2026-11-29 | Rate limiting stored in Postgres (no extra paid service such as Redis).                                            |
+| 2026-11-29 | Site is marked `noindex` until launch.                                                                             |
+| 2026-11-29 | Date of birth in its own private table `profile_private` (option A).                                               |
+| 2026-11-29 | Usernames cannot be changed after onboarding (prevents impersonation; revisit later).                              |
+| 2026-11-29 | Under-13 sign-ups: the auth account is deleted at once and no details are stored.                                  |
+| 2026-11-29 | Admin pages return 404 (not 403) to non-admins so the area is not advertised.                                      |
+| 2026-11-29 | Quiz answers: hidden until submission; after a fail only right/wrong per question; full answers after a pass.      |
+| 2026-11-29 | Lesson slugs are unique site-wide; lessons live at `/learn/lesson/<slug>`.                                         |
+| 2026-11-29 | Sample content is seed data (not a migration), so a future production database starts empty.                       |
+| 2026-11-29 | Lesson catalogue is public (signed-out visitors can read published lessons); quizzes and progress need sign-in.    |
+| 2026-11-29 | Courses section reuses the lesson/quiz/progress system: a tutorial is a course, a chapter is a module.             |
+| 2026-11-29 | Tutorial pages are authored as Markdown files in the repo; the database is the source of truth after import.       |
 
 ## Mocked or unfinished
 
@@ -333,6 +343,15 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: Data Science career track
+
+1. Apply migration `career_track_skills` to the dev project, then sign in as an admin and click **Admin → Content → Update courses from content files**.
+2. Open **Learning paths**. A **Career tracks** section appears at the top with a **Data Science** card listing its 7 courses. The four new paths also appear in **All learning paths**, and in **Courses** with their banners.
+3. Click the card. The tree shows Python at the top, NumPy and SQL under it, Pandas under NumPy, and Statistics (with Machine learning under it) and Data visualization under Pandas. Python is marked **Next step**.
+4. Finish one Python lesson (pass its quiz), go back to the tree: Python shows 1 lesson of progress and its connector line turns green.
+5. Signed out, the tree shows lesson counts instead of progress and a "Sign in" link.
+6. Open a Data visualization or Machine learning lesson: the charts show inside the page, framed, in light and dark mode.
 
 ## Manual test steps: practice problems and explanations
 
