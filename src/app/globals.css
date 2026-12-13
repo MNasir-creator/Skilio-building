@@ -366,6 +366,18 @@
     padding-left: 1rem;
     color: var(--muted-foreground);
   }
+  /* Charts in lessons are white-background SVGs: keep them inside the column
+     and give them a frame so they also sit well on the dark theme. */
+  .md img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: #ffffff;
+    padding: 0.5rem;
+  }
   .md-table {
     overflow-x: auto;
   }

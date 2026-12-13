@@ -42743,3 +42743,6531 @@ insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options)
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a822797d-1644-56d6-8430-239f61e02401', '{b}', 'That is the strong exception guarantee.') on conflict do nothing;
 insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5534c705-163f-5543-aebf-0ed525ccc9fc', 'fd8cea28-3ad9-5648-8f6d-b6aa2fe8dce6', 4, 'Why does a transfer withdraw first and deposit second?', 'single', '[{"id":"a","text":"Alphabetical order"},{"id":"b","text":"If the withdrawal fails, nothing has been deposited, so no money is created"},{"id":"c","text":"It is faster"}]'::jsonb) on conflict do nothing;
 insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5534c705-163f-5543-aebf-0ed525ccc9fc', '{b}', 'Order operations so a failure leaves everything consistent.') on conflict do nothing;
+
+-- Statistics tutorial
+insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('b381aa8e-161f-5e54-b420-caae6a651b66', 'statistics', 'Statistics', 'Averages, spread, probability, correlation and confident conclusions from data, using Python.', 5, 'published', true) on conflict do nothing;
+insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select '626c1c7c-434b-5eb2-8eb9-939856127918', p.id, 'statistics-tutorial', 'Statistics tutorial', 'The statistics every data scientist uses: averages, spread, distributions, probability, correlation, sampling and A/B tests, all with Python.', 1, 'published', true from public.learning_paths p where p.slug = 'statistics' on conflict do nothing;
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'statistics' where c.slug = 'statistics-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '83dbd170-534b-5629-8915-09bed3a429c3', c.id, 'Getting started', 1 from public.courses c where c.slug = 'statistics-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '061c1493-8485-5182-a218-5df517f6b0c6', c.id, 'Describing data', 2 from public.courses c where c.slug = 'statistics-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'f27f0cdd-ae04-5e1d-925b-176338d9fb39', c.id, 'Probability', 3 from public.courses c where c.slug = 'statistics-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'f1e8abd1-b047-5b3f-b52e-e8b9389b0bc2', c.id, 'Relationships', 4 from public.courses c where c.slug = 'statistics-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '1b11aaa8-e668-53bc-910d-19a6e9f1b9d9', c.id, 'Drawing conclusions', 5 from public.courses c where c.slug = 'statistics-tutorial' on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('832862e7-cf72-5bfc-8acf-228ac1b37e96', '83dbd170-534b-5629-8915-09bed3a429c3', 'statistics-intro', 'Statistics introduction', 'What statistics is, why every data scientist needs it, the kinds of data you will meet, and your first summary numbers in Python.', $sk$**Statistics** is the science of learning from data. A list of a thousand numbers tells you almost nothing when you look at it; a few well-chosen summary numbers, such as "the typical order is 42 dollars and most orders are between 30 and 55", tell you a lot. Statistics gives you those summaries, tells you how much to trust them, and helps you decide whether a difference you see is real or just luck.
+
+Every part of data science leans on statistics. Cleaning data means spotting values that are "too far" from the rest. Dashboards show averages and spreads. A/B tests decide whether a new website design really sells more. Machine-learning models are trained and judged with statistical ideas. This course teaches the statistics you will actually use, with Python doing the arithmetic, so you can focus on what the numbers mean.
+
+## Descriptive and inferential statistics
+
+There are two big jobs in statistics:
+
+- **Descriptive statistics** summarise the data you have: averages, spreads, counts, charts. "Our 1,200 customers spent 52 dollars on average last month."
+- **Inferential statistics** use the data you have to draw conclusions about something bigger, together with a measure of uncertainty. "Based on 500 survey answers, between 61% and 69% of all our customers are happy."
+
+The first half of this course is mostly descriptive, the second half mostly inferential.
+
+## Populations and samples
+
+The **population** is the whole group you care about: every customer, every product, every day of the year. Usually you cannot measure all of it, so you measure a **sample**, a smaller group taken from the population.
+
+A good sample looks like the population. If you only survey customers who came to your shop on a Sunday morning, your sample may not represent customers who shop online at night. Much of statistics is about how far a sample's numbers can be from the population's numbers.
+
+## Kinds of data
+
+Each column of a table is a **variable**. Variables come in two main kinds:
+
+- **Numeric (quantitative):** numbers you can do maths with, such as age, price or number of visits.
+  - *Discrete* numbers are counts: 0, 1, 2 orders.
+  - *Continuous* numbers can take any value in a range: 1.73 metres, 20.5 degrees.
+- **Categorical (qualitative):** labels, such as country, colour or payment method.
+  - *Ordinal* categories have a natural order: small, medium, large; or a 1 to 5 star rating.
+  - *Nominal* categories have no order: red, green, blue.
+
+The kind of variable decides which summaries make sense. An average age is useful; an "average country" is meaningless, but the most common country is not.
+
+## Your first summary numbers
+
+Python's built-in `statistics` module has the most common summaries. Here are the minutes ten people spent on a website:
+
+```python
+import statistics
+
+minutes = [12, 7, 3, 15, 9, 7, 22, 5, 7, 13]
+
+print("count:  ", len(minutes))
+print("total:  ", sum(minutes))
+print("mean:   ", statistics.mean(minutes))
+print("median: ", statistics.median(minutes))
+print("mode:   ", statistics.mode(minutes))
+print("min/max:", min(minutes), max(minutes))
+```
+
+```text
+count:   10
+total:   100
+mean:    10
+median:  8.0
+mode:    7
+min/max: 3 22
+```
+
+- The **mean** is the ordinary average: the total divided by the count.
+- The **median** is the middle value after sorting.
+- The **mode** is the most common value.
+
+The next page explains when each one is the right choice.
+
+## Counting categories
+
+For categorical data, the main summary is a count of each category. `collections.Counter` does it in one line:
+
+```python
+from collections import Counter
+
+payments = ["card", "cash", "card", "card", "wallet", "cash", "card"]
+counts = Counter(payments)
+print(counts.most_common())
+
+total = len(payments)
+for method, n in counts.most_common():
+    print(f"{method:<7} {n}  {n / total:.0%}")
+```
+
+```text
+[('card', 4), ('cash', 2), ('wallet', 1)]
+card    4  57%
+cash    2  29%
+wallet  1  14%
+```
+
+Showing the share as a percentage often makes counts easier to compare, especially when groups have different sizes.
+
+## Statistics with NumPy and Pandas
+
+The `statistics` module is perfect for small lists. For real datasets you will usually use NumPy or Pandas, which do the same calculations much faster on large arrays and tables:
+
+```python
+import numpy as np
+import pandas as pd
+
+minutes = np.array([12, 7, 3, 15, 9, 7, 22, 5, 7, 13])
+print(minutes.mean(), np.median(minutes))
+
+visits = pd.DataFrame({"minutes": minutes, "device": ["phone", "laptop"] * 5})
+print(visits["minutes"].describe())
+```
+
+```text
+10.0 8.0
+count    10.000000
+mean     10.000000
+std       5.617433
+min       3.000000
+25%       7.000000
+50%       8.000000
+75%      12.750000
+max      22.000000
+Name: minutes, dtype: float64
+```
+
+`describe()` prints several summaries at once. By the end of this course you will understand every line of it: count, mean, std (standard deviation), min, the quartiles 25%, 50% and 75%, and max.
+
+## Common mistakes
+
+- **Summarising categories with maths.** Averaging codes such as "1 = card, 2 = cash" gives a number that means nothing.
+- **Trusting a tiny or biased sample.** Ten answers from your friends do not describe all your customers.
+- **Looking at one number only.** A mean without any idea of the spread hides most of the story.
+- **Forgetting missing values.** A blank is not a zero. Pandas skips missing values in its summaries; plain Python will fail or, worse, count them wrongly if you replaced them with 0.
+
+## Summary
+
+- Statistics turns raw data into summaries you can understand and trust.
+- Descriptive statistics summarise your data; inferential statistics reach conclusions about a population from a sample.
+- Variables are numeric (discrete or continuous) or categorical (ordinal or nominal).
+- The `statistics` module covers small lists; NumPy and Pandas handle real datasets.$sk$, 10, 1, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d8d28a4d-8dc1-589e-a886-73209dd4816a', '832862e7-cf72-5bfc-8acf-228ac1b37e96', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fba53f9c-050f-52d7-9cac-284f2dd9a31c', 'd8d28a4d-8dc1-589e-a886-73209dd4816a', 1, 'A survey asks 500 people out of a city of 2 million. What are the 500 people called?', 'single', '[{"id":"a","text":"The population"},{"id":"b","text":"A sample"},{"id":"c","text":"A variable"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fba53f9c-050f-52d7-9cac-284f2dd9a31c', '{b}', 'The population is everyone you want to learn about; the sample is the smaller group you actually measured.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('08a05007-61fa-5fd6-af84-1c9bd7673187', 'd8d28a4d-8dc1-589e-a886-73209dd4816a', 2, 'Which of these are numeric (quantitative) data?', 'multiple', '[{"id":"a","text":"Height in centimetres"},{"id":"b","text":"Favourite colour"},{"id":"c","text":"Number of orders"},{"id":"d","text":"Country"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('08a05007-61fa-5fd6-af84-1c9bd7673187', '{a,c}', 'Height and order counts are numbers you can do maths with. Colour and country are categories.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c4bfbecd-597c-5d79-b144-dd0a6ef4ef44', 'd8d28a4d-8dc1-589e-a886-73209dd4816a', 3, 'Which Python module ships with Python and has mean, median and stdev?', 'single', '[{"id":"a","text":"math"},{"id":"b","text":"statistics"},{"id":"c","text":"random"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c4bfbecd-597c-5d79-b144-dd0a6ef4ef44', '{b}', 'The statistics module is part of the standard library, so it needs no installation.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2758551f-2ef8-526d-8994-79d3de3919c6', 'd8d28a4d-8dc1-589e-a886-73209dd4816a', 4, 'What is the difference between descriptive and inferential statistics?', 'single', '[{"id":"a","text":"Descriptive summarises the data you have; inferential draws conclusions about a bigger group"},{"id":"b","text":"Descriptive uses charts; inferential uses tables"},{"id":"c","text":"There is no difference"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2758551f-2ef8-526d-8994-79d3de3919c6', '{a}', 'Descriptive statistics describe your data. Inferential statistics use a sample to say something about the whole population, with a measure of uncertainty.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2b57098e-39c6-5d08-8e33-233f57a2574f', '061c1493-8485-5182-a218-5df517f6b0c6', 'statistics-averages', 'Averages - mean, median and mode', 'The three ways to describe a typical value, how outliers affect them, weighted means, and how to choose the right one.', $sk$An **average** is one number that describes a typical value in a set of data. "The average delivery takes 3 days" or "a typical flat costs 900 a month" are summaries people use every day. But there are three different averages, and choosing the wrong one can be badly misleading. This page explains the **mean**, the **median** and the **mode**, how they react to unusual values, and how to pick the right one.
+
+## The mean
+
+The **mean** is what most people call "the average": add up all the values and divide by how many there are.
+
+```python
+import statistics
+
+scores = [72, 85, 90, 66, 85, 78]
+print(sum(scores) / len(scores))
+print(statistics.mean(scores))
+print(statistics.fmean(scores))
+```
+
+```text
+79.33333333333333
+79.33333333333333
+79.33333333333333
+```
+
+`statistics.fmean` is a faster version that always returns a float. The mean uses every value, which is its strength (it uses all the information) and its weakness (one strange value can move it a lot).
+
+## The median
+
+The **median** is the middle value once the data is sorted. Half the values are below it and half are above it. With an even number of values, the median is the mean of the two middle ones.
+
+```python
+import statistics
+
+odd = [7, 1, 5, 3, 9]
+even = [7, 1, 5, 3]
+print(sorted(odd), statistics.median(odd))
+print(sorted(even), statistics.median(even))
+```
+
+```text
+[1, 3, 5, 7, 9] 5
+[1, 3, 5, 7] 4.0
+```
+
+## Outliers: where mean and median disagree
+
+An **outlier** is a value far away from the others. Watch what one outlier does to each average:
+
+```python
+import statistics
+
+salaries = [30, 32, 35, 36, 38]
+print("mean", statistics.mean(salaries), "median", statistics.median(salaries))
+
+salaries.append(400)   # the founder's salary joins the list
+print("mean", round(statistics.mean(salaries), 1), "median", statistics.median(salaries))
+```
+
+```text
+mean 34.2 median 35
+mean 95.2 median 35.5
+```
+
+The mean jumped from 34.2 to almost 95, a number that describes nobody in the company. The median barely moved. This is why house prices and incomes are usually reported as medians: a few very expensive houses would push the mean far above what a normal buyer pays.
+
+A quick rule: **if the mean is much bigger than the median, a few large values are pulling it up** (the data is *skewed to the right*). If the mean is much smaller, a few small values pull it down.
+
+## The mode
+
+The **mode** is the most common value. It is the only average that works for categories:
+
+```python
+import statistics
+
+sizes = ["M", "L", "M", "S", "M", "L"]
+print(statistics.mode(sizes))
+
+ratings = [5, 4, 5, 3, 4, 5, 4]
+print(statistics.multimode(ratings))
+```
+
+```text
+M
+[5, 4]
+```
+
+Data can have more than one mode. `multimode` returns all values that share the highest count, which is safer than `mode` when there might be a tie.
+
+For continuous numbers such as 1.7342 metres, every value may be unique, so the mode is not useful. There you look at which *range* of values is most common, using a histogram (covered on the distributions page).
+
+## The weighted mean
+
+Sometimes values should not count equally. If a shop sold 10 items at 2 dollars and 30 items at 6 dollars, the average price per item is not (2 + 6) / 2 = 4, because more items were sold at 6. Each price must be **weighted** by how many items were sold:
+
+```python
+import numpy as np
+
+prices = [2, 6]
+items = [10, 30]
+
+weighted = sum(p * n for p, n in zip(prices, items)) / sum(items)
+print(weighted)
+print(np.average(prices, weights=items))
+```
+
+```text
+5.0
+5.0
+```
+
+Weighted means appear everywhere: course grades where the exam counts more than homework, average prices across stores of different sizes, or combining averages from groups of different sizes.
+
+## Averages in Pandas
+
+With a table, each column has its own averages, and you can compare averages between groups:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "channel": ["web", "app", "web", "app", "web", "app"],
+    "amount": [40, 55, 38, 60, 250, 52],
+})
+print(orders["amount"].mean(), orders["amount"].median())
+print(orders.groupby("channel")["amount"].agg(["mean", "median"]))
+```
+
+```text
+82.5 53.5
+               mean  median
+channel                    
+app       55.666667    55.0
+web      109.333333    40.0
+```
+
+For the web channel the mean (about 109) is far above the median (40) because of one 250 order. Reporting "web customers spend 109 on average" would mislead anyone planning prices.
+
+## Which average should I use?
+
+| Situation | Best choice |
+| --- | --- |
+| Numbers without extreme values, roughly symmetric | Mean |
+| Numbers with outliers or a long tail (incomes, prices, waiting times) | Median |
+| Categories, or "what is the most popular option?" | Mode |
+| Values that represent groups of different sizes | Weighted mean |
+
+When in doubt, compute both mean and median. If they are close, the data is fairly symmetric and either works. If they are far apart, report the median and look for the outliers.
+
+## Common mistakes
+
+- **Reporting the mean of skewed data** such as salaries or house prices.
+- **Averaging averages** of groups with different sizes. Use a weighted mean, or go back to the raw data.
+- **Using `mode` when there may be a tie.** Older Python versions raised an error; use `multimode` to see every mode.
+- **Ignoring why an outlier exists.** It may be a typing error (an age of 999) to fix, or a real and important customer. Look before you remove it.
+
+## Summary
+
+- The mean adds and divides; it uses every value but is pulled by outliers.
+- The median is the middle value; it resists outliers.
+- The mode is the most common value; it is the only average for categories.
+- Weighted means give larger groups more influence.
+- Comparing the mean and the median tells you whether the data is skewed.$sk$, 11, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('342c44ce-95cd-5b16-ac80-f3eae2f3c259', '2b57098e-39c6-5d08-8e33-233f57a2574f', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('38f13aa2-000e-5e07-a876-13ac0771eef9', '342c44ce-95cd-5b16-ac80-f3eae2f3c259', 1, 'Salaries in a small company are 30, 32, 35, 36 and 400 (thousand). Which average best describes a typical salary?', 'single', '[{"id":"a","text":"Mean"},{"id":"b","text":"Median"},{"id":"c","text":"Neither"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('38f13aa2-000e-5e07-a876-13ac0771eef9', '{b}', 'The single huge salary pulls the mean far up. The median (35) is not affected by it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('63df2a8a-9a1b-566c-8dde-e865a9bd4975', '342c44ce-95cd-5b16-ac80-f3eae2f3c259', 2, 'What is the median of [4, 1, 9, 6]?', 'single', '[{"id":"a","text":"6"},{"id":"b","text":"5"},{"id":"c","text":"4"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('63df2a8a-9a1b-566c-8dde-e865a9bd4975', '{b}', 'Sorted it is [1, 4, 6, 9]. With an even count the median is the mean of the two middle values: (4 + 6) / 2 = 5.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e772d0a7-e36f-5141-aa6d-0210fef5b22b', '342c44ce-95cd-5b16-ac80-f3eae2f3c259', 3, 'Which average works for categorical data such as favourite colour?', 'single', '[{"id":"a","text":"Mean"},{"id":"b","text":"Median"},{"id":"c","text":"Mode"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e772d0a7-e36f-5141-aa6d-0210fef5b22b', '{c}', 'You can count which colour is most common, but you cannot add or sort colours.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d409d2a0-7a67-53aa-ab66-b53bc8d8c522', '342c44ce-95cd-5b16-ac80-f3eae2f3c259', 4, 'A shop sold 10 items at 2 dollars and 30 items at 6 dollars. What was the average price per item?', 'single', '[{"id":"a","text":"4 dollars"},{"id":"b","text":"5 dollars"},{"id":"c","text":"6 dollars"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d409d2a0-7a67-53aa-ab66-b53bc8d8c522', '{b}', 'This needs a weighted mean: (10 × 2 + 30 × 6) / 40 = 200 / 40 = 5.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('cff312c4-325c-525d-bce7-0957cf4b670b', '061c1493-8485-5182-a218-5df517f6b0c6', 'statistics-spread', 'Spread - range, variance, standard deviation and quartiles', 'How far values are from each other and from the average, with range, variance, standard deviation, quartiles, the IQR, z-scores and outlier rules.', $sk$Knowing the average is only half the story. Two delivery companies can both deliver in 3 days on average, but one always takes 3 days while the other takes anything from 1 to 8 days. You would choose the first one for an important parcel. **Spread** (also called *dispersion* or *variability*) measures how far values are from each other. This page covers the range, variance, standard deviation, quartiles, the interquartile range, z-scores and two common outlier rules.
+
+## The range
+
+The **range** is the simplest spread: the largest value minus the smallest.
+
+```python
+fast = [3, 3, 3, 3, 3, 3]
+slow = [1, 2, 3, 3, 4, 5]
+print("fast:", max(fast) - min(fast))
+print("slow:", max(slow) - min(slow))
+```
+
+```text
+fast: 0
+slow: 4
+```
+
+The range is easy to explain, but it only looks at two values. A single outlier makes it huge, so it is rarely used alone.
+
+## Variance and standard deviation
+
+The **standard deviation** is the most used measure of spread. It is roughly "the typical distance of a value from the mean". It is built in a few steps:
+
+1. Find the mean.
+2. For each value, find its distance from the mean (the *deviation*).
+3. Square each deviation (so negative and positive distances do not cancel out).
+4. Average the squares. This is the **variance**.
+5. Take the square root, to get back to the original units. This is the **standard deviation**.
+
+```python
+import math
+
+days = [1, 2, 3, 3, 4, 5]
+mean = sum(days) / len(days)
+squares = [(d - mean) ** 2 for d in days]
+variance = sum(squares) / len(days)
+print("mean", mean)
+print("squared deviations", [round(s, 2) for s in squares])
+print("variance", round(variance, 3), "std", round(math.sqrt(variance), 3))
+```
+
+```text
+mean 3.0
+squared deviations [4.0, 1.0, 0.0, 0.0, 1.0, 4.0]
+variance 1.667 std 1.291
+```
+
+The variance is in "squared days", which is hard to imagine, so we usually report the standard deviation in plain days.
+
+## Population or sample?
+
+There are two versions of the formula. If your data is the **whole population**, divide by `n`. If it is a **sample** and you want to estimate the population's spread, divide by `n - 1`. A sample's values tend to sit a little closer to their own mean than to the true population mean, so dividing by the smaller `n - 1` corrects that underestimate.
+
+Python makes the difference explicit, and NumPy and Pandas use different defaults, which surprises many people:
+
+```python
+import statistics
+import numpy as np
+import pandas as pd
+
+days = [1, 2, 3, 3, 4, 5]
+print("population:", round(statistics.pstdev(days), 3))
+print("sample:    ", round(statistics.stdev(days), 3))
+print("NumPy std():   ", round(np.std(days), 3))
+print("Pandas .std(): ", round(pd.Series(days).std(), 3))
+print("NumPy ddof=1:  ", round(np.std(days, ddof=1), 3))
+```
+
+```text
+population: 1.291
+sample:     1.414
+NumPy std():    1.291
+Pandas .std():  1.414
+NumPy ddof=1:   1.414
+```
+
+NumPy divides by `n` by default, and Pandas divides by `n - 1`. The argument `ddof` ("delta degrees of freedom") chooses: `ddof=0` divides by `n`, `ddof=1` divides by `n - 1`. With large datasets the two answers are almost equal; with small ones the difference matters.
+
+## Quartiles and percentiles
+
+**Percentiles** split sorted data into 100 parts. The 90th percentile is the value below which 90% of the data lies. Three percentiles are so common they have their own name, the **quartiles**:
+
+- **Q1** (25th percentile): a quarter of the values are below it.
+- **Q2** (50th percentile): the median.
+- **Q3** (75th percentile): three quarters are below it.
+
+```python
+import numpy as np
+
+wait = np.array([2, 3, 3, 4, 5, 5, 6, 7, 8, 9, 12, 30])
+q1, q2, q3 = np.percentile(wait, [25, 50, 75])
+print("Q1", q1, "median", q2, "Q3", q3)
+print("90th percentile", round(np.percentile(wait, 90), 2))
+```
+
+```text
+Q1 3.75 median 5.5 Q3 8.25
+90th percentile 11.7
+```
+
+There are several slightly different ways to compute percentiles between two data points; NumPy and Pandas use linear interpolation by default. Do not worry if another tool gives a slightly different value for small datasets.
+
+## The interquartile range
+
+The **interquartile range (IQR)** is `Q3 - Q1`: the width of the middle half of the data. Like the median, it ignores the extreme values, so it is a robust measure of spread.
+
+```python
+import numpy as np
+
+wait = np.array([2, 3, 3, 4, 5, 5, 6, 7, 8, 9, 12, 30])
+q1, q3 = np.percentile(wait, [25, 75])
+iqr = q3 - q1
+print("IQR", iqr)
+print("std", round(wait.std(ddof=1), 2))
+```
+
+```text
+IQR 4.5
+std 7.54
+```
+
+The single 30-minute wait inflates the standard deviation, while the IQR describes the usual waits.
+
+## The 1.5 × IQR outlier rule
+
+A popular rule marks a value as an outlier if it is more than 1.5 IQRs below Q1 or above Q3. Box plots, which you will draw in the visualization course, use exactly this rule for their "whiskers".
+
+```python
+import numpy as np
+
+wait = np.array([2, 3, 3, 4, 5, 5, 6, 7, 8, 9, 12, 30])
+q1, q3 = np.percentile(wait, [25, 75])
+iqr = q3 - q1
+low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+print("normal range:", low, "to", high)
+print("outliers:", wait[(wait < low) | (wait > high)])
+```
+
+```text
+normal range: -3.0 to 15.0
+outliers: [30]
+```
+
+## Z-scores
+
+A **z-score** says how many standard deviations a value is from the mean:
+
+`z = (value - mean) / standard deviation`
+
+A z-score of 0 is exactly average, +1 is one standard deviation above, -2 is two below. Z-scores let you compare values measured in different units. Was a student better at maths or at reading, when the tests have different scales?
+
+```python
+import numpy as np
+
+maths = np.array([55, 62, 70, 71, 75, 80, 90])
+reading = np.array([310, 340, 355, 360, 380, 395, 420])
+
+def z(value, data):
+    return (value - data.mean()) / data.std()
+
+print("maths 80:   ", round(z(80, maths), 2))
+print("reading 395:", round(z(395, reading), 2))
+```
+
+```text
+maths 80:    0.77
+reading 395: 0.87
+```
+
+The reading score is the better result: it is 0.87 standard deviations above its group's average, against 0.77 for maths. The raw numbers 80 and 395 could not tell you that. Values with |z| above 3 are often treated as outliers when data is roughly bell-shaped.
+
+## Spread in Pandas
+
+Pandas has all of these in one place:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "team": ["A", "A", "A", "B", "B", "B"],
+    "days": [3, 3, 4, 1, 5, 8],
+})
+print(df.groupby("team")["days"].agg(["mean", "std", "min", "max"]))
+print(df["days"].quantile([0.25, 0.5, 0.75]))
+```
+
+```text
+          mean       std  min  max
+team                              
+A     3.333333  0.577350    3    4
+B     4.666667  3.511885    1    8
+0.25    3.00
+0.50    3.50
+0.75    4.75
+Name: days, dtype: float64
+```
+
+Team A averages 3.3 days and team B 4.7, but the bigger difference is in the spread: team B's standard deviation is about 3.5 days against about 0.6 for team A, so team B is far less predictable.
+
+## Common mistakes
+
+- **Mixing up NumPy's and Pandas' defaults** (`n` versus `n - 1`) and then wondering why the numbers differ.
+- **Reporting a standard deviation for very skewed data.** Use the IQR (and the median) instead.
+- **Deleting every outlier automatically.** A rule only flags values; you still decide whether each one is an error or real.
+- **Comparing spreads of values with different units** without converting to z-scores or percentages.
+
+## Summary
+
+- The range is max minus min, simple but fragile.
+- Variance averages squared distances from the mean; the standard deviation is its square root, in the original units.
+- Divide by `n - 1` for a sample (`ddof=1`). NumPy defaults to `n`, Pandas to `n - 1`.
+- Quartiles split sorted data into four parts; the IQR (Q3 - Q1) is a robust spread.
+- The 1.5 × IQR rule and |z| > 3 are common ways to flag outliers.$sk$, 13, 3, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('5e7ac4cb-e96b-5024-b0be-32849ef2982f', 'cff312c4-325c-525d-bce7-0957cf4b670b', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2b05476b-86fc-51db-8ee4-eb2cc2f9a2dd', '5e7ac4cb-e96b-5024-b0be-32849ef2982f', 1, 'Two classes both have a mean score of 70. Class A''s standard deviation is 3, class B''s is 15. What does that tell you?', 'single', '[{"id":"a","text":"Class A''s scores are much closer together"},{"id":"b","text":"Class B did better"},{"id":"c","text":"Nothing, the means are equal"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2b05476b-86fc-51db-8ee4-eb2cc2f9a2dd', '{a}', 'A small standard deviation means values sit close to the mean; a large one means they are spread widely.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('98631f13-77d6-5038-8c98-fe898d33e695', '5e7ac4cb-e96b-5024-b0be-32849ef2982f', 2, 'Why does the sample variance divide by n - 1 instead of n?', 'single', '[{"id":"a","text":"To make up for a sample''s tendency to underestimate the population''s spread"},{"id":"b","text":"To make the number smaller"},{"id":"c","text":"Because Python counts from zero"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('98631f13-77d6-5038-8c98-fe898d33e695', '{a}', 'A sample''s values sit closer to their own mean than to the population mean, so dividing by n - 1 corrects the underestimate.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('313a47cc-4b36-59d3-89ee-a93a94dd228e', '5e7ac4cb-e96b-5024-b0be-32849ef2982f', 3, 'What is the interquartile range (IQR)?', 'single', '[{"id":"a","text":"Max minus min"},{"id":"b","text":"The third quartile minus the first quartile"},{"id":"c","text":"The mean minus the median"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('313a47cc-4b36-59d3-89ee-a93a94dd228e', '{b}', 'The IQR is Q3 - Q1: the width of the middle half of the data.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('34d06518-27a7-5e00-816d-76d84cdff978', '5e7ac4cb-e96b-5024-b0be-32849ef2982f', 4, 'A value has a z-score of -2. What does that mean?', 'single', '[{"id":"a","text":"It is 2 standard deviations below the mean"},{"id":"b","text":"It is 2 units below the mean"},{"id":"c","text":"It is an error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('34d06518-27a7-5e00-816d-76d84cdff978', '{a}', 'A z-score counts how many standard deviations a value is from the mean; negative means below.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('430c4e11-5c02-5c48-8f94-1ddd4bf12ddd', '061c1493-8485-5182-a218-5df517f6b0c6', 'statistics-distributions', 'Distributions and the normal curve', 'What a distribution is, frequency tables and histograms in text, skewness, the normal distribution, the 68-95-99.7 rule, and simulating data with NumPy.', $sk$A **distribution** describes which values appear in your data and how often. Averages and spreads summarise it with a couple of numbers, but the full distribution shows its *shape*: is it symmetric, does it have a long tail, are there two separate groups? Many statistical methods assume a particular shape, most often the bell-shaped **normal distribution**, so recognising shapes is a key skill.
+
+## Frequency tables
+
+The simplest view of a distribution is a table of counts. For a small set of possible values, count each value:
+
+```python
+from collections import Counter
+
+stars = [5, 4, 5, 3, 5, 4, 2, 5, 4, 5, 1, 4, 5]
+counts = Counter(stars)
+for value in range(1, 6):
+    print(value, "*" * counts[value], counts[value])
+```
+
+```text
+1 * 1
+2 * 1
+3 * 1
+4 **** 4
+5 ****** 6
+```
+
+The row of stars is a tiny bar chart. Even in text it shows that most ratings are high and low ratings are rare.
+
+## Histograms: counts in ranges
+
+For continuous numbers, almost every value is different, so we count values in **ranges** called *bins*. This is a **histogram**. NumPy computes the counts:
+
+```python
+import numpy as np
+
+heights = np.array([158, 162, 165, 166, 168, 170, 171, 171, 173, 174,
+                    175, 176, 177, 179, 180, 182, 185, 191])
+counts, edges = np.histogram(heights, bins=[155, 165, 175, 185, 195])
+for n, left, right in zip(counts, edges[:-1], edges[1:]):
+    print(f"{left}-{right}: {'#' * n} {n}")
+```
+
+```text
+155-165: ## 2
+165-175: ######## 8
+175-185: ###### 6
+185-195: ## 2
+```
+
+The number of bins changes what you see. Too few bins hide the shape; too many make every bin tiny and noisy. Trying a few bin sizes is normal. In the visualization course you will draw real histograms.
+
+## Shapes of distributions
+
+Three shapes come up again and again:
+
+- **Symmetric**: the left and right sides mirror each other. Mean and median are close. Example: adult heights.
+- **Skewed to the right** (positive skew): a long tail of large values. The mean is bigger than the median. Examples: incomes, house prices, time spent on a website.
+- **Skewed to the left** (negative skew): a long tail of small values. The mean is smaller than the median. Example: scores on an easy exam, where most people score high.
+
+Pandas can measure skewness: about 0 means symmetric, positive means a right tail, negative means a left tail.
+
+```python
+import pandas as pd
+
+symmetric = pd.Series([4, 5, 5, 6, 6, 6, 7, 7, 8])
+right_tail = pd.Series([1, 1, 2, 2, 2, 3, 3, 9, 20])
+print(round(symmetric.skew(), 2), round(right_tail.skew(), 2))
+print("right tail: mean", round(right_tail.mean(), 2), "median", right_tail.median())
+```
+
+```text
+0.0 2.31
+right tail: mean 4.78 median 2.0
+```
+
+Some data has **two peaks** (it is *bimodal*), for example the heights of a group with both children and adults. A single mean then describes neither group; split the data first.
+
+## The normal distribution
+
+The **normal distribution** is the famous bell curve: symmetric, with most values near the mean and fewer and fewer further away. It is described completely by two numbers, its mean and its standard deviation. Many measurements are roughly normal, such as heights, measurement errors and test scores, because they come from adding up many small independent effects.
+
+NumPy can generate normal random numbers. A random number generator with a **seed** gives the same numbers every run, so results can be checked:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(42)
+scores = rng.normal(loc=70, scale=10, size=10_000)
+print("mean", round(scores.mean(), 2), "std", round(scores.std(), 2))
+print("first five:", np.round(scores[:5], 1))
+```
+
+```text
+mean 69.9 std 10.06
+first five: [73.  59.6 77.5 79.4 50.5]
+```
+
+`loc` is the mean and `scale` the standard deviation. With 10,000 values the sample mean and std land very close to 70 and 10.
+
+## The 68-95-99.7 rule
+
+For normal data, a simple rule describes where values fall:
+
+- about **68%** lie within 1 standard deviation of the mean,
+- about **95%** within 2 standard deviations,
+- about **99.7%** within 3 standard deviations.
+
+Let us check it on the simulated scores:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(42)
+scores = rng.normal(70, 10, 10_000)
+mean, std = scores.mean(), scores.std()
+for k in (1, 2, 3):
+    share = np.mean(np.abs(scores - mean) < k * std)
+    print(f"within {k} std: {share:.1%}")
+```
+
+```text
+within 1 std: 68.2%
+within 2 std: 95.5%
+within 3 std: 99.7%
+```
+
+This rule is a quick sanity check in practice. If a process is roughly normal with mean 70 and std 10, a value of 105 (3.5 standard deviations above) is very unusual and worth a look.
+
+## Probabilities from the normal curve
+
+The `statistics` module has a `NormalDist` class that answers questions such as "what share of values is below 85?" without any simulation:
+
+```python
+from statistics import NormalDist
+
+scores = NormalDist(mu=70, sigma=10)
+print("below 85:", round(scores.cdf(85), 3))
+print("between 60 and 80:", round(scores.cdf(80) - scores.cdf(60), 3))
+print("top 10% starts at:", round(scores.inv_cdf(0.90), 1))
+```
+
+```text
+below 85: 0.933
+between 60 and 80: 0.683
+top 10% starts at: 82.8
+```
+
+- `cdf(x)` (the *cumulative distribution function*) gives the share of values below `x`.
+- `inv_cdf(p)` goes the other way: the value below which a share `p` of the data lies.
+
+## Other common distributions
+
+Not everything is normal. A few others you will meet:
+
+- **Uniform**: every value in a range is equally likely, such as a fair die (`rng.integers(1, 7)`).
+- **Binomial**: the number of successes in a fixed number of yes/no trials, such as how many of 20 visitors buy something (`rng.binomial(20, 0.1)`).
+- **Poisson**: counts of events in a time period, such as support calls per hour (`rng.poisson(4)`).
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(7)
+print("dice:  ", rng.integers(1, 7, size=10))
+print("buyers:", rng.binomial(20, 0.1, size=10))
+print("calls: ", rng.poisson(4, size=10))
+```
+
+```text
+dice:   [6 4 5 6 4 5 6 2 1 2]
+buyers: [4 0 3 3 2 1 1 1 2 2]
+calls:  [6 2 6 0 3 0 4 5 3 3]
+```
+
+## Common mistakes
+
+- **Assuming everything is normal.** Check the shape (with a histogram or the skewness) before using rules made for normal data.
+- **Forgetting the seed** in simulations, so nobody can reproduce your numbers.
+- **Choosing bins that hide the story.** Try a few bin widths.
+- **Using one mean for bimodal data.** Split the groups first.
+
+## Summary
+
+- A distribution shows which values occur and how often; frequency tables and histograms reveal its shape.
+- Data can be symmetric, skewed right (mean > median) or skewed left (mean < median), and sometimes has two peaks.
+- The normal distribution is set by its mean and standard deviation; about 68%, 95% and 99.7% of values lie within 1, 2 and 3 standard deviations.
+- `NormalDist` answers "what share is below x?" and `default_rng(seed)` makes repeatable simulations.$sk$, 12, 4, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('e304ba1c-224d-5a34-a30f-05e4d5076f5b', '430c4e11-5c02-5c48-8f94-1ddd4bf12ddd', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b049f63d-7739-568c-a344-6d9e0c9a6b05', 'e304ba1c-224d-5a34-a30f-05e4d5076f5b', 1, 'In a normal distribution, roughly what share of values lie within one standard deviation of the mean?', 'single', '[{"id":"a","text":"50%"},{"id":"b","text":"68%"},{"id":"c","text":"95%"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b049f63d-7739-568c-a344-6d9e0c9a6b05', '{b}', 'The 68-95-99.7 rule: about 68% within 1 std, 95% within 2, 99.7% within 3.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4189d812-b340-527c-8e82-764b80e1cc9b', 'e304ba1c-224d-5a34-a30f-05e4d5076f5b', 2, 'Incomes have a long tail of very high values. What shape is that?', 'single', '[{"id":"a","text":"Skewed to the right"},{"id":"b","text":"Skewed to the left"},{"id":"c","text":"Symmetric"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4189d812-b340-527c-8e82-764b80e1cc9b', '{a}', 'A long tail towards large values is called right (or positive) skew. The mean is then larger than the median.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4e6ad2cd-e217-531f-b8d6-64e5bc12c486', 'e304ba1c-224d-5a34-a30f-05e4d5076f5b', 3, 'Why do simulations set a seed, as in np.random.default_rng(42)?', 'single', '[{"id":"a","text":"So the same random numbers come out every run"},{"id":"b","text":"To make the numbers more random"},{"id":"c","text":"To make it faster"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4e6ad2cd-e217-531f-b8d6-64e5bc12c486', '{a}', 'A seed makes random results repeatable, which is essential for checking and sharing work.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b1c36039-bc4f-5b1b-9136-e3e9e511b68f', 'e304ba1c-224d-5a34-a30f-05e4d5076f5b', 4, 'What does a histogram show?', 'single', '[{"id":"a","text":"How many values fall into each range (bin)"},{"id":"b","text":"Each value in order"},{"id":"c","text":"The average of each column"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b1c36039-bc4f-5b1b-9136-e3e9e511b68f', '{a}', 'A histogram groups values into bins and shows the count in each bin, which reveals the shape of the data.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a08e0b41-5d19-52fc-9fb4-b392b94e42df', 'f27f0cdd-ae04-5e1d-925b-176338d9fb39', 'statistics-probability', 'Probability basics', 'Probability as a share of outcomes, the AND and OR rules, conditional probability, expected value, and checking answers with simulations.', $sk$**Probability** measures how likely something is, on a scale from 0 (impossible) to 1 (certain). Data scientists use it constantly: the chance that a customer cancels, that a transaction is fraud, that an A/B test result is just luck. Machine-learning classifiers even output probabilities directly. This page covers the core rules, conditional probability (the idea behind many surprising results) and expected value, and shows how to check every answer with a quick simulation.
+
+## Probability as a share of outcomes
+
+When all outcomes are equally likely, the probability of an event is:
+
+`P(event) = number of outcomes in the event / total number of outcomes`
+
+For a fair die, the chance of an even number is 3 / 6 = 0.5. We can also estimate probabilities from data: if 120 of 1,000 visitors bought something, the estimated probability that a visitor buys is 120 / 1,000 = 0.12.
+
+```python
+from fractions import Fraction
+
+die = [1, 2, 3, 4, 5, 6]
+even = [x for x in die if x % 2 == 0]
+print(Fraction(len(even), len(die)))
+
+visitors, buyers = 1000, 120
+print(buyers / visitors)
+```
+
+```text
+1/2
+0.12
+```
+
+## Simulation: let the computer roll the dice
+
+A powerful habit is to check probability answers by **simulation**: repeat a random experiment many times and count how often the event happens. NumPy makes this fast:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(1)
+rolls = rng.integers(1, 7, size=100_000)
+print("P(even) ≈", np.mean(rolls % 2 == 0))
+print("P(6)    ≈", round(np.mean(rolls == 6), 4), "exact", round(1 / 6, 4))
+```
+
+```text
+P(even) ≈ 0.49907
+P(6)    ≈ 0.1664 exact 0.1667
+```
+
+`np.mean` of a True/False array is the share of True values, which is exactly an estimated probability. With 100,000 repeats the estimate is usually correct to two or three decimal places.
+
+## The complement rule
+
+The probability that something does **not** happen is `1 - P(it happens)`. This is often the easiest way to solve "at least one" questions. What is the chance of at least one six in four rolls?
+
+```python
+import numpy as np
+
+exact = 1 - (5 / 6) ** 4
+rng = np.random.default_rng(2)
+rolls = rng.integers(1, 7, size=(100_000, 4))
+simulated = np.mean((rolls == 6).any(axis=1))
+print(round(exact, 4), round(simulated, 4))
+```
+
+```text
+0.5177 0.5194
+```
+
+"No six in one roll" has probability 5/6, so "no six in four rolls" is (5/6)⁴, and "at least one six" is 1 minus that.
+
+## AND and OR
+
+For two events A and B:
+
+- **AND, independent events.** If one does not affect the other, multiply: `P(A and B) = P(A) × P(B)`. Two coin flips both landing heads: 0.5 × 0.5 = 0.25.
+- **OR.** Add, then subtract the overlap that was counted twice: `P(A or B) = P(A) + P(B) - P(A and B)`.
+
+```python
+cards = [(rank, suit) for rank in range(1, 14) for suit in "SHDC"]
+hearts = {c for c in cards if c[1] == "H"}
+picture = {c for c in cards if c[0] >= 11}
+
+p = lambda event: len(event) / len(cards)
+print("P(heart)            ", round(p(hearts), 3))
+print("P(picture card)     ", round(p(picture), 3))
+print("P(heart or picture) ", round(p(hearts | picture), 3))
+print("by the formula      ", round(p(hearts) + p(picture) - p(hearts & picture), 3))
+```
+
+```text
+P(heart)             0.25
+P(picture card)      0.231
+P(heart or picture)  0.423
+by the formula       0.423
+```
+
+The three picture hearts would be counted twice if we just added, which is why the overlap is subtracted.
+
+## Conditional probability
+
+**Conditional probability** is the probability of A **given** that B is known to be true, written `P(A | B)`. You restrict attention to the cases where B happened:
+
+`P(A | B) = P(A and B) / P(B)`
+
+Tables of data make this concrete. Here are 1,000 website visits:
+
+```python
+import pandas as pd
+
+visits = pd.DataFrame({
+    "device": ["phone"] * 600 + ["laptop"] * 400,
+    "bought": [True] * 30 + [False] * 570 + [True] * 40 + [False] * 360,
+})
+print(pd.crosstab(visits["device"], visits["bought"], margins=True))
+print("P(bought)          ", visits["bought"].mean())
+print("P(bought | phone)  ", visits.loc[visits["device"] == "phone", "bought"].mean())
+print("P(bought | laptop) ", visits.loc[visits["device"] == "laptop", "bought"].mean())
+```
+
+```text
+bought  False  True   All
+device                   
+laptop    360    40   400
+phone     570    30   600
+All       930    70  1000
+P(bought)           0.07
+P(bought | phone)   0.05
+P(bought | laptop)  0.1
+```
+
+Overall 7% of visits buy, but laptop visits buy twice as often as phone visits. Conditional probabilities like these drive real decisions, such as improving the phone checkout.
+
+Be careful not to swap the condition: `P(bought | laptop)` (10%) is a different question from `P(laptop | bought)`, the share of buyers who used a laptop, which is 40 / 70 ≈ 57%.
+
+## A famous surprise: rare conditions and good tests
+
+Suppose 1% of transactions are fraud. A fraud detector catches 95% of fraud, and wrongly flags 5% of honest transactions. If a transaction is flagged, what is the chance it is really fraud? Most people guess about 95%. Let us count with 100,000 transactions:
+
+```python
+total = 100_000
+fraud = total * 0.01
+honest = total - fraud
+flagged_fraud = fraud * 0.95
+flagged_honest = honest * 0.05
+print("flagged:", flagged_fraud + flagged_honest)
+print("P(fraud | flagged) =", round(flagged_fraud / (flagged_fraud + flagged_honest), 3))
+```
+
+```text
+flagged: 5900.0
+P(fraud | flagged) = 0.161
+```
+
+Only about 16% of flagged transactions are fraud, because honest transactions are so much more common that their 5% of false alarms outnumber the real fraud. This reasoning is called **Bayes' rule**, and it is why "accuracy" alone can mislead when one class is rare (you will meet this again in machine learning).
+
+## Expected value
+
+The **expected value** is the long-run average result of a random process: multiply each outcome by its probability and add them up. Should a shop offer a 5-dollar coupon if it makes 30% of customers buy a 40-dollar item instead of 20%?
+
+```python
+import numpy as np
+
+without = 0.20 * 40
+with_coupon = 0.30 * (40 - 5)
+print("expected revenue per customer:", without, "vs", with_coupon)
+
+rng = np.random.default_rng(3)
+buys = rng.random(100_000) < 0.30
+print("simulated:", round(np.mean(np.where(buys, 35, 0)), 2))
+```
+
+```text
+expected revenue per customer: 8.0 vs 10.5
+simulated: 10.54
+```
+
+The coupon raises the expected revenue from 8 to 10.5 dollars per customer, even though each sale earns less.
+
+## Common mistakes
+
+- **Adding probabilities of overlapping events** without subtracting the overlap.
+- **Multiplying probabilities of events that are not independent.** Rain today and rain tomorrow are related.
+- **Swapping the condition:** `P(A | B)` is not `P(B | A)`.
+- **Ignoring how rare something is** (the base rate), as in the fraud example.
+- **Trusting a simulation with too few repeats.** Use tens of thousands, and set a seed.
+
+## Summary
+
+- Probability is a number from 0 to 1; with equally likely outcomes it is favourable outcomes divided by all outcomes.
+- `1 - P(A)` gives the chance that A does not happen, handy for "at least one" questions.
+- Multiply for independent AND; add and subtract the overlap for OR.
+- `P(A | B)` restricts attention to the cases where B is true; base rates matter.
+- Expected value is the probability-weighted average outcome; simulations check every answer.$sk$, 12, 5, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d34ce538-7c5a-5b56-baf9-33aee8a33f2a', 'a08e0b41-5d19-52fc-9fb4-b392b94e42df', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5b3d563a-5aaf-52a5-9dd3-64df93a2f2ef', 'd34ce538-7c5a-5b56-baf9-33aee8a33f2a', 1, 'A fair die is rolled. What is the probability of rolling a number greater than 4?', 'single', '[{"id":"a","text":"1/6"},{"id":"b","text":"1/3"},{"id":"c","text":"1/2"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5b3d563a-5aaf-52a5-9dd3-64df93a2f2ef', '{b}', 'Two outcomes (5 and 6) out of six equally likely ones: 2/6 = 1/3.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('dffb8c09-a6d7-5962-ba59-14ddeef156bc', 'd34ce538-7c5a-5b56-baf9-33aee8a33f2a', 2, 'Two independent events have probabilities 0.5 and 0.2. What is the probability that both happen?', 'single', '[{"id":"a","text":"0.7"},{"id":"b","text":"0.1"},{"id":"c","text":"0.3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('dffb8c09-a6d7-5962-ba59-14ddeef156bc', '{b}', 'For independent events, multiply: 0.5 × 0.2 = 0.1.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0117fb0d-ba9d-58c4-902c-927e7d3c9428', 'd34ce538-7c5a-5b56-baf9-33aee8a33f2a', 3, 'What does P(A | B) mean?', 'single', '[{"id":"a","text":"The probability of A and B"},{"id":"b","text":"The probability of A, given that B happened"},{"id":"c","text":"The probability of B, given A"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0117fb0d-ba9d-58c4-902c-927e7d3c9428', '{b}', 'The bar means ''given''. It is the probability of A among only the cases where B is true.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9446b527-d1cc-57c9-b28f-2f9689b5ac02', 'd34ce538-7c5a-5b56-baf9-33aee8a33f2a', 4, 'A game pays 10 dollars with probability 0.1 and nothing otherwise. A ticket costs 2 dollars. What is the expected profit per game?', 'single', '[{"id":"a","text":"+1 dollar"},{"id":"b","text":"-1 dollar"},{"id":"c","text":"0 dollars"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9446b527-d1cc-57c9-b28f-2f9689b5ac02', '{b}', 'Expected winnings are 0.1 × 10 = 1 dollar, minus the 2 dollar ticket = -1 dollar per game on average.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('285f1248-2370-54fe-8523-a61f8a950fcb', 'f1e8abd1-b047-5b3f-b52e-e8b9389b0bc2', 'statistics-correlation', 'Correlation and simple regression', 'How two numeric variables move together, covariance and correlation, why correlation is not causation, and fitting a straight line to make predictions.', $sk$So far we have described one variable at a time. Data science questions are often about **two** variables: do customers who visit more often spend more? Does advertising budget go with sales? Does a higher price mean fewer sales? This page shows how to measure how two numeric variables move together, how to fit a straight line through them to make predictions, and the classic warning that **correlation is not causation**.
+
+## Looking at pairs of values
+
+Start with data in pairs. Here are monthly advertising spend and sales (both in thousands):
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "ads":   [1, 2, 3, 4, 5, 6, 7, 8],
+    "sales": [14, 19, 21, 27, 28, 35, 37, 41],
+})
+print(df.T)
+```
+
+```text
+        0   1   2   3   4   5   6   7
+ads     1   2   3   4   5   6   7   8
+sales  14  19  21  27  28  35  37  41
+```
+
+As `ads` goes up, `sales` goes up too. In the visualization course you would draw this as a **scatter plot**, one dot per pair. Here we measure the relationship with numbers.
+
+## Covariance
+
+**Covariance** measures whether two variables move in the same direction. For each pair, multiply "how far x is from its mean" by "how far y is from its mean", then average:
+
+- both above their means, or both below: positive product,
+- one above and one below: negative product.
+
+```python
+import statistics
+
+ads = [1, 2, 3, 4, 5, 6, 7, 8]
+sales = [14, 19, 21, 27, 28, 35, 37, 41]
+print(statistics.covariance(ads, sales))
+```
+
+```text
+23.0
+```
+
+A positive covariance means they tend to rise together. The size, however, depends on the units: measure sales in dollars instead of thousands and the covariance becomes 1,000 times bigger. That makes covariance hard to interpret on its own.
+
+## Correlation
+
+The **correlation coefficient** (Pearson's *r*) fixes the units problem by dividing the covariance by both standard deviations. The result is always between -1 and +1:
+
+- **+1**: a perfect straight line going up,
+- **0**: no straight-line relationship,
+- **-1**: a perfect straight line going down.
+
+```python
+import statistics
+import pandas as pd
+
+ads = [1, 2, 3, 4, 5, 6, 7, 8]
+sales = [14, 19, 21, 27, 28, 35, 37, 41]
+print(round(statistics.correlation(ads, sales), 3))
+
+df = pd.DataFrame({"ads": ads, "sales": sales, "returns": [9, 8, 8, 6, 6, 4, 3, 2]})
+print(df.corr().round(2))
+```
+
+```text
+0.993
+          ads  sales  returns
+ads      1.00   0.99    -0.98
+sales    0.99   1.00    -0.99
+returns -0.98  -0.99     1.00
+```
+
+`DataFrame.corr()` gives a **correlation matrix**: every column against every other. The diagonal is always 1 (a column is perfectly correlated with itself). Returns go down as ads go up, so their correlation is strongly negative.
+
+As a rough guide, |r| above 0.7 is a strong relationship, 0.3 to 0.7 moderate, and below 0.3 weak. The context matters more than the label, though.
+
+## Correlation only sees straight lines
+
+Correlation measures **linear** relationships. A perfect curved relationship can have a correlation near zero:
+
+```python
+import statistics
+
+x = [-3, -2, -1, 0, 1, 2, 3]
+y = [v * v for v in x]
+print(y)
+print(round(statistics.correlation(x, y), 3))
+```
+
+```text
+[9, 4, 1, 0, 1, 4, 9]
+0.0
+```
+
+`y` is completely determined by `x`, yet the correlation is 0, because the relationship is a U shape, not a line. Always look at a scatter plot before trusting a correlation.
+
+## Correlation is not causation
+
+A strong correlation does **not** prove that one variable causes the other. Common explanations for a correlation:
+
+- **A third variable (a confounder) drives both.** Ice cream sales and swimming accidents rise together because of hot weather.
+- **Reverse causation.** Cities with more police may have more crime, because crime leads to hiring police, not the other way round.
+- **Coincidence.** Search enough pairs of variables and some will line up by chance.
+
+To show causation you need an experiment, such as an A/B test where a random half of users see the change, or careful methods that control for confounders.
+
+## Fitting a straight line
+
+**Simple linear regression** finds the straight line `y = slope × x + intercept` that fits the points best, in the sense that the squared vertical distances between points and line are as small as possible (*least squares*).
+
+```python
+import statistics
+
+ads = [1, 2, 3, 4, 5, 6, 7, 8]
+sales = [14, 19, 21, 27, 28, 35, 37, 41]
+fit = statistics.linear_regression(ads, sales)
+print("slope", round(fit.slope, 3), "intercept", round(fit.intercept, 3))
+
+for budget in (5, 10):
+    print(budget, "->", round(fit.slope * budget + fit.intercept, 1))
+```
+
+```text
+slope 3.833 intercept 10.5
+5 -> 29.7
+10 -> 48.8
+```
+
+Read the slope as "each extra 1,000 spent on ads goes with about 3,800 more in sales". The intercept is the predicted sales with zero advertising.
+
+Predicting for a budget of 10 is **extrapolation**: it goes beyond the data (which stops at 8). The straight line may not continue forever, since markets saturate, so treat such predictions with care.
+
+## How good is the line? Residuals and R²
+
+A **residual** is the difference between an actual value and the line's prediction. **R²** (R-squared) is the share of the variation in y that the line explains, from 0 (useless) to 1 (perfect). For simple regression, R² is just r squared.
+
+```python
+import numpy as np
+
+ads = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+sales = np.array([14, 19, 21, 27, 28, 35, 37, 41])
+slope, intercept = np.polyfit(ads, sales, 1)
+predicted = slope * ads + intercept
+residuals = sales - predicted
+r2 = 1 - np.sum(residuals ** 2) / np.sum((sales - sales.mean()) ** 2)
+print("residuals", np.round(residuals, 2))
+print("R² =", round(r2, 3))
+```
+
+```text
+residuals [-0.33  0.83 -1.    1.17 -1.67  1.5  -0.33 -0.17]
+R² = 0.987
+```
+
+`np.polyfit(x, y, 1)` fits a degree-1 polynomial, a straight line. Residuals that look random and small mean the line is a good description. A pattern in the residuals (for example, all positive at both ends) suggests a curve would fit better. In the machine-learning course you will fit lines with many input variables at once.
+
+## Common mistakes
+
+- **Claiming causation from correlation.** Say "is associated with", not "causes", unless you ran an experiment.
+- **Trusting r without a picture.** Curves, outliers and separate groups can all make r misleading.
+- **Extrapolating far beyond the data.**
+- **Letting one outlier drive the line.** A single extreme point can change the slope a lot; check the fit with and without it.
+
+## Summary
+
+- Covariance shows whether two variables move together, but depends on units.
+- Correlation (r) is between -1 and +1 and measures straight-line relationships only.
+- Correlation is not causation: confounders, reverse causation and chance can all create it.
+- Linear regression fits `y = slope × x + intercept` by least squares; the slope is the change in y per unit of x.
+- Residuals and R² tell you how well the line fits.$sk$, 12, 6, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('ae41af77-1073-55e9-aa28-e24b5189cde1', '285f1248-2370-54fe-8523-a61f8a950fcb', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('81315a67-9215-5a7d-9c39-a26ef571b408', 'ae41af77-1073-55e9-aa28-e24b5189cde1', 1, 'A correlation of -0.9 between price and units sold means...', 'single', '[{"id":"a","text":"Higher prices go with clearly fewer units sold"},{"id":"b","text":"Price has no link to units sold"},{"id":"c","text":"Higher prices cause more sales"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('81315a67-9215-5a7d-9c39-a26ef571b408', '{a}', 'A value near -1 is a strong negative linear relationship: as one goes up, the other tends to go down.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7e3f91e2-4ca2-5bfb-bdb8-7a7bb04de027', 'ae41af77-1073-55e9-aa28-e24b5189cde1', 2, 'Ice cream sales and swimming accidents are strongly correlated. What is the most likely explanation?', 'single', '[{"id":"a","text":"Ice cream causes accidents"},{"id":"b","text":"Accidents cause ice cream sales"},{"id":"c","text":"Hot weather increases both"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7e3f91e2-4ca2-5bfb-bdb8-7a7bb04de027', '{c}', 'A third variable (temperature) drives both. Correlation alone never proves causation.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('648d7fcf-988c-5c8a-967a-2ea05305ba15', 'ae41af77-1073-55e9-aa28-e24b5189cde1', 3, 'A line is y = 3x + 10. What does the slope 3 mean?', 'single', '[{"id":"a","text":"y goes up by 3 for each extra 1 in x"},{"id":"b","text":"y is 3 when x is 0"},{"id":"c","text":"The line passes through 3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('648d7fcf-988c-5c8a-967a-2ea05305ba15', '{a}', 'The slope is the change in y per one unit of x. The intercept (10) is the value of y when x is 0.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('02bf40a6-989f-59f5-abc0-040ce259c461', 'ae41af77-1073-55e9-aa28-e24b5189cde1', 4, 'Which can a correlation of almost 0 still hide?', 'single', '[{"id":"a","text":"A strong curved relationship"},{"id":"b","text":"Nothing, 0 means no relationship of any kind"},{"id":"c","text":"A strong straight-line relationship"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('02bf40a6-989f-59f5-abc0-040ce259c461', '{a}', 'Correlation measures straight-line relationships only. A U-shaped relationship can have correlation near 0.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e856cb27-98cc-5deb-bb1c-41eea9003a89', '1b11aaa8-e668-53bc-910d-19a6e9f1b9d9', 'statistics-inference', 'Samples, confidence intervals and A/B tests', 'How sample averages vary, the standard error, confidence intervals with the bootstrap, and deciding whether an A/B test difference is real with a permutation test.', $sk$Most data is a **sample**, and a different sample would give slightly different numbers. If 1,000 visitors spent 47.20 dollars on average, the average of *all* visitors is probably close to 47.20, but how close? And if a new page design gets a 5.5% conversion rate against 5.0% for the old one, is the new design really better, or was it luck? This page answers both questions with two simple, modern ideas that rely on simulation rather than formulas: the **bootstrap** and the **permutation test**.
+
+## Sample averages vary
+
+Imagine a population of 100,000 order values. We usually cannot see it all, so we take samples. Watch how the sample mean changes from sample to sample:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+population = rng.gamma(shape=2.0, scale=25.0, size=100_000)
+print("true mean:", round(population.mean(), 2))
+
+for n in (10, 100, 1000):
+    means = [rng.choice(population, n).mean() for _ in range(5)]
+    print(f"n={n:<5}", np.round(means, 1))
+```
+
+```text
+true mean: 50.07
+n=10    [47.8 61.9 48.8 40.6 31.7]
+n=100   [43.9 49.5 47.8 48.6 50.9]
+n=1000  [50.  48.1 50.5 49.3 48.8]
+```
+
+Small samples give wildly different averages; large samples land close to the true mean. This variation between samples is called **sampling variability**, and it is the reason we need intervals rather than single numbers.
+
+## The standard error
+
+The **standard error (SE)** of a mean measures how much sample means typically vary. For a sample of size `n` with standard deviation `s`:
+
+`SE = s / √n`
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+population = rng.gamma(2.0, 25.0, 100_000)
+for n in (100, 400, 1600):
+    sample = rng.choice(population, n)
+    se = sample.std(ddof=1) / np.sqrt(n)
+    print(f"n={n:<5} mean={sample.mean():6.2f}  SE={se:5.2f}")
+```
+
+```text
+n=100   mean= 43.95  SE= 3.24
+n=400   mean= 48.19  SE= 1.75
+n=1600  mean= 49.54  SE= 0.89
+```
+
+Each time the sample gets 4 times bigger, the standard error roughly halves. Precision improves with more data, but slowly: to halve the error you need four times the data.
+
+## Confidence intervals
+
+A **confidence interval** is a range of plausible values for the population value. A 95% confidence interval comes from a method that, used on many samples, captures the true value 95% of the time.
+
+For a mean from a reasonably large sample, a common approximation is `mean ± 1.96 × SE`:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(5)
+orders = rng.gamma(2.0, 25.0, 400)
+mean = orders.mean()
+se = orders.std(ddof=1) / np.sqrt(len(orders))
+print(f"mean {mean:.2f}, 95% CI {mean - 1.96 * se:.2f} to {mean + 1.96 * se:.2f}")
+```
+
+```text
+mean 51.04, 95% CI 47.71 to 54.37
+```
+
+The number 1.96 comes from the normal distribution: 95% of a normal curve lies within 1.96 standard deviations of its mean.
+
+## The bootstrap
+
+Formulas exist for means and percentages, but what about a median, or a ratio? The **bootstrap** works for almost any statistic. The idea is clever and simple: treat your sample as a stand-in for the population, and draw many new samples **from your sample, with replacement** (so a value can be picked more than once). Compute the statistic for each, and look at how it varies.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(5)
+orders = rng.gamma(2.0, 25.0, 400)
+
+boot_medians = [np.median(rng.choice(orders, len(orders), replace=True)) for _ in range(5000)]
+low, high = np.percentile(boot_medians, [2.5, 97.5])
+print(f"median {np.median(orders):.2f}, 95% bootstrap CI {low:.2f} to {high:.2f}")
+```
+
+```text
+median 44.09, 95% bootstrap CI 39.95 to 47.83
+```
+
+The middle 95% of the 5,000 bootstrap medians gives the interval. This is the *percentile bootstrap*, and it is widely used in industry because it needs no special formula.
+
+## A/B tests
+
+An **A/B test** is an experiment: users are **randomly** split into two groups, group A sees the current version and group B sees a new one. Because the split is random, the groups are alike in everything except the version, so a real difference in results can be blamed on the version.
+
+Here is a test of a new checkout page:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(11)
+a = rng.random(4000) < 0.050   # old page: True = bought
+b = rng.random(4000) < 0.058   # new page
+print("A:", a.sum(), "of", len(a), f"= {a.mean():.2%}")
+print("B:", b.sum(), "of", len(b), f"= {b.mean():.2%}")
+print(f"difference: {b.mean() - a.mean():.2%}")
+```
+
+```text
+A: 192 of 4000 = 4.80%
+B: 230 of 4000 = 5.75%
+difference: 0.95%
+```
+
+B looks better. But even if both pages were exactly equally good, the two groups would almost never get the same rate, because of sampling variability. The question is: **how surprising is a difference this big if there is really no difference?**
+
+## The permutation test and the p-value
+
+If the version made no difference, the labels "A" and "B" would be meaningless: we could shuffle them and get similar differences. A **permutation test** does exactly that, thousands of times, and checks how often a shuffled difference is at least as big as the real one. That share is the **p-value**.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(11)
+a = rng.random(4000) < 0.050
+b = rng.random(4000) < 0.058
+observed = b.mean() - a.mean()
+
+both = np.concatenate([a, b])
+diffs = []
+for _ in range(5000):
+    rng.shuffle(both)
+    diffs.append(both[4000:].mean() - both[:4000].mean())
+p_value = np.mean(np.abs(diffs) >= abs(observed))
+print(f"observed difference {observed:.4f}, p-value {p_value:.3f}")
+```
+
+```text
+observed difference 0.0095, p-value 0.063
+```
+
+Here about 6% of the shuffles produced a difference at least as big as the real one. The new page looks better, but a gap this size would turn up fairly often by luck alone, so the evidence is not strong yet. Running the test longer, with more users, would settle it.
+
+In general, a **small p-value** (a common threshold is 0.05) means the observed difference would rarely appear by luck alone, so we have evidence of a real effect. A large p-value means luck is a reasonable explanation: not proof that there is no difference, just not enough evidence.
+
+## What a p-value is not
+
+- It is **not** the probability that the new version is better.
+- It says **nothing about the size** of the effect. With millions of users, a tiny and useless difference can have a very small p-value. Always report the difference with a confidence interval.
+- Checking the result every day and stopping as soon as p < 0.05 inflates false alarms. Decide the sample size before the test starts.
+
+## Common mistakes
+
+- **Reporting a single number without uncertainty.** Give an interval.
+- **Comparing groups that were not randomised** and calling the difference an effect.
+- **Running many tests and reporting only the "significant" one.** With 20 tests, one will usually pass p < 0.05 by luck.
+- **Confusing "not significant" with "no effect".** The test may simply be too small.
+
+## Summary
+
+- Sample statistics vary from sample to sample; the standard error (s / √n) measures how much.
+- A 95% confidence interval comes from a method that captures the true value 95% of the time.
+- The bootstrap resamples your data with replacement to build intervals for almost any statistic.
+- In an A/B test, random assignment makes the groups comparable; a permutation test gives the p-value.
+- A small p-value means the difference is unlikely to be luck alone; always report the effect size too.$sk$, 14, 7, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('c717c178-7591-55bf-9035-3bcf6e3dc164', 'e856cb27-98cc-5deb-bb1c-41eea9003a89', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ccef5df1-487c-5ae6-8bbb-2a4c22ecfcd8', 'c717c178-7591-55bf-9035-3bcf6e3dc164', 1, 'What happens to the standard error of a mean when the sample gets 4 times bigger?', 'single', '[{"id":"a","text":"It halves"},{"id":"b","text":"It quarters"},{"id":"c","text":"It stays the same"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ccef5df1-487c-5ae6-8bbb-2a4c22ecfcd8', '{a}', 'The standard error is std / √n. Four times the data means √4 = 2 times smaller error.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ca63fc8f-d29e-597a-bb73-6cf27746bfa1', 'c717c178-7591-55bf-9035-3bcf6e3dc164', 2, 'What does a 95% confidence interval of 42 to 48 for the average order value mean?', 'single', '[{"id":"a","text":"A method that gives intervals containing the true average 95% of the time produced 42 to 48"},{"id":"b","text":"95% of orders are between 42 and 48"},{"id":"c","text":"The average is 45 for sure"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ca63fc8f-d29e-597a-bb73-6cf27746bfa1', '{a}', 'The 95% describes how often the method captures the true value, not where individual orders fall.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ccf5c705-e947-50dd-982e-466cd5255089', 'c717c178-7591-55bf-9035-3bcf6e3dc164', 3, 'An A/B test gives a p-value of 0.30. What should you conclude?', 'single', '[{"id":"a","text":"The difference could easily be luck; there is no good evidence of a real difference"},{"id":"b","text":"Version B is 30% better"},{"id":"c","text":"Version A is better"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ccf5c705-e947-50dd-982e-466cd5255089', '{a}', 'A p-value of 0.30 means a difference this big would appear 30% of the time even if the versions were the same.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('54c16128-9c64-5e06-9fb6-e091aab87142', 'c717c178-7591-55bf-9035-3bcf6e3dc164', 4, 'Why are users randomly split between versions in an A/B test?', 'single', '[{"id":"a","text":"So that the only systematic difference between the groups is the version they saw"},{"id":"b","text":"To make the test faster"},{"id":"c","text":"Random splits are required by law"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('54c16128-9c64-5e06-9fb6-e091aab87142', '{a}', 'Randomisation balances everything else between the groups, so a real difference in results can be blamed on the version.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2fddb70b-2bd0-516d-b167-72a4721781f6', '1b11aaa8-e668-53bc-910d-19a6e9f1b9d9', 'statistics-tests', 'Comparing groups - t-tests and chi-square tests', 'The classic tests data scientists use every day, with SciPy - the two-sample t-test for averages, the paired t-test for before/after data, and the chi-square test for counts in categories - plus effect sizes and the danger of testing many things at once.', $sk$The previous page answered "could this difference be luck?" with simulation. In practice you will also meet the classic **formula-based tests**, which are built into every statistics library and appear in almost every analysis report. This page covers the three you will use most, with the `scipy.stats` module, and how to report them honestly.
+
+All three follow the same recipe you already know:
+
+1. Assume there is **no real difference** (the **null hypothesis**).
+2. Measure how far the data is from what that assumption predicts (the **test statistic**).
+3. Turn that into a **p-value**: how often a difference at least this large would appear by luck alone.
+
+## The two-sample t-test: comparing two averages
+
+A delivery company compares two couriers. Are FastShip's deliveries really quicker on average, or is the difference in this sample just luck? Here are **Sample** delivery times in hours:
+
+```python
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(14)
+city_post = rng.normal(26, 6, 40).round(1)
+fast_ship = rng.normal(22, 6, 35).round(1)
+print("CityPost mean:", city_post.mean().round(2), " FastShip mean:", fast_ship.mean().round(2))
+
+result = stats.ttest_ind(city_post, fast_ship, equal_var=False)
+print(f"t = {result.statistic:.2f}, p-value = {result.pvalue:.4f}")
+```
+
+```text
+CityPost mean: 26.18  FastShip mean: 21.98
+t = 3.03, p-value = 0.0034
+```
+
+`ttest_ind` compares two independent groups. `equal_var=False` gives **Welch's t-test**, which does not assume the two groups have the same spread; it is the safer default and you should normally use it.
+
+The **t statistic** is the difference between the means divided by its standard error, so it says "how many standard errors apart are the two averages?". Here the p-value is well below 0.05: if the couriers were really equally fast, a gap this large would be rare. We have good evidence that FastShip is quicker on average.
+
+A t-test assumes the data in each group is roughly normal, or that the groups are large enough (a few dozen each) for the averages to behave normally anyway. With very skewed data and small groups, use the permutation test from the previous page instead.
+
+## Effect size: how big is the difference?
+
+A p-value tells you whether a difference is probably real, not whether it **matters**. Always report the difference itself, with a confidence interval, and often a standardised effect size such as **Cohen's d**: the difference in means divided by the pooled standard deviation.
+
+```python
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(14)
+city_post = rng.normal(26, 6, 40).round(1)
+fast_ship = rng.normal(22, 6, 35).round(1)
+
+diff = city_post.mean() - fast_ship.mean()
+pooled_sd = np.sqrt((city_post.var(ddof=1) + fast_ship.var(ddof=1)) / 2)
+print(f"difference: {diff:.2f} hours")
+print(f"Cohen's d: {diff / pooled_sd:.2f}")
+
+ci = stats.ttest_ind(city_post, fast_ship, equal_var=False).confidence_interval(0.95)
+print(f"95% confidence interval for the difference: {ci.low:.2f} to {ci.high:.2f} hours")
+```
+
+```text
+difference: 4.20 hours
+Cohen's d: 0.69
+95% confidence interval for the difference: 1.44 to 6.97 hours
+```
+
+As a rough guide, a d of about 0.2 is a small effect, 0.5 medium and 0.8 large, so 0.69 is a medium-to-large difference. The confidence interval says the true difference is plausibly anywhere in that range. A report such as "FastShip delivered about 4 hours faster on average (95% CI roughly 1.4 to 7 hours, p = 0.003)" is far more useful than "p < 0.05".
+
+## The paired t-test: before and after
+
+Sometimes the two sets of numbers belong to the **same** people or things: a score before and after a course, the speed of the same 12 web pages before and after an optimisation. Then the right question is about each item's **change**, and you use a **paired** test:
+
+```python
+import numpy as np
+from scipy import stats
+
+before = np.array([62, 71, 55, 80, 67, 74, 58, 69, 77, 63, 70, 66])
+after  = np.array([66, 74, 57, 85, 70, 73, 64, 72, 80, 64, 76, 69])
+change = after - before
+print("changes:", change)
+print("average change:", change.mean().round(2))
+
+paired = stats.ttest_rel(after, before)
+print(f"paired t-test:      p-value = {paired.pvalue:.5f}")
+wrong = stats.ttest_ind(after, before, equal_var=False)
+print(f"two-sample (wrong): p-value = {wrong.pvalue:.3f}")
+```
+
+```text
+changes: [ 4  3  2  5  3 -1  6  3  3  1  6  3]
+average change: 3.17
+paired t-test:      p-value = 0.00018
+two-sample (wrong): p-value = 0.314
+```
+
+Eleven of the twelve students improved, by about 3.2 points on average. The paired test sees this clearly. The two-sample test, used wrongly here, mixes the change with the large differences **between** students (some score in the 50s, others in the 70s) and misses the effect completely. Always check whether your data is paired.
+
+## The chi-square test: counts in categories
+
+When both variables are categories, you compare **counts**. An online shop wants to know whether the device a visitor uses is related to whether they buy:
+
+```python
+import pandas as pd
+from scipy import stats
+
+table = pd.DataFrame(
+    {"bought": [120, 95, 18], "did not buy": [880, 1105, 182]},
+    index=["laptop", "phone", "tablet"],
+)
+print(table)
+print((table["bought"] / table.sum(axis=1)).round(3).rename("buy rate"))
+
+result = stats.chi2_contingency(table)
+print(f"chi-square = {result.statistic:.2f}, p-value = {result.pvalue:.4f}")
+print("expected counts if device did not matter:")
+print(pd.DataFrame(result.expected_freq, index=table.index, columns=table.columns).round(1))
+```
+
+```text
+        bought  did not buy
+laptop     120          880
+phone       95         1105
+tablet      18          182
+laptop    0.120
+phone     0.079
+tablet    0.090
+Name: buy rate, dtype: float64
+chi-square = 10.50, p-value = 0.0052
+expected counts if device did not matter:
+        bought  did not buy
+laptop    97.1        902.9
+phone    116.5       1083.5
+tablet    19.4        180.6
+```
+
+The **chi-square test of independence** first works out the counts you would **expect** if device and buying were unrelated (each device would have the overall buy rate). Then it measures how far the observed counts are from those expected counts. Laptop users bought more than expected and phone users fewer, and the small p-value says a pattern this strong would rarely appear by luck.
+
+The test needs counts, not percentages, and the expected count in each cell should be at least about 5. It tells you **that** the variables are related, not **how**: look at the rates (12% for laptops against about 8% for phones and 9% for tablets) to describe the relationship.
+
+## Testing many things at once
+
+Every test at the 0.05 level has a 5% chance of a false alarm when there is no real effect. Run 20 such tests and you should expect about one "significant" result from luck alone (sometimes none, sometimes two or three). This is the **multiple comparisons** problem, and it is behind many headlines that later turn out to be wrong.
+
+```python
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(0)
+false_alarms = 0
+for test in range(20):
+    a = rng.normal(50, 10, 100)   # both groups come from
+    b = rng.normal(50, 10, 100)   # exactly the same distribution
+    if stats.ttest_ind(a, b, equal_var=False).pvalue < 0.05:
+        false_alarms += 1
+print("'significant' results with no real effect:", false_alarms, "of 20")
+```
+
+```text
+'significant' results with no real effect: 2 of 20
+```
+
+Ways to protect yourself:
+
+- **Decide in advance** which comparison is the main question, before looking at the data.
+- **Adjust the threshold.** The simple **Bonferroni** correction divides 0.05 by the number of tests: with 20 tests, only p-values below 0.0025 count.
+- **Confirm** a surprising result with new data before acting on it.
+
+## Which test should I use?
+
+| Question | Data | Test | SciPy |
+|---|---|---|---|
+| Do two groups have different averages? | Numeric, two separate groups | Welch's t-test | `stats.ttest_ind(a, b, equal_var=False)` |
+| Did the same items change? | Numeric, two linked measurements | Paired t-test | `stats.ttest_rel(after, before)` |
+| Are two categorical variables related? | Counts in a table | Chi-square test | `stats.chi2_contingency(table)` |
+| Any of the above, with few or very skewed values | Any | Permutation test | simulation (previous page) or `stats.permutation_test` |
+
+## Common mistakes
+
+- **Using a two-sample test on paired data.** You throw away the pairing and can miss a clear effect.
+- **Reporting only "p < 0.05".** Give the difference, a confidence interval and the p-value.
+- **Feeding percentages into chi-square.** It needs the raw counts.
+- **Testing until something is significant.** With enough tests, something always is. Decide your question first or correct for many tests.
+- **Reading "not significant" as "no difference".** It may only mean the sample was too small to tell.
+
+## Summary
+
+- Classic tests start from "no difference", measure how far the data is from that, and give a p-value.
+- Welch's two-sample t-test compares two group averages; the paired t-test compares before and after for the same items.
+- The chi-square test checks whether two categorical variables are related, using counts.
+- Report effect sizes and confidence intervals, not only p-values.
+- Many tests produce false alarms; plan your main question, adjust the threshold, and confirm with new data.$sk$, 14, 8, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('19ab5d70-ed6f-5cb6-978d-f336921584f5', '2fddb70b-2bd0-516d-b167-72a4721781f6', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('95bd8000-4391-5dc8-8538-3241cbd61049', '19ab5d70-ed6f-5cb6-978d-f336921584f5', 1, 'You want to know whether average delivery time differs between two couriers. Which test fits?', 'single', '[{"id":"a","text":"A two-sample t-test"},{"id":"b","text":"A chi-square test"},{"id":"c","text":"A paired t-test"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('95bd8000-4391-5dc8-8538-3241cbd61049', '{a}', 'Two separate groups and a numeric measurement: a two-sample (independent) t-test. Welch''s version does not assume equal spreads.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ef512391-3ff8-5232-85f9-e9bfc243310f', '19ab5d70-ed6f-5cb6-978d-f336921584f5', 2, 'The same 20 students take a test before and after a course. Which test fits?', 'single', '[{"id":"a","text":"A paired t-test"},{"id":"b","text":"A two-sample t-test"},{"id":"c","text":"A chi-square test"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ef512391-3ff8-5232-85f9-e9bfc243310f', '{a}', 'Each student has two linked measurements. A paired test looks at each student''s change, which removes the differences between students.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('13686d68-bd1a-51f6-a93f-ce4f47e06bf8', '19ab5d70-ed6f-5cb6-978d-f336921584f5', 3, 'Which test compares counts in categories, such as ''device'' versus ''bought or not''?', 'single', '[{"id":"a","text":"The chi-square test of independence"},{"id":"b","text":"The t-test"},{"id":"c","text":"The correlation coefficient"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('13686d68-bd1a-51f6-a93f-ce4f47e06bf8', '{a}', 'A chi-square test compares observed counts in a table with the counts expected if the two variables were unrelated.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('32c0ee92-9734-5e47-b5b6-1a7622a50392', '19ab5d70-ed6f-5cb6-978d-f336921584f5', 4, 'You test 20 unrelated page changes at the 0.05 level and none has any real effect. About how many will look ''significant'' anyway?', 'single', '[{"id":"a","text":"About 1"},{"id":"b","text":"None"},{"id":"c","text":"About 10"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('32c0ee92-9734-5e47-b5b6-1a7622a50392', '{a}', 'A 0.05 threshold means about 1 in 20 tests of nothing gives a false alarm. With many tests, adjust the threshold or confirm with new data.') on conflict do nothing;
+
+-- SQL tutorial
+insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('c04d5a06-6778-52d4-b861-84ed259c4871', 'sql', 'SQL', 'Ask questions of databases: filter, sort, group, join and rank data with SQL.', 6, 'published', true) on conflict do nothing;
+insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select 'dcf60e69-9cc7-5a11-af29-b83a57e34015', p.id, 'sql-tutorial', 'SQL tutorial', 'SELECT, WHERE, ORDER BY, GROUP BY, joins, subqueries, window functions and SQL from Pandas, practised on a real SQLite database from Python.', 1, 'published', true from public.learning_paths p where p.slug = 'sql' on conflict do nothing;
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'sql' where c.slug = 'sql-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '1fcb8097-5717-5099-9e0d-5fa9636fb7bf', c.id, 'Getting started', 1 from public.courses c where c.slug = 'sql-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'c99bd28a-8689-5af7-9cde-d525af87a063', c.id, 'Asking questions', 2 from public.courses c where c.slug = 'sql-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '6123fcdc-3d23-53a0-a80f-df3869f12695', c.id, 'Summarising data', 3 from public.courses c where c.slug = 'sql-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '38394cba-aaa5-5844-8adc-4099fa79c75f', c.id, 'Combining tables', 4 from public.courses c where c.slug = 'sql-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'f173db42-f6d3-5978-8793-4c8913692f9c', c.id, 'Analysis patterns', 5 from public.courses c where c.slug = 'sql-tutorial' on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('efd32d6b-dec9-52f2-919d-85b8f047dc46', '1fcb8097-5717-5099-9e0d-5fa9636fb7bf', 'sql-intro', 'SQL introduction', 'What databases and SQL are, why data scientists need SQL, tables, rows and columns, and running your first query on SQLite from Python.', $sk$Most of the world's business data lives in **databases**: orders, customers, payments, stock levels, website events. To get that data out, you write **SQL** (Structured Query Language), a short, readable language for asking questions such as "total sales per city last month" or "customers who have not ordered in 90 days". SQL is one of the most requested skills in data job adverts, often more than Python, because it is the door to the data. This course teaches the SQL you will use every day as an analyst or data scientist.
+
+## Databases, tables, rows and columns
+
+A **relational database** stores data in **tables**. A table looks like a spreadsheet:
+
+- each **column** is one kind of information, with a name and a type (`city`, text; `amount`, a number),
+- each **row** is one record (one order, one customer).
+
+Tables are connected through shared values. An `orders` table can store a `customer_id`, which matches the `id` in a `customers` table. You will join tables like that later in the course.
+
+| id | customer | city | amount |
+| --- | --- | --- | --- |
+| 1 | Ana | Lahore | 40 |
+| 2 | Bilal | Karachi | 25 |
+| 3 | Ana | Lahore | 60 |
+
+## SQLite: a database inside Python
+
+Real companies run database servers such as PostgreSQL, MySQL, SQL Server or cloud warehouses like BigQuery and Snowflake. To practise, we use **SQLite**, a complete database engine that is built into Python (the `sqlite3` module). It needs no installation and can keep a whole database in memory. The SQL you learn here works almost the same everywhere; where databases differ, the course will say so.
+
+Every example follows the same pattern: create a database in memory, create a table, insert a few rows, run a query.
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, amount REAL);
+INSERT INTO orders VALUES
+  (1, 'Ana', 'Lahore', 40),
+  (2, 'Bilal', 'Karachi', 25),
+  (3, 'Ana', 'Lahore', 60);
+""")
+
+for row in db.execute("SELECT * FROM orders"):
+    print(row)
+```
+
+```text
+(1, 'Ana', 'Lahore', 40.0)
+(2, 'Bilal', 'Karachi', 25.0)
+(3, 'Ana', 'Lahore', 60.0)
+```
+
+- `sqlite3.connect(":memory:")` opens a brand-new, empty database that lives only while the program runs.
+- `executescript` runs several SQL statements at once; here it creates the table and inserts three rows.
+- `db.execute(query)` runs one query, and looping over the result gives each row as a Python tuple.
+
+## Your first SELECT
+
+The most important SQL statement is `SELECT`. Its simplest form is:
+
+```
+SELECT columns FROM table;
+```
+
+`*` means "all columns". Usually you list only the columns you need, separated by commas:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, amount REAL);
+INSERT INTO orders VALUES
+  (1, 'Ana', 'Lahore', 40), (2, 'Bilal', 'Karachi', 25), (3, 'Ana', 'Lahore', 60);
+""")
+
+for row in db.execute("SELECT customer, amount FROM orders"):
+    print(row)
+
+print(db.execute("SELECT COUNT(*) FROM orders").fetchone())
+```
+
+```text
+('Ana', 40.0)
+('Bilal', 25.0)
+('Ana', 60.0)
+(3,)
+```
+
+`fetchone()` returns just the first row of the result; here it is a tuple with the number of rows. `fetchall()` returns all rows as a list.
+
+## How SQL is written
+
+A few conventions make SQL easy to read:
+
+- **Keywords in capitals** (`SELECT`, `FROM`, `WHERE`) and names in lower case. SQL itself does not care about the case of keywords, but people do.
+- **Text values in single quotes**: `'Lahore'`. Double quotes are for names in many databases, so avoid them for text.
+- **One clause per line** for longer queries.
+- A statement ends with a semicolon `;`. In Python's `execute` it is optional.
+- Comments start with `--`.
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, amount REAL);
+INSERT INTO orders VALUES
+  (1, 'Ana', 'Lahore', 40), (2, 'Bilal', 'Karachi', 25), (3, 'Ana', 'Lahore', 60);
+""")
+
+query = """
+SELECT customer,
+       amount        -- the order value in dollars
+FROM orders
+WHERE city = 'Lahore'
+"""
+print(db.execute(query).fetchall())
+```
+
+```text
+[('Ana', 40.0), ('Ana', 60.0)]
+```
+
+The `WHERE` line keeps only some rows. It is the subject of the next page.
+
+## Column types
+
+When you create a table, each column gets a type. The common ones:
+
+| Type | Holds | Example |
+| --- | --- | --- |
+| `INTEGER` | whole numbers | `42` |
+| `REAL` (or `NUMERIC`, `DECIMAL`) | numbers with decimals | `19.99` |
+| `TEXT` (or `VARCHAR`) | text | `'Lahore'` |
+| `DATE` / `TIMESTAMP` | dates and times | `'2026-03-15'` |
+| `BOOLEAN` | true or false | `TRUE` |
+
+SQLite is relaxed about types and stores dates as text, which still sorts correctly in the `YYYY-MM-DD` format. Server databases such as PostgreSQL check types strictly and have real date types. Always write dates as `YYYY-MM-DD`.
+
+## Getting results into Pandas
+
+As a data scientist you will often run a query and continue in Pandas. `pd.read_sql_query` returns the result as a DataFrame, with the column names filled in:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, amount REAL);
+INSERT INTO orders VALUES
+  (1, 'Ana', 'Lahore', 40), (2, 'Bilal', 'Karachi', 25), (3, 'Ana', 'Lahore', 60);
+""")
+print(pd.read_sql_query("SELECT * FROM orders", db))
+```
+
+```text
+   id customer     city  amount
+0   1      Ana   Lahore    40.0
+1   2    Bilal  Karachi    25.0
+2   3      Ana   Lahore    60.0
+```
+
+From the next page on, most examples print results this way because tables are easier to read than tuples. The last page of the course covers SQL and Pandas together in depth.
+
+## Common mistakes
+
+- **Text in double quotes.** Write `'Lahore'`, not `"Lahore"`, inside SQL.
+- **Selecting `*` from huge tables.** In real databases, ask for the columns you need; tables can have billions of rows.
+- **Forgetting that `:memory:` disappears** when the program ends. To keep a database, connect to a file name such as `"shop.db"`.
+- **Expecting SQLite to check types.** It accepts text in a number column; server databases will not.
+
+## Summary
+
+- Databases store data in tables of rows (records) and columns (attributes).
+- SQL asks questions of databases; `SELECT columns FROM table` is the core statement.
+- Python's built-in `sqlite3` gives you a real database in memory for practice.
+- Write keywords in capitals, text in single quotes and dates as `YYYY-MM-DD`.
+- `pd.read_sql_query` turns any query result into a DataFrame.$sk$, 10, 1, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('e54d63b0-73a4-50c4-853f-f7d857d8669d', 'efd32d6b-dec9-52f2-919d-85b8f047dc46', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('145f3cb3-b5a3-556d-a22b-fb68bf5cb28a', 'e54d63b0-73a4-50c4-853f-f7d857d8669d', 1, 'What does SQL stand for?', 'single', '[{"id":"a","text":"Structured Query Language"},{"id":"b","text":"Simple Question Logic"},{"id":"c","text":"Sequential Query List"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('145f3cb3-b5a3-556d-a22b-fb68bf5cb28a', '{a}', 'SQL is the Structured Query Language, used to ask questions of relational databases.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2a12bd16-5bda-5417-899e-972eaebdf730', 'e54d63b0-73a4-50c4-853f-f7d857d8669d', 2, 'In a database table, what is one row?', 'single', '[{"id":"a","text":"One record, such as one order"},{"id":"b","text":"One kind of information, such as the price"},{"id":"c","text":"The whole database"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2a12bd16-5bda-5417-899e-972eaebdf730', '{a}', 'Each row is one record. Each column is one attribute of every record.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1e812531-ced5-525e-ad4e-9039d2a88b61', 'e54d63b0-73a4-50c4-853f-f7d857d8669d', 3, 'What does SELECT * FROM orders return?', 'single', '[{"id":"a","text":"Every column of every row in orders"},{"id":"b","text":"Only the first row"},{"id":"c","text":"The number of rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1e812531-ced5-525e-ad4e-9039d2a88b61', '{a}', '* means all columns, and without a WHERE clause every row is returned.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fc44575d-6286-55fa-97b9-6d2d2cad1349', 'e54d63b0-73a4-50c4-853f-f7d857d8669d', 4, 'Why does this course use SQLite?', 'multiple', '[{"id":"a","text":"It is built into Python"},{"id":"b","text":"It needs no server"},{"id":"c","text":"It uses standard SQL that carries over to other databases"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fc44575d-6286-55fa-97b9-6d2d2cad1349', '{a,b,c}', 'SQLite ships with Python and runs in memory, and the SQL you learn works almost unchanged in PostgreSQL, MySQL and others.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b35ddaf5-baf3-5bcf-8df5-f1fb1a4472fc', 'c99bd28a-8689-5af7-9cde-d525af87a063', 'sql-where', 'Filtering rows with WHERE', 'Keep only the rows you need with comparisons, AND, OR and NOT, IN, BETWEEN, LIKE patterns, and the special rules for missing values (NULL).', $sk$Real tables have thousands or millions of rows, and almost every question is about some of them: orders above 100 dollars, customers in one city, sign-ups last week. The **`WHERE`** clause keeps only the rows that match a condition. This page covers comparisons, combining conditions, handy shortcuts (`IN`, `BETWEEN`, `LIKE`) and the trickiest part of SQL for beginners: missing values, called `NULL`.
+
+All examples on this page use this `orders` table:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, amount REAL, day TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Ana',   'Lahore',     40, '2026-01-03', NULL),
+  (2, 'Bilal', 'Karachi',    25, '2026-01-04', 'NEW10'),
+  (3, 'Chen',  'Islamabad', 120, '2026-01-04', NULL),
+  (4, 'Ana',   'Lahore',     60, '2026-01-09', 'SPRING'),
+  (5, 'Dana',  'Karachi',    15, '2026-01-12', NULL),
+  (6, 'Eli',   'Lahore',     95, '2026-01-15', 'NEW10');
+""")
+print(pd.read_sql_query("SELECT * FROM orders", db))
+```
+
+```text
+   id customer       city  amount         day  coupon
+0   1      Ana     Lahore    40.0  2026-01-03     NaN
+1   2    Bilal    Karachi    25.0  2026-01-04   NEW10
+2   3     Chen  Islamabad   120.0  2026-01-04     NaN
+3   4      Ana     Lahore    60.0  2026-01-09  SPRING
+4   5     Dana    Karachi    15.0  2026-01-12     NaN
+5   6      Eli     Lahore    95.0  2026-01-15   NEW10
+```
+
+The coupon column is empty (NULL in SQL) for three orders; Pandas shows a missing value as `NaN`.
+
+## Comparisons
+
+`WHERE` takes a condition that is true or false for each row. Only rows where it is true are returned. The comparison operators are `=`, `<>` (or `!=`), `<`, `<=`, `>` and `>=`.
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, amount REAL, day TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Ana', 'Lahore', 40, '2026-01-03', NULL), (2, 'Bilal', 'Karachi', 25, '2026-01-04', 'NEW10'),
+  (3, 'Chen', 'Islamabad', 120, '2026-01-04', NULL), (4, 'Ana', 'Lahore', 60, '2026-01-09', 'SPRING'),
+  (5, 'Dana', 'Karachi', 15, '2026-01-12', NULL), (6, 'Eli', 'Lahore', 95, '2026-01-15', 'NEW10');
+""")
+print(pd.read_sql_query("SELECT id, customer, amount FROM orders WHERE amount >= 60", db))
+print(pd.read_sql_query("SELECT id, city FROM orders WHERE city <> 'Lahore'", db))
+print(pd.read_sql_query("SELECT id, day FROM orders WHERE day < '2026-01-05'", db))
+```
+
+```text
+   id customer  amount
+0   3     Chen   120.0
+1   4      Ana    60.0
+2   6      Eli    95.0
+   id       city
+0   2    Karachi
+1   3  Islamabad
+2   5    Karachi
+   id         day
+0   1  2026-01-03
+1   2  2026-01-04
+2   3  2026-01-04
+```
+
+Dates stored as `YYYY-MM-DD` text compare correctly, because the largest unit (the year) comes first.
+
+## AND, OR and NOT
+
+Combine conditions with `AND` (both must be true), `OR` (at least one is true) and `NOT` (reverses a condition). When you mix `AND` and `OR`, **use brackets**: `AND` is evaluated before `OR`, which often is not what you meant.
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, amount REAL, day TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Ana', 'Lahore', 40, '2026-01-03', NULL), (2, 'Bilal', 'Karachi', 25, '2026-01-04', 'NEW10'),
+  (3, 'Chen', 'Islamabad', 120, '2026-01-04', NULL), (4, 'Ana', 'Lahore', 60, '2026-01-09', 'SPRING'),
+  (5, 'Dana', 'Karachi', 15, '2026-01-12', NULL), (6, 'Eli', 'Lahore', 95, '2026-01-15', 'NEW10');
+""")
+q1 = "SELECT id FROM orders WHERE city = 'Lahore' AND amount > 50"
+q2 = "SELECT id FROM orders WHERE city = 'Karachi' OR amount > 100"
+wrong = "SELECT id FROM orders WHERE city = 'Lahore' OR city = 'Karachi' AND amount > 50"
+right = "SELECT id FROM orders WHERE (city = 'Lahore' OR city = 'Karachi') AND amount > 50"
+for q in (q1, q2, wrong, right):
+    print([row[0] for row in db.execute(q)])
+```
+
+```text
+[4, 6]
+[2, 3, 5]
+[1, 4, 6]
+[4, 6]
+```
+
+The "wrong" query is read as `Lahore OR (Karachi AND amount > 20)`, so it keeps every Lahore order regardless of the amount, including order 1 for 40. The brackets in the "right" query say what we meant: orders from either city that are above 50.
+
+## IN and BETWEEN
+
+`IN` checks against a list of values, and `BETWEEN` checks a range **including both ends**:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, amount REAL, day TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Ana', 'Lahore', 40, '2026-01-03', NULL), (2, 'Bilal', 'Karachi', 25, '2026-01-04', 'NEW10'),
+  (3, 'Chen', 'Islamabad', 120, '2026-01-04', NULL), (4, 'Ana', 'Lahore', 60, '2026-01-09', 'SPRING'),
+  (5, 'Dana', 'Karachi', 15, '2026-01-12', NULL), (6, 'Eli', 'Lahore', 95, '2026-01-15', 'NEW10');
+""")
+print(db.execute("SELECT id FROM orders WHERE customer IN ('Ana', 'Dana')").fetchall())
+print(db.execute("SELECT id FROM orders WHERE amount BETWEEN 25 AND 60").fetchall())
+print(db.execute("SELECT id FROM orders WHERE day BETWEEN '2026-01-04' AND '2026-01-09'").fetchall())
+print(db.execute("SELECT id FROM orders WHERE city NOT IN ('Lahore')").fetchall())
+```
+
+```text
+[(1,), (4,), (5,)]
+[(1,), (2,), (4,)]
+[(2,), (3,), (4,)]
+[(2,), (3,), (5,)]
+```
+
+## Text patterns with LIKE
+
+`LIKE` matches text against a pattern with two wildcards:
+
+- `%` matches any number of characters (including none),
+- `_` matches exactly one character.
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE products (name TEXT);
+INSERT INTO products VALUES ('Green tea'), ('Black tea'), ('Teapot'), ('Coffee'), ('Tea cup');
+""")
+print(db.execute("SELECT name FROM products WHERE name LIKE '%tea%'").fetchall())
+print(db.execute("SELECT name FROM products WHERE name LIKE 'Tea%'").fetchall())
+print(db.execute("SELECT name FROM products WHERE name LIKE '_offee'").fetchall())
+```
+
+```text
+[('Green tea',), ('Black tea',), ('Teapot',), ('Tea cup',)]
+[('Teapot',), ('Tea cup',)]
+[('Coffee',)]
+```
+
+In SQLite, `LIKE` ignores the case of English letters, so `'%tea%'` also matched "Teapot". PostgreSQL's `LIKE` is case-sensitive and offers `ILIKE` for case-insensitive matching. Behaviour like this is one of the small differences between databases.
+
+## NULL: missing values
+
+`NULL` means "unknown" or "missing". It is not zero and not an empty string, and it follows its own rules: **any comparison with NULL is unknown**, so `coupon = NULL` is never true. Use `IS NULL` and `IS NOT NULL` instead:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, city TEXT, amount REAL, day TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Ana', 'Lahore', 40, '2026-01-03', NULL), (2, 'Bilal', 'Karachi', 25, '2026-01-04', 'NEW10'),
+  (3, 'Chen', 'Islamabad', 120, '2026-01-04', NULL), (4, 'Ana', 'Lahore', 60, '2026-01-09', 'SPRING'),
+  (5, 'Dana', 'Karachi', 15, '2026-01-12', NULL), (6, 'Eli', 'Lahore', 95, '2026-01-15', 'NEW10');
+""")
+print("= NULL:     ", db.execute("SELECT id FROM orders WHERE coupon = NULL").fetchall())
+print("IS NULL:    ", db.execute("SELECT id FROM orders WHERE coupon IS NULL").fetchall())
+print("<> 'NEW10': ", db.execute("SELECT id FROM orders WHERE coupon <> 'NEW10'").fetchall())
+print("with NULLs: ", db.execute(
+    "SELECT id FROM orders WHERE coupon <> 'NEW10' OR coupon IS NULL").fetchall())
+```
+
+```text
+= NULL:      []
+IS NULL:     [(1,), (3,), (5,)]
+<> 'NEW10':  [(4,)]
+with NULLs:  [(1,), (3,), (4,), (5,)]
+```
+
+Notice the third query: "coupon is not NEW10" silently dropped the orders with no coupon, because `NULL <> 'NEW10'` is unknown, not true. When a column can contain NULL, ask yourself whether those rows should be included and add `OR column IS NULL` if so.
+
+`COALESCE(column, default)` replaces NULL with a value, which is handy for display: `SELECT COALESCE(coupon, 'none') FROM orders`.
+
+## Common mistakes
+
+- **`= NULL` instead of `IS NULL`.** It never matches anything.
+- **Mixing AND and OR without brackets.**
+- **Forgetting that BETWEEN includes both ends**, especially with dates and times: `BETWEEN '2026-01-01' AND '2026-01-31'` misses times later on 31 January if the column holds date and time.
+- **Assuming LIKE is case-insensitive everywhere.** It depends on the database.
+
+## Summary
+
+- `WHERE condition` keeps only the rows where the condition is true.
+- Combine conditions with `AND`, `OR` and `NOT`, and use brackets when mixing them.
+- `IN (...)` checks a list; `BETWEEN a AND b` checks a range including both ends.
+- `LIKE` matches patterns: `%` for any text, `_` for one character.
+- NULL means missing; test it with `IS NULL` / `IS NOT NULL`, and remember that comparisons with NULL are never true.$sk$, 12, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('08f6a1d0-9b81-5a19-90bc-b8a7580b61fd', 'b35ddaf5-baf3-5bcf-8df5-f1fb1a4472fc', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('cb72f64e-2504-509b-8d30-2f5cae6423a9', '08f6a1d0-9b81-5a19-90bc-b8a7580b61fd', 1, 'Which condition finds orders from Lahore or Karachi?', 'multiple', '[{"id":"a","text":"city IN (''Lahore'', ''Karachi'')"},{"id":"b","text":"city = ''Lahore'' OR city = ''Karachi''"},{"id":"c","text":"city = ''Lahore'' AND city = ''Karachi''"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('cb72f64e-2504-509b-8d30-2f5cae6423a9', '{a,b}', 'IN is a short form of several OR comparisons. AND would need one city to equal both names at once, which never happens.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eb2004ed-a6e3-5c2a-b2a6-45272c05ace0', '08f6a1d0-9b81-5a19-90bc-b8a7580b61fd', 2, 'Which rows does amount BETWEEN 20 AND 40 keep?', 'single', '[{"id":"a","text":"20 to 40, including both ends"},{"id":"b","text":"Above 20 and below 40"},{"id":"c","text":"Exactly 20 and exactly 40"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eb2004ed-a6e3-5c2a-b2a6-45272c05ace0', '{a}', 'BETWEEN includes both boundaries.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8b58477e-754b-59de-9563-6654b0037e00', '08f6a1d0-9b81-5a19-90bc-b8a7580b61fd', 3, 'How do you find rows where email is missing?', 'single', '[{"id":"a","text":"WHERE email = NULL"},{"id":"b","text":"WHERE email IS NULL"},{"id":"c","text":"WHERE email = ''''"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8b58477e-754b-59de-9563-6654b0037e00', '{b}', 'NULL is not equal to anything, not even NULL. Use IS NULL. An empty string is a different value from NULL.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9d7337be-c604-5bef-a5e4-8510773de64a', '08f6a1d0-9b81-5a19-90bc-b8a7580b61fd', 4, 'Which names does LIKE ''A%'' match?', 'single', '[{"id":"a","text":"Names that start with A"},{"id":"b","text":"Names that end with A"},{"id":"c","text":"Names that are exactly ''A%''"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9d7337be-c604-5bef-a5e4-8510773de64a', '{a}', '% matches any number of characters, so ''A%'' means A followed by anything.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('10c30e5f-9ac0-5f9d-9d3d-1d8c29011828', 'c99bd28a-8689-5af7-9cde-d525af87a063', 'sql-order-columns', 'Sorting, limits and calculated columns', 'Sort results with ORDER BY, keep the top rows with LIMIT, remove duplicates with DISTINCT, rename with AS, calculate new columns and label rows with CASE.', $sk$`WHERE` chooses rows; the clauses on this page shape the result. You will sort rows (`ORDER BY`), keep only the first few (`LIMIT`), remove duplicates (`DISTINCT`), give columns readable names (`AS`), calculate new columns, and label rows with `CASE`. Together with `WHERE`, these cover a large share of everyday analyst queries, such as "the ten best-selling products this week, with their price including tax".
+
+The examples use a small `products` table:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE products (name TEXT, category TEXT, price REAL, stock INTEGER);
+INSERT INTO products VALUES
+  ('Green tea', 'drinks', 4.5, 120), ('Coffee beans', 'drinks', 12.0, 40),
+  ('Teapot', 'kitchen', 25.0, 8), ('Mug', 'kitchen', 6.0, 75),
+  ('Honey', 'food', 9.5, 0), ('Biscuits', 'food', 3.0, 200);
+""")
+print(pd.read_sql_query("SELECT * FROM products", db))
+```
+
+```text
+           name category  price  stock
+0     Green tea   drinks    4.5    120
+1  Coffee beans   drinks   12.0     40
+2        Teapot  kitchen   25.0      8
+3           Mug  kitchen    6.0     75
+4         Honey     food    9.5      0
+5      Biscuits     food    3.0    200
+```
+
+## ORDER BY
+
+Without `ORDER BY`, a database may return rows **in any order**, and that order can change between runs. If the order matters, always sort. `ASC` (ascending, the default) goes from small to large or A to Z; `DESC` goes the other way.
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE products (name TEXT, category TEXT, price REAL, stock INTEGER);
+INSERT INTO products VALUES
+  ('Green tea', 'drinks', 4.5, 120), ('Coffee beans', 'drinks', 12.0, 40),
+  ('Teapot', 'kitchen', 25.0, 8), ('Mug', 'kitchen', 6.0, 75),
+  ('Honey', 'food', 9.5, 0), ('Biscuits', 'food', 3.0, 200);
+""")
+print(pd.read_sql_query("SELECT name, price FROM products ORDER BY price DESC", db))
+print(pd.read_sql_query(
+    "SELECT category, name, price FROM products ORDER BY category, price DESC", db))
+```
+
+```text
+           name  price
+0        Teapot   25.0
+1  Coffee beans   12.0
+2         Honey    9.5
+3           Mug    6.0
+4     Green tea    4.5
+5      Biscuits    3.0
+  category          name  price
+0   drinks  Coffee beans   12.0
+1   drinks     Green tea    4.5
+2     food         Honey    9.5
+3     food      Biscuits    3.0
+4  kitchen        Teapot   25.0
+5  kitchen           Mug    6.0
+```
+
+With several columns, the second one only decides the order **within** equal values of the first: products are grouped by category (A to Z), and inside each category the most expensive comes first.
+
+## LIMIT
+
+`LIMIT n` keeps only the first `n` rows of the result. Combined with `ORDER BY`, it answers "top N" questions:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE products (name TEXT, category TEXT, price REAL, stock INTEGER);
+INSERT INTO products VALUES
+  ('Green tea', 'drinks', 4.5, 120), ('Coffee beans', 'drinks', 12.0, 40),
+  ('Teapot', 'kitchen', 25.0, 8), ('Mug', 'kitchen', 6.0, 75),
+  ('Honey', 'food', 9.5, 0), ('Biscuits', 'food', 3.0, 200);
+""")
+print(db.execute("SELECT name, price FROM products ORDER BY price DESC LIMIT 3").fetchall())
+print(db.execute("SELECT name, stock FROM products ORDER BY stock LIMIT 2").fetchall())
+```
+
+```text
+[('Teapot', 25.0), ('Coffee beans', 12.0), ('Honey', 9.5)]
+[('Honey', 0), ('Teapot', 8)]
+```
+
+`LIMIT` is also useful for peeking at a big table: `SELECT * FROM events LIMIT 10`. SQL Server writes `SELECT TOP 10 ...` instead, and some databases use `FETCH FIRST 10 ROWS ONLY`, but the idea is the same.
+
+## DISTINCT
+
+`DISTINCT` removes duplicate rows from the result:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE products (name TEXT, category TEXT, price REAL, stock INTEGER);
+INSERT INTO products VALUES
+  ('Green tea', 'drinks', 4.5, 120), ('Coffee beans', 'drinks', 12.0, 40),
+  ('Teapot', 'kitchen', 25.0, 8), ('Mug', 'kitchen', 6.0, 75),
+  ('Honey', 'food', 9.5, 0), ('Biscuits', 'food', 3.0, 200);
+""")
+print(db.execute("SELECT DISTINCT category FROM products ORDER BY category").fetchall())
+print(db.execute("SELECT COUNT(DISTINCT category) FROM products").fetchone())
+```
+
+```text
+[('drinks',), ('food',), ('kitchen',)]
+(3,)
+```
+
+`DISTINCT` applies to the whole row, so `SELECT DISTINCT category, name` would return every product again, since each pair is unique.
+
+## Calculated columns and AS
+
+You can calculate new values in `SELECT` with `+`, `-`, `*`, `/` and functions, and give the result a name with `AS` (an **alias**):
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE products (name TEXT, category TEXT, price REAL, stock INTEGER);
+INSERT INTO products VALUES
+  ('Green tea', 'drinks', 4.5, 120), ('Coffee beans', 'drinks', 12.0, 40),
+  ('Teapot', 'kitchen', 25.0, 8), ('Mug', 'kitchen', 6.0, 75),
+  ('Honey', 'food', 9.5, 0), ('Biscuits', 'food', 3.0, 200);
+""")
+query = """
+SELECT name,
+       price,
+       ROUND(price * 1.17, 2) AS price_with_tax,
+       price * stock          AS stock_value,
+       UPPER(category)        AS category
+FROM products
+ORDER BY stock_value DESC
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+           name  price  price_with_tax  stock_value category
+0      Biscuits    3.0            3.51        600.0     FOOD
+1     Green tea    4.5            5.26        540.0   DRINKS
+2  Coffee beans   12.0           14.04        480.0   DRINKS
+3           Mug    6.0            7.02        450.0  KITCHEN
+4        Teapot   25.0           29.25        200.0  KITCHEN
+5         Honey    9.5           11.11          0.0     FOOD
+```
+
+Useful functions available almost everywhere: `ROUND`, `ABS`, `UPPER`, `LOWER`, `LENGTH`, `TRIM`, `SUBSTR` and `||` to join text (`first_name || ' ' || last_name`).
+
+Watch out for **whole-number division**: in SQLite and PostgreSQL, `7 / 2` is `3` when both numbers are integers. Write `7 * 1.0 / 2` or use a `REAL` column to get `3.5`.
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+print(db.execute("SELECT 7 / 2, 7 * 1.0 / 2, 7 % 2").fetchone())
+```
+
+```text
+(3, 3.5, 1)
+```
+
+## Labelling rows with CASE
+
+`CASE` is SQL's if/else. It checks conditions in order and returns the value of the first one that is true:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE products (name TEXT, category TEXT, price REAL, stock INTEGER);
+INSERT INTO products VALUES
+  ('Green tea', 'drinks', 4.5, 120), ('Coffee beans', 'drinks', 12.0, 40),
+  ('Teapot', 'kitchen', 25.0, 8), ('Mug', 'kitchen', 6.0, 75),
+  ('Honey', 'food', 9.5, 0), ('Biscuits', 'food', 3.0, 200);
+""")
+query = """
+SELECT name, stock,
+       CASE
+         WHEN stock = 0 THEN 'sold out'
+         WHEN stock < 50 THEN 'reorder soon'
+         ELSE 'ok'
+       END AS stock_status
+FROM products
+ORDER BY stock
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+           name  stock  stock_status
+0         Honey      0      sold out
+1        Teapot      8  reorder soon
+2  Coffee beans     40  reorder soon
+3           Mug     75            ok
+4     Green tea    120            ok
+5      Biscuits    200            ok
+```
+
+`CASE` is often used to create categories for reports ("small / medium / large order") and, combined with `SUM`, to count several things in one query, which the next page shows.
+
+## The order of clauses
+
+The clauses of a query must be written in this order, even though the database processes them in a different one:
+
+```
+SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY ... LIMIT ...
+```
+
+The database first picks the table (`FROM`), filters rows (`WHERE`), groups and filters groups (`GROUP BY`, `HAVING`), calculates the `SELECT` list, and only then sorts and limits. That is why you can `ORDER BY` an alias like `stock_value`, but in most databases you **cannot** use that alias in `WHERE`: when `WHERE` runs, the alias does not exist yet.
+
+## Common mistakes
+
+- **Relying on the "natural" order** of rows without `ORDER BY`.
+- **`LIMIT` without `ORDER BY`** for "top" questions: you get *some* rows, not the top ones.
+- **Using an alias in `WHERE`.** Repeat the expression, or use a subquery (covered later).
+- **Integer division** turning 7 / 2 into 3.
+
+## Summary
+
+- `ORDER BY col [ASC|DESC]` sorts; extra columns break ties.
+- `LIMIT n` keeps the first n rows; combine it with `ORDER BY` for top-N lists.
+- `DISTINCT` removes duplicate rows; `COUNT(DISTINCT col)` counts different values.
+- Calculate columns in `SELECT` and name them with `AS`.
+- `CASE WHEN ... THEN ... ELSE ... END` labels each row.
+- Clauses are written in a fixed order: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.$sk$, 11, 3, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('bfe3c5c6-2f99-5547-9f09-1ce377160f2e', '10c30e5f-9ac0-5f9d-9d3d-1d8c29011828', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0dc77433-f0cb-58b1-862f-16b62f3f533a', 'bfe3c5c6-2f99-5547-9f09-1ce377160f2e', 1, 'Which query returns the three largest orders?', 'single', '[{"id":"a","text":"SELECT * FROM orders ORDER BY amount DESC LIMIT 3"},{"id":"b","text":"SELECT * FROM orders LIMIT 3 ORDER BY amount"},{"id":"c","text":"SELECT TOP amount FROM orders"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0dc77433-f0cb-58b1-862f-16b62f3f533a', '{a}', 'Sort from largest to smallest with DESC, then keep the first three rows with LIMIT. LIMIT always comes last.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('fe86be07-b7f4-5457-8cfa-f1da32688840', 'bfe3c5c6-2f99-5547-9f09-1ce377160f2e', 2, 'What does SELECT DISTINCT city FROM orders return?', 'single', '[{"id":"a","text":"Each city once"},{"id":"b","text":"Cities that appear only once"},{"id":"c","text":"The number of cities"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('fe86be07-b7f4-5457-8cfa-f1da32688840', '{a}', 'DISTINCT removes duplicate rows from the result, so each city appears once.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c6a56ee2-59b5-5b71-9973-c8745188582e', 'bfe3c5c6-2f99-5547-9f09-1ce377160f2e', 3, 'In ORDER BY city, amount DESC, how are rows with the same city ordered?', 'single', '[{"id":"a","text":"By amount, largest first"},{"id":"b","text":"Randomly"},{"id":"c","text":"By amount, smallest first"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c6a56ee2-59b5-5b71-9973-c8745188582e', '{a}', 'The second column breaks ties within the first, using its own direction (DESC).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('51d5a5f4-5901-592d-87c4-351436512a7e', 'bfe3c5c6-2f99-5547-9f09-1ce377160f2e', 4, 'What does CASE WHEN amount >= 100 THEN ''big'' ELSE ''normal'' END produce?', 'single', '[{"id":"a","text":"A label for each row"},{"id":"b","text":"A filter that removes small orders"},{"id":"c","text":"An error"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('51d5a5f4-5901-592d-87c4-351436512a7e', '{a}', 'CASE calculates a value for each row; it does not remove rows.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2b37586e-d52c-5741-a132-5f41d5bd3084', '6123fcdc-3d23-53a0-a80f-df3869f12695', 'sql-group-by', 'Summarising with GROUP BY', 'COUNT, SUM, AVG, MIN and MAX; one summary row per group with GROUP BY; filtering groups with HAVING; and counting several things at once with CASE.', $sk$Most reports are summaries: revenue per month, orders per city, average rating per product. In SQL, **aggregate functions** turn many rows into one number, and **`GROUP BY`** produces one summary row for each group. This page covers both, plus `HAVING` to filter groups and a very common trick for counting several things in one query. If you know Pandas, this is the same idea as `groupby(...).agg(...)`.
+
+The examples use an `orders` table with a few months of data:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, city TEXT, channel TEXT, amount REAL, month TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Lahore', 'web', 40, '2026-01', NULL),   (2, 'Karachi', 'app', 25, '2026-01', 'NEW10'),
+  (3, 'Lahore', 'app', 120, '2026-01', NULL),  (4, 'Lahore', 'web', 60, '2026-02', 'NEW10'),
+  (5, 'Karachi', 'web', 15, '2026-02', NULL),  (6, 'Islamabad', 'app', 95, '2026-02', NULL),
+  (7, 'Karachi', 'app', 70, '2026-03', 'SPRING'), (8, 'Lahore', 'web', 30, '2026-03', NULL);
+""")
+print(pd.read_sql_query("SELECT * FROM orders", db))
+```
+
+```text
+   id       city channel  amount    month  coupon
+0   1     Lahore     web    40.0  2026-01     NaN
+1   2    Karachi     app    25.0  2026-01   NEW10
+2   3     Lahore     app   120.0  2026-01     NaN
+3   4     Lahore     web    60.0  2026-02   NEW10
+4   5    Karachi     web    15.0  2026-02     NaN
+5   6  Islamabad     app    95.0  2026-02     NaN
+6   7    Karachi     app    70.0  2026-03  SPRING
+7   8     Lahore     web    30.0  2026-03     NaN
+```
+
+## Aggregate functions
+
+The five classic aggregates are `COUNT`, `SUM`, `AVG`, `MIN` and `MAX`. Without `GROUP BY`, they summarise the whole table (or the rows left after `WHERE`) into a single row:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, city TEXT, channel TEXT, amount REAL, month TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Lahore', 'web', 40, '2026-01', NULL), (2, 'Karachi', 'app', 25, '2026-01', 'NEW10'),
+  (3, 'Lahore', 'app', 120, '2026-01', NULL), (4, 'Lahore', 'web', 60, '2026-02', 'NEW10'),
+  (5, 'Karachi', 'web', 15, '2026-02', NULL), (6, 'Islamabad', 'app', 95, '2026-02', NULL),
+  (7, 'Karachi', 'app', 70, '2026-03', 'SPRING'), (8, 'Lahore', 'web', 30, '2026-03', NULL);
+""")
+query = """
+SELECT COUNT(*)               AS orders,
+       COUNT(coupon)          AS with_coupon,
+       COUNT(DISTINCT coupon) AS coupon_codes,
+       SUM(amount)            AS revenue,
+       ROUND(AVG(amount), 2)  AS avg_order,
+       MIN(amount)            AS smallest,
+       MAX(amount)            AS largest
+FROM orders
+"""
+print(pd.read_sql_query(query, db).T)
+```
+
+```text
+                   0
+orders          8.00
+with_coupon     3.00
+coupon_codes    2.00
+revenue       455.00
+avg_order      56.88
+smallest       15.00
+largest       120.00
+```
+
+(The `.T` at the end only turns the one-row result sideways so it is easier to read.)
+
+Aggregates **skip NULL** values. `COUNT(*)` counts rows, while `COUNT(coupon)` counts only rows where a coupon was used. Be careful with `AVG` on columns with NULLs: missing values are left out, not treated as zero.
+
+## GROUP BY
+
+`GROUP BY column` splits the rows into groups with the same value, and the aggregates are calculated **per group**. The result has one row per group:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, city TEXT, channel TEXT, amount REAL, month TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Lahore', 'web', 40, '2026-01', NULL), (2, 'Karachi', 'app', 25, '2026-01', 'NEW10'),
+  (3, 'Lahore', 'app', 120, '2026-01', NULL), (4, 'Lahore', 'web', 60, '2026-02', 'NEW10'),
+  (5, 'Karachi', 'web', 15, '2026-02', NULL), (6, 'Islamabad', 'app', 95, '2026-02', NULL),
+  (7, 'Karachi', 'app', 70, '2026-03', 'SPRING'), (8, 'Lahore', 'web', 30, '2026-03', NULL);
+""")
+query = """
+SELECT city, COUNT(*) AS orders, SUM(amount) AS revenue
+FROM orders
+GROUP BY city
+ORDER BY revenue DESC
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+        city  orders  revenue
+0     Lahore       4    250.0
+1    Karachi       3    110.0
+2  Islamabad       1     95.0
+```
+
+**The golden rule of GROUP BY:** every column in `SELECT` must either be in the `GROUP BY` list or be inside an aggregate function. Each result row stands for a whole group, so a plain column such as `channel` would be ambiguous (Lahore has both web and app orders). PostgreSQL and most databases reject such a query; SQLite quietly picks a value from one of the rows, which hides the bug.
+
+## Grouping by several columns
+
+Group by more than one column to get one row per combination:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, city TEXT, channel TEXT, amount REAL, month TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Lahore', 'web', 40, '2026-01', NULL), (2, 'Karachi', 'app', 25, '2026-01', 'NEW10'),
+  (3, 'Lahore', 'app', 120, '2026-01', NULL), (4, 'Lahore', 'web', 60, '2026-02', 'NEW10'),
+  (5, 'Karachi', 'web', 15, '2026-02', NULL), (6, 'Islamabad', 'app', 95, '2026-02', NULL),
+  (7, 'Karachi', 'app', 70, '2026-03', 'SPRING'), (8, 'Lahore', 'web', 30, '2026-03', NULL);
+""")
+query = """
+SELECT month, channel, COUNT(*) AS orders, SUM(amount) AS revenue
+FROM orders
+GROUP BY month, channel
+ORDER BY month, channel
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+     month channel  orders  revenue
+0  2026-01     app       2    145.0
+1  2026-01     web       1     40.0
+2  2026-02     app       1     95.0
+3  2026-02     web       2     75.0
+4  2026-03     app       1     70.0
+5  2026-03     web       1     30.0
+```
+
+## WHERE versus HAVING
+
+There are two places to filter in a summary query:
+
+- **`WHERE`** filters **rows before** grouping. It cannot use aggregates.
+- **`HAVING`** filters **groups after** grouping. It is where conditions on `SUM`, `COUNT` and friends go.
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, city TEXT, channel TEXT, amount REAL, month TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Lahore', 'web', 40, '2026-01', NULL), (2, 'Karachi', 'app', 25, '2026-01', 'NEW10'),
+  (3, 'Lahore', 'app', 120, '2026-01', NULL), (4, 'Lahore', 'web', 60, '2026-02', 'NEW10'),
+  (5, 'Karachi', 'web', 15, '2026-02', NULL), (6, 'Islamabad', 'app', 95, '2026-02', NULL),
+  (7, 'Karachi', 'app', 70, '2026-03', 'SPRING'), (8, 'Lahore', 'web', 30, '2026-03', NULL);
+""")
+query = """
+SELECT city, COUNT(*) AS orders, SUM(amount) AS revenue
+FROM orders
+WHERE amount >= 20          -- ignore tiny orders
+GROUP BY city
+HAVING COUNT(*) >= 2        -- only cities with at least two such orders
+ORDER BY revenue DESC
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+      city  orders  revenue
+0   Lahore       4    250.0
+1  Karachi       2     95.0
+```
+
+Karachi's 15-dollar order was removed by `WHERE` before grouping; Islamabad was removed by `HAVING` because it had only one order left.
+
+## Counting several things at once
+
+A very common trick combines `SUM` with `CASE`: for each row, the `CASE` gives 1 if the row should be counted and 0 otherwise, and `SUM` adds up the ones. This builds a whole report in one query:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, city TEXT, channel TEXT, amount REAL, month TEXT, coupon TEXT);
+INSERT INTO orders VALUES
+  (1, 'Lahore', 'web', 40, '2026-01', NULL), (2, 'Karachi', 'app', 25, '2026-01', 'NEW10'),
+  (3, 'Lahore', 'app', 120, '2026-01', NULL), (4, 'Lahore', 'web', 60, '2026-02', 'NEW10'),
+  (5, 'Karachi', 'web', 15, '2026-02', NULL), (6, 'Islamabad', 'app', 95, '2026-02', NULL),
+  (7, 'Karachi', 'app', 70, '2026-03', 'SPRING'), (8, 'Lahore', 'web', 30, '2026-03', NULL);
+""")
+query = """
+SELECT month,
+       COUNT(*)                                               AS orders,
+       SUM(CASE WHEN channel = 'app' THEN 1 ELSE 0 END)       AS app_orders,
+       SUM(CASE WHEN coupon IS NOT NULL THEN amount ELSE 0 END) AS coupon_revenue,
+       ROUND(AVG(CASE WHEN channel = 'web' THEN amount END), 1) AS avg_web_order
+FROM orders
+GROUP BY month
+ORDER BY month
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+     month  orders  app_orders  coupon_revenue  avg_web_order
+0  2026-01       3           2            25.0           40.0
+1  2026-02       3           1            60.0           37.5
+2  2026-03       2           1            70.0           30.0
+```
+
+In the last column, `CASE` without `ELSE` gives NULL for app orders, and `AVG` skips NULLs, so it averages only the web orders.
+
+## Common mistakes
+
+- **Selecting a column that is neither grouped nor aggregated.**
+- **Putting aggregate conditions in `WHERE`** (`WHERE SUM(amount) > 100` is an error); use `HAVING`.
+- **Treating NULL as zero.** `AVG` and `COUNT(column)` skip NULLs.
+- **Forgetting `ORDER BY`.** Grouped results also come back in no guaranteed order.
+
+## Summary
+
+- `COUNT`, `SUM`, `AVG`, `MIN` and `MAX` summarise many rows; they skip NULL.
+- `GROUP BY` gives one result row per group (or per combination of several columns).
+- Every selected column must be grouped or aggregated.
+- `WHERE` filters rows before grouping; `HAVING` filters groups after.
+- `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` counts several conditions in one query.$sk$, 12, 4, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('ffb53eab-0f4f-51b9-ba12-2aa8b1dcf58b', '2b37586e-d52c-5741-a132-5f41d5bd3084', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1b9cfc68-6a7d-5415-b1d0-cc46a7616573', 'ffb53eab-0f4f-51b9-ba12-2aa8b1dcf58b', 1, 'What is the difference between WHERE and HAVING?', 'single', '[{"id":"a","text":"WHERE filters rows before grouping; HAVING filters groups after"},{"id":"b","text":"They are the same"},{"id":"c","text":"HAVING is faster"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1b9cfc68-6a7d-5415-b1d0-cc46a7616573', '{a}', 'WHERE removes rows before they are grouped. HAVING removes whole groups, using aggregate values such as SUM(amount).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('33aadfaf-0708-5941-841d-3720c7e1f1a3', 'ffb53eab-0f4f-51b9-ba12-2aa8b1dcf58b', 2, 'A column has values 10, NULL and 20. What is AVG of that column?', 'single', '[{"id":"a","text":"10"},{"id":"b","text":"15"},{"id":"c","text":"NULL"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('33aadfaf-0708-5941-841d-3720c7e1f1a3', '{b}', 'Aggregate functions skip NULL, so the average is (10 + 20) / 2 = 15.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b24ff907-8115-5c32-8776-6d1623466c11', 'ffb53eab-0f4f-51b9-ba12-2aa8b1dcf58b', 3, 'What is the difference between COUNT(*) and COUNT(coupon)?', 'single', '[{"id":"a","text":"COUNT(*) counts rows; COUNT(coupon) counts rows where coupon is not NULL"},{"id":"b","text":"None"},{"id":"c","text":"COUNT(coupon) counts different coupons"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b24ff907-8115-5c32-8776-6d1623466c11', '{a}', 'COUNT(column) skips NULL values. For different values you need COUNT(DISTINCT coupon).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('85e569f3-3ca4-52c9-9448-d70fb3ee6845', 'ffb53eab-0f4f-51b9-ba12-2aa8b1dcf58b', 4, 'Which columns may appear in SELECT together with GROUP BY city?', 'single', '[{"id":"a","text":"city and aggregates such as SUM(amount)"},{"id":"b","text":"Any column"},{"id":"c","text":"Only aggregates"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('85e569f3-3ca4-52c9-9448-d70fb3ee6845', '{a}', 'Each result row is one city, so other columns must be summarised with an aggregate function.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e35daee2-2ec4-54ba-8369-0995688decd3', '38394cba-aaa5-5844-8adc-4099fa79c75f', 'sql-joins', 'Joining tables', 'Why data is split across tables, primary and foreign keys, INNER JOIN and LEFT JOIN, finding rows with no match, joining three tables, and avoiding duplicated rows.', $sk$Real databases split information across many tables. Customer names live in a `customers` table, orders in an `orders` table, products in a `products` table. This avoids repeating the same customer's address on every order and keeps data consistent. But most questions need several tables at once: "revenue per customer name", "which products were never ordered". A **join** combines tables by matching values. Joins are the most important skill that separates beginners from confident SQL users.
+
+## Keys
+
+Tables are linked by keys:
+
+- A **primary key** uniquely identifies each row of a table, such as `customers.id`.
+- A **foreign key** is a column that stores a primary key of another table, such as `orders.customer_id`, which says which customer placed the order.
+
+```python
+import sqlite3
+import pandas as pd
+
+SETUP = """
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL);
+INSERT INTO customers VALUES (1, 'Ana', 'Lahore'), (2, 'Bilal', 'Karachi'),
+                             (3, 'Chen', 'Islamabad'), (4, 'Dana', 'Lahore');
+INSERT INTO orders VALUES (10, 1, 40), (11, 2, 25), (12, 1, 60), (13, 3, 120), (14, 9, 15);
+"""
+db = sqlite3.connect(":memory:")
+db.executescript(SETUP)
+print(pd.read_sql_query("SELECT * FROM customers", db))
+print(pd.read_sql_query("SELECT * FROM orders", db))
+```
+
+```text
+   id   name       city
+0   1    Ana     Lahore
+1   2  Bilal    Karachi
+2   3   Chen  Islamabad
+3   4   Dana     Lahore
+   id  customer_id  amount
+0  10            1    40.0
+1  11            2    25.0
+2  12            1    60.0
+3  13            3   120.0
+4  14            9    15.0
+```
+
+Notice two realistic problems: Dana (id 4) has no orders, and order 14 refers to customer 9, who does not exist (perhaps the account was deleted). Different joins treat these cases differently.
+
+## INNER JOIN
+
+An **inner join** returns one row for every pair of rows that match the join condition. Rows with no match on the other side are left out.
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL);
+INSERT INTO customers VALUES (1, 'Ana', 'Lahore'), (2, 'Bilal', 'Karachi'),
+                             (3, 'Chen', 'Islamabad'), (4, 'Dana', 'Lahore');
+INSERT INTO orders VALUES (10, 1, 40), (11, 2, 25), (12, 1, 60), (13, 3, 120), (14, 9, 15);
+""")
+query = """
+SELECT o.id AS order_id, c.name, c.city, o.amount
+FROM orders AS o
+INNER JOIN customers AS c ON c.id = o.customer_id
+ORDER BY o.id
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+   order_id   name       city  amount
+0        10    Ana     Lahore    40.0
+1        11  Bilal    Karachi    25.0
+2        12    Ana     Lahore    60.0
+3        13   Chen  Islamabad   120.0
+```
+
+- `ON c.id = o.customer_id` is the **join condition**: which rows belong together.
+- `o` and `c` are **table aliases**. They keep queries short and make it clear which table each column comes from. When two tables have a column with the same name (both have `id`), you must say which one you mean.
+
+Dana does not appear (she has no orders), and order 14 is missing (no customer 9). `JOIN` on its own means `INNER JOIN`.
+
+## LEFT JOIN
+
+A **left join** keeps **every row of the left table** (the one after `FROM`). Where there is no match, the columns from the right table are NULL.
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL);
+INSERT INTO customers VALUES (1, 'Ana', 'Lahore'), (2, 'Bilal', 'Karachi'),
+                             (3, 'Chen', 'Islamabad'), (4, 'Dana', 'Lahore');
+INSERT INTO orders VALUES (10, 1, 40), (11, 2, 25), (12, 1, 60), (13, 3, 120), (14, 9, 15);
+""")
+query = """
+SELECT c.name, o.id AS order_id, o.amount
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+ORDER BY c.name, o.id
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+    name  order_id  amount
+0    Ana      10.0    40.0
+1    Ana      12.0    60.0
+2  Bilal      11.0    25.0
+3   Chen      13.0   120.0
+4   Dana       NaN     NaN
+```
+
+Dana is now included with empty order columns. (Pandas prints the order ids as `10.0` because the column now contains a missing value, and Pandas stores missing values in a decimal column.) Ana appears twice because she has two orders: a join produces one row per matching pair.
+
+A `RIGHT JOIN` keeps every row of the right table instead, and a `FULL OUTER JOIN` keeps every row of both. They are less common; you can usually swap the table order and use a `LEFT JOIN`.
+
+## Finding rows with no match
+
+"Customers who never ordered" and "orders whose customer is missing" are classic questions. Use a `LEFT JOIN` and keep only the rows where the right side is NULL:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL);
+INSERT INTO customers VALUES (1, 'Ana', 'Lahore'), (2, 'Bilal', 'Karachi'),
+                             (3, 'Chen', 'Islamabad'), (4, 'Dana', 'Lahore');
+INSERT INTO orders VALUES (10, 1, 40), (11, 2, 25), (12, 1, 60), (13, 3, 120), (14, 9, 15);
+""")
+never_ordered = """
+SELECT c.name
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+WHERE o.id IS NULL
+"""
+orphans = """
+SELECT o.id, o.customer_id
+FROM orders AS o
+LEFT JOIN customers AS c ON c.id = o.customer_id
+WHERE c.id IS NULL
+"""
+print(db.execute(never_ordered).fetchall())
+print(db.execute(orphans).fetchall())
+```
+
+```text
+[('Dana',)]
+[(14, 9)]
+```
+
+This pattern is called an **anti-join**. Data scientists use the "orphans" version to check data quality before an analysis.
+
+## Joining and summarising
+
+Joins and `GROUP BY` work together. Revenue per customer, including customers with nothing:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL);
+INSERT INTO customers VALUES (1, 'Ana', 'Lahore'), (2, 'Bilal', 'Karachi'),
+                             (3, 'Chen', 'Islamabad'), (4, 'Dana', 'Lahore');
+INSERT INTO orders VALUES (10, 1, 40), (11, 2, 25), (12, 1, 60), (13, 3, 120), (14, 9, 15);
+""")
+query = """
+SELECT c.name,
+       COUNT(o.id)              AS orders,
+       COALESCE(SUM(o.amount), 0) AS revenue
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+GROUP BY c.id, c.name
+ORDER BY revenue DESC
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+    name  orders  revenue
+0   Chen       1    120.0
+1    Ana       2    100.0
+2  Bilal       1     25.0
+3   Dana       0      0.0
+```
+
+Two details matter here. `COUNT(o.id)` (not `COUNT(*)`) gives 0 for Dana, because her `o.id` is NULL; `COUNT(*)` would count her one joined row and say 1. And `SUM` of nothing is NULL, so `COALESCE(..., 0)` shows 0 instead.
+
+## Joining three tables
+
+Chain joins to follow the links further. Here each order line belongs to an order and a product:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price REAL);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT);
+CREATE TABLE order_lines (order_id INTEGER, product_id INTEGER, quantity INTEGER);
+INSERT INTO products VALUES (1, 'Tea', 4.5), (2, 'Mug', 6.0), (3, 'Honey', 9.5);
+INSERT INTO orders VALUES (100, 'Ana'), (101, 'Bilal');
+INSERT INTO order_lines VALUES (100, 1, 2), (100, 2, 1), (101, 1, 4), (101, 3, 1);
+""")
+query = """
+SELECT o.customer, p.name AS product, l.quantity, l.quantity * p.price AS line_total
+FROM order_lines AS l
+JOIN orders   AS o ON o.id = l.order_id
+JOIN products AS p ON p.id = l.product_id
+ORDER BY o.customer, p.name
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+  customer product  quantity  line_total
+0      Ana     Mug         1         6.0
+1      Ana     Tea         2         9.0
+2    Bilal   Honey         1         9.5
+3    Bilal     Tea         4        18.0
+```
+
+## Watch out for row explosion
+
+Because a join creates one row per matching pair, values from the "one" side are repeated for every match on the "many" side. If you then `SUM` a column from the "one" side, it is counted several times. A safe habit: **check the row count after every join**, and summarise the "many" table first (for example, total per customer) before joining it to other tables.
+
+## Common mistakes
+
+- **Forgetting the `ON` condition**, which pairs every row with every other row (a *cross join*): 1,000 × 1,000 = a million rows.
+- **Using `INNER JOIN` when you need to keep unmatched rows.**
+- **Filtering the right table in `WHERE` after a `LEFT JOIN`.** `WHERE o.amount > 50` removes the NULL rows and turns it back into an inner join; put such conditions in the `ON` clause instead.
+- **`COUNT(*)` after a `LEFT JOIN`** counting empty matches as 1.
+- **Summing repeated values** after a join.
+
+## Summary
+
+- Primary keys identify rows; foreign keys point to rows in other tables.
+- `INNER JOIN` keeps only matching pairs; `LEFT JOIN` keeps every row of the left table.
+- `LEFT JOIN ... WHERE right.id IS NULL` finds rows with no match.
+- Combine joins with `GROUP BY`, using `COUNT(right.id)` and `COALESCE` for unmatched rows.
+- Joins repeat rows on the "one" side; check row counts and summarise before joining when needed.$sk$, 13, 5, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('dad32f16-adb6-5df5-8444-62eeb1f861f9', 'e35daee2-2ec4-54ba-8369-0995688decd3', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f033e6e6-00dc-5917-b2eb-8cac2e5ff2bb', 'dad32f16-adb6-5df5-8444-62eeb1f861f9', 1, 'Which join keeps every customer, even those without orders?', 'single', '[{"id":"a","text":"customers INNER JOIN orders"},{"id":"b","text":"customers LEFT JOIN orders"},{"id":"c","text":"orders INNER JOIN customers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f033e6e6-00dc-5917-b2eb-8cac2e5ff2bb', '{b}', 'A LEFT JOIN keeps every row of the left table; missing matches get NULL in the right table''s columns.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4190c46c-0b91-5ac0-b585-96df2cd0aa87', 'dad32f16-adb6-5df5-8444-62eeb1f861f9', 2, 'How do you find customers who never ordered?', 'single', '[{"id":"a","text":"LEFT JOIN orders, then WHERE orders.id IS NULL"},{"id":"b","text":"INNER JOIN orders, then WHERE orders.id IS NULL"},{"id":"c","text":"WHERE customer_id = NULL"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4190c46c-0b91-5ac0-b585-96df2cd0aa87', '{a}', 'After a LEFT JOIN, customers without a match have NULL in every orders column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a890ff84-f592-5c9f-b22c-f17c14da7cb9', 'dad32f16-adb6-5df5-8444-62eeb1f861f9', 3, 'What is a foreign key?', 'single', '[{"id":"a","text":"A column that refers to the primary key of another table"},{"id":"b","text":"A password for the database"},{"id":"c","text":"The first column of a table"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a890ff84-f592-5c9f-b22c-f17c14da7cb9', '{a}', 'orders.customer_id is a foreign key: it holds a value from customers.id.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1d9ba1c5-31a8-5c20-91d0-cb4fb8fd339f', 'dad32f16-adb6-5df5-8444-62eeb1f861f9', 4, 'A customer with 3 orders is joined to orders, and the result is summed by customer. Why can a SUM of customers.credit come out 3 times too big?', 'single', '[{"id":"a","text":"The join repeats the customer row once per order"},{"id":"b","text":"SUM is broken"},{"id":"c","text":"LEFT JOIN doubles numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1d9ba1c5-31a8-5c20-91d0-cb4fb8fd339f', '{a}', 'A join produces one row per matching pair, so customer columns are repeated for each order. Summarise before joining, or be careful what you sum.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ca145fa3-b9b2-5127-99b6-20b58ca88b42', '38394cba-aaa5-5844-8adc-4099fa79c75f', 'sql-subqueries-cte', 'Subqueries and WITH (CTEs)', 'Use the result of one query inside another, compare rows with an overall value, filter with IN and EXISTS, and write long queries step by step with WITH.', $sk$Some questions need two steps. "Which products cost more than the average?" first needs the average, then a comparison. "Which customers spent more than 100 dollars in total?" first needs totals per customer, then a filter, and perhaps a join with another table. SQL lets you put one query inside another (a **subquery**), and with **`WITH`** you can name each step and write a long analysis as a readable sequence. This page covers both.
+
+## A subquery that returns one value
+
+A subquery in brackets runs first, and its result is used by the outer query. When it returns a single value, you can use it anywhere a number fits:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE products (name TEXT, category TEXT, price REAL);
+INSERT INTO products VALUES
+  ('Green tea', 'drinks', 4.5), ('Coffee beans', 'drinks', 12.0), ('Teapot', 'kitchen', 25.0),
+  ('Mug', 'kitchen', 6.0), ('Honey', 'food', 9.5), ('Biscuits', 'food', 3.0);
+""")
+query = """
+SELECT name, price,
+       ROUND(price - (SELECT AVG(price) FROM products), 2) AS above_average
+FROM products
+WHERE price > (SELECT AVG(price) FROM products)
+ORDER BY price DESC
+"""
+print(db.execute("SELECT ROUND(AVG(price), 2) FROM products").fetchone())
+print(pd.read_sql_query(query, db))
+```
+
+```text
+(10.0,)
+           name  price  above_average
+0        Teapot   25.0           15.0
+1  Coffee beans   12.0            2.0
+```
+
+## A subquery that returns a list: IN
+
+A subquery that returns one column of many rows can be used with `IN`. Customers who placed an order above 100:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL);
+INSERT INTO customers VALUES (1, 'Ana'), (2, 'Bilal'), (3, 'Chen'), (4, 'Dana');
+INSERT INTO orders VALUES (10, 1, 40), (11, 2, 125), (12, 1, 60), (13, 3, 120), (14, 2, 10);
+""")
+query = """
+SELECT name FROM customers
+WHERE id IN (SELECT customer_id FROM orders WHERE amount > 100)
+ORDER BY name
+"""
+print(db.execute(query).fetchall())
+```
+
+```text
+[('Bilal',), ('Chen',)]
+```
+
+## EXISTS and NOT EXISTS
+
+`EXISTS (subquery)` is true when the subquery returns at least one row. The subquery can refer to the outer row, which makes it a **correlated subquery**: it is checked once for each outer row.
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL);
+INSERT INTO customers VALUES (1, 'Ana'), (2, 'Bilal'), (3, 'Chen'), (4, 'Dana');
+INSERT INTO orders VALUES (10, 1, 40), (11, 2, 125), (12, 1, 60), (13, 3, 120), (14, NULL, 10);
+""")
+no_orders = """
+SELECT name FROM customers AS c
+WHERE NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id)
+"""
+with_not_in = "SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)"
+print("NOT EXISTS:", db.execute(no_orders).fetchall())
+print("NOT IN:    ", db.execute(with_not_in).fetchall())
+```
+
+```text
+NOT EXISTS: [('Dana',)]
+NOT IN:     []
+```
+
+The two queries look equivalent, but `NOT IN` returned nothing. Order 14 has a NULL `customer_id`, and "4 is not in (1, 2, 1, 3, NULL)" is *unknown* (maybe the NULL is a 4), so no row passes. Prefer `NOT EXISTS` (or the `LEFT JOIN ... IS NULL` pattern from the joins page) when the column could contain NULL.
+
+## Subqueries in FROM
+
+A subquery can also act as a table in `FROM`. This is how you filter, join or summarise aggregated results. Here we first add up each customer's orders, then average those totals:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT, amount REAL);
+INSERT INTO orders VALUES (10, 'Ana', 40), (11, 'Bilal', 125), (12, 'Ana', 60),
+                          (13, 'Chen', 120), (14, 'Bilal', 10), (15, 'Ana', 30);
+""")
+query = """
+SELECT ROUND(AVG(total), 2) AS avg_customer_total, MAX(total) AS best_customer_total
+FROM (
+    SELECT customer, SUM(amount) AS total
+    FROM orders
+    GROUP BY customer
+) AS per_customer
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+   avg_customer_total  best_customer_total
+0              128.33                135.0
+```
+
+A subquery in `FROM` needs an alias (`per_customer`). This "aggregate, then aggregate again" pattern is common: you cannot write `AVG(SUM(amount))` directly.
+
+## WITH: common table expressions
+
+Nested subqueries quickly become hard to read, because you have to read them inside out. A **common table expression (CTE)** names a step with `WITH name AS (...)`, and later steps (and the final query) use it like a table. Queries then read top to bottom:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL, day TEXT);
+INSERT INTO customers VALUES (1, 'Ana', 'Lahore'), (2, 'Bilal', 'Karachi'), (3, 'Chen', 'Lahore');
+INSERT INTO orders VALUES
+  (10, 1, 40, '2026-01-03'), (11, 2, 125, '2026-01-05'), (12, 1, 60, '2026-02-02'),
+  (13, 3, 120, '2026-02-07'), (14, 2, 10, '2026-02-20'), (15, 1, 30, '2026-03-01');
+""")
+query = """
+WITH customer_totals AS (
+    SELECT customer_id, COUNT(*) AS orders, SUM(amount) AS total
+    FROM orders
+    GROUP BY customer_id
+),
+city_totals AS (
+    SELECT c.city, SUM(t.total) AS city_total
+    FROM customer_totals AS t
+    JOIN customers AS c ON c.id = t.customer_id
+    GROUP BY c.city
+)
+SELECT c.name, c.city, t.orders, t.total,
+       ROUND(100.0 * t.total / ct.city_total, 1) AS share_of_city
+FROM customer_totals AS t
+JOIN customers AS c ON c.id = t.customer_id
+JOIN city_totals AS ct ON ct.city = c.city
+ORDER BY c.city, t.total DESC
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+    name     city  orders  total  share_of_city
+0  Bilal  Karachi       2  135.0          100.0
+1    Ana   Lahore       3  130.0           52.0
+2   Chen   Lahore       1  120.0           48.0
+```
+
+Each CTE is one clear step: totals per customer, then totals per city, then the final report with each customer's share of their city. You can test a step on its own by running only its inner `SELECT`. Most analysts write every non-trivial query this way.
+
+Note `100.0 * t.total / ct.city_total`: starting with `100.0` makes sure the division uses decimals.
+
+## Common mistakes
+
+- **A subquery that returns several rows where one value is expected** (`price > (SELECT price FROM ...)`): an error, or in SQLite, silently only the first row.
+- **`NOT IN` with NULLs** in the list.
+- **Forgetting the alias** for a subquery in `FROM`.
+- **Deeply nested subqueries.** Rewrite them as CTEs.
+
+## Summary
+
+- A subquery is a query in brackets inside another query.
+- A one-value subquery can be compared with each row; a one-column subquery works with `IN`.
+- `EXISTS` / `NOT EXISTS` check whether matching rows exist, and handle NULL safely.
+- A subquery in `FROM` acts as a table, useful for aggregating twice.
+- `WITH name AS (...)` names steps so long queries read top to bottom.$sk$, 12, 6, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('57e28e66-8fb9-508e-961a-9ca987ac1255', 'ca145fa3-b9b2-5127-99b6-20b58ca88b42', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ac50d6b0-3716-5697-9c25-ff528a89a093', '57e28e66-8fb9-508e-961a-9ca987ac1255', 1, 'What does this find? SELECT name FROM products WHERE price > (SELECT AVG(price) FROM products)', 'single', '[{"id":"a","text":"Products priced above the average price"},{"id":"b","text":"The average price"},{"id":"c","text":"Products with no price"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ac50d6b0-3716-5697-9c25-ff528a89a093', '{a}', 'The inner query returns one number, the average price, and the outer query compares every product with it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2035468a-a6bd-58fa-8457-4409d00a9f51', '57e28e66-8fb9-508e-961a-9ca987ac1255', 2, 'What is a CTE?', 'single', '[{"id":"a","text":"A named temporary result defined with WITH at the start of a query"},{"id":"b","text":"A kind of index"},{"id":"c","text":"A table stored on disk"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2035468a-a6bd-58fa-8457-4409d00a9f51', '{a}', 'A common table expression (WITH name AS (...)) names a step of a query so later steps can use it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a050ef93-2a50-5e1f-a52a-2c8bd9086828', '57e28e66-8fb9-508e-961a-9ca987ac1255', 3, 'Why do analysts like CTEs?', 'multiple', '[{"id":"a","text":"Long queries read top to bottom like steps"},{"id":"b","text":"Each step can be tested on its own"},{"id":"c","text":"They always make queries faster"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a050ef93-2a50-5e1f-a52a-2c8bd9086828', '{a,b}', 'CTEs are about readability and testability. Speed depends on the database.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5b12c4a6-07a0-5543-9341-094f1df4e707', '57e28e66-8fb9-508e-961a-9ca987ac1255', 4, 'Which is safest when the subquery''s column may contain NULL?', 'single', '[{"id":"a","text":"NOT EXISTS"},{"id":"b","text":"NOT IN"},{"id":"c","text":"Both behave the same"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5b12c4a6-07a0-5543-9341-094f1df4e707', '{a}', 'If the list contains a NULL, x NOT IN (...) is never true, so NOT IN returns no rows. NOT EXISTS is not affected.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('46c8997c-97d9-57af-a256-edf606d098aa', 'f173db42-f6d3-5978-8793-4c8913692f9c', 'sql-window-functions', 'Window functions', 'Calculations across related rows without collapsing them - ranking with ROW_NUMBER and RANK, running totals, moving averages, and comparing with the previous row using LAG.', $sk$`GROUP BY` collapses rows: many orders become one row per customer. Often you want to keep every row **and** add a value calculated from related rows: the rank of each product within its category, a running total of sales day by day, the change from last month. **Window functions** do exactly that. They are one of the most powerful tools in SQL and a favourite topic in data job interviews.
+
+## The OVER clause
+
+A window function is an ordinary function followed by `OVER (...)`. The brackets describe the **window**: which rows the calculation looks at.
+
+- `PARTITION BY col` splits rows into groups; the calculation restarts in each group.
+- `ORDER BY col` sets the order inside each group, which matters for ranks and running totals.
+
+Compare `GROUP BY` with a window version of the same total:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE sales (city TEXT, rep TEXT, amount REAL);
+INSERT INTO sales VALUES
+  ('Lahore', 'Ana', 300), ('Lahore', 'Eli', 450), ('Lahore', 'Gul', 450),
+  ('Karachi', 'Bilal', 200), ('Karachi', 'Dana', 380);
+""")
+print(pd.read_sql_query("SELECT city, SUM(amount) AS city_total FROM sales GROUP BY city", db))
+query = """
+SELECT city, rep, amount,
+       SUM(amount) OVER (PARTITION BY city) AS city_total,
+       ROUND(100.0 * amount / SUM(amount) OVER (PARTITION BY city), 1) AS pct_of_city
+FROM sales
+ORDER BY city, amount DESC
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+      city  city_total
+0  Karachi       580.0
+1   Lahore      1200.0
+      city    rep  amount  city_total  pct_of_city
+0  Karachi   Dana   380.0       580.0         65.5
+1  Karachi  Bilal   200.0       580.0         34.5
+2   Lahore    Eli   450.0      1200.0         37.5
+3   Lahore    Gul   450.0      1200.0         37.5
+4   Lahore    Ana   300.0      1200.0         25.0
+```
+
+The window version keeps all five rows, and each row knows its city's total, so you can compute each rep's share in the same query.
+
+## Ranking: ROW_NUMBER, RANK and DENSE_RANK
+
+Three functions number rows in order. They differ only in how they treat ties:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE sales (city TEXT, rep TEXT, amount REAL);
+INSERT INTO sales VALUES
+  ('Lahore', 'Ana', 300), ('Lahore', 'Eli', 450), ('Lahore', 'Gul', 450),
+  ('Karachi', 'Bilal', 200), ('Karachi', 'Dana', 380);
+""")
+query = """
+SELECT city, rep, amount,
+       ROW_NUMBER() OVER (PARTITION BY city ORDER BY amount DESC, rep) AS row_number,
+       RANK()       OVER (PARTITION BY city ORDER BY amount DESC)      AS rank,
+       DENSE_RANK() OVER (PARTITION BY city ORDER BY amount DESC)      AS dense_rank
+FROM sales
+ORDER BY city, amount DESC, rep
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+      city    rep  amount  row_number  rank  dense_rank
+0  Karachi   Dana   380.0           1     1           1
+1  Karachi  Bilal   200.0           2     2           2
+2   Lahore    Eli   450.0           1     1           1
+3   Lahore    Gul   450.0           2     1           1
+4   Lahore    Ana   300.0           3     3           2
+```
+
+- `ROW_NUMBER` always gives 1, 2, 3, ... (ties are broken by the extra `rep` column so the result is repeatable).
+- `RANK` gives ties the same number and then skips: 1, 1, 3.
+- `DENSE_RANK` gives ties the same number without gaps: 1, 1, 2.
+
+## Top N per group
+
+"The best-selling product in each category" or "each customer's most recent order" are classic problems. Rank inside each group in a CTE, then keep rank 1:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, day TEXT, amount REAL);
+INSERT INTO orders VALUES
+  (1, 'Ana', '2026-01-03', 40), (2, 'Bilal', '2026-01-04', 25), (3, 'Ana', '2026-02-11', 60),
+  (4, 'Chen', '2026-02-12', 120), (5, 'Bilal', '2026-03-01', 70), (6, 'Ana', '2026-03-05', 30);
+""")
+query = """
+WITH ranked AS (
+    SELECT customer, day, amount,
+           ROW_NUMBER() OVER (PARTITION BY customer ORDER BY day DESC) AS n
+    FROM orders
+)
+SELECT customer, day AS last_order, amount
+FROM ranked
+WHERE n = 1
+ORDER BY customer
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+  customer  last_order  amount
+0      Ana  2026-03-05    30.0
+1    Bilal  2026-03-01    70.0
+2     Chen  2026-02-12   120.0
+```
+
+You cannot write `WHERE ROW_NUMBER() ... = 1` directly, because window functions are calculated after `WHERE`. The CTE is the standard way around that.
+
+## Running totals and moving averages
+
+With `ORDER BY` inside `OVER`, `SUM` becomes a **running total**: each row adds up everything up to and including itself. A **frame** such as `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` limits the window to the last few rows, which gives a moving average:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE daily (day TEXT, revenue REAL);
+INSERT INTO daily VALUES
+  ('2026-03-01', 100), ('2026-03-02', 140), ('2026-03-03', 90),
+  ('2026-03-04', 160), ('2026-03-05', 130), ('2026-03-06', 200);
+""")
+query = """
+SELECT day, revenue,
+       SUM(revenue) OVER (ORDER BY day) AS running_total,
+       ROUND(AVG(revenue) OVER (
+           ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3_days
+FROM daily
+ORDER BY day
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+          day  revenue  running_total  avg_3_days
+0  2026-03-01    100.0          100.0       100.0
+1  2026-03-02    140.0          240.0       120.0
+2  2026-03-03     90.0          330.0       110.0
+3  2026-03-04    160.0          490.0       130.0
+4  2026-03-05    130.0          620.0       126.7
+5  2026-03-06    200.0          820.0       163.3
+```
+
+The first two moving averages use fewer than three days, because no earlier rows exist yet.
+
+## Comparing with the previous row: LAG and LEAD
+
+`LAG(col)` returns the value of `col` from the previous row in the window, and `LEAD(col)` from the next one. They make period-over-period comparisons easy:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE monthly (month TEXT, revenue REAL);
+INSERT INTO monthly VALUES ('2026-01', 1200), ('2026-02', 1350), ('2026-03', 1290), ('2026-04', 1600);
+""")
+query = """
+SELECT month, revenue,
+       LAG(revenue) OVER (ORDER BY month) AS previous,
+       revenue - LAG(revenue) OVER (ORDER BY month) AS change,
+       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))
+             / LAG(revenue) OVER (ORDER BY month), 1) AS growth_pct
+FROM monthly
+ORDER BY month
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+     month  revenue  previous  change  growth_pct
+0  2026-01   1200.0       NaN     NaN         NaN
+1  2026-02   1350.0    1200.0   150.0        12.5
+2  2026-03   1290.0    1350.0   -60.0        -4.4
+3  2026-04   1600.0    1290.0   310.0        24.0
+```
+
+The first month has no previous row, so `LAG` returns NULL (shown as `NaN`), and so does every calculation that uses it.
+
+Window functions were added to SQLite in version 3.25 (2018) and exist in all major databases, so these queries work almost unchanged in PostgreSQL, MySQL 8, SQL Server, BigQuery and Snowflake.
+
+## Common mistakes
+
+- **Filtering on a window function in `WHERE`.** Compute it in a CTE or subquery first.
+- **Forgetting `ORDER BY` inside `OVER`** for ranks, running totals or `LAG`; the order would be undefined.
+- **Using `ROW_NUMBER` when ties should share a place.** Choose between `ROW_NUMBER`, `RANK` and `DENSE_RANK` on purpose.
+- **Missing `PARTITION BY`** so a "per customer" calculation runs over everyone.
+
+## Summary
+
+- A window function adds a value calculated over related rows, without collapsing them.
+- `OVER (PARTITION BY ... ORDER BY ...)` defines the groups and their order.
+- `ROW_NUMBER`, `RANK` and `DENSE_RANK` differ in how they handle ties.
+- Top-N per group: rank in a CTE, then filter on the rank.
+- `SUM(...) OVER (ORDER BY ...)` gives running totals; a `ROWS BETWEEN` frame gives moving averages.
+- `LAG` and `LEAD` compare a row with the previous or next one.$sk$, 13, 7, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('c40a1b47-ddc5-518c-a37d-b4f3f8f070e0', '46c8997c-97d9-57af-a256-edf606d098aa', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0ec013e4-101b-5532-ade4-5a8adda94008', 'c40a1b47-ddc5-518c-a37d-b4f3f8f070e0', 1, 'What is the main difference between GROUP BY and a window function?', 'single', '[{"id":"a","text":"A window function keeps every row and adds a calculated column"},{"id":"b","text":"Window functions are only for dates"},{"id":"c","text":"There is none"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0ec013e4-101b-5532-ade4-5a8adda94008', '{a}', 'GROUP BY returns one row per group; a window function returns all rows, each with a value computed over its window.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5dd0bc56-8f79-546f-b672-d04001e92d0c', 'c40a1b47-ddc5-518c-a37d-b4f3f8f070e0', 2, 'Scores are 90, 85, 85, 80. What ranks does RANK() give (highest first)?', 'single', '[{"id":"a","text":"1, 2, 2, 4"},{"id":"b","text":"1, 2, 2, 3"},{"id":"c","text":"1, 2, 3, 4"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5dd0bc56-8f79-546f-b672-d04001e92d0c', '{a}', 'RANK gives ties the same rank and then skips. DENSE_RANK would give 1, 2, 2, 3, and ROW_NUMBER 1, 2, 3, 4.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9e0b7bea-d365-5094-a5ad-73c9ceca1cfd', 'c40a1b47-ddc5-518c-a37d-b4f3f8f070e0', 3, 'What does PARTITION BY do in a window function?', 'single', '[{"id":"a","text":"Restarts the calculation for each group"},{"id":"b","text":"Sorts the final result"},{"id":"c","text":"Deletes duplicate rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9e0b7bea-d365-5094-a5ad-73c9ceca1cfd', '{a}', 'PARTITION BY splits rows into groups, and the window function is calculated separately inside each group.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6833ddbf-056e-5a53-bd11-e79be46d48c9', 'c40a1b47-ddc5-518c-a37d-b4f3f8f070e0', 4, 'Which function gives the value from the previous row?', 'single', '[{"id":"a","text":"LAG"},{"id":"b","text":"LEAD"},{"id":"c","text":"FIRST"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6833ddbf-056e-5a53-bd11-e79be46d48c9', '{a}', 'LAG looks back at an earlier row; LEAD looks ahead.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ca30a617-0736-5117-9796-ba9d90d99763', 'f173db42-f6d3-5978-8793-4c8913692f9c', 'sql-with-pandas', 'SQL and Pandas together', 'Load query results into DataFrames, pass values safely with parameters (and avoid SQL injection), save DataFrames as tables, and decide what to do in SQL and what in Pandas.', $sk$In real data work, SQL and Pandas are partners. SQL pulls exactly the data you need out of a big database; Pandas then reshapes it, explores it, draws it and feeds it to models. This page shows how they connect, how to pass values into queries **safely**, how to save results back to a database, and a practical guide for deciding which tool should do which job.
+
+## Query results as DataFrames
+
+`pd.read_sql_query(query, connection)` runs a query and returns a DataFrame with proper column names. Pass `parse_dates` to turn date text into real dates on the way in:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, city TEXT, amount REAL, day TEXT);
+INSERT INTO orders VALUES
+  (1, 'Lahore', 40, '2026-01-03'), (2, 'Karachi', 25, '2026-01-04'),
+  (3, 'Lahore', 120, '2026-02-04'), (4, 'Karachi', 60, '2026-02-09');
+""")
+df = pd.read_sql_query("SELECT * FROM orders", db, parse_dates=["day"])
+print(df.dtypes)
+print(df.groupby(df["day"].dt.month)["amount"].sum())
+```
+
+```text
+id                 int64
+city                 str
+amount           float64
+day       datetime64[us]
+dtype: object
+day
+1     65.0
+2    180.0
+Name: amount, dtype: float64
+```
+
+The same function works with PostgreSQL, MySQL and other databases through a SQLAlchemy connection; only the connection line changes.
+
+## Passing values safely: parameters
+
+Often a query depends on a value: a city chosen in a dashboard, a date range, a customer id. It is tempting to paste the value into the query text with an f-string. **Do not.** If the value comes from a user, they can type text that changes the query itself. This is called **SQL injection**, and it is one of the most common security holes on the web.
+
+```python-error
+city = "x' OR '1'='1"
+query = f"SELECT * FROM orders WHERE city = '{city}'"
+print(query)
+# SELECT * FROM orders WHERE city = 'x' OR '1'='1'   <- returns every row!
+```
+
+The fix is a **parameterised query**: put a placeholder (`?` in sqlite3) in the SQL and pass the values separately. The database treats them strictly as values, never as SQL:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, city TEXT, amount REAL, day TEXT);
+INSERT INTO orders VALUES
+  (1, 'Lahore', 40, '2026-01-03'), (2, 'Karachi', 25, '2026-01-04'),
+  (3, 'Lahore', 120, '2026-02-04'), (4, 'Karachi', 60, '2026-02-09');
+""")
+attack = "x' OR '1'='1"
+print(db.execute("SELECT id FROM orders WHERE city = ?", (attack,)).fetchall())
+
+query = "SELECT id, amount FROM orders WHERE city = ? AND day >= ?"
+print(pd.read_sql_query(query, db, params=("Lahore", "2026-02-01")))
+```
+
+```text
+[]
+   id  amount
+0   3   120.0
+```
+
+The attack text is simply searched for as a city name, and nothing matches. Parameters are also faster when a query runs many times, and they handle quotes in names such as "O'Brien" correctly. Different libraries use different placeholders (`?`, `%s`, `:name`), but the rule is always the same: **values go in parameters, never in the SQL text**.
+
+## Inserting many rows
+
+`executemany` runs one parameterised statement for a whole list of rows:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE ratings (product TEXT, stars INTEGER)")
+rows = [("Tea", 5), ("Mug", 4), ("Tea", 4), ("Honey", 2)]
+db.executemany("INSERT INTO ratings VALUES (?, ?)", rows)
+db.commit()
+print(db.execute("SELECT product, AVG(stars) FROM ratings GROUP BY product ORDER BY product").fetchall())
+```
+
+```text
+[('Honey', 2.0), ('Mug', 4.0), ('Tea', 4.5)]
+```
+
+`db.commit()` saves the changes. For a file database, changes that are not committed are lost when the connection closes.
+
+## Saving a DataFrame as a table
+
+`DataFrame.to_sql` writes a DataFrame into a table, creating it if needed. This is a quick way to load a CSV file into a database, or to save cleaned data for others to query:
+
+```python
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+targets = pd.DataFrame({"city": ["Lahore", "Karachi", "Islamabad"], "target": [150, 100, 80]})
+targets.to_sql("targets", db, index=False, if_exists="replace")
+
+db.executescript("""
+CREATE TABLE orders (id INTEGER, city TEXT, amount REAL);
+INSERT INTO orders VALUES (1, 'Lahore', 40), (2, 'Karachi', 25), (3, 'Lahore', 120), (4, 'Karachi', 60);
+""")
+query = """
+SELECT t.city, t.target, COALESCE(SUM(o.amount), 0) AS actual,
+       COALESCE(SUM(o.amount), 0) >= t.target AS met
+FROM targets AS t
+LEFT JOIN orders AS o ON o.city = t.city
+GROUP BY t.city, t.target
+ORDER BY t.city
+"""
+print(pd.read_sql_query(query, db))
+```
+
+```text
+        city  target  actual  met
+0  Islamabad      80     0.0    0
+1    Karachi     100    85.0    0
+2     Lahore     150   160.0    1
+```
+
+- `index=False` leaves out the DataFrame's row numbers.
+- `if_exists="replace"` drops and recreates the table; `"append"` adds rows; the default `"fail"` raises an error if it exists.
+
+SQLite has no true/false type, so the `met` column comes back as 1 and 0.
+
+## SQL or Pandas?
+
+Both can filter, join, group and sort. A practical guide:
+
+| Do it in SQL | Do it in Pandas |
+| --- | --- |
+| Filtering and aggregating very large tables | Exploring a result interactively |
+| Joining tables that live in the database | Reshaping (pivot, melt) and string cleaning |
+| Work that runs every day in a data pipeline | Charts, statistics and machine learning |
+| Anything other people query too (shared logic) | Quick one-off experiments on small data |
+
+The guiding idea: **move the computation to the data, not the data to the computation.** A database can summarise a billion rows down to 365 daily totals in seconds. Downloading the billion rows into Pandas would be slow or impossible on a laptop. So let SQL reduce the data, then switch to Pandas for the rest.
+
+## Common mistakes
+
+- **Building queries with f-strings or `+`** around user input. Always use parameters.
+- **Forgetting `commit()`** after inserts or updates to a file database.
+- **Pulling whole tables into Pandas** and filtering there, instead of filtering in SQL.
+- **Losing dates as text.** Use `parse_dates` (or `pd.to_datetime`) after reading.
+
+## Summary
+
+- `pd.read_sql_query` turns query results into DataFrames; `parse_dates` converts date columns.
+- Pass values with placeholders and `params`, never by pasting text into SQL, to prevent SQL injection.
+- `executemany` inserts many rows; `commit()` saves changes.
+- `to_sql` writes a DataFrame into a table.
+- Let SQL reduce big data; use Pandas for exploration, reshaping, charts and models.$sk$, 11, 8, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('f6ba7f26-ed1f-5526-baa6-0fc5db30058f', 'ca30a617-0736-5117-9796-ba9d90d99763', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d2091677-ceb7-5a66-acfa-9e162acc1f32', 'f6ba7f26-ed1f-5526-baa6-0fc5db30058f', 1, 'Why should you never build SQL by pasting user input into the query text?', 'single', '[{"id":"a","text":"It allows SQL injection, where input changes the query"},{"id":"b","text":"It is slower to type"},{"id":"c","text":"Pandas does not allow it"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d2091677-ceb7-5a66-acfa-9e162acc1f32', '{a}', 'Text such as '' OR 1=1 -- can rewrite the query. Parameters send values separately from the SQL.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9445f705-2bff-54e4-9c6b-1a07ce5cbbb4', 'f6ba7f26-ed1f-5526-baa6-0fc5db30058f', 2, 'How do you pass a value safely to sqlite3?', 'single', '[{"id":"a","text":"db.execute(''SELECT * FROM t WHERE city = ?'', (city,))"},{"id":"b","text":"db.execute(f\"SELECT * FROM t WHERE city = ''{city}''\")"},{"id":"c","text":"db.execute(''SELECT * FROM t WHERE city = '' + city)"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9445f705-2bff-54e4-9c6b-1a07ce5cbbb4', '{a}', 'The ? placeholder with a separate tuple of values is a parameterised query.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('967f121d-73c3-5783-b103-15df93fb37f3', 'f6ba7f26-ed1f-5526-baa6-0fc5db30058f', 3, 'Which job is usually best done in the database with SQL?', 'single', '[{"id":"a","text":"Filtering and summarising a 500-million-row table"},{"id":"b","text":"Drawing a chart"},{"id":"c","text":"Training a scikit-learn model"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('967f121d-73c3-5783-b103-15df93fb37f3', '{a}', 'Let the database reduce huge data first; bring only the result into Pandas.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('307f6f02-a891-564e-b517-d64c21c1a0a7', 'f6ba7f26-ed1f-5526-baa6-0fc5db30058f', 4, 'What does DataFrame.to_sql do?', 'single', '[{"id":"a","text":"Writes the DataFrame into a database table"},{"id":"b","text":"Prints the SQL to create the DataFrame"},{"id":"c","text":"Converts SQL to Python"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('307f6f02-a891-564e-b517-d64c21c1a0a7', '{a}', 'to_sql creates (or appends to) a table with the DataFrame''s rows.') on conflict do nothing;
+
+-- Data visualization tutorial
+insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('00c76b87-4efc-585f-b93d-aae911431b0c', 'data-visualization', 'Data visualization', 'Turn numbers into clear, honest charts with Matplotlib and Pandas.', 7, 'published', true) on conflict do nothing;
+insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select '313379e4-f329-5ddf-b6b5-6dcf5579ea89', p.id, 'data-visualization-tutorial', 'Data visualization tutorial', 'Line, bar, scatter, histogram and box charts with Matplotlib; labels, colour, several charts in one figure, and charts straight from Pandas.', 1, 'published', true from public.learning_paths p where p.slug = 'data-visualization' on conflict do nothing;
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'data-visualization' where c.slug = 'data-visualization-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '3c89f95e-9077-5f0a-ac1d-1e6838274273', c.id, 'Getting started', 1 from public.courses c where c.slug = 'data-visualization-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '18991205-4eae-54fb-95cb-c22a9a66dc89', c.id, 'Chart types', 2 from public.courses c where c.slug = 'data-visualization-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'd8258096-d450-5450-a585-b6a1e383ca3a', c.id, 'Design', 3 from public.courses c where c.slug = 'data-visualization-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '4c4afedc-93ba-566f-ab62-87694576c2cc', c.id, 'Putting it together', 4 from public.courses c where c.slug = 'data-visualization-tutorial' on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('38e18706-5f99-53bc-9864-a0dd0df0907e', '3c89f95e-9077-5f0a-ac1d-1e6838274273', 'dataviz-intro', 'Data visualization introduction', 'Why charts reveal what summary numbers hide, how Matplotlib is organised into figures and axes, and drawing and saving your first line chart.', $sk$**Data visualization** means showing data as pictures: lines, bars, dots and shapes. A good chart lets people see in two seconds what a table of numbers would hide: a trend going up, a sudden drop, an outlier, two groups behaving differently. Data scientists use charts twice: first to **explore** data and find out what is going on, and then to **explain** findings to colleagues, managers and clients who will never read the code. This course teaches you to make clear, honest charts with **Matplotlib**, Python's most widely used plotting library, and with Pandas, which uses Matplotlib under the hood.
+
+## Why not just use numbers?
+
+Look at these two small datasets. Their averages are exactly the same:
+
+```python
+import statistics
+
+steady = [50, 52, 49, 51, 50, 48, 51, 50]
+spiky = [20, 85, 30, 80, 25, 90, 35, 36]
+print(statistics.mean(steady), statistics.mean(spiky))
+```
+
+```text
+50.125 50.125
+```
+
+The averages say "these are the same". A chart says the opposite at a glance. Statisticians have a famous example of this, called *Anscombe's quartet*: four datasets with the same mean, variance and correlation that look completely different when drawn. The lesson is simple: **always look at your data**.
+
+## Installing and importing Matplotlib
+
+Matplotlib is installed with `pip install matplotlib` and is included in most data science setups. Almost everyone imports its plotting interface like this:
+
+```
+import matplotlib.pyplot as plt
+```
+
+## Figures and axes
+
+Matplotlib has two main objects:
+
+- A **Figure** is the whole canvas, like a sheet of paper. It can hold one chart or many.
+- An **Axes** is one chart on that canvas: the plotting area with its x axis, y axis, title and data. (The name is a little confusing: "Axes" means the whole chart, not just the axis lines.)
+
+The cleanest way to start is `plt.subplots()`, which creates a figure and an axes together. You then call methods on the axes (`ax.plot`, `ax.set_title`, ...). This is called the *object-oriented* style, and it is what this course uses.
+
+## Your first line chart
+
+A line chart shows how a value changes over an ordered variable, usually time:
+
+```python
+import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+visitors = [1200, 1350, 1290, 1600, 1720, 1650]
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.plot(months, visitors, marker="o")
+ax.set_title("Website visitors per month")
+ax.set_xlabel("Month")
+ax.set_ylabel("Visitors")
+fig.tight_layout()
+fig.savefig("first-line-chart.png")
+print("saved", ax.get_title())
+```
+
+```text
+saved Website visitors per month
+```
+
+![A line chart of website visitors rising from 1,200 in January to about 1,650 in June, with a dip in March](/tutorials/charts/first-line-chart.svg)
+
+Step by step:
+
+1. `figsize=(7, 3.5)` sets the size in inches (width, height).
+2. `ax.plot(x, y)` draws the line; `marker="o"` adds a dot for each data point.
+3. `set_title`, `set_xlabel` and `set_ylabel` add text. A chart without labels makes readers guess.
+4. `fig.tight_layout()` adjusts the spacing so labels are not cut off.
+5. `fig.savefig("file.png")` saves the image. Use `.svg` or `.pdf` for sharp images at any size, and `.png` for slides and chat messages.
+
+In a Jupyter notebook the chart appears below the cell automatically. In a plain Python script, call `plt.show()` to open a window.
+
+## Two lines on one chart
+
+Calling `ax.plot` again draws another line on the same axes. Give each line a `label` and call `ax.legend()` so readers know which is which:
+
+```python
+import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+steady = [50, 52, 49, 51, 50, 48]
+spiky = [20, 85, 30, 80, 25, 90]
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.plot(months, steady, marker="o", label="Shop A")
+ax.plot(months, spiky, marker="o", label="Shop B")
+ax.set_title("Daily orders: similar averages, very different patterns")
+ax.set_ylabel("Orders")
+ax.legend()
+fig.tight_layout()
+fig.savefig("two-lines.png")
+print(len(ax.get_lines()), "lines")
+```
+
+```text
+2 lines
+```
+
+![Two lines: Shop A stays flat around 50 orders, Shop B jumps up and down between 20 and 90](/tutorials/charts/two-lines.svg)
+
+Shop A is steady; Shop B swings wildly. Planning staff and stock for these two shops requires completely different strategies, and the chart makes that obvious where the averages did not.
+
+## Explore first, then explain
+
+Charts for **exploration** are quick and rough: you make dozens, look at each for a few seconds, and throw most away. Charts for **explanation** are few and polished: one clear message, a title that states it, labelled axes, nothing extra. Later pages cover both: the chart types you will use for exploring, then how to style a chart so its message is unmistakable.
+
+## Common mistakes
+
+- **No title or axis labels.** Readers should never have to guess what a number means.
+- **Calling `plt.plot` and `ax.plot` in the same code.** Mixing the two styles makes it unclear which chart is being changed. Pick the `fig, ax` style.
+- **Forgetting `tight_layout`**, so long labels are cut off in the saved file.
+- **Only looking at summary numbers** without ever drawing the data.
+
+## Summary
+
+- Charts reveal trends, outliers and patterns that summary numbers hide.
+- A Figure is the canvas; an Axes is one chart on it. Start with `fig, ax = plt.subplots()`.
+- `ax.plot` draws lines; add a title, axis labels and, for several lines, a legend.
+- `fig.savefig` saves the chart; the extension chooses the format.$sk$, 10, 1, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('05163319-78fa-5a7c-81e1-86231ad190c0', '38e18706-5f99-53bc-9864-a0dd0df0907e', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2dab3986-06b7-597b-a1b2-e8b138948a11', '05163319-78fa-5a7c-81e1-86231ad190c0', 1, 'In Matplotlib, what is an Axes?', 'single', '[{"id":"a","text":"One plot area with its own x and y axis"},{"id":"b","text":"The x axis line only"},{"id":"c","text":"The whole image file"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2dab3986-06b7-597b-a1b2-e8b138948a11', '{a}', 'A Figure is the whole canvas; an Axes is one chart inside it, with its own axes, title and data.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('ea39e71f-19ac-5c74-b68a-e1613de4a665', '05163319-78fa-5a7c-81e1-86231ad190c0', 2, 'Which line is the usual way to start a Matplotlib chart?', 'single', '[{"id":"a","text":"fig, ax = plt.subplots()"},{"id":"b","text":"plt.chart()"},{"id":"c","text":"ax = matplotlib.new()"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('ea39e71f-19ac-5c74-b68a-e1613de4a665', '{a}', 'plt.subplots() creates a figure and one (or more) axes in one step.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d6bb5b7e-b91f-5e7a-9e69-4b60b9415f93', '05163319-78fa-5a7c-81e1-86231ad190c0', 3, 'Why plot data even after computing the mean and standard deviation?', 'single', '[{"id":"a","text":"Very different datasets can share the same summary numbers"},{"id":"b","text":"Charts are required by Python"},{"id":"c","text":"Summary numbers are always wrong"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d6bb5b7e-b91f-5e7a-9e69-4b60b9415f93', '{a}', 'Shapes, outliers, groups and trends are hidden by summary numbers but obvious in a chart.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9e0362a6-1906-59f7-bfd9-55a4f5965f1a', '05163319-78fa-5a7c-81e1-86231ad190c0', 4, 'Which method saves a chart to a file?', 'single', '[{"id":"a","text":"fig.savefig(''chart.png'')"},{"id":"b","text":"fig.write(''chart.png'')"},{"id":"c","text":"plt.export(''chart.png'')"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9e0362a6-1906-59f7-bfd9-55a4f5965f1a', '{a}', 'savefig writes the figure; the file extension (.png, .svg, .pdf) chooses the format.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('c5084a0c-ab16-55af-adc4-0471916b7a04', '18991205-4eae-54fb-95cb-c22a9a66dc89', 'dataviz-line-bar', 'Line charts and bar charts', 'When to use a line and when to use bars, vertical and horizontal bars, sorting bars, grouped and stacked bars, and why bar charts must start at zero.', $sk$Line charts and bar charts are the two most common charts in business and science. They answer different questions, and choosing the wrong one is one of the most frequent charting mistakes. This page shows when to use each, and how to draw clear versions of both, including sorted, horizontal, grouped and stacked bars.
+
+## Lines for change over time
+
+A **line** connects points, which tells the reader "these values follow each other in order". That is right for time series (days, months, years) and for any other ordered variable, such as temperature or distance. The line's slope shows how fast things change.
+
+```python
+import matplotlib.pyplot as plt
+
+days = list(range(1, 15))
+signups = [30, 32, 35, 31, 40, 52, 55, 43, 45, 47, 46, 58, 66, 70]
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.plot(days, signups, color="#08744c", linewidth=2)
+ax.set_title("Sign-ups grew in the second week")
+ax.set_xlabel("Day of the month")
+ax.set_ylabel("Sign-ups")
+ax.grid(alpha=0.3)
+fig.tight_layout()
+fig.savefig("signups-line.png")
+print("max", max(signups), "on day", signups.index(max(signups)) + 1)
+```
+
+```text
+max 70 on day 14
+```
+
+![A line chart of daily sign-ups climbing from about 30 to 70 over 14 days, with weekly bumps](/tutorials/charts/signups-line.svg)
+
+`ax.grid(alpha=0.3)` adds faint grid lines that help readers read values without dominating the chart.
+
+## Bars for comparing categories
+
+A **bar** chart compares separate categories: products, countries, teams. There is no order "between" Tea and Coffee, so a connecting line would be misleading. Each bar's **length** shows its value:
+
+```python
+import matplotlib.pyplot as plt
+
+categories = ["Drinks", "Food", "Kitchen", "Gifts"]
+revenue = [5200, 3900, 2100, 2800]
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+bars = ax.bar(categories, revenue, color="#1fdb78")
+ax.bar_label(bars)
+ax.set_title("Revenue by category, March")
+ax.set_ylabel("Revenue (USD)")
+fig.tight_layout()
+fig.savefig("category-bars.png")
+print(len(bars), "bars")
+```
+
+```text
+4 bars
+```
+
+![A vertical bar chart of revenue by category: Drinks 5200, Food 3900, Kitchen 2100, Gifts 2800, each with its value on top](/tutorials/charts/category-bars.svg)
+
+`ax.bar_label(bars)` writes each value on its bar, so readers do not need to estimate against the axis.
+
+## Sort the bars, and go horizontal
+
+Two small changes make bar charts much easier to read:
+
+1. **Sort** the bars by value (unless the categories have their own natural order, such as months or sizes). Readers then see the ranking immediately.
+2. **Use horizontal bars** (`barh`) when names are long or there are many categories. The labels stay readable without rotating them.
+
+```python
+import matplotlib.pyplot as plt
+
+products = ["Green tea", "Coffee beans", "Ceramic teapot", "Wildflower honey", "Butter biscuits"]
+units = [320, 210, 45, 130, 260]
+
+pairs = sorted(zip(units, products))
+values = [u for u, _ in pairs]
+names = [p for _, p in pairs]
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+bars = ax.barh(names, values, color="#08744c")
+ax.bar_label(bars, padding=3)
+ax.set_title("Units sold in March")
+ax.set_xlabel("Units")
+fig.tight_layout()
+fig.savefig("sorted-barh.png")
+print(names[-1], "sold the most")
+```
+
+```text
+Green tea sold the most
+```
+
+![A horizontal bar chart sorted with the best-selling product, Green tea at 320 units, at the top and Ceramic teapot at 45 units at the bottom](/tutorials/charts/sorted-barh.svg)
+
+`barh` draws the first item at the bottom, so sorting from smallest to largest puts the biggest bar on top, where people look first.
+
+## Grouped bars
+
+To compare two series across the same categories (this year and last year, for example), put their bars side by side. Shift each series by half a bar width:
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+regions = ["North", "South", "East", "West"]
+last_year = [42, 35, 28, 30]
+this_year = [48, 33, 37, 31]
+
+x = np.arange(len(regions))
+width = 0.38
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.bar(x - width / 2, last_year, width, label="2025", color="#c2dfcc")
+ax.bar(x + width / 2, this_year, width, label="2026", color="#08744c")
+ax.set_xticks(x, regions)
+ax.set_title("Orders by region (thousands)")
+ax.legend()
+fig.tight_layout()
+fig.savefig("grouped-bars.png")
+print("East grew by", this_year[2] - last_year[2])
+```
+
+```text
+East grew by 9
+```
+
+![Grouped bars comparing 2025 and 2026 orders for four regions; East shows the biggest growth](/tutorials/charts/grouped-bars.svg)
+
+- `np.arange(len(regions))` gives one x position per region: 0, 1, 2, 3.
+- `set_xticks(x, regions)` puts the region names under the groups.
+- A pale colour for last year and a strong colour for this year guides the eye to the newer data.
+
+## Stacked bars
+
+A **stacked** bar shows a total and the parts that make it up. Use `bottom=` to start each series on top of the previous one:
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr"]
+web = np.array([300, 320, 310, 360])
+app = np.array([150, 190, 240, 280])
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.bar(months, web, label="Web", color="#08744c")
+ax.bar(months, app, bottom=web, label="App", color="#1fdb78")
+ax.set_title("Orders by channel: the app is growing")
+ax.set_ylabel("Orders")
+ax.legend()
+fig.tight_layout()
+fig.savefig("stacked-bars.png")
+print("totals", (web + app).tolist())
+```
+
+```text
+totals [450, 510, 550, 640]
+```
+
+![Stacked bars for four months, web orders at the bottom and app orders on top; the app part grows each month](/tutorials/charts/stacked-bars.svg)
+
+Stacked bars make the total and the **bottom** series easy to compare, but the upper series are harder to compare because they do not start from the same baseline. If comparing the parts matters most, use grouped bars instead.
+
+## Bars must start at zero
+
+Readers judge bars by their **length**. If the value axis starts at 90 instead of 0, a bar of 95 looks twice as long as a bar of 92.5, which is a lie told with a picture. Matplotlib starts bar charts at zero by default; do not change it. Line charts are different: they show change, so their axis may start elsewhere if that makes the trend readable, as long as the axis is clearly labelled.
+
+## Common mistakes
+
+- **Lines between categories** that have no order.
+- **Unsorted bars** that make the ranking hard to see.
+- **Rotated, overlapping labels** where `barh` would solve the problem.
+- **Cutting the bar axis** above zero.
+- **Too many stacked segments.** More than three or four become unreadable.
+
+## Summary
+
+- Use lines for change over ordered values (usually time) and bars for comparing categories.
+- Sort bars by value, and use `barh` for long names or many categories.
+- `bar_label` writes values on bars.
+- Grouped bars compare series side by side; stacked bars show totals and parts.
+- Bar charts always start at zero.$sk$, 12, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('9329bbd3-5f59-5d97-b7fd-db1690e4cc11', 'c5084a0c-ab16-55af-adc4-0471916b7a04', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9f0a134e-69e6-5a65-adf0-983af187c3b7', '9329bbd3-5f59-5d97-b7fd-db1690e4cc11', 1, 'Which chart fits ''sales per product category'' best?', 'single', '[{"id":"a","text":"A bar chart"},{"id":"b","text":"A line chart"},{"id":"c","text":"A scatter plot"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9f0a134e-69e6-5a65-adf0-983af187c3b7', '{a}', 'Categories have no natural order between them, so bars (not a connecting line) are the right choice.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d8bfa777-e2a9-50d7-b36e-0e2371b70e1c', '9329bbd3-5f59-5d97-b7fd-db1690e4cc11', 2, 'Why must the value axis of a bar chart start at zero?', 'single', '[{"id":"a","text":"Readers compare bar lengths, and a cut axis exaggerates differences"},{"id":"b","text":"Matplotlib requires it"},{"id":"c","text":"It looks nicer"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d8bfa777-e2a9-50d7-b36e-0e2371b70e1c', '{a}', 'A bar''s length is its message. Starting at 90 makes 95 look twice as big as 92.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7310d796-ebe5-5af2-99c5-1a2bb1916566', '9329bbd3-5f59-5d97-b7fd-db1690e4cc11', 3, 'When is a horizontal bar chart (barh) a good idea?', 'single', '[{"id":"a","text":"When category names are long or there are many categories"},{"id":"b","text":"Only for negative values"},{"id":"c","text":"Never"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7310d796-ebe5-5af2-99c5-1a2bb1916566', '{a}', 'Horizontal bars leave room for long labels that would otherwise overlap or need rotating.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6e7e195d-c87b-5468-b27b-083a4d069b31', '9329bbd3-5f59-5d97-b7fd-db1690e4cc11', 4, 'What does the bottom= argument of ax.bar make possible?', 'single', '[{"id":"a","text":"Stacked bars"},{"id":"b","text":"Thicker bars"},{"id":"c","text":"A second y axis"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6e7e195d-c87b-5468-b27b-083a4d069b31', '{a}', 'bottom= starts each bar on top of the previous series, which stacks them.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('1bedbcab-6c32-5d45-9032-6b8c3c3dd02a', '18991205-4eae-54fb-95cb-c22a9a66dc89', 'dataviz-distributions', 'Histograms, box plots and scatter plots', 'Show the shape of one variable with histograms and box plots, compare groups side by side, and show the relationship between two variables with scatter plots.', $sk$Line and bar charts show totals and trends. Data scientists also need to see **distributions** (how values of one variable are spread out) and **relationships** (how two variables move together). This page covers the three charts for that: the **histogram**, the **box plot** and the **scatter plot**. You will use them constantly when exploring a new dataset.
+
+## Histograms
+
+A **histogram** groups values into ranges called *bins* and draws a bar for the count in each bin. Unlike a bar chart, the bars touch, because the bins are next to each other on a number line.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(1)
+orders = rng.gamma(shape=2.0, scale=20.0, size=2000)
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.hist(orders, bins=30, color="#1fdb78", edgecolor="white")
+ax.axvline(orders.mean(), color="#0f2e24", linestyle="--", label=f"mean {orders.mean():.0f}")
+ax.axvline(np.median(orders), color="#08744c", label=f"median {np.median(orders):.0f}")
+ax.set_title("Order values have a long right tail")
+ax.set_xlabel("Order value (USD)")
+ax.set_ylabel("Number of orders")
+ax.legend()
+fig.tight_layout()
+fig.savefig("order-histogram.png")
+print(f"mean {orders.mean():.1f}, median {np.median(orders):.1f}")
+```
+
+```text
+mean 39.9, median 33.3
+```
+
+![A histogram of 2,000 order values: most orders are between 10 and 60 dollars, with a long tail to the right; the dashed mean line sits to the right of the median line](/tutorials/charts/order-histogram.svg)
+
+The chart shows what the statistics course described: a right-skewed distribution, where a few large orders pull the mean above the median. `axvline` draws a vertical reference line, which is a simple way to mark averages or targets.
+
+The number of **bins** changes the picture. Too few hide the shape; too many make it noisy. Try a few values (`bins=10`, `30`, `60`) when exploring.
+
+## Box plots
+
+A **box plot** (box-and-whisker plot) summarises a distribution in five numbers, which makes it ideal for comparing several groups side by side:
+
+- the **box** runs from the first quartile (Q1) to the third (Q3), so it holds the middle half of the data,
+- the **line** inside the box is the median,
+- the **whiskers** reach the furthest values within 1.5 × IQR of the box,
+- **dots** beyond the whiskers are possible outliers.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(2)
+teams = {
+    "Team A": rng.normal(3.0, 0.5, 80),
+    "Team B": rng.normal(4.5, 1.8, 80),
+    "Team C": np.append(rng.normal(3.5, 0.7, 78), [9.5, 11.0]),
+}
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.boxplot(list(teams.values()), tick_labels=list(teams.keys()))
+ax.set_title("Delivery time by team")
+ax.set_ylabel("Days")
+fig.tight_layout()
+fig.savefig("delivery-boxplot.png")
+for name, days in teams.items():
+    print(name, "median", round(float(np.median(days)), 1))
+```
+
+```text
+Team A median 3.1
+Team B median 4.3
+Team C median 3.6
+```
+
+![Three box plots: Team A has a low, narrow box; Team B a higher, much wider box; Team C a narrow box with two outlier dots far above it](/tutorials/charts/delivery-boxplot.svg)
+
+In one picture you see that team A is fast and consistent, team B is slower and unpredictable, and team C is usually fine but had two very late deliveries worth investigating.
+
+## Scatter plots
+
+A **scatter plot** shows two numeric variables at once: one dot per record, with one variable on the x axis and the other on the y axis. It answers questions like "do customers who visit more often spend more?"
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(3)
+visits = rng.integers(1, 30, 150)
+spend = 12 * visits + rng.normal(0, 40, 150) + 20
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.scatter(visits, spend, s=18, alpha=0.6, color="#08744c")
+slope, intercept = np.polyfit(visits, spend, 1)
+xs = np.array([visits.min(), visits.max()])
+ax.plot(xs, slope * xs + intercept, color="#0f2e24", label=f"trend: {slope:.1f} USD per visit")
+ax.set_title("Customers who visit more spend more")
+ax.set_xlabel("Visits per month")
+ax.set_ylabel("Spend per month (USD)")
+ax.legend()
+fig.tight_layout()
+fig.savefig("visits-scatter.png")
+print("correlation", round(np.corrcoef(visits, spend)[0, 1], 2))
+```
+
+```text
+correlation 0.93
+```
+
+![A scatter plot of 150 customers showing spend rising with visits per month, with a straight trend line through the dots](/tutorials/charts/visits-scatter.svg)
+
+- `s=18` sets the dot size and `alpha=0.6` makes dots partly transparent, so overlapping dots show up darker.
+- The trend line comes from `np.polyfit`, the least-squares line from the statistics course.
+
+## Colour by group
+
+A third variable can be shown with colour. Draw each group with its own `scatter` call and label:
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(4)
+fig, ax = plt.subplots(figsize=(7, 3.5))
+for name, centre, colour in [("Students", (20, 15), "#1fdb78"), ("Professionals", (35, 45), "#08744c")]:
+    age = rng.normal(centre[0], 3, 60)
+    hours = rng.normal(centre[1], 6, 60)
+    ax.scatter(age, hours, s=18, alpha=0.7, color=colour, label=name)
+ax.set_title("Two kinds of learners")
+ax.set_xlabel("Age")
+ax.set_ylabel("Learning hours per month")
+ax.legend()
+fig.tight_layout()
+fig.savefig("groups-scatter.png")
+print(len(ax.collections), "groups")
+```
+
+```text
+2 groups
+```
+
+![A scatter plot with two clearly separate clouds of dots: younger students with fewer learning hours, and older professionals with more](/tutorials/charts/groups-scatter.svg)
+
+Seeing groups like these in a scatter plot is often the first hint that a dataset should be split, or that a clustering model (covered in the machine-learning course) could find the groups automatically.
+
+## Too many dots
+
+With tens of thousands of points, a scatter plot becomes a solid blob. Make dots smaller and more transparent (`s=4, alpha=0.1`), plot a random sample of the points, or switch to `ax.hexbin(x, y, gridsize=30)`, which counts how many dots fall into each small hexagon and colours it by that count.
+
+## Common mistakes
+
+- **Using a bar chart of every value** instead of a histogram.
+- **Judging a distribution from one bin size.**
+- **Hiding outliers** by cutting the axis; show them, then decide what they mean.
+- **Reading causation into a scatter plot.** A trend shows association only.
+- **Overplotting** big datasets without transparency or hexbins.
+
+## Summary
+
+- Histograms show the shape of one numeric variable; try a few bin sizes.
+- Box plots summarise median, quartiles and outliers, and compare groups side by side.
+- Scatter plots show the relationship between two numeric variables; add a trend line with `np.polyfit`.
+- Colour can add a third, categorical variable.
+- For very many points, use small transparent dots or `hexbin`.$sk$, 12, 3, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('d37da315-ceb8-5d31-b6ea-e8c06bda4782', '1bedbcab-6c32-5d45-9032-6b8c3c3dd02a', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8452ec2e-91ca-5569-a30a-67bc9b662461', 'd37da315-ceb8-5d31-b6ea-e8c06bda4782', 1, 'Which chart shows the shape of one numeric variable, such as order values?', 'single', '[{"id":"a","text":"A histogram"},{"id":"b","text":"A pie chart"},{"id":"c","text":"A line chart"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8452ec2e-91ca-5569-a30a-67bc9b662461', '{a}', 'A histogram counts values in ranges (bins), which shows where the data is concentrated and how it is spread.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('24991cf2-7fff-5441-af96-7d9a9a5d7e48', 'd37da315-ceb8-5d31-b6ea-e8c06bda4782', 2, 'In a box plot, what does the box itself cover?', 'single', '[{"id":"a","text":"The middle 50% of values, from Q1 to Q3"},{"id":"b","text":"All values"},{"id":"c","text":"The mean plus and minus one standard deviation"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('24991cf2-7fff-5441-af96-7d9a9a5d7e48', '{a}', 'The box goes from the first to the third quartile; the line inside is the median.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b8c8cc1f-567f-540e-82b1-5f6464e48912', 'd37da315-ceb8-5d31-b6ea-e8c06bda4782', 3, 'Which chart fits ''do taller people weigh more?''', 'single', '[{"id":"a","text":"A scatter plot"},{"id":"b","text":"A bar chart"},{"id":"c","text":"A histogram"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b8c8cc1f-567f-540e-82b1-5f6464e48912', '{a}', 'A scatter plot puts one variable on each axis, one dot per person, which shows the relationship.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('649d2826-82c3-51e0-9bfd-fe3f3fc38975', 'd37da315-ceb8-5d31-b6ea-e8c06bda4782', 4, 'Thousands of overlapping dots form a solid blob in a scatter plot. What helps?', 'multiple', '[{"id":"a","text":"Making dots smaller and partly transparent (alpha)"},{"id":"b","text":"Drawing a hexbin or 2D histogram"},{"id":"c","text":"Removing the axis labels"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('649d2826-82c3-51e0-9bfd-fe3f3fc38975', '{a,b}', 'Transparency shows where dots pile up, and hexbin counts dots per area.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('a3cd6f9e-d9ac-5c5c-b551-04529a216d84', 'd8258096-d450-5450-a585-b6a1e383ca3a', 'dataviz-clear-charts', 'Making charts clear and honest', 'Titles that state the message, colour with a purpose (and for colour-blind readers), highlighting what matters, annotations, axis formatting, and the tricks that make charts mislead.', $sk$A chart is a message. Every choice (title, colour, scale, what is drawn and what is left out) either makes that message clearer or gets in its way. This page turns quick exploration charts into charts you can put in a report or a presentation: titles that say something, colour used on purpose, highlights and annotations that point at the story, tidy axes, and the common tricks that make charts misleading, so you never use them by accident.
+
+## Say the message in the title
+
+A label like "Revenue by month" describes the chart; a title like "Revenue doubled after the app launch" tells the reader what to see. For charts meant to **explain**, write the finding as the title and put the plain description in the axis labels.
+
+## Highlight what matters
+
+When everything is colourful, nothing stands out. A powerful technique is to draw most of the data in **grey** and the important part in **one strong colour**:
+
+```python
+import matplotlib.pyplot as plt
+
+regions = ["North", "South", "East", "West", "Central", "Coast"]
+growth = [4, 2, 15, 3, 5, 1]
+colours = ["#08744c" if r == "East" else "#c9d1cc" for r in regions]
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+bars = ax.bar(regions, growth, color=colours)
+ax.bar_label(bars, fmt="%d%%")
+ax.set_title("East grew three times faster than any other region")
+ax.set_ylabel("Growth vs last year (%)")
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("highlight-bars.png")
+print(regions[growth.index(max(growth))])
+```
+
+```text
+East
+```
+
+![Six bars in light grey with only the East bar in dark green, clearly the tallest at 15 percent](/tutorials/charts/highlight-bars.svg)
+
+`ax.spines[["top", "right"]].set_visible(False)` removes the box lines at the top and right. They carry no information, and removing such clutter makes the data stand out.
+
+## Annotate the important points
+
+`ax.annotate` adds text with an optional arrow pointing at a data point. One or two annotations explain *why* something happened:
+
+```python
+import matplotlib.pyplot as plt
+
+weeks = list(range(1, 13))
+users = [100, 104, 109, 112, 115, 160, 172, 180, 185, 191, 196, 204]
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.plot(weeks, users, color="#08744c", linewidth=2)
+ax.annotate("App launched", xy=(6, 160), xytext=(2.5, 175),
+            arrowprops={"arrowstyle": "->", "color": "#0f2e24"})
+ax.set_title("Weekly active users jumped after the app launch")
+ax.set_xlabel("Week")
+ax.set_ylabel("Active users")
+ax.set_ylim(0, 220)
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("annotated-line.png")
+print("jump in week 6:", users[5] - users[4])
+```
+
+```text
+jump in week 6: 45
+```
+
+![A line of weekly active users rising slowly, then jumping in week 6 where an arrow labelled 'App launched' points](/tutorials/charts/annotated-line.svg)
+
+`xy` is the point the arrow points at, in data coordinates; `xytext` is where the text goes.
+
+## Colour with a purpose
+
+Use colour to **encode** something, not to decorate:
+
+- **Categories**: different hues (green, blue, orange). Keep it to about six; beyond that, readers cannot match colours to the legend.
+- **Ordered values** (low to high): one hue from light to dark. Matplotlib's built-in *colormaps* such as `"viridis"` or `"Greens"` do this.
+- **Values around a middle point** (loss and profit, below and above target): two hues that meet at a neutral colour, such as the `"RdBu"` colormap.
+
+About 1 in 12 men and 1 in 200 women have some colour blindness, most often difficulty telling **red from green**. Choose palettes that also differ in lightness, and do not rely on colour alone: add labels, markers or line styles.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+months = np.arange(1, 13)
+fig, ax = plt.subplots(figsize=(7, 3.5))
+styles = [("Plan A", "-", "o"), ("Plan B", "--", "s"), ("Plan C", ":", "^")]
+for i, (name, line, marker) in enumerate(styles):
+    ax.plot(months, 10 + months * (i + 1) * 0.8, linestyle=line, marker=marker, label=name)
+ax.set_title("Each line differs by colour, line style and marker")
+ax.set_xlabel("Month")
+ax.set_ylabel("Members (thousands)")
+ax.legend()
+fig.tight_layout()
+fig.savefig("accessible-lines.png")
+print("styles:", [s[1] for s in styles])
+```
+
+```text
+styles: ['-', '--', ':']
+```
+
+![Three lines in different colours, each also with a different line style (solid, dashed, dotted) and marker (circle, square, triangle)](/tutorials/charts/accessible-lines.svg)
+
+Even printed in black and white, these three lines remain distinguishable.
+
+## Tidy axes and numbers
+
+Readers should not have to count zeros. Format tick labels with a formatter, and keep the number of ticks reasonable:
+
+```python
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
+
+years = [2021, 2022, 2023, 2024, 2025, 2026]
+revenue = [1_200_000, 1_450_000, 2_100_000, 2_600_000, 3_900_000, 4_400_000]
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+ax.bar(years, revenue, color="#08744c")
+ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v / 1e6:.0f}M"))
+ax.set_xticks(years)
+ax.set_title("Revenue has grown every year since 2021")
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("formatted-axis.png")
+print(ax.yaxis.get_major_formatter()(3_000_000, 0))
+```
+
+```text
+$3M
+```
+
+![A bar chart of yearly revenue with the y axis labelled $0M, $1M, $2M and so on, instead of long numbers](/tutorials/charts/formatted-axis.svg)
+
+`FuncFormatter` takes a function that turns a tick value into text. Here 3,000,000 becomes "$3M".
+
+## How charts mislead
+
+Most misleading charts are made by accident. Avoid these:
+
+- **Cut axes on bar charts.** A bar's length must start at zero.
+- **Unequal or reversed axes.** A y axis that goes down while values go up is very confusing.
+- **Two y axes with different scales.** Almost any two lines can be made to look related by choosing the scales. If you must use `ax.twinx()`, label both axes clearly in the colour of their line.
+- **3D effects and pie charts with many slices.** Perspective distorts sizes, and people compare angles badly. A sorted bar chart nearly always works better than a pie with more than three slices.
+- **Cherry-picked time ranges.** Showing only the last three weeks can hide that the yearly trend is the opposite.
+- **Missing context.** "Up 50%" from 2 to 3 customers is not news. Show the absolute numbers too.
+
+## Common mistakes
+
+- **Rainbow colours** for categories that do not need them.
+- **Legends far from the lines.** Labelling lines directly at their ends is often clearer.
+- **Tiny text.** Increase font sizes for slides (`plt.rcParams["font.size"] = 12`).
+- **Default titles** that describe instead of explain.
+
+## Summary
+
+- Put the finding in the title; put descriptions in axis labels.
+- Grey for context and one strong colour for the point makes the message obvious.
+- Annotate events that explain the data.
+- Use colour to encode meaning, keep categories to about six, and never rely on colour alone.
+- Format ticks for humans, and avoid cut bar axes, hidden dual scales, 3D effects and cherry-picked ranges.$sk$, 12, 4, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('afb82c4a-b5bf-5d76-b075-d146a87681c7', 'a3cd6f9e-d9ac-5c5c-b551-04529a216d84', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7719bc2c-295a-5785-b0e9-c93342b57adb', 'afb82c4a-b5bf-5d76-b075-d146a87681c7', 1, 'Which title is best for a chart shown to a manager?', 'single', '[{"id":"a","text":"App orders overtook web orders in April"},{"id":"b","text":"Orders chart"},{"id":"c","text":"Figure 3"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7719bc2c-295a-5785-b0e9-c93342b57adb', '{a}', 'A title that states the finding tells readers what to see, so they do not have to work it out.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('c5a6650e-4367-5b87-a78a-0cf664c51c22', 'afb82c4a-b5bf-5d76-b075-d146a87681c7', 2, 'You want readers to notice one region among eight. What works best?', 'single', '[{"id":"a","text":"Grey for all regions and one strong colour for the important one"},{"id":"b","text":"Eight bright different colours"},{"id":"c","text":"A 3D effect"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('c5a6650e-4367-5b87-a78a-0cf664c51c22', '{a}', 'Highlighting one series in colour against grey pulls the eye exactly where you want it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('58ce061c-b55e-5675-9237-a6b13b235366', 'afb82c4a-b5bf-5d76-b075-d146a87681c7', 3, 'Which colour pair is hardest for many colour-blind readers to tell apart?', 'single', '[{"id":"a","text":"Red and green"},{"id":"b","text":"Dark blue and orange"},{"id":"c","text":"Black and light grey"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('58ce061c-b55e-5675-9237-a6b13b235366', '{a}', 'Red-green colour blindness is the most common kind. Vary lightness too, or use blue and orange.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('feefb8bd-ecc4-569b-ac25-5152a555bdab', 'afb82c4a-b5bf-5d76-b075-d146a87681c7', 4, 'Which of these can make a chart misleading?', 'multiple', '[{"id":"a","text":"Starting a bar chart''s axis at 90"},{"id":"b","text":"Using two different y scales without saying so"},{"id":"c","text":"Labelling both axes"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('feefb8bd-ecc4-569b-ac25-5152a555bdab', '{a,b}', 'Cut bar axes and hidden dual scales exaggerate or invent relationships. Labels help, not hurt.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ae0d0686-4aec-54f0-8149-c60bb1694291', 'd8258096-d450-5450-a585-b6a1e383ca3a', 'dataviz-subplots', 'Several charts in one figure', 'Grids of charts with plt.subplots, shared axes for fair comparisons, small multiples instead of crowded charts, layouts of different sizes, and saving for reports and slides.', $sk$Real analyses rarely fit in one chart. You might want a trend next to a breakdown, or the same chart for each of six regions. Matplotlib can place many axes in one figure. This page covers grids of charts, shared axes for fair comparisons, **small multiples** (one of the most useful ideas in data visualization), layouts with panels of different sizes, and how to save figures for different uses.
+
+## A grid of charts
+
+`plt.subplots(rows, cols)` returns a figure and an array of axes. Index the array to draw into each panel:
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(5)
+months = np.arange(1, 13)
+revenue = 100 + months * 8 + rng.normal(0, 6, 12)
+orders = rng.gamma(2.0, 20.0, 500)
+
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.5))
+axes[0].plot(months, revenue, marker="o", color="#08744c")
+axes[0].set_title("Monthly revenue (thousands)")
+axes[0].set_xlabel("Month")
+axes[1].hist(orders, bins=25, color="#1fdb78", edgecolor="white")
+axes[1].set_title("Order value distribution")
+axes[1].set_xlabel("USD")
+fig.suptitle("Store overview, 2026")
+fig.tight_layout()
+fig.savefig("two-panels.png")
+print(axes.shape)
+```
+
+```text
+(2,)
+```
+
+![Two charts side by side: a rising monthly revenue line on the left and a right-skewed histogram of order values on the right, under one overall title](/tutorials/charts/two-panels.svg)
+
+- With one row, `axes` is a 1-D array (`axes[0]`, `axes[1]`); with several rows and columns it is 2-D (`axes[row, col]`).
+- `fig.suptitle` sets a title for the whole figure.
+
+## Small multiples
+
+When one chart has too many lines, it becomes a "spaghetti chart". **Small multiples** repeat the same simple chart once per group in a grid, so each group is easy to read and the grid is easy to compare. Loop over the groups and the axes together:
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(6)
+weeks = np.arange(1, 27)
+regions = ["North", "South", "East", "West", "Central", "Coast"]
+
+fig, axes = plt.subplots(2, 3, figsize=(9, 4.5), sharex=True, sharey=True)
+for ax, region in zip(axes.flat, regions):
+    trend = 1.5 if region == "East" else 0.3
+    sales = 40 + trend * weeks + rng.normal(0, 4, len(weeks))
+    ax.plot(weeks, sales, color="#08744c" if region == "East" else "#6b7c72")
+    ax.set_title(region)
+fig.suptitle("Weekly sales by region: only East is clearly growing")
+fig.supxlabel("Week")
+fig.supylabel("Sales (thousands)")
+fig.tight_layout()
+fig.savefig("small-multiples.png")
+print(len(axes.flat), "panels")
+```
+
+```text
+6 panels
+```
+
+![Six small line charts in a 2 by 3 grid, all on the same scale; the East panel's line climbs steeply while the other five stay roughly flat](/tutorials/charts/small-multiples.svg)
+
+- `axes.flat` goes through a 2-D grid of axes one by one, which pairs nicely with `zip`.
+- `sharex=True, sharey=True` gives every panel **the same scales**. This is essential: if each panel had its own y range, a flat line could be stretched to look as steep as East's.
+- `fig.supxlabel` and `fig.supylabel` label the whole grid once instead of repeating labels on every panel.
+
+## Panels of different sizes
+
+Sometimes one chart is the main story and others support it. `plt.subplot_mosaic` lays out panels by name, using a small text picture of the layout:
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(7)
+days = np.arange(1, 31)
+visits = 500 + 10 * days + rng.normal(0, 40, 30)
+
+fig, axd = plt.subplot_mosaic([["trend", "trend"], ["device", "source"]], figsize=(9, 5))
+axd["trend"].plot(days, visits, color="#08744c")
+axd["trend"].set_title("Daily visits in June")
+axd["device"].bar(["Phone", "Laptop", "Tablet"], [62, 31, 7], color="#1fdb78")
+axd["device"].set_title("Device (%)")
+axd["source"].barh(["Search", "Social", "Email", "Direct"], [44, 26, 12, 18], color="#1fdb78")
+axd["source"].set_title("Traffic source (%)")
+fig.tight_layout()
+fig.savefig("mosaic-layout.png")
+print(sorted(axd))
+```
+
+```text
+['device', 'source', 'trend']
+```
+
+![A dashboard-style figure: a wide line chart of daily visits on top, and two smaller bar charts for device and traffic source below it](/tutorials/charts/mosaic-layout.svg)
+
+Each inner list is one row; repeating a name (`"trend", "trend"`) makes that panel span several cells.
+
+## Saving figures
+
+`fig.savefig` chooses the format from the file extension. A few useful options:
+
+- **SVG or PDF** for reports and websites: vector formats stay sharp at any zoom.
+- **PNG** for slides, chat and email; use `dpi=200` for crisp text on modern screens.
+- `bbox_inches="tight"` trims empty margins.
+- `transparent=True` removes the white background, useful on coloured slides.
+
+```python
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(4, 3))
+ax.plot([1, 2, 3], [2, 4, 3])
+fig.savefig("chart.png", dpi=200, bbox_inches="tight")
+fig.savefig("chart.svg", bbox_inches="tight")
+print(fig.get_size_inches(), "inches at 200 dpi =", (fig.get_size_inches() * 200).astype(int), "pixels")
+plt.close(fig)
+```
+
+```text
+[4. 3.] inches at 200 dpi = [800 600] pixels
+```
+
+`plt.close(fig)` frees the memory of a figure you no longer need. When a script draws hundreds of charts in a loop, forgetting it slowly fills memory.
+
+## Common mistakes
+
+- **Independent y scales** in panels that readers will compare.
+- **Repeating identical axis labels** on every panel instead of using `supxlabel` / `supylabel`.
+- **Too many panels.** Beyond about 12, consider filtering to the important groups.
+- **Overlapping titles and labels.** Call `fig.tight_layout()` (or create the figure with `layout="constrained"`).
+- **Low-resolution PNGs** in reports.
+
+## Summary
+
+- `plt.subplots(rows, cols)` creates a grid; draw into `axes[i]` or `axes[row, col]`.
+- Small multiples repeat one simple chart per group, and need shared axes to be fair.
+- `fig.suptitle`, `supxlabel` and `supylabel` label the whole figure.
+- `plt.subplot_mosaic` builds layouts with panels of different sizes.
+- Save SVG/PDF for sharp documents, PNG with a high dpi for slides, and close figures you are done with.$sk$, 11, 5, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('6c7e2a97-dc5f-5168-8c69-1a6b23623ad2', 'ae0d0686-4aec-54f0-8149-c60bb1694291', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('9c9d7151-6413-599a-877e-ef790e8cd789', '6c7e2a97-dc5f-5168-8c69-1a6b23623ad2', 1, 'What does fig, axes = plt.subplots(2, 3) create?', 'single', '[{"id":"a","text":"A figure with 2 rows and 3 columns of charts"},{"id":"b","text":"Two figures with three lines each"},{"id":"c","text":"A 2 by 3 inch figure"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('9c9d7151-6413-599a-877e-ef790e8cd789', '{a}', 'The first number is rows and the second is columns; axes is a 2 × 3 array of Axes.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b8db5bb8-7cde-5c9c-a6c4-d957d3f32ae7', '6c7e2a97-dc5f-5168-8c69-1a6b23623ad2', 2, 'Why use sharey=True when comparing groups in separate panels?', 'single', '[{"id":"a","text":"All panels use the same y scale, so heights are comparable"},{"id":"b","text":"It saves memory"},{"id":"c","text":"It hides the y axis"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b8db5bb8-7cde-5c9c-a6c4-d957d3f32ae7', '{a}', 'With independent scales, a small group can look as big as a large one. A shared scale keeps comparisons fair.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('098c5951-e942-52fb-a771-2514af88c510', '6c7e2a97-dc5f-5168-8c69-1a6b23623ad2', 3, 'What are small multiples?', 'single', '[{"id":"a","text":"The same chart repeated for each group in a grid"},{"id":"b","text":"Very small fonts"},{"id":"c","text":"Charts saved at low resolution"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('098c5951-e942-52fb-a771-2514af88c510', '{a}', 'Small multiples repeat one simple chart per group, which is often clearer than one crowded chart.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8738bf2c-1ba4-5d82-94a9-bd27a5d08306', '6c7e2a97-dc5f-5168-8c69-1a6b23623ad2', 4, 'Which format stays sharp at any size?', 'single', '[{"id":"a","text":"SVG"},{"id":"b","text":"PNG at 72 dpi"},{"id":"c","text":"JPG"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8738bf2c-1ba4-5d82-94a9-bd27a5d08306', '{a}', 'SVG and PDF are vector formats: shapes and text are stored as instructions, not pixels.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('eafaf887-635a-5e30-8a43-89723df4082e', '18991205-4eae-54fb-95cb-c22a9a66dc89', 'dataviz-heatmaps', 'Heatmaps and correlation charts', 'Show a whole table of numbers as colour with imshow, label and annotate the cells, pick sequential or diverging colour maps, and draw correlation matrices and missing-value maps.', $sk$Line, bar and scatter charts show a few series at a time. Sometimes you want to see a whole **table** at once: sales for every weekday and hour, the correlation between every pair of columns, or which values are missing in a dataset. A **heatmap** draws each cell of a table as a coloured square, so patterns jump out that would be hidden in a grid of numbers.
+
+## A first heatmap with imshow
+
+Here are **Sample** website visits, in hundreds, for each day of the week and each block of four hours:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+hours = ["0-4", "4-8", "8-12", "12-16", "16-20", "20-24"]
+visits = np.array([
+    [2, 5, 14, 16, 18, 9],
+    [2, 5, 15, 17, 19, 9],
+    [2, 6, 15, 16, 18, 10],
+    [2, 5, 14, 17, 20, 11],
+    [3, 5, 13, 15, 16, 14],
+    [4, 3, 8, 15, 17, 16],
+    [4, 3, 7, 13, 15, 12],
+])
+
+fig, ax = plt.subplots(figsize=(6.5, 4))
+image = ax.imshow(visits, cmap="Greens", vmin=0, vmax=20)
+ax.set_xticks(range(len(hours)), labels=hours)
+ax.set_yticks(range(len(days)), labels=days)
+ax.set_xlabel("Time of day")
+ax.set_title("Visits peak on weekday afternoons and evenings")
+fig.colorbar(image, ax=ax, label="Visits (hundreds)")
+fig.tight_layout()
+fig.savefig("heatmap-visits.png")
+
+row, col = np.unravel_index(visits.argmax(), visits.shape)
+print("busiest:", days[row], hours[col], "with", visits[row, col] * 100, "visits")
+```
+
+```text
+busiest: Thu 16-20 with 2000 visits
+```
+
+![A grid of seven rows (days) by six columns (hours) in shades of green; the darkest cells are weekday afternoons and evenings, and the lightest are night hours](/tutorials/charts/heatmap-visits.svg)
+
+The important parts:
+
+- `ax.imshow(table)` draws a 2D array as coloured cells; row 0 is at the top, like a table.
+- `cmap="Greens"` is the **colour map**: light for small values, dark for large ones.
+- `vmin=0, vmax=20` fix the ends of the colour scale. Without them, the lightest colour is the smallest value in **this** table, not 0, which exaggerates small differences and makes two heatmaps impossible to compare.
+- `fig.colorbar` adds the scale. A heatmap without a colour bar (or numbers in the cells) cannot be read.
+- `set_xticks(positions, labels=...)` puts the real names on the axes instead of 0, 1, 2.
+
+## Writing the numbers in the cells
+
+For small tables, show the exact value in each cell. Choose white text on dark cells and dark text on light cells so every number stays readable:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+products = ["Tea", "Coffee", "Juice", "Water"]
+quarters = ["Q1", "Q2", "Q3", "Q4"]
+sales = np.array([
+    [42, 38, 30, 45],
+    [55, 52, 48, 60],
+    [12, 25, 33, 15],
+    [20, 31, 40, 22],
+])
+
+fig, ax = plt.subplots(figsize=(5, 3.5))
+image = ax.imshow(sales, cmap="Greens", vmin=0, vmax=60)
+ax.set_xticks(range(4), labels=quarters)
+ax.set_yticks(range(4), labels=products)
+for i in range(sales.shape[0]):
+    for j in range(sales.shape[1]):
+        colour = "white" if sales[i, j] > 35 else "black"
+        ax.text(j, i, sales[i, j], ha="center", va="center", color=colour)
+ax.set_title("Juice and water sell best in Q3")
+fig.colorbar(image, ax=ax, label="Sales (thousand USD)")
+fig.tight_layout()
+fig.savefig("heatmap-annotated.png")
+print(sales.sum(axis=1))
+```
+
+```text
+[155 215  85 113]
+```
+
+![A four by four heatmap of products by quarter with each cell's value written in it; coffee has the darkest row and juice and water are darkest in Q3](/tutorials/charts/heatmap-annotated.svg)
+
+`ax.text(x, y, ...)` uses the column number as `x` and the row number as `y`. Writing the values turns the heatmap into a table that also shows the pattern.
+
+## Choosing a colour map
+
+| Kind of data | Colour map type | Good choices |
+|---|---|---|
+| Values from low to high (counts, sales) | **Sequential**: one hue, light to dark | `Greens`, `Blues`, `viridis` |
+| Values above and below a meaningful middle (change, correlation) | **Diverging**: two hues, neutral in the middle | `RdBu`, `PuOr`, `BrBG` |
+| Categories | Not a heatmap: use distinct colours | |
+
+Avoid rainbow maps such as `jet`. Their brightness goes up and down, which creates borders in the data that are not really there, and they are very hard for colour-blind readers. `viridis` (Matplotlib's default) was designed to change brightness evenly and to work in greyscale.
+
+## Correlation matrices
+
+A heatmap of the **correlation matrix** is one of the first charts many data scientists draw for a new dataset. It shows at a glance which columns move together. Correlations go from −1 to +1 with 0 meaning "no straight-line relationship", so they need a **diverging** map centred on 0:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(4)
+n = 200
+size = rng.uniform(40, 200, n)
+df = pd.DataFrame({
+    "size": size,
+    "rooms": (size / 35 + rng.normal(0, 0.7, n)).round(),
+    "age": rng.uniform(0, 60, n),
+    "distance": rng.uniform(1, 30, n),
+})
+df["price"] = 1500 * df["size"] - 800 * df["age"] - 2500 * df["distance"] + rng.normal(0, 30000, n)
+
+corr = df.corr().round(2)
+print(corr)
+
+fig, ax = plt.subplots(figsize=(5.5, 4.5))
+image = ax.imshow(corr, cmap="RdBu", vmin=-1, vmax=1)
+ax.set_xticks(range(len(corr)), labels=corr.columns, rotation=45, ha="right")
+ax.set_yticks(range(len(corr)), labels=corr.columns)
+for i in range(len(corr)):
+    for j in range(len(corr)):
+        value = corr.iloc[i, j]
+        ax.text(j, i, f"{value:.2f}", ha="center", va="center",
+                color="white" if abs(value) > 0.6 else "black")
+ax.set_title("Price rises with size and falls with distance")
+fig.colorbar(image, ax=ax, label="Correlation")
+fig.tight_layout()
+fig.savefig("heatmap-correlation.png")
+```
+
+```text
+          size  rooms   age  distance  price
+size      1.00   0.88  0.02      0.06   0.86
+rooms     0.88   1.00  0.00      0.08   0.75
+age       0.02   0.00  1.00     -0.02  -0.17
+distance  0.06   0.08 -0.02      1.00  -0.22
+price     0.86   0.75 -0.17     -0.22   1.00
+```
+
+![A five by five correlation heatmap in red and blue; size, rooms and price form a dark blue block of strong positive correlations, price and distance are light red, and age and distance are almost white near zero](/tutorials/charts/heatmap-correlation.svg)
+
+With `RdBu`, strong positive correlations are blue, strong negative ones red, and values near 0 almost white, so the eye goes straight to the strong relationships. `vmin=-1, vmax=1` keeps 0 exactly in the middle. The diagonal is always 1, because every column correlates perfectly with itself, and the matrix is symmetric: the top-right half repeats the bottom-left.
+
+Remember from the statistics course that correlation only measures **straight-line** relationships and says nothing about cause. A heatmap tells you which pairs to look at more closely with a scatter plot.
+
+## Where are the missing values?
+
+A heatmap of `isna()` shows the pattern of missing data, which helps you decide how to clean it. Missing values spread at random are usually less worrying than a block where one source stopped sending data:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(2)
+df = pd.DataFrame(rng.normal(size=(40, 5)), columns=["age", "income", "city", "visits", "spend"])
+df.loc[rng.choice(40, 4, replace=False), "age"] = np.nan
+df.loc[25:34, "income"] = np.nan          # a block: maybe a broken import
+df.loc[rng.choice(40, 2, replace=False), "spend"] = np.nan
+
+fig, ax = plt.subplots(figsize=(5, 4))
+ax.imshow(df.isna(), cmap="Greys", aspect="auto", interpolation="nearest", vmin=0, vmax=1)
+ax.set_xticks(range(df.shape[1]), labels=df.columns)
+ax.set_ylabel("Row")
+ax.set_title("Income is missing for rows 25 to 34")
+fig.tight_layout()
+fig.savefig("heatmap-missing.png")
+print(df.isna().sum())
+```
+
+```text
+age        4
+income    10
+city       0
+visits     0
+spend      2
+dtype: int64
+```
+
+![A grid with one column per variable where missing values are black; income has one solid black block from row 25 to 34, age and spend have a few scattered black cells](/tutorials/charts/heatmap-missing.svg)
+
+`aspect="auto"` lets the cells stretch to fill the figure instead of staying square, which is useful when the table has many more rows than columns.
+
+## Common mistakes
+
+- **No colour bar and no numbers.** The reader cannot tell what the colours mean.
+- **A sequential map for data with a meaningful middle.** Use a diverging map centred on that value.
+- **Letting the colour scale float.** Set `vmin` and `vmax`, especially when comparing several heatmaps.
+- **Rainbow colour maps.** Use `viridis` or a single-hue map instead.
+- **Too many cells.** A 200 × 200 heatmap is texture, not information. Sort, group or filter first.
+
+## Summary
+
+- A heatmap shows a table as coloured cells; `ax.imshow` draws it and `fig.colorbar` explains the colours.
+- Fix the colour range with `vmin` and `vmax`, and label the axes with `set_xticks`/`set_yticks`.
+- Use sequential maps for low-to-high values and diverging maps for values around a middle, such as correlations.
+- Write the values in the cells for small tables, choosing the text colour for contrast.
+- Correlation and missing-value heatmaps are quick, powerful first looks at a new dataset.$sk$, 12, 6, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('5184554b-97f9-53c0-8890-f4a09520cb46', 'eafaf887-635a-5e30-8a43-89723df4082e', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a7db1811-09a7-53aa-a8f3-d6f574705059', '5184554b-97f9-53c0-8890-f4a09520cb46', 1, 'Which colour map suits a correlation matrix, with values from -1 to +1?', 'single', '[{"id":"a","text":"A diverging map, such as RdBu, centred on 0"},{"id":"b","text":"A sequential map, such as Greens, from 0 to 1"},{"id":"c","text":"A rainbow map, such as jet"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a7db1811-09a7-53aa-a8f3-d6f574705059', '{a}', 'Correlations have a meaningful middle (0) and two directions. A diverging map shows both directions with different colours and 0 as a neutral colour.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4128045b-431b-5d46-8891-9b5c78c88312', '5184554b-97f9-53c0-8890-f4a09520cb46', 2, 'Why set vmin and vmax on a heatmap?', 'single', '[{"id":"a","text":"To fix the colour scale, so colours mean the same values across charts"},{"id":"b","text":"To make the chart bigger"},{"id":"c","text":"To sort the rows"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4128045b-431b-5d46-8891-9b5c78c88312', '{a}', 'Without them, Matplotlib stretches the colours to each chart''s own minimum and maximum, so the same colour can mean different values in two charts.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('47715063-e7ef-591d-a0f8-cf45aea0ffe1', '5184554b-97f9-53c0-8890-f4a09520cb46', 3, 'What must every heatmap have so readers can read values from the colours?', 'single', '[{"id":"a","text":"A colour bar (or numbers written in the cells)"},{"id":"b","text":"A legend for every row"},{"id":"c","text":"Grid lines"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('47715063-e7ef-591d-a0f8-cf45aea0ffe1', '{a}', 'Colour alone has no units. A colour bar maps colours to values; writing the numbers in the cells is even clearer for small tables.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1751c321-7a5c-58b4-98cd-9f5f60def3c8', '5184554b-97f9-53c0-8890-f4a09520cb46', 4, 'Why are rainbow colour maps such as jet a bad choice?', 'single', '[{"id":"a","text":"Their brightness jumps around, creating false borders, and they fail for colour-blind readers"},{"id":"b","text":"They are slower to draw"},{"id":"c","text":"They only work for negative numbers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1751c321-7a5c-58b4-98cd-9f5f60def3c8', '{a}', 'Perceptually uniform maps such as viridis change brightness smoothly, so equal steps in value look like equal steps in colour.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('ec4482c7-960b-50c4-b9cd-2767c0f74a49', '18991205-4eae-54fb-95cb-c22a9a66dc89', 'dataviz-time-series', 'Charts of data over time', 'Plot real dates with readable axes, smooth noisy daily data with rolling averages, compare periods and seasons, and mark events on a time-series chart.', $sk$Most business data is about **time**: daily sales, weekly sign-ups, hourly temperatures. Line charts are the natural choice, but time series bring their own problems. Dates must be readable, daily data is noisy, and seasons and special events need explaining. This page shows how to handle each of these with Matplotlib and Pandas.
+
+## Real dates on the axis
+
+Always store time as real dates, not as text. Pandas `pd.date_range` creates a run of dates, and Matplotlib places them correctly on the axis. We build a **Sample** year of daily orders for a shop, with a slow upward trend, busier weekends and random noise:
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(8)
+days = pd.date_range("2026-01-01", "2026-12-31", freq="D")
+trend = np.linspace(100, 160, len(days))
+weekend = np.where(days.dayofweek >= 5, 35, 0)
+orders = pd.Series((trend + weekend + rng.normal(0, 15, len(days))).round(), index=days, name="orders")
+print(orders.head(7))
+print("days:", len(orders), " average:", orders.mean().round(1))
+```
+
+```text
+2026-01-01     74.0
+2026-01-02     80.0
+2026-01-03    115.0
+2026-01-04    130.0
+2026-01-05     66.0
+2026-01-06     98.0
+2026-01-07     87.0
+Freq: D, Name: orders, dtype: float64
+days: 365  average: 139.5
+```
+
+The index is a `DatetimeIndex`, so Pandas knows these are dates: `days.dayofweek` gives 0 for Monday up to 6 for Sunday. 1 January 2026 was a Thursday, so the 3rd and 4th (Saturday and Sunday) have higher values.
+
+## The raw daily line is noisy
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(8)
+days = pd.date_range("2026-01-01", "2026-12-31", freq="D")
+trend = np.linspace(100, 160, len(days))
+weekend = np.where(days.dayofweek >= 5, 35, 0)
+orders = pd.Series((trend + weekend + rng.normal(0, 15, len(days))).round(), index=days)
+
+fig, ax = plt.subplots(figsize=(8, 3.5))
+ax.plot(orders.index, orders, color="#047857", linewidth=0.8)
+ax.set_title("Daily orders, 2026")
+ax.set_ylabel("Orders")
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("ts-daily-raw.png")
+print("lowest day:", orders.idxmin().date(), " highest day:", orders.idxmax().date())
+```
+
+```text
+lowest day: 2026-01-05  highest day: 2026-12-26
+```
+
+![A jagged green line across the year that zig-zags every week, rising slowly from about 100 to about 170](/tutorials/charts/ts-daily-raw.svg)
+
+The weekly zig-zag and the random noise hide the slow rise across the year. Matplotlib did choose readable month labels automatically, because the x-values are real dates.
+
+## Rolling averages show the trend
+
+A **rolling average** (or moving average) replaces each day with the average of the last few days. A 7-day window covers exactly one week, so the weekend bumps cancel out. Draw the daily values faintly in the background and the rolling average strongly on top: readers see both the real data and the trend.
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(8)
+days = pd.date_range("2026-01-01", "2026-12-31", freq="D")
+trend = np.linspace(100, 160, len(days))
+weekend = np.where(days.dayofweek >= 5, 35, 0)
+orders = pd.Series((trend + weekend + rng.normal(0, 15, len(days))).round(), index=days)
+
+weekly = orders.rolling(7).mean()
+print(weekly.head(8).round(1))
+
+fig, ax = plt.subplots(figsize=(8, 3.5))
+ax.plot(orders.index, orders, color="#c9d1cc", linewidth=0.8, label="daily")
+ax.plot(weekly.index, weekly, color="#047857", linewidth=2.2, label="7-day average")
+ax.set_title("Orders grew steadily through the year")
+ax.set_ylabel("Orders per day")
+ax.legend(frameon=False)
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("ts-rolling.png")
+```
+
+```text
+2026-01-01     NaN
+2026-01-02     NaN
+2026-01-03     NaN
+2026-01-04     NaN
+2026-01-05     NaN
+2026-01-06     NaN
+2026-01-07    92.9
+2026-01-08    98.7
+Freq: D, dtype: float64
+```
+
+![A faint grey jagged daily line with a smooth dark green 7-day average on top that climbs steadily from about 100 to about 170](/tutorials/charts/ts-rolling.svg)
+
+The first six values are `NaN`, because a full 7-day window is not available until day 7. `rolling(7, min_periods=1)` would fill them using fewer days, but those early values are then less reliable. Wider windows (30 days) smooth more but react more slowly to real changes.
+
+## Resampling: from days to months
+
+Sometimes you want fewer, bigger time steps. `resample` groups a time series by period, like `groupby` for dates. `"MS"` means "month start"; `"W"` would mean weekly:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(8)
+days = pd.date_range("2026-01-01", "2026-12-31", freq="D")
+trend = np.linspace(100, 160, len(days))
+weekend = np.where(days.dayofweek >= 5, 35, 0)
+orders = pd.Series((trend + weekend + rng.normal(0, 15, len(days))).round(), index=days)
+
+monthly = orders.resample("MS").sum()
+print(monthly.head(3))
+
+fig, ax = plt.subplots(figsize=(8, 3.5))
+ax.bar(monthly.index, monthly, width=20, color="#047857")
+ax.set_title("Monthly orders, 2026")
+ax.set_ylabel("Orders per month")
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("ts-monthly.png")
+print("best month:", monthly.idxmax().strftime("%B"), int(monthly.max()))
+```
+
+```text
+2026-01-01    3436.0
+2026-02-01    3256.0
+2026-03-01    3931.0
+Freq: MS, dtype: float64
+best month: December 5236
+```
+
+![Twelve green bars, one per month, rising from January to December; February and the 30-day months (April, June, September, November) are a little lower than the months next to them because they have fewer days](/tutorials/charts/ts-monthly.svg)
+
+Monthly **totals** have a trap: months have different lengths, so February (28 days) and the 30-day months look worse than their neighbours just because they are shorter. Use `.mean()` instead of `.sum()` for the average per day when that matters.
+
+## Comparing years
+
+To compare this year with last year, put each year on the **same** January-to-December axis, one line per year. The seasons line up and differences between years become obvious:
+
+```python
+import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+sales_2025 = [80, 75, 90, 95, 100, 120, 135, 130, 105, 100, 140, 190]
+sales_2026 = [95, 90, 104, 110, 118, 140, 150, 151, 120, 118, 165, 220]
+
+fig, ax = plt.subplots(figsize=(8, 3.5))
+ax.plot(months, sales_2025, color="#9ca3af", marker="o", label="2025")
+ax.plot(months, sales_2026, color="#047857", marker="o", linewidth=2.2, label="2026")
+ax.set_title("2026 beat 2025 in every month, with the same seasonal shape")
+ax.set_ylabel("Sales (thousand USD)")
+ax.legend(frameon=False)
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("ts-years.png")
+
+growth = [(b - a) / a * 100 for a, b in zip(sales_2025, sales_2026)]
+print("growth per month (%):", [round(g) for g in growth])
+```
+
+```text
+growth per month (%): [19, 20, 16, 16, 18, 17, 11, 16, 14, 18, 18, 16]
+```
+
+![Two lines over January to December; the grey 2025 line and the green 2026 line have the same shape, peaking in summer and again in December, with 2026 higher everywhere](/tutorials/charts/ts-years.svg)
+
+Both years show a summer peak and a December peak. That repeating pattern is **seasonality**, and you should always compare like with like: December with December, not December with November.
+
+## Marking events
+
+Time series often change because something happened: a price change, a marketing campaign, an outage. `ax.axvline` draws a vertical line at a date, and `ax.axvspan` shades a period. A short label explains it:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(8)
+days = pd.date_range("2026-01-01", "2026-12-31", freq="D")
+trend = np.linspace(100, 160, len(days))
+weekend = np.where(days.dayofweek >= 5, 35, 0)
+orders = pd.Series((trend + weekend + rng.normal(0, 15, len(days))).round(), index=days)
+sale = (orders.index >= "2026-11-20") & (orders.index <= "2026-11-30")
+orders[sale] += 60
+weekly = orders.rolling(7).mean()
+
+fig, ax = plt.subplots(figsize=(8, 3.5))
+ax.plot(weekly.index, weekly, color="#047857", linewidth=2.2)
+ax.axvspan(pd.Timestamp("2026-11-20"), pd.Timestamp("2026-11-30"), color="#fbbf24", alpha=0.3)
+ax.text(pd.Timestamp("2026-11-18"), weekly.max(), "Big sale", ha="right", va="top")
+ax.set_title("The November sale lifted orders for about two weeks")
+ax.set_ylabel("Orders per day (7-day average)")
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("ts-event.png")
+print("average during sale:", orders[sale].mean().round(1))
+print("average in the 11 days before:", orders["2026-11-09":"2026-11-19"].mean().round(1))
+```
+
+```text
+average during sale: 221.2
+average in the 11 days before: 152.5
+```
+
+![The smooth 7-day average line rises through the year, with a shaded yellow band in late November where the line jumps up and then falls back](/tutorials/charts/ts-event.svg)
+
+Notice that the rolling average keeps the bump for a few days **after** the sale ended: each value still includes some sale days. Rolling averages always lag a little behind sudden changes.
+
+## Common mistakes
+
+- **Dates stored as text.** Convert with `pd.to_datetime` so the axis is spaced and labelled correctly.
+- **Only the noisy daily line.** Add a rolling average, or resample to weeks or months.
+- **Comparing different seasons.** Compare the same month across years, or use year-on-year growth.
+- **Monthly totals across months of different lengths.** Use average per day when that matters.
+- **Unexplained jumps.** Mark known events, so readers do not have to guess.
+
+## Summary
+
+- Use real dates (`pd.date_range`, `pd.to_datetime`) on the x-axis; Matplotlib then picks readable date ticks.
+- `rolling(7).mean()` smooths daily noise and weekly cycles; draw it over a faint daily line.
+- `resample("MS")` turns daily data into monthly totals or averages.
+- Compare years by putting each on the same January-to-December axis.
+- Shade or mark events with `axvspan` and `axvline`, and remember that rolling averages lag.$sk$, 12, 7, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('e6e75d19-b104-564c-8c2f-d975527782f4', 'ec4482c7-960b-50c4-b9cd-2767c0f74a49', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0cb53c56-73d0-5f8e-a618-fe46741442db', 'e6e75d19-b104-564c-8c2f-d975527782f4', 1, 'Daily sales jump up and down a lot. What helps readers see the trend?', 'single', '[{"id":"a","text":"A 7-day rolling average drawn over the faint daily line"},{"id":"b","text":"Removing the dates from the axis"},{"id":"c","text":"A pie chart of each day"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0cb53c56-73d0-5f8e-a618-fe46741442db', '{a}', 'A rolling average smooths out day-to-day noise and weekly patterns, while the faint daily line still shows the real values.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('f69c1b13-dcc0-5919-9ff2-156d5ea8ba61', 'e6e75d19-b104-564c-8c2f-d975527782f4', 2, 'Why use real datetime values on the x-axis instead of text labels?', 'single', '[{"id":"a","text":"Matplotlib spaces them by real time and chooses readable date ticks"},{"id":"b","text":"Text labels are not allowed"},{"id":"c","text":"It makes the line thicker"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('f69c1b13-dcc0-5919-9ff2-156d5ea8ba61', '{a}', 'With real dates, gaps in the data appear as gaps in time, and the axis can show months or years automatically.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('290b4f16-695a-5abd-8db1-c8a71883b070', 'e6e75d19-b104-564c-8c2f-d975527782f4', 3, 'What does a 7-day rolling mean give for the first 6 days with default settings?', 'single', '[{"id":"a","text":"NaN, because there are not yet 7 values"},{"id":"b","text":"The value of day 1"},{"id":"c","text":"Zero"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('290b4f16-695a-5abd-8db1-c8a71883b070', '{a}', 'By default the window must be full. min_periods can relax this, but then the first values are based on fewer days.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('17531d09-c7be-5597-b626-c3444e64001e', 'e6e75d19-b104-564c-8c2f-d975527782f4', 4, 'To compare this year''s monthly sales with last year''s, a good chart is...', 'single', '[{"id":"a","text":"One line per year, with the months on the x-axis"},{"id":"b","text":"One long line over both years with no labels"},{"id":"c","text":"A stacked bar of both years"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('17531d09-c7be-5597-b626-c3444e64001e', '{a}', 'Putting each year on the same January to December axis lines up the seasons, so differences between years are easy to see.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('7f2cfcce-8815-58ec-b5b4-191e7a1a3210', '4c4afedc-93ba-566f-ab62-87694576c2cc', 'dataviz-pandas', 'Charts from Pandas, and choosing the right chart', 'Plot DataFrames directly with .plot, chart grouped and pivoted data, combine Pandas plots with Matplotlib styling, and a practical guide to choosing the chart for each question.', $sk$In daily work your data is usually already in a Pandas DataFrame, and Pandas can draw it directly with `.plot()`. It uses Matplotlib under the hood and returns a normal Matplotlib `Axes`, so everything from the previous pages (titles, colours, highlights, small multiples) still applies. This page shows the Pandas shortcuts, how to shape data so the chart you want is one line of code, and finishes with a guide to choosing the right chart for each kind of question.
+
+## DataFrame.plot
+
+`df.plot()` draws one line per numeric column, using the index for the x axis. The `kind` argument picks other chart types: `"bar"`, `"barh"`, `"hist"`, `"box"`, `"scatter"`, `"area"` and more.
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+monthly = pd.DataFrame(
+    {"web": [300, 320, 310, 360, 380, 400], "app": [150, 190, 240, 280, 350, 420]},
+    index=pd.date_range("2026-01-01", periods=6, freq="MS"),
+)
+ax = monthly.plot(figsize=(7, 3.5), marker="o", color=["#6b7c72", "#08744c"],
+                  title="App orders overtook web orders in June")
+ax.set_ylabel("Orders")
+ax.set_ylim(bottom=0)
+ax.figure.tight_layout()
+ax.figure.savefig("pandas-lines.png")
+print(type(ax).__name__)
+```
+
+```text
+Axes
+```
+
+![Two lines over six months: web orders rising slowly from 300 to 400, app orders rising quickly from 150 to 420 and crossing the web line in June](/tutorials/charts/pandas-lines.svg)
+
+The date index gives nicely formatted month labels for free. Because `.plot()` returns an Axes, you continue with ordinary Matplotlib methods (`set_ylabel`, `set_ylim`), and `ax.figure` is its figure.
+
+## Summarise, then plot
+
+Most charts show a summary, not raw rows. Group first, then plot the result. Sorting before plotting gives a ranked bar chart:
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({
+    "category": ["Drinks", "Food", "Drinks", "Kitchen", "Gifts", "Food", "Drinks", "Gifts", "Kitchen", "Drinks"],
+    "amount": [40, 25, 55, 120, 35, 30, 45, 60, 50, 50],
+})
+totals = orders.groupby("category")["amount"].sum().sort_values()
+ax = totals.plot(kind="barh", figsize=(7, 3.5), color="#08744c",
+                 title="Drinks bring in the most revenue")
+ax.set_xlabel("Revenue (USD)")
+ax.set_ylabel("")
+ax.bar_label(ax.containers[0])
+ax.figure.tight_layout()
+ax.figure.savefig("pandas-barh.png")
+print(totals.to_dict())
+```
+
+```text
+{'Food': 55, 'Gifts': 95, 'Kitchen': 170, 'Drinks': 190}
+```
+
+![A sorted horizontal bar chart of revenue per category: Drinks at the top with 190, then Kitchen 170, Gifts 95 and Food 55](/tutorials/charts/pandas-barh.svg)
+
+`ax.containers[0]` is the group of bars Pandas drew; passing it to `bar_label` writes the values.
+
+## Long data: pivot first
+
+Data from databases usually comes in **long** form: one row per date and category. `DataFrame.plot` draws one line per **column**, so pivot the categories into columns first:
+
+```python
+import pandas as pd
+
+long = pd.DataFrame({
+    "month": ["2026-01", "2026-01", "2026-01", "2026-02", "2026-02", "2026-02", "2026-03", "2026-03", "2026-03"],
+    "city": ["Lahore", "Karachi", "Islamabad"] * 3,
+    "orders": [120, 150, 60, 135, 148, 75, 160, 152, 90],
+})
+wide = long.pivot(index="month", columns="city", values="orders")
+print(wide)
+ax = wide.plot(figsize=(7, 3.5), marker="o", title="Lahore passed Karachi in March")
+ax.set_ylabel("Orders")
+ax.set_ylim(bottom=0)
+ax.figure.tight_layout()
+ax.figure.savefig("pandas-pivot.png")
+```
+
+```text
+city     Islamabad  Karachi  Lahore
+month                              
+2026-01         60      150     120
+2026-02         75      148     135
+2026-03         90      152     160
+```
+
+![Three lines for Lahore, Karachi and Islamabad over three months; Lahore climbs past Karachi in March](/tutorials/charts/pandas-pivot.svg)
+
+## Distributions by group
+
+`hist` and `box` work per column too, and `DataFrame.boxplot(by=...)` compares a numeric column across groups in one call:
+
+```python
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(8)
+deliveries = pd.DataFrame({
+    "courier": np.repeat(["FastShip", "CityPost", "QuickBox"], 100),
+    "days": np.concatenate([rng.normal(2.5, 0.6, 100), rng.normal(4.0, 1.5, 100), rng.normal(3.0, 0.8, 100)]),
+})
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.5))
+deliveries["days"].plot(kind="hist", bins=25, ax=axes[0], color="#1fdb78", edgecolor="white",
+                        title="All deliveries")
+deliveries.boxplot(column="days", by="courier", ax=axes[1], grid=False)
+axes[1].set_title("By courier")
+fig.suptitle("")
+fig.tight_layout()
+fig.savefig("pandas-distributions.png")
+print(deliveries.groupby("courier")["days"].median().round(1).to_dict())
+```
+
+```text
+{'CityPost': 4.1, 'FastShip': 2.5, 'QuickBox': 2.9}
+```
+
+![Left: a histogram of all delivery times. Right: three box plots by courier, with CityPost slower and much more spread out than FastShip and QuickBox](/tutorials/charts/pandas-distributions.svg)
+
+`ax=axes[0]` tells Pandas to draw into a panel you created yourself, so Pandas plots fit into any Matplotlib layout. (`fig.suptitle("")` removes an automatic title that `boxplot(by=...)` adds.)
+
+## Choosing the right chart
+
+Start from the **question**, not from the chart type:
+
+| Question | Chart |
+| --- | --- |
+| How does a value change over time? | Line chart |
+| How do categories compare, or which is biggest? | Bar chart, sorted (horizontal for long names) |
+| What is the total, and what is it made of? | Stacked bar (few parts) |
+| How are values of one variable spread out? | Histogram, or box plot to compare groups |
+| Are two numeric variables related? | Scatter plot, with a trend line |
+| How do many groups compare over time? | Small multiples with shared axes |
+| One single number that matters? | Just show the number, large, with context ("1,240 sign-ups, +18% on last month") |
+
+Pie charts work only for two or three parts of a whole; a sorted bar chart is almost always easier to read. And sometimes the best "chart" is a small, well-formatted table.
+
+## A final checklist
+
+Before you share a chart, ask:
+
+1. Does the title state the message?
+2. Are both axes labelled, with units?
+3. Do bar charts start at zero, and do panels share scales where readers compare them?
+4. Does colour mean something, and does the chart still work for colour-blind readers?
+5. Is anything on the chart not helping the message? Remove it.
+
+## Common mistakes
+
+- **Plotting raw rows** when a summary is what you want to show.
+- **Plotting long data directly**, which gives one tangled line; pivot first.
+- **Accepting default titles** like the column name.
+- **Choosing the chart before the question.**
+
+## Summary
+
+- `df.plot(kind=...)` draws DataFrames with Matplotlib and returns an Axes you can keep styling.
+- Group and sort before plotting; pivot long data so each series is a column.
+- Pass `ax=` to draw Pandas charts into your own Matplotlib layout.
+- Pick the chart from the question: lines for time, sorted bars for comparisons, histograms and box plots for distributions, scatter plots for relationships.$sk$, 12, 8, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('46d5e7d2-8a6b-58bc-8285-9d4e2b6556c9', '7f2cfcce-8815-58ec-b5b4-191e7a1a3210', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('eed6ca6f-1a61-52fb-8ca0-6b06160a3e51', '46d5e7d2-8a6b-58bc-8285-9d4e2b6556c9', 1, 'What does df.plot(kind=''bar'') use to draw the chart?', 'single', '[{"id":"a","text":"Matplotlib"},{"id":"b","text":"A separate Pandas drawing engine"},{"id":"c","text":"The web browser"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('eed6ca6f-1a61-52fb-8ca0-6b06160a3e51', '{a}', 'Pandas plotting is a convenient front end for Matplotlib, and it returns a Matplotlib Axes.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('7d11e2b2-6250-5983-beb3-00e788975823', '46d5e7d2-8a6b-58bc-8285-9d4e2b6556c9', 2, 'Which question is best answered with a histogram?', 'single', '[{"id":"a","text":"How are delivery times spread out?"},{"id":"b","text":"How did revenue change month by month?"},{"id":"c","text":"Which product sold most?"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('7d11e2b2-6250-5983-beb3-00e788975823', '{a}', 'Histograms show distributions. Use lines for change over time and sorted bars for rankings.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b4e021d4-2248-5e41-aceb-7e9876c04d3c', '46d5e7d2-8a6b-58bc-8285-9d4e2b6556c9', 3, 'How do you get one line per category from long data (date, category, value)?', 'single', '[{"id":"a","text":"Pivot so each category becomes a column, then .plot()"},{"id":"b","text":"Call .plot() on the long table directly"},{"id":"c","text":"Use a pie chart"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b4e021d4-2248-5e41-aceb-7e9876c04d3c', '{a}', 'DataFrame.plot draws one line per column, so pivot the categories into columns first.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('e0f6a0c2-6de7-5dce-a22b-ba73a5b406de', '46d5e7d2-8a6b-58bc-8285-9d4e2b6556c9', 4, 'Why does df.plot(ax=ax) accept an ax argument?', 'single', '[{"id":"a","text":"To draw into an existing Matplotlib Axes, for example one panel of a grid"},{"id":"b","text":"To make the chart faster"},{"id":"c","text":"To set the colour"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('e0f6a0c2-6de7-5dce-a22b-ba73a5b406de', '{a}', 'Passing ax lets Pandas draw into a panel you created with plt.subplots.') on conflict do nothing;
+
+-- Machine learning tutorial
+insert into public.learning_paths (id, slug, title, summary, position, status, is_sample) values ('90c2d9fc-8ff3-5a8f-9e71-4cb46f34ed8a', 'machine-learning', 'Machine learning', 'Train, test and improve models that learn from data, with scikit-learn.', 8, 'published', true) on conflict do nothing;
+insert into public.courses (id, path_id, slug, title, summary, position, status, is_sample) select '0ab6461f-b55f-5b50-9e4d-3b6a1d608582', p.id, 'machine-learning-tutorial', 'Machine learning tutorial', 'Supervised and unsupervised learning with scikit-learn: train/test splits, regression, classification, trees and forests, pipelines, cross-validation and clustering.', 1, 'published', true from public.learning_paths p where p.slug = 'machine-learning' on conflict do nothing;
+insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'course', c.id, s.id, true from public.courses c join public.skills s on s.slug = 'machine-learning' where c.slug = 'machine-learning-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'ba5301e5-0e7d-5f73-bb88-106cd45d4d1c', c.id, 'Getting started', 1 from public.courses c where c.slug = 'machine-learning-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '7815b185-7fdb-5a1d-a848-2d23c7432976', c.id, 'Supervised learning', 2 from public.courses c where c.slug = 'machine-learning-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select '8a63dda6-375e-5ab6-8982-1ccc36d54868', c.id, 'Building better models', 3 from public.courses c where c.slug = 'machine-learning-tutorial' on conflict do nothing;
+insert into public.modules (id, course_id, title, position) select 'deca6559-16c7-5992-82f5-06100da65f9b', c.id, 'Unsupervised learning', 4 from public.courses c where c.slug = 'machine-learning-tutorial' on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('d993073e-cc81-5e2a-aea4-92fa6d9caace', 'ba5301e5-0e7d-5f73-bb88-106cd45d4d1c', 'ml-intro', 'What is machine learning?', 'Features, targets and models, the difference between supervised and unsupervised learning, and your first scikit-learn model trained, tested and used for predictions.', $sk$A normal program follows rules that a person wrote: "if the amount is over 1,000, flag the payment". **Machine learning** turns this around. You give the computer examples with the right answers, and it finds the rules itself. Then it uses those rules on new examples it has never seen.
+
+This course uses **scikit-learn**, the most widely used Python library for classic machine learning. It works on NumPy arrays and pandas DataFrames, so everything from the earlier courses carries over. You need the Python, NumPy and pandas courses first, and the statistics course helps.
+
+## Features, target and model
+
+Every supervised machine-learning problem has the same three parts:
+
+- **Features** (called `X`): the information you know, for example a flower's petal length and width.
+- **Target** (called `y`): the answer you want to predict, for example the flower's species.
+- **Model**: a method that learns how `X` relates to `y`.
+
+By convention `X` is a capital letter because it is a table (many columns), and `y` is lower case because it is one column.
+
+Here is a small, made-up dataset of fruit. Each row is one fruit, with its weight in grams and a smoothness score from 1 to 10:
+
+```python
+import pandas as pd
+
+fruit = pd.DataFrame({
+    "weight": [150, 170, 140, 130, 160, 120, 180, 115, 175, 125],
+    "smooth": [9, 8, 9, 3, 8, 4, 7, 2, 9, 3],
+    "kind":   ["apple", "apple", "apple", "orange", "apple",
+               "orange", "apple", "orange", "apple", "orange"],
+})
+X = fruit[["weight", "smooth"]]
+y = fruit["kind"]
+print(X.shape, y.shape)
+print(y.value_counts())
+```
+
+```text
+(10, 2) (10,)
+kind
+apple     6
+orange    4
+Name: count, dtype: int64
+```
+
+`X` has 10 rows and 2 columns. `y` has 10 values. Each row of `X` lines up with the same row of `y`.
+
+## Types of machine learning
+
+| Type | Has a target? | Example question | Example models |
+|---|---|---|---|
+| Classification | Yes, a label | Is this email spam? Which species is this flower? | Logistic regression, decision tree, k-NN |
+| Regression | Yes, a number | What will this house sell for? | Linear regression, random forest |
+| Clustering | No | Which customers behave alike? | k-means |
+
+Classification and regression together are called **supervised learning**, because the training data includes the right answers, like a teacher supervising. Clustering is **unsupervised learning**: there is no answer column, and the model looks for structure by itself.
+
+## The scikit-learn pattern
+
+Every scikit-learn model works the same way, which makes it easy to try different ones:
+
+1. Create the model: `model = SomeModel(settings)`.
+2. Train it: `model.fit(X, y)`.
+3. Use it: `model.predict(new_X)`.
+4. Measure it: `model.score(X, y)`.
+
+Our first model is **k-nearest neighbours** (k-NN). To classify a new fruit it finds the `k` training fruits that are closest to it and takes a vote. It is simple, but it shows the whole pattern:
+
+```python
+import pandas as pd
+from sklearn.neighbors import KNeighborsClassifier
+
+fruit = pd.DataFrame({
+    "weight": [150, 170, 140, 130, 160, 120, 180, 115, 175, 125],
+    "smooth": [9, 8, 9, 3, 8, 4, 7, 2, 9, 3],
+    "kind":   ["apple", "apple", "apple", "orange", "apple",
+               "orange", "apple", "orange", "apple", "orange"],
+})
+X = fruit[["weight", "smooth"]]
+y = fruit["kind"]
+
+model = KNeighborsClassifier(n_neighbors=3)
+model.fit(X, y)
+
+new_fruit = pd.DataFrame({"weight": [165, 118], "smooth": [8, 3]})
+print(model.predict(new_fruit))
+```
+
+```text
+['apple' 'orange']
+```
+
+A heavy, smooth fruit is called an apple, and a light, rough one an orange. The model was never told "apples are smooth"; it worked it out from the examples.
+
+## Training and test sets
+
+How good is the model? You might be tempted to measure it on the same data it learned from. That is like giving students the exam questions to study and then setting the same exam: a high score proves nothing.
+
+Instead, split the data. The model learns from the **training set**, and you measure it on the **test set**, which it never saw. `train_test_split` does this randomly. `random_state` fixes the random choice so you get the same split each time you run the code.
+
+We need more data for a fair test, so we use the **iris** dataset that comes with scikit-learn: 150 flowers, 4 measurements each, and 3 species.
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+
+iris = load_iris(as_frame=True)
+X = iris.data
+y = iris.target
+print(X.columns.tolist())
+print(iris.target_names)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+print(len(X_train), "training rows,", len(X_test), "test rows")
+```
+
+```text
+['sepal length (cm)', 'sepal width (cm)', 'petal length (cm)', 'petal width (cm)']
+['setosa' 'versicolor' 'virginica']
+112 training rows, 38 test rows
+```
+
+`test_size=0.25` keeps a quarter of the rows for testing. `stratify=y` keeps the same mix of species in both parts, so the test set is not, for example, missing one species by bad luck.
+
+Now train on the training set and score on the test set:
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train, y_train)
+
+print("train accuracy:", round(model.score(X_train, y_train), 3))
+print("test accuracy: ", round(model.score(X_test, y_test), 3))
+```
+
+```text
+train accuracy: 0.973
+test accuracy:  0.974
+```
+
+For a classifier, `score` returns **accuracy**: the share of predictions that are correct. Here the test accuracy is even a little higher than the training accuracy. With only 38 test flowers, one flower more or less right moves the score by almost 3 percentage points, so small differences like this are just luck. The test accuracy is the number to report, because it tells you how the model is likely to do on flowers it has never seen.
+
+## Looking at individual predictions
+
+A single accuracy number hides the details. Compare the predictions with the true answers for the first ten test flowers:
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+model = KNeighborsClassifier(n_neighbors=5).fit(X_train, y_train)
+
+predicted = model.predict(X_test)
+print("predicted:", predicted[:10])
+print("actual:   ", y_test[:10])
+print("correct:  ", (predicted == y_test).sum(), "of", len(y_test))
+```
+
+```text
+predicted: [0 1 1 1 0 1 2 2 2 2]
+actual:    [0 1 1 1 0 1 2 2 2 2]
+correct:   37 of 38
+```
+
+The species are stored as numbers: 0 is setosa, 1 is versicolor and 2 is virginica (the order of `iris.target_names`). Only one of the 38 test flowers was misclassified.
+
+Notice that `fit` returns the model itself, so `KNeighborsClassifier(...).fit(...)` creates and trains it in one line.
+
+## The machine-learning workflow
+
+Real projects repeat this loop:
+
+1. **Define the question** and the target. What exactly do you want to predict, and how will the prediction be used?
+2. **Collect and clean the data** (the pandas course).
+3. **Explore** it with statistics and charts.
+4. **Split** into training and test sets.
+5. **Train** one or more models on the training set.
+6. **Evaluate** on the test set with a suitable metric.
+7. **Improve**: better features, other models, tuned settings. Then evaluate again.
+
+The rest of this course works through steps 4 to 7 in detail.
+
+## Common mistakes
+
+- **Scoring on the training data.** It always looks better than reality. Report the test score.
+- **Forgetting `random_state`.** Your results change on every run and nobody can reproduce them.
+- **Mixing up `X` and `y` order.** It is always `fit(X, y)`: features first, target second.
+- **Leaving the target inside `X`.** If the answer is one of the features, the model "cheats" and the score is meaningless.
+
+## Summary
+
+- Supervised learning learns from features `X` and a target `y`; classification predicts labels and regression predicts numbers.
+- Unsupervised learning, such as clustering, has no target.
+- Every scikit-learn model uses `fit`, `predict` and `score`.
+- Split data with `train_test_split` and judge models on the test set they never saw.
+- k-nearest neighbours classifies a point by a vote of its closest training examples.$sk$, 12, 1, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('44b4f2a0-d071-59dc-a4a6-ab4c2220a353', 'd993073e-cc81-5e2a-aea4-92fa6d9caace', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('01341f79-6977-5317-ba34-048cf3b00b89', '44b4f2a0-d071-59dc-a4a6-ab4c2220a353', 1, 'In a model that predicts house prices from size and location, what is the target?', 'single', '[{"id":"a","text":"The house price"},{"id":"b","text":"The size"},{"id":"c","text":"The location"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('01341f79-6977-5317-ba34-048cf3b00b89', '{a}', 'The target (often called y) is the value the model learns to predict. Size and location are features (X).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('aff21620-a241-56fc-b088-8b029d699658', '44b4f2a0-d071-59dc-a4a6-ab4c2220a353', 2, 'Predicting whether an email is spam or not spam is...', 'single', '[{"id":"a","text":"Classification"},{"id":"b","text":"Regression"},{"id":"c","text":"Clustering"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('aff21620-a241-56fc-b088-8b029d699658', '{a}', 'The answer is one of a fixed set of labels, so it is classification. Regression predicts a number.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0cead982-54ae-5d87-a855-1b2d66d6c8be', '44b4f2a0-d071-59dc-a4a6-ab4c2220a353', 3, 'Why do we keep a test set that the model never sees during training?', 'single', '[{"id":"a","text":"To estimate how well the model works on new data"},{"id":"b","text":"To make training faster"},{"id":"c","text":"Because scikit-learn requires two datasets"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0cead982-54ae-5d87-a855-1b2d66d6c8be', '{a}', 'A model can memorise its training data. Only data it has never seen gives an honest estimate of real-world performance.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('506f513d-fcd4-54e2-a246-4c73c8b6af61', '44b4f2a0-d071-59dc-a4a6-ab4c2220a353', 4, 'Which scikit-learn method trains a model?', 'single', '[{"id":"a","text":"fit"},{"id":"b","text":"predict"},{"id":"c","text":"score"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('506f513d-fcd4-54e2-a246-4c73c8b6af61', '{a}', 'fit(X, y) learns from the data. predict(X) uses the trained model, and score(X, y) measures it.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8573d84f-1c95-5668-a209-b354bb95a922', '44b4f2a0-d071-59dc-a4a6-ab4c2220a353', 5, 'Grouping customers into similar groups when you have no labels is...', 'single', '[{"id":"a","text":"Unsupervised learning"},{"id":"b","text":"Supervised learning"},{"id":"c","text":"Regression"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8573d84f-1c95-5668-a209-b354bb95a922', '{a}', 'With no target column the model has to find structure by itself. That is unsupervised learning, for example clustering.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('6fb75757-6318-5911-9c42-503a9a142a3c', 'ba5301e5-0e7d-5f73-bb88-106cd45d4d1c', 'ml-overfitting', 'Overfitting, underfitting and validation', 'Why a model that is perfect on its training data can fail on new data, how to spot overfitting and underfitting, and how a validation set helps you choose model settings.', $sk$On the previous page the model scored about 97% on flowers it had never seen. It will not always be that easy. The biggest danger in machine learning is a model that looks brilliant on the data it trained on and then fails on new data. This page explains why that happens and how to catch it.
+
+## Memorising versus learning
+
+Imagine a student who memorises every answer in last year's exam paper. They score 100% on that paper but cannot answer a new question. That is **overfitting**: the model has learned the noise and accidents of its training data instead of the general pattern.
+
+The opposite problem is a student who only learned one rule ("the answer is usually C"). They do badly on every paper, old or new. That is **underfitting**: the model is too simple to capture the pattern at all.
+
+| | Training score | Test score | Fix |
+|---|---|---|---|
+| Underfitting | Low | Low | More flexible model, better features |
+| Good fit | High | Close to training | Keep it |
+| Overfitting | Very high | Clearly lower | Simpler model, more data, regularisation |
+
+## Seeing overfitting with k-NN
+
+The setting `n_neighbors` (k) controls how flexible k-NN is. With `k=1`, each prediction copies the single closest training point, so the model can fit every training point perfectly, noise included. With a large `k`, each prediction is an average over many points, so the model is smooth and simple.
+
+We use `make_classification` to create a noisy, harder dataset of 400 rows. `flip_y=0.1` deliberately gives about 10% of rows a random wrong label, like real messy data.
+
+```python
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = make_classification(
+    n_samples=400, n_features=6, n_informative=3,
+    flip_y=0.1, random_state=0,
+)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=0
+)
+
+for k in [1, 5, 15, 51, 151]:
+    model = KNeighborsClassifier(n_neighbors=k).fit(X_train, y_train)
+    train = model.score(X_train, y_train)
+    test = model.score(X_test, y_test)
+    print(f"k={k:<4} train={train:.2f}  test={test:.2f}")
+```
+
+```text
+k=1    train=1.00  test=0.80
+k=5    train=0.89  test=0.85
+k=15   train=0.85  test=0.86
+k=51   train=0.81  test=0.82
+k=151  train=0.63  test=0.63
+```
+
+Read the table from top to bottom:
+
+- With `k=1` the training score is a perfect 1.00, because each training point is its own nearest neighbour. The test score is much lower. That is overfitting.
+- In the middle the training score drops but the test score is at its best. The model has stopped memorising noise.
+- With a very large `k` both scores fall again. Each prediction now averages over a big part of the data and the model becomes too simple. That is underfitting.
+
+## Drawing the curve
+
+A chart of both scores against the setting is called a **validation curve**. It makes the pattern easy to see:
+
+```python
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = make_classification(
+    n_samples=400, n_features=6, n_informative=3,
+    flip_y=0.1, random_state=0,
+)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=0
+)
+
+ks = list(range(1, 152, 5))
+train_scores, test_scores = [], []
+for k in ks:
+    model = KNeighborsClassifier(n_neighbors=k).fit(X_train, y_train)
+    train_scores.append(model.score(X_train, y_train))
+    test_scores.append(model.score(X_test, y_test))
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.plot(ks, train_scores, label="training", color="#9ca3af")
+ax.plot(ks, test_scores, label="test", color="#047857", linewidth=2)
+ax.set_xlabel("n_neighbors (left = more complex)")
+ax.set_ylabel("accuracy")
+ax.set_title("Too flexible on the left, too simple on the right")
+ax.legend()
+fig.savefig("ml-validation-curve.png")
+
+best = ks[test_scores.index(max(test_scores))]
+print("best k:", best, "test accuracy:", round(max(test_scores), 3))
+```
+
+```text
+best k: 11 test accuracy: 0.875
+```
+
+![Training accuracy starts at 1.0 and falls as k grows; test accuracy rises, peaks at about 0.87 for k between 10 and 30, then falls slowly until both lines meet near 0.63](/tutorials/charts/ml-validation-curve.svg)
+
+The gap between the grey and green lines on the left is overfitting. On the far right both lines drop together, which is underfitting. The best models sit in between.
+
+## Why you need a validation set
+
+There is a trap in what we just did. We chose the best `k` by looking at the **test** score. Now the test score is no longer an honest estimate, because we picked the setting that happened to suit those particular test rows. If you try enough settings, one will look good on the test set by luck.
+
+The fix is a third set. Split the data into three parts:
+
+- **Training set**: the model learns from it.
+- **Validation set**: you compare settings and models on it.
+- **Test set**: you use it **once**, at the very end, to report the final score.
+
+```python
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = make_classification(
+    n_samples=400, n_features=6, n_informative=3,
+    flip_y=0.1, random_state=0,
+)
+# First keep 20% aside as the final test set.
+X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=4)
+# Split the rest into training (75%) and validation (25%).
+X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=4)
+print(len(X_train), len(X_val), len(X_test))
+
+best_k, best_score = None, 0
+for k in [1, 5, 15, 31, 51]:
+    score = KNeighborsClassifier(n_neighbors=k).fit(X_train, y_train).score(X_val, y_val)
+    if score > best_score:
+        best_k, best_score = k, score
+print("chosen k:", best_k, "validation accuracy:", round(best_score, 3))
+
+final = KNeighborsClassifier(n_neighbors=best_k).fit(X_rest, y_rest)
+print("final test accuracy:", round(final.score(X_test, y_test), 3))
+```
+
+```text
+240 80 80
+chosen k: 5 validation accuracy: 0.887
+final test accuracy: 0.863
+```
+
+After choosing `k` we retrain on training plus validation (`X_rest`), because more data usually helps, and only then look at the test set. Be careful with one small validation set: it is noisy. With 80 validation rows, a different `random_state` for the split can choose a different `k`, and on some splits even `k=1` wins by luck. A page later in this course shows **cross-validation**, which does the validation step more reliably by repeating it on several different splits and averaging.
+
+## Other ways to fight overfitting
+
+- **More data.** Noise averages out when there are more examples.
+- **Simpler models.** Fewer settings to tune, shallower trees, larger k.
+- **Fewer, better features.** Columns that are pure noise give the model more ways to memorise.
+- **Regularisation.** Many models have a setting that penalises complexity; you will meet it with logistic regression.
+
+## Common mistakes
+
+- **Celebrating a training score of 100%.** On noisy data it is almost always overfitting.
+- **Tuning on the test set.** Every look at the test set while choosing settings makes it less honest.
+- **Comparing models on different splits.** Use the same `random_state` so differences come from the models, not the split.
+- **Reading too much into small differences.** On 80 test rows, one more correct prediction changes accuracy by more than 1 percentage point.
+
+## Summary
+
+- Overfitting: very good on training data, clearly worse on new data. Underfitting: poor on both.
+- Model settings such as k in k-NN control flexibility; a validation curve shows the best balance.
+- Choose settings on a validation set and report the test score only once, at the end.
+- More data, simpler models, better features and regularisation all reduce overfitting.$sk$, 12, 2, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('e129e91b-4879-518c-a99b-41046bff286d', '6fb75757-6318-5911-9c42-503a9a142a3c', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('3db6d50b-c459-527f-afa9-4cdbe5cf23e6', 'e129e91b-4879-518c-a99b-41046bff286d', 1, 'A model scores 1.00 on training data and 0.70 on test data. What is the most likely problem?', 'single', '[{"id":"a","text":"Overfitting"},{"id":"b","text":"Underfitting"},{"id":"c","text":"The test set is too large"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('3db6d50b-c459-527f-afa9-4cdbe5cf23e6', '{a}', 'A big gap between a very high training score and a lower test score means the model memorised the training data instead of learning general patterns.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0ed9cb3b-c940-5580-8f7e-9c39f2d2ddbe', 'e129e91b-4879-518c-a99b-41046bff286d', 2, 'A model scores 0.60 on training data and 0.58 on test data, and better models reach 0.90. What is the problem?', 'single', '[{"id":"a","text":"Underfitting"},{"id":"b","text":"Overfitting"},{"id":"c","text":"Data leakage"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0ed9cb3b-c940-5580-8f7e-9c39f2d2ddbe', '{a}', 'Both scores are low and close together: the model is too simple to capture the pattern.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6afc3a3c-1e60-5150-bea7-2a94eae8d591', 'e129e91b-4879-518c-a99b-41046bff286d', 3, 'In k-nearest neighbours, which setting gives the most complex (most flexible) model?', 'single', '[{"id":"a","text":"n_neighbors=1"},{"id":"b","text":"n_neighbors=15"},{"id":"c","text":"n_neighbors=50"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6afc3a3c-1e60-5150-bea7-2a94eae8d591', '{a}', 'With k=1 every training point decides its own neighbourhood, so the model follows every bit of noise.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1d39aa41-1732-5abd-89d7-0b2af8a80a15', 'e129e91b-4879-518c-a99b-41046bff286d', 4, 'Why should you not choose model settings by looking at the test score?', 'single', '[{"id":"a","text":"The test score then becomes too optimistic"},{"id":"b","text":"It is slower"},{"id":"c","text":"scikit-learn does not allow it"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1d39aa41-1732-5abd-89d7-0b2af8a80a15', '{a}', 'If you pick whatever does best on the test set, you have tuned to that set. Use a validation set or cross-validation to choose, and touch the test set once at the end.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('0cfcfdb2-d7d2-5f63-9e4a-ecc10301a5d6', '7815b185-7fdb-5a1d-a848-2d23c7432976', 'ml-linear-regression', 'Linear regression', 'Predict numbers with LinearRegression, read its coefficients, and measure errors with MAE, RMSE and R², compared against a simple baseline.', $sk$Classification predicts a label. **Regression** predicts a number: a price, a temperature, the number of minutes a delivery will take. The simplest and most widely used regression model is **linear regression**. In the statistics course you fitted a straight line with one input. Here you fit with many inputs at once and learn how to judge the predictions.
+
+## The data
+
+We build a **Sample** dataset of 300 house sales. Prices depend on size, number of rooms and age, plus random noise, just like real prices depend on things we do not measure:
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(7)
+n = 300
+houses = pd.DataFrame({
+    "size_m2": rng.integers(40, 220, n),
+    "rooms": rng.integers(1, 6, n),
+    "age_years": rng.integers(0, 60, n),
+})
+noise = rng.normal(0, 25_000, n)
+houses["price"] = (
+    40_000 + 1_500 * houses["size_m2"] + 8_000 * houses["rooms"]
+    - 700 * houses["age_years"] + noise
+).round(-3).astype(int)
+print(houses.head())
+print(houses["price"].describe().round(0))
+```
+
+```text
+   size_m2  rooms  age_years   price
+0      210      4         18  361000
+1      152      2         38  295000
+2      163      4         11  289000
+3      201      5         11  383000
+4      144      4         52  246000
+count       300.0
+mean     241150.0
+std       82956.0
+min       44000.0
+25%      177750.0
+50%      244500.0
+75%      309250.0
+max      425000.0
+Name: price, dtype: float64
+```
+
+Because we made the data ourselves, we know the true rule: each square metre adds 1,500, each room 8,000, and each year of age takes away 700. Let us see whether the model can find it.
+
+## Training a LinearRegression
+
+`LinearRegression` finds one number (a **coefficient**) per feature plus an **intercept**, so that
+
+`price ≈ intercept + c1 × size_m2 + c2 × rooms + c3 × age_years`
+
+makes the squared errors on the training data as small as possible (least squares).
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(7)
+n = 300
+houses = pd.DataFrame({
+    "size_m2": rng.integers(40, 220, n),
+    "rooms": rng.integers(1, 6, n),
+    "age_years": rng.integers(0, 60, n),
+})
+houses["price"] = (
+    40_000 + 1_500 * houses["size_m2"] + 8_000 * houses["rooms"]
+    - 700 * houses["age_years"] + rng.normal(0, 25_000, n)
+).round(-3).astype(int)
+
+X = houses[["size_m2", "rooms", "age_years"]]
+y = houses["price"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
+
+model = LinearRegression().fit(X_train, y_train)
+print("intercept:", round(model.intercept_))
+for name, coef in zip(X.columns, model.coef_):
+    print(f"{name:>10}: {coef:,.0f}")
+```
+
+```text
+intercept: 38685
+   size_m2: 1,503
+     rooms: 6,542
+ age_years: -648
+```
+
+The coefficients are close to the true values, but not exact, because of the noise and because the model only saw 225 houses. Each coefficient reads as: **"one more unit of this feature changes the predicted price by this much, if the other features stay the same."** So a house one year older is predicted to be roughly 700 cheaper.
+
+## Making predictions
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+rng = np.random.default_rng(7)
+n = 300
+houses = pd.DataFrame({
+    "size_m2": rng.integers(40, 220, n),
+    "rooms": rng.integers(1, 6, n),
+    "age_years": rng.integers(0, 60, n),
+})
+houses["price"] = (
+    40_000 + 1_500 * houses["size_m2"] + 8_000 * houses["rooms"]
+    - 700 * houses["age_years"] + rng.normal(0, 25_000, n)
+).round(-3).astype(int)
+X = houses[["size_m2", "rooms", "age_years"]]
+model = LinearRegression().fit(X, houses["price"])
+
+new = pd.DataFrame({"size_m2": [80, 150], "rooms": [2, 4], "age_years": [30, 5]})
+new["predicted"] = model.predict(new).round(-2)
+print(new)
+```
+
+```text
+   size_m2  rooms  age_years  predicted
+0       80      2         30   154900.0
+1      150      4          5   286100.0
+```
+
+## Measuring errors
+
+For regression, "accuracy" does not make sense: a prediction is never exactly right. Instead we measure how far off the predictions are. The three most common metrics:
+
+| Metric | Formula in words | Read it as |
+|---|---|---|
+| **MAE** (mean absolute error) | average of the absolute errors | "on average we are off by this much" |
+| **RMSE** (root mean squared error) | square root of the average squared error | like MAE, but big misses count extra |
+| **R²** | 1 − (model's squared errors ÷ squared errors of always predicting the mean) | share of the variation explained; 1 is perfect |
+
+MAE and RMSE are in the same units as the target (here, money). R² has no units.
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(7)
+n = 300
+houses = pd.DataFrame({
+    "size_m2": rng.integers(40, 220, n),
+    "rooms": rng.integers(1, 6, n),
+    "age_years": rng.integers(0, 60, n),
+})
+houses["price"] = (
+    40_000 + 1_500 * houses["size_m2"] + 8_000 * houses["rooms"]
+    - 700 * houses["age_years"] + rng.normal(0, 25_000, n)
+).round(-3).astype(int)
+X = houses[["size_m2", "rooms", "age_years"]]
+y = houses["price"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
+
+model = LinearRegression().fit(X_train, y_train)
+pred = model.predict(X_test)
+print(f"MAE:  {mean_absolute_error(y_test, pred):,.0f}")
+print(f"RMSE: {root_mean_squared_error(y_test, pred):,.0f}")
+print(f"R²:   {r2_score(y_test, pred):.3f}")
+```
+
+```text
+MAE:  20,550
+RMSE: 26,565
+R²:   0.886
+```
+
+On average the model is off by about 20,000, and it explains about 89% of the variation in prices. The noise we added has a standard deviation of 25,000, so an RMSE close to that is about as good as any model can do: the rest is genuinely unpredictable from these features.
+
+`model.score(X_test, y_test)` for a regressor returns R², the same as `r2_score`.
+
+## Always compare with a baseline
+
+Is an MAE of 20,000 good? It depends on the alternative. The simplest possible "model" ignores the features and always predicts the average price from the training set. scikit-learn calls this a `DummyRegressor`:
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.dummy import DummyRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(7)
+n = 300
+houses = pd.DataFrame({
+    "size_m2": rng.integers(40, 220, n),
+    "rooms": rng.integers(1, 6, n),
+    "age_years": rng.integers(0, 60, n),
+})
+houses["price"] = (
+    40_000 + 1_500 * houses["size_m2"] + 8_000 * houses["rooms"]
+    - 700 * houses["age_years"] + rng.normal(0, 25_000, n)
+).round(-3).astype(int)
+X = houses[["size_m2", "rooms", "age_years"]]
+y = houses["price"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
+
+for model in [DummyRegressor(strategy="mean"), LinearRegression()]:
+    model.fit(X_train, y_train)
+    mae = mean_absolute_error(y_test, model.predict(X_test))
+    r2 = model.score(X_test, y_test)
+    print(f"{type(model).__name__:<16} MAE={mae:>8,.0f}  R²={r2:6.3f}")
+```
+
+```text
+DummyRegressor   MAE=  66,825  R²=-0.035
+LinearRegression MAE=  20,550  R²= 0.886
+```
+
+The linear model cuts the average error to less than a third of the baseline's. The baseline's R² is close to 0 (slightly below, because the test set's mean differs a little from the training mean). Always report a baseline: it turns "MAE 20,000" into "MAE 20,000, compared with about 67,000 for guessing the average".
+
+## Looking at the residuals
+
+A **residual** is `actual − predicted`. If the model is suitable, residuals look like random noise around 0. If they show a pattern, for example all positive for big houses, a straight-line model is missing something (perhaps a curve), and you need better features or a different model.
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(7)
+n = 300
+houses = pd.DataFrame({
+    "size_m2": rng.integers(40, 220, n),
+    "rooms": rng.integers(1, 6, n),
+    "age_years": rng.integers(0, 60, n),
+})
+houses["price"] = (
+    40_000 + 1_500 * houses["size_m2"] + 8_000 * houses["rooms"]
+    - 700 * houses["age_years"] + rng.normal(0, 25_000, n)
+).round(-3).astype(int)
+X = houses[["size_m2", "rooms", "age_years"]]
+y = houses["price"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
+model = LinearRegression().fit(X_train, y_train)
+
+residuals = y_test - model.predict(X_test)
+small = X_test["size_m2"] < 130
+print("mean residual, smaller houses:", round(residuals[small].mean()))
+print("mean residual, larger houses: ", round(residuals[~small].mean()))
+```
+
+```text
+mean residual, smaller houses: 7781
+mean residual, larger houses:  -570
+```
+
+Smaller houses are under-predicted by about 7,800 on average and larger houses by almost nothing. The two groups have only 33 and 42 test houses, and the typical error is about 20,000, so a difference of this size can easily come from chance: there is no clear pattern, which is what we hope to see. A scatter plot of residuals against each feature is the usual check in practice.
+
+## Common mistakes
+
+- **Reporting only R².** Also give MAE or RMSE in real units, which people can understand ("off by about 20,000").
+- **No baseline.** Without one, nobody can tell whether a score is good.
+- **Reading coefficients as causes.** They describe associations in this data. A coefficient can even change sign when you add another, correlated feature.
+- **Comparing coefficients of features in different units.** A coefficient per square metre and one per year are not comparable. Scale the features first (a later page) if you need to compare them.
+- **Extrapolating.** The model saw houses of 40 to 220 m². Its prediction for 1,000 m² is a guess.
+
+## Summary
+
+- Linear regression predicts a number as an intercept plus one coefficient times each feature.
+- Each coefficient is the change in prediction for one more unit of that feature, other features unchanged.
+- MAE is the typical error, RMSE punishes big errors more, and R² is the share of variation explained.
+- Always compare with a `DummyRegressor` baseline and look at the residuals.$sk$, 14, 3, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('5bb180aa-4457-58b8-aef0-da58f3fef7c4', '0cfcfdb2-d7d2-5f63-9e4a-ecc10301a5d6', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1a813aee-74d5-5143-9bd4-4e1ef454818c', '5bb180aa-4457-58b8-aef0-da58f3fef7c4', 1, 'A house-price model has a coefficient of 1,500 for size_m2. What does it mean?', 'single', '[{"id":"a","text":"Each extra square metre adds about 1,500 to the predicted price, other features unchanged"},{"id":"b","text":"Houses cost 1,500 per house"},{"id":"c","text":"Size explains 1,500% of the price"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1a813aee-74d5-5143-9bd4-4e1ef454818c', '{a}', 'A coefficient is the change in the prediction for one extra unit of that feature, while the other features stay the same.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('66cea1f5-049d-5604-8217-4531f27d591b', '5bb180aa-4457-58b8-aef0-da58f3fef7c4', 2, 'MAE is 12,000 and RMSE is 30,000. What does the big difference suggest?', 'single', '[{"id":"a","text":"A few predictions have very large errors"},{"id":"b","text":"The model is perfect"},{"id":"c","text":"The data has no outliers"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('66cea1f5-049d-5604-8217-4531f27d591b', '{a}', 'RMSE squares errors, so a few big misses raise it much more than MAE. A large gap points to some large errors.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1467442d-3c0e-5a8e-9256-d2e10aabb4a7', '5bb180aa-4457-58b8-aef0-da58f3fef7c4', 3, 'What does R² = 0 on the test set mean?', 'single', '[{"id":"a","text":"The model is no better than always predicting the average"},{"id":"b","text":"The model is perfect"},{"id":"c","text":"The model has no errors"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1467442d-3c0e-5a8e-9256-d2e10aabb4a7', '{a}', 'R² compares the model with a baseline that always predicts the mean. 1 is perfect, 0 is no better than the mean, and below 0 is worse.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4023793c-c6cb-5f45-8338-49c0c8e897f0', '5bb180aa-4457-58b8-aef0-da58f3fef7c4', 4, 'Why compare a model with a DummyRegressor baseline?', 'single', '[{"id":"a","text":"To check the model actually learned something useful"},{"id":"b","text":"To make the model train faster"},{"id":"c","text":"Because the baseline is always better"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4023793c-c6cb-5f45-8338-49c0c8e897f0', '{a}', 'A score only means something compared with the simplest possible guess. If a model barely beats the baseline, it is not useful.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('e256fb6c-f373-50ff-91d7-f0a5b88b6002', '7815b185-7fdb-5a1d-a848-2d23c7432976', 'ml-classification', 'Classification and its metrics', 'Predict yes/no outcomes with logistic regression, use predicted probabilities and thresholds, and judge models with the confusion matrix, precision, recall and F1 instead of accuracy alone.', $sk$Many real questions have a yes/no answer. Will this customer cancel their subscription? Is this payment fraud? Will this student pass? These are **binary classification** problems. This page introduces **logistic regression**, the standard first model for them, and, more importantly, how to judge a classifier properly. Accuracy alone can be very misleading.
+
+## The data
+
+We create a **Sample** dataset of 1,000 customers of a subscription service. The target `cancelled` is 1 if the customer left. About one in six customers cancel (16.4%), which is typical: the interesting class is usually the smaller one.
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(3)
+n = 1000
+customers = pd.DataFrame({
+    "months": rng.integers(1, 60, n),
+    "logins_per_week": rng.poisson(4, n),
+    "support_tickets": rng.poisson(1, n),
+})
+score = (-0.05 * customers["months"] - 0.45 * customers["logins_per_week"]
+         + 0.8 * customers["support_tickets"] + 0.3)
+probability = 1 / (1 + np.exp(-score))
+customers["cancelled"] = (rng.random(n) < probability).astype(int)
+print(customers.head())
+print(customers["cancelled"].value_counts(normalize=True).round(3))
+```
+
+```text
+   months  logins_per_week  support_tickets  cancelled
+0      48                6                2          0
+1       6                1                0          0
+2      11                4                1          0
+3      14                6                0          0
+4      11                2                0          0
+cancelled
+0    0.836
+1    0.164
+Name: proportion, dtype: float64
+```
+
+## Logistic regression
+
+Despite its name, logistic regression is a **classification** model. It calculates a weighted sum of the features, like linear regression, and then squeezes that sum through the **sigmoid** function, `1 / (1 + e^(−z))`, which turns any number into a probability between 0 and 1. If the probability is at least 0.5, it predicts class 1.
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(3)
+n = 1000
+customers = pd.DataFrame({
+    "months": rng.integers(1, 60, n),
+    "logins_per_week": rng.poisson(4, n),
+    "support_tickets": rng.poisson(1, n),
+})
+score = (-0.05 * customers["months"] - 0.45 * customers["logins_per_week"]
+         + 0.8 * customers["support_tickets"] + 0.3)
+customers["cancelled"] = (rng.random(n) < 1 / (1 + np.exp(-score))).astype(int)
+
+X = customers[["months", "logins_per_week", "support_tickets"]]
+y = customers["cancelled"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=0, stratify=y
+)
+
+model = LogisticRegression().fit(X_train, y_train)
+print("accuracy:", round(model.score(X_test, y_test), 3))
+for name, coef in zip(X.columns, model.coef_[0]):
+    print(f"{name:>16}: {coef:+.2f}")
+```
+
+```text
+accuracy: 0.853
+          months: -0.04
+ logins_per_week: -0.49
+ support_tickets: +0.71
+```
+
+The signs of the coefficients tell the story: longer membership and more logins make cancelling **less** likely (negative), and more support tickets make it **more** likely (positive).
+
+## Why accuracy is not enough
+
+The accuracy looks good. But compare it with a model that ignores the customer and always answers "will not cancel":
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.dummy import DummyClassifier
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(3)
+n = 1000
+customers = pd.DataFrame({
+    "months": rng.integers(1, 60, n),
+    "logins_per_week": rng.poisson(4, n),
+    "support_tickets": rng.poisson(1, n),
+})
+score = (-0.05 * customers["months"] - 0.45 * customers["logins_per_week"]
+         + 0.8 * customers["support_tickets"] + 0.3)
+customers["cancelled"] = (rng.random(n) < 1 / (1 + np.exp(-score))).astype(int)
+X = customers[["months", "logins_per_week", "support_tickets"]]
+y = customers["cancelled"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=0, stratify=y
+)
+
+lazy = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
+print("always 'stays' accuracy:", round(lazy.score(X_test, y_test), 3))
+```
+
+```text
+always 'stays' accuracy: 0.837
+```
+
+A model that has learned nothing scores 0.837, only 1.6 percentage points below our logistic regression (0.853), because most customers stay. When one class is much more common (the data is **imbalanced**), accuracy mostly measures how common that class is. We need metrics that look at each kind of mistake.
+
+## The confusion matrix
+
+A **confusion matrix** counts the four possible outcomes. Call "cancelled" the **positive** class:
+
+| | Predicted: stays (0) | Predicted: cancels (1) |
+|---|---|---|
+| **Actually stays (0)** | True negative (TN) | False positive (FP): false alarm |
+| **Actually cancels (1)** | False negative (FN): missed | True positive (TP): caught |
+
+From these counts come the key metrics:
+
+- **Precision** = TP ÷ (TP + FP): of the customers we flagged, how many really cancelled?
+- **Recall** = TP ÷ (TP + FN): of the customers who really cancelled, how many did we catch?
+- **F1** = the harmonic mean of precision and recall, one number that is only high when both are.
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(3)
+n = 1000
+customers = pd.DataFrame({
+    "months": rng.integers(1, 60, n),
+    "logins_per_week": rng.poisson(4, n),
+    "support_tickets": rng.poisson(1, n),
+})
+score = (-0.05 * customers["months"] - 0.45 * customers["logins_per_week"]
+         + 0.8 * customers["support_tickets"] + 0.3)
+customers["cancelled"] = (rng.random(n) < 1 / (1 + np.exp(-score))).astype(int)
+X = customers[["months", "logins_per_week", "support_tickets"]]
+y = customers["cancelled"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=0, stratify=y
+)
+model = LogisticRegression().fit(X_train, y_train)
+pred = model.predict(X_test)
+
+print(confusion_matrix(y_test, pred))
+print("precision:", round(precision_score(y_test, pred), 3))
+print("recall:   ", round(recall_score(y_test, pred), 3))
+print("F1:       ", round(f1_score(y_test, pred), 3))
+```
+
+```text
+[[244   7]
+ [ 37  12]]
+precision: 0.632
+recall:    0.245
+F1:        0.353
+```
+
+The matrix has the true classes as rows and the predicted classes as columns, in the order 0, 1. The bottom row shows the 49 customers who really cancelled. The model catches only 12 of them (recall 12 ÷ 49 = 0.245) and misses 37. Its precision is better: it flags 7 + 12 = 19 customers, and 12 of them really cancelled (precision 12 ÷ 19 = 0.632). Whether that balance is acceptable depends on what you will do with the predictions.
+
+`classification_report` prints all of these per class in one go:
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(3)
+n = 1000
+customers = pd.DataFrame({
+    "months": rng.integers(1, 60, n),
+    "logins_per_week": rng.poisson(4, n),
+    "support_tickets": rng.poisson(1, n),
+})
+score = (-0.05 * customers["months"] - 0.45 * customers["logins_per_week"]
+         + 0.8 * customers["support_tickets"] + 0.3)
+customers["cancelled"] = (rng.random(n) < 1 / (1 + np.exp(-score))).astype(int)
+X = customers[["months", "logins_per_week", "support_tickets"]]
+y = customers["cancelled"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=0, stratify=y
+)
+model = LogisticRegression().fit(X_train, y_train)
+print(classification_report(y_test, model.predict(X_test), target_names=["stays", "cancels"]))
+```
+
+```text
+              precision    recall  f1-score   support
+
+       stays       0.87      0.97      0.92       251
+     cancels       0.63      0.24      0.35        49
+
+    accuracy                           0.85       300
+   macro avg       0.75      0.61      0.64       300
+weighted avg       0.83      0.85      0.83       300
+```
+
+`support` is the number of real cases of each class in the test set.
+
+## Probabilities and the threshold
+
+`predict` uses a threshold of 0.5. `predict_proba` gives you the probabilities themselves, so you can choose your own threshold. Suppose the company calls every flagged customer with a special offer. Calls are cheap and losing a customer is expensive, so it wants high **recall**, even if that means more false alarms:
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import precision_score, recall_score
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(3)
+n = 1000
+customers = pd.DataFrame({
+    "months": rng.integers(1, 60, n),
+    "logins_per_week": rng.poisson(4, n),
+    "support_tickets": rng.poisson(1, n),
+})
+score = (-0.05 * customers["months"] - 0.45 * customers["logins_per_week"]
+         + 0.8 * customers["support_tickets"] + 0.3)
+customers["cancelled"] = (rng.random(n) < 1 / (1 + np.exp(-score))).astype(int)
+X = customers[["months", "logins_per_week", "support_tickets"]]
+y = customers["cancelled"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=0, stratify=y
+)
+model = LogisticRegression().fit(X_train, y_train)
+
+proba = model.predict_proba(X_test)[:, 1]   # probability of class 1
+print("first five:", proba[:5].round(2))
+for threshold in [0.5, 0.35, 0.2]:
+    pred = (proba >= threshold).astype(int)
+    print(f"threshold {threshold}: flagged={pred.sum():>3}  "
+          f"precision={precision_score(y_test, pred):.2f}  recall={recall_score(y_test, pred):.2f}")
+```
+
+```text
+first five: [0.   0.2  0.42 0.11 0.65]
+threshold 0.5: flagged= 19  precision=0.63  recall=0.24
+threshold 0.35: flagged= 49  precision=0.47  recall=0.47
+threshold 0.2: flagged=108  precision=0.30  recall=0.65
+```
+
+Lowering the threshold from 0.5 to 0.2 flags 108 customers instead of 19. Recall rises from 0.24 to 0.65 (we catch more of the real leavers) and precision falls from 0.63 to 0.30 (more of the flagged customers would have stayed anyway). There is no "correct" threshold: choose it from the cost of each mistake.
+
+## Which metric should you use?
+
+| Situation | Costly mistake | Focus on |
+|---|---|---|
+| Disease screening | Missing a sick patient (FN) | Recall |
+| Spam filter | Hiding a real email (FP) | Precision |
+| Balanced classes, equal costs | Both similar | Accuracy or F1 |
+| Imbalanced classes, both matter | Both | F1, and look at the confusion matrix |
+
+## Common mistakes
+
+- **Reporting only accuracy on imbalanced data.** Always compare with a `DummyClassifier` and show the confusion matrix.
+- **Mixing up precision and recall.** Precision starts from the predictions; recall starts from the real positives.
+- **Treating 0.5 as a law.** The threshold is a business decision.
+- **Forgetting `stratify=y`.** With a rare class, an unlucky split can leave very few positives in the test set.
+
+## Summary
+
+- Logistic regression turns a weighted sum into a probability with the sigmoid function.
+- On imbalanced data, high accuracy can mean nothing; compare with a baseline.
+- The confusion matrix counts TN, FP, FN and TP; precision, recall and F1 are built from it.
+- `predict_proba` plus your own threshold lets you trade precision against recall.$sk$, 15, 4, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('71479783-fefd-5aa2-8b4d-ef7aaefc8fbc', 'e256fb6c-f373-50ff-91d7-f0a5b88b6002', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6e884824-190a-5071-a90b-d685a615aab8', '71479783-fefd-5aa2-8b4d-ef7aaefc8fbc', 1, 'Only 2% of payments are fraud. A model that always predicts ''not fraud'' has an accuracy of...', 'single', '[{"id":"a","text":"98%, while catching no fraud at all"},{"id":"b","text":"2%"},{"id":"c","text":"50%"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6e884824-190a-5071-a90b-d685a615aab8', '{a}', 'It is right on every normal payment, so accuracy is 98%, yet it is useless. On imbalanced data, accuracy alone is misleading.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5408eea5-0bbc-5fdf-8f4f-a1a99255b4c3', '71479783-fefd-5aa2-8b4d-ef7aaefc8fbc', 2, 'Recall for the ''fraud'' class answers which question?', 'single', '[{"id":"a","text":"Of all real fraud, how much did we catch?"},{"id":"b","text":"Of everything we flagged, how much was really fraud?"},{"id":"c","text":"How many predictions were right overall?"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5408eea5-0bbc-5fdf-8f4f-a1a99255b4c3', '{a}', 'Recall = true positives ÷ all actual positives. Precision is the other question: true positives ÷ all predicted positives.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('80e02516-1b9b-5070-bfe4-cff9ededbd9c', '71479783-fefd-5aa2-8b4d-ef7aaefc8fbc', 3, 'You lower the decision threshold from 0.5 to 0.2. What usually happens?', 'single', '[{"id":"a","text":"Recall goes up and precision goes down"},{"id":"b","text":"Precision goes up and recall goes down"},{"id":"c","text":"Both go up"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('80e02516-1b9b-5070-bfe4-cff9ededbd9c', '{a}', 'More cases are predicted positive, so you catch more real positives (recall up) but also flag more false alarms (precision down).') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8a480396-d849-55b4-9b89-fe288dee7e50', '71479783-fefd-5aa2-8b4d-ef7aaefc8fbc', 4, 'What does predict_proba return for a binary classifier?', 'single', '[{"id":"a","text":"The probability of each class for each row"},{"id":"b","text":"Only the predicted labels"},{"id":"c","text":"The accuracy"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8a480396-d849-55b4-9b89-fe288dee7e50', '{a}', 'It returns one column per class; each row''s probabilities add up to 1. Column 1 is usually the probability of the positive class.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('8edd5b67-f644-561e-882d-1a17e14c87b3', '71479783-fefd-5aa2-8b4d-ef7aaefc8fbc', 5, 'For a cancer screening test, which mistake is usually worse?', 'single', '[{"id":"a","text":"A false negative (missing a real case)"},{"id":"b","text":"A false positive (a false alarm)"},{"id":"c","text":"They are always equally bad"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('8edd5b67-f644-561e-882d-1a17e14c87b3', '{a}', 'Missing a real case can be very costly, so screening tests aim for high recall, and false alarms are checked by further tests.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('b055d137-1a1e-5263-8851-b3f4fc4aa0f1', '7815b185-7fdb-5a1d-a848-2d23c7432976', 'ml-trees-forests', 'Decision trees and random forests', 'How decision trees split data with yes/no questions, why deep trees overfit, how random forests combine many trees into a stronger model, and how to read feature importances.', $sk$Linear models draw straight lines. Many real patterns are not straight: "customers under 25 **and** on the cheap plan cancel often, but only in their first three months". **Decision trees** capture rules like this naturally, and **random forests**, which combine hundreds of trees, are among the most reliable models for table-shaped data.
+
+## A tree is a series of questions
+
+A decision tree asks yes/no questions about the features, one after another, like a game of twenty questions. Each answer moves you down a branch until you reach a **leaf**, which gives the prediction.
+
+We train a small tree on the iris flowers and print its rules:
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+iris = load_iris()
+tree = DecisionTreeClassifier(max_depth=2, random_state=0)
+tree.fit(iris.data, iris.target)
+print(export_text(tree, feature_names=list(iris.feature_names)))
+```
+
+```text
+|--- petal width (cm) <= 0.80
+|   |--- class: 0
+|--- petal width (cm) >  0.80
+|   |--- petal width (cm) <= 1.75
+|   |   |--- class: 1
+|   |--- petal width (cm) >  1.75
+|   |   |--- class: 2
+```
+
+Read it from the top. The first question is "is petal width at most 0.80 cm?". If yes, the flower is class 0 (setosa), with no more questions needed. If no, the tree asks a second question about petal width (at most 1.75 cm?) to separate class 1 (versicolor) from class 2 (virginica). These rules are easy to explain to people who do not know any machine learning, which is a big advantage of small trees.
+
+## How the tree chooses a question
+
+At each step the tree tries many possible questions (every feature, every split point) and picks the one that makes the two groups **purest**, meaning each group is as close as possible to containing only one class. The usual purity measure for classification is **Gini impurity**: 0 for a group with one class, higher for mixed groups. For regression trees, the tree picks the split that reduces the squared error most.
+
+You do not need to calculate any of this yourself. What matters is the consequence: the tree keeps splitting until it is told to stop.
+
+## Deep trees overfit
+
+Without limits, a tree keeps asking questions until every leaf contains just one class, even if that means making a leaf for a single noisy row. That is overfitting in its purest form. We use the breast-cancer dataset that comes with scikit-learn: 569 tumours, 30 measurements, and whether each is malignant or benign.
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=1, stratify=y
+)
+
+for depth in [1, 2, 3, 5, None]:
+    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)
+    print(f"max_depth={str(depth):<5} leaves={tree.get_n_leaves():>2}  "
+          f"train={tree.score(X_train, y_train):.3f}  test={tree.score(X_test, y_test):.3f}")
+```
+
+```text
+max_depth=1     leaves= 2  train=0.922  test=0.906
+max_depth=2     leaves= 4  train=0.962  test=0.947
+max_depth=3     leaves= 7  train=0.970  test=0.953
+max_depth=5     leaves=13  train=0.992  test=0.947
+max_depth=None  leaves=16  train=1.000  test=0.947
+```
+
+`max_depth=None` means "no limit". That tree grows 16 leaves and scores a perfect 1.000 on training data, but on the test set it does slightly worse (0.947) than the tree with `max_depth=3` and only 7 leaves (0.953). The extra leaves learned noise, not pattern. Settings that limit a tree, such as `max_depth`, `min_samples_leaf` (the smallest allowed leaf) and `max_leaf_nodes`, are the main way to control overfitting.
+
+A second weakness: a single tree is **unstable**. Change a few training rows and the first question can change, and with it the whole tree.
+
+## Random forests: many trees vote
+
+A **random forest** fixes both problems by training many trees, each slightly different, and combining them:
+
+1. Each tree is trained on a **bootstrap sample**: rows drawn at random with replacement from the training set, so each tree sees a slightly different dataset.
+2. At each split, each tree only considers a **random subset of the features**, so the trees do not all ask the same questions.
+3. For classification the trees **vote**; for regression their predictions are **averaged**.
+
+Each individual tree overfits in its own way, but their mistakes point in different directions and partly cancel out. The idea of combining many models is called an **ensemble**.
+
+One split can be lucky or unlucky, so we compare a single unlimited tree with a forest of 200 trees on ten different random splits and look at the average and the spread:
+
+```python
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+tree_scores, forest_scores = [], []
+for split in range(10):
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.3, random_state=split, stratify=y
+    )
+    tree = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)
+    forest = RandomForestClassifier(n_estimators=200, random_state=0).fit(X_train, y_train)
+    tree_scores.append(tree.score(X_test, y_test))
+    forest_scores.append(forest.score(X_test, y_test))
+
+print("single tree: mean", round(np.mean(tree_scores), 3), " worst", round(min(tree_scores), 3))
+print("forest:      mean", round(np.mean(forest_scores), 3), " worst", round(min(forest_scores), 3))
+print("trees in the last forest:", len(forest.estimators_))
+```
+
+```text
+single tree: mean 0.93  worst 0.889
+forest:      mean 0.961  worst 0.947
+trees in the last forest: 200
+```
+
+The forest is more accurate on average, and its worst split is much better than the single tree's worst split. That second point is the stability we wanted: the forest depends far less on which rows happened to land in the training set.
+
+`n_estimators` is the number of trees. More trees never make a forest overfit more; they just take longer, and after a few hundred the gain is usually tiny. The forest's `random_state` makes the random samples repeatable.
+
+## Feature importance
+
+Forests can tell you which features they relied on most. `feature_importances_` measures how much each feature reduced impurity across all the splits in all the trees. The values add up to 1.
+
+```python
+import pandas as pd
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+
+data = load_breast_cancer()
+forest = RandomForestClassifier(n_estimators=200, random_state=0)
+forest.fit(data.data, data.target)
+
+importance = pd.Series(forest.feature_importances_, index=data.feature_names)
+print(importance.sort_values(ascending=False).head(5).round(3))
+print("sum of all importances:", round(importance.sum(), 3))
+```
+
+```text
+worst concave points    0.137
+worst perimeter         0.126
+worst radius            0.123
+worst area              0.111
+mean concave points     0.094
+dtype: float64
+sum of all importances: 1.0
+```
+
+Features about tumour size and concave points matter most here. Use importances to understand and explain a model, and to find features you could drop, but be careful:
+
+- Importance is about **this model's predictions**, not about cause and effect.
+- When two features are strongly correlated (like `mean radius` and `mean perimeter`), the importance is split between them, so each can look less important than it really is.
+- Impurity-based importance can favour features with many different values. `sklearn.inspection.permutation_importance`, which measures how much the test score drops when a feature's values are shuffled, is a more reliable alternative.
+
+## Trees for regression
+
+Everything above also works for numbers: `DecisionTreeRegressor` and `RandomForestRegressor` predict the average target of the training rows in each leaf. Unlike linear regression, they can follow curves and thresholds without you creating special features. They also have a limitation: a tree can never predict a value outside the range it saw in training, so it cannot extrapolate a trend.
+
+```python
+import numpy as np
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression
+
+rng = np.random.default_rng(0)
+x = rng.uniform(0, 10, 200).reshape(-1, 1)
+y = np.sin(x).ravel() * 10 + rng.normal(0, 1, 200)   # a curve, not a line
+
+for model in [LinearRegression(), RandomForestRegressor(n_estimators=100, random_state=0)]:
+    model.fit(x, y)
+    print(f"{type(model).__name__:<22} R² on training curve: {model.score(x, y):.2f}  "
+          f"prediction at x=20: {model.predict([[20]])[0]:.1f}")
+```
+
+```text
+LinearRegression       R² on training curve: 0.00  prediction at x=20: -0.3
+RandomForestRegressor  R² on training curve: 0.99  prediction at x=20: -5.0
+```
+
+The forest follows the wave that the straight line cannot. But at `x=20`, far outside the training range of 0 to 10, it simply repeats what it learned near `x=10`. (These R² values are on the training data, just to show the fit; for real model comparison, use a test set.)
+
+## Common mistakes
+
+- **Leaving a single tree unlimited.** Set `max_depth` or `min_samples_leaf`, or use a forest.
+- **Treating feature importance as causation.**
+- **Scaling features for trees.** Trees only ask "is this value above a threshold?", so scaling makes no difference. It is harmless but unnecessary.
+- **Expecting trees to extrapolate.** They predict within the range of the training targets.
+
+## Summary
+
+- A decision tree predicts by asking a series of yes/no questions; small trees are easy to explain.
+- Deep trees overfit; `max_depth` and `min_samples_leaf` limit them.
+- A random forest trains many trees on random samples of rows and features and combines their votes, which is more accurate and more stable.
+- `feature_importances_` shows which features a forest relied on, not what causes the target.
+- Tree models follow curves and thresholds but cannot extrapolate beyond their training data.$sk$, 14, 5, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('de857918-5b20-571c-a40b-a4f2438a5b60', 'b055d137-1a1e-5263-8851-b3f4fc4aa0f1', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('1a1089e3-4312-58d7-8adc-9b0977459afd', 'de857918-5b20-571c-a40b-a4f2438a5b60', 1, 'What does max_depth control in a decision tree?', 'single', '[{"id":"a","text":"How many yes/no questions can be asked in a row"},{"id":"b","text":"How many trees are trained"},{"id":"c","text":"How many features are used"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('1a1089e3-4312-58d7-8adc-9b0977459afd', '{a}', 'Depth is the longest chain of questions from the root to a leaf. A deeper tree is more flexible and more likely to overfit.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d5bbd9cd-67d5-5253-abde-c430f233fdc2', 'de857918-5b20-571c-a40b-a4f2438a5b60', 2, 'A tree with no depth limit scores 1.00 on training data. Why is that not good news?', 'single', '[{"id":"a","text":"It has probably memorised the training data"},{"id":"b","text":"Trees cannot reach 1.00"},{"id":"c","text":"It means the test score will also be 1.00"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d5bbd9cd-67d5-5253-abde-c430f233fdc2', '{a}', 'An unlimited tree keeps splitting until every leaf is pure, so it fits the noise too. The test score is what matters.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('0dc5c3d8-5ff1-561a-ba33-b535ab165e80', 'de857918-5b20-571c-a40b-a4f2438a5b60', 3, 'How does a random forest make a prediction for classification?', 'single', '[{"id":"a","text":"Many trees, each trained on a random sample, vote"},{"id":"b","text":"One very deep tree decides"},{"id":"c","text":"It averages the features"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('0dc5c3d8-5ff1-561a-ba33-b535ab165e80', '{a}', 'Each tree sees a bootstrap sample of rows and random subsets of features. Their errors partly cancel out when they vote.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('6c57a8e0-8e83-55b3-b632-6b0103f63a69', 'de857918-5b20-571c-a40b-a4f2438a5b60', 4, 'Feature importance in a random forest tells you...', 'single', '[{"id":"a","text":"How much each feature helped the trees'' splits"},{"id":"b","text":"That the feature causes the target"},{"id":"c","text":"The coefficient of each feature"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('6c57a8e0-8e83-55b3-b632-6b0103f63a69', '{a}', 'Importance measures usefulness for prediction in this model, not cause and effect.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('16872630-29d2-53bb-a703-50e1ff4d89b2', '8a63dda6-375e-5ab6-8982-1ccc36d54868', 'ml-preprocessing-pipelines', 'Preprocessing and pipelines', 'Prepare real data for models by scaling numbers, one-hot encoding categories and filling missing values, and combine every step into a Pipeline with ColumnTransformer so nothing leaks from the test set.', $sk$Real data is messy. Columns are measured in very different units, some are text categories instead of numbers, and some values are missing. Most models cannot use such data directly. This page shows the standard preparation steps and, just as important, how to apply them **correctly** with scikit-learn pipelines.
+
+## Scaling numeric features
+
+Some models are sensitive to the scale of the features: k-nearest neighbours (distances), logistic and linear regression with regularisation, support vector machines and neural networks. Imagine salary in rupees (tens of thousands) next to age in years (tens). In a distance calculation, a salary difference of 1,000 would outweigh an age difference of 40 years.
+
+`StandardScaler` rescales each column to mean 0 and standard deviation 1. These are the z-scores from the statistics course:
+
+```python
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+X = np.array([[25, 40_000], [32, 65_000], [47, 120_000], [51, 90_000]])
+scaler = StandardScaler().fit(X)
+print("means:", scaler.mean_.tolist())
+print(scaler.transform(X).round(2))
+```
+
+```text
+means: [38.75, 78750.0]
+[[-1.29 -1.31]
+ [-0.63 -0.46]
+ [ 0.78  1.39]
+ [ 1.15  0.38]]
+```
+
+After scaling, both columns are on the same footing. The effect on a distance-based model can be large. The wine dataset that comes with scikit-learn has 13 chemical measurements on very different scales:
+
+```python
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_wine(return_X_y=True)
+print("smallest and largest column means:", X.mean(axis=0).min().round(2), X.mean(axis=0).max().round(2))
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+
+raw = KNeighborsClassifier().fit(X_train, y_train)
+print("k-NN without scaling:", round(raw.score(X_test, y_test), 3))
+
+scaler = StandardScaler().fit(X_train)          # learn means from TRAINING data only
+scaled = KNeighborsClassifier().fit(scaler.transform(X_train), y_train)
+print("k-NN with scaling:   ", round(scaled.score(scaler.transform(X_test), y_test), 3))
+```
+
+```text
+smallest and largest column means: 0.36 746.89
+k-NN without scaling: 0.722
+k-NN with scaling:    0.963
+```
+
+Without scaling, the column with values in the hundreds (proline, mean about 747) decides almost every distance, and accuracy is only 0.722. After scaling it jumps to 0.963. Tree models, by contrast, do not need scaling at all.
+
+Notice the comment: the scaler is fitted on the **training** data, and the same fitted scaler then transforms the test data. Fitting on all the data first would let information about the test set (its mean and spread) leak into training. This is called **data leakage**, and it makes scores look better than they will be in real use.
+
+## Encoding categories
+
+Models need numbers. A column like `city` holds text. The tempting shortcut, replacing Lahore with 1, Karachi with 2 and Islamabad with 3, tells a linear model that Islamabad is "three times" Lahore and that Karachi lies between them. That is nonsense.
+
+**One-hot encoding** gives each category its own 0/1 column instead:
+
+```python
+import pandas as pd
+from sklearn.preprocessing import OneHotEncoder
+
+df = pd.DataFrame({"city": ["Lahore", "Karachi", "Islamabad", "Lahore"]})
+encoder = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(df)
+print(encoder.get_feature_names_out())
+print(encoder.transform(df))
+print(encoder.transform(pd.DataFrame({"city": ["Quetta"]})))
+```
+
+```text
+['city_Islamabad' 'city_Karachi' 'city_Lahore']
+[[0. 0. 1.]
+ [0. 1. 0.]
+ [1. 0. 0.]
+ [0. 0. 1.]]
+[[0. 0. 0.]]
+```
+
+Quetta never appeared in training. With `handle_unknown="ignore"` it becomes all zeros instead of crashing your app when a new city shows up. Categories that **do** have a natural order, such as small/medium/large, can use `OrdinalEncoder` with the order given explicitly.
+
+## Filling missing values
+
+Most scikit-learn models refuse `NaN`. `SimpleImputer` fills gaps with a value learned from the training data, such as the median of the column (robust to outliers) or the most frequent category:
+
+```python
+import numpy as np
+from sklearn.impute import SimpleImputer
+
+ages = np.array([[23.0], [np.nan], [31.0], [45.0], [np.nan], [29.0]])
+imputer = SimpleImputer(strategy="median").fit(ages)
+print("median learned:", imputer.statistics_)
+print(imputer.transform(ages).ravel())
+```
+
+```text
+median learned: [30.]
+[23. 30. 31. 45. 30. 29.]
+```
+
+Filling values hides the fact that they were missing, and sometimes "missing" carries information (a customer who did not give a phone number may behave differently). `SimpleImputer(add_indicator=True)` also adds a 0/1 column marking which values were filled.
+
+## Putting it all together: ColumnTransformer and Pipeline
+
+A real table needs different steps for different columns. `ColumnTransformer` applies one set of steps to the numeric columns and another to the categorical columns. A `Pipeline` then chains the preprocessing and the model into **one object** with the usual `fit` and `predict`.
+
+Here is a **Sample** dataset of loan applications with numbers, categories and missing values:
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+rng = np.random.default_rng(1)
+n = 600
+loans = pd.DataFrame({
+    "income": rng.normal(80_000, 25_000, n).round(-2),
+    "debt": rng.normal(20_000, 10_000, n).clip(0).round(-2),
+    "years_employed": rng.integers(0, 30, n).astype(float),
+    "city": rng.choice(["Lahore", "Karachi", "Islamabad"], n),
+    "home": rng.choice(["rent", "own", "family"], n, p=[0.5, 0.3, 0.2]),
+})
+risk = (loans["debt"] / loans["income"] * 6 - loans["years_employed"] * 0.08
+        + (loans["home"] == "rent") * 0.7 - 1.2)
+loans["defaulted"] = (rng.random(n) < 1 / (1 + np.exp(-risk))).astype(int)
+loans.loc[rng.choice(n, 40, replace=False), "years_employed"] = np.nan
+loans.loc[rng.choice(n, 25, replace=False), "home"] = np.nan
+
+numeric = ["income", "debt", "years_employed"]
+categorical = ["city", "home"]
+preprocess = ColumnTransformer([
+    ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), numeric),
+    ("cat", make_pipeline(SimpleImputer(strategy="most_frequent"),
+                          OneHotEncoder(handle_unknown="ignore")), categorical),
+])
+model = Pipeline([("prep", preprocess), ("clf", LogisticRegression())])
+
+X = loans[numeric + categorical]
+y = loans["defaulted"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
+
+model.fit(X_train, y_train)
+print("missing values in X_train:", int(X_train.isna().sum().sum()))
+print("test accuracy:", round(model.score(X_test, y_test), 3))
+print("columns after preprocessing:", list(model.named_steps["prep"].get_feature_names_out()))
+```
+
+```text
+missing values in X_train: 45
+test accuracy: 0.72
+columns after preprocessing: ['num__income', 'num__debt', 'num__years_employed', 'cat__city_Islamabad', 'cat__city_Karachi', 'cat__city_Lahore', 'cat__home_family', 'cat__home_own', 'cat__home_rent']
+```
+
+One call, `model.fit(X_train, y_train)`, did everything in the right order: it learned the medians, scaling and categories from the training rows only, transformed them, and trained the logistic regression. `model.score(X_test, ...)` applied exactly the same learned steps to the test rows. The raw DataFrame, with text and missing values, goes in; predictions come out. An accuracy of 0.72 may not sound high, but 44% of the test applicants defaulted, so always guessing "no default" would score only 0.56. Defaults also depend partly on chance in this data, so no model can be close to perfect.
+
+## Why pipelines matter
+
+- **No leakage.** Every step is fitted only on the data passed to `fit`. This also holds inside cross-validation (next page), where doing it by hand is very easy to get wrong.
+- **No copy-paste mistakes.** You cannot forget to scale the test data or apply a different encoder to it.
+- **One object to save and deploy.** New data in production goes through exactly the same steps.
+- **Easy to swap parts.** Replace `LogisticRegression()` with `RandomForestClassifier()` and everything else stays the same.
+
+Using the trained pipeline on a brand-new application is one line, even with a missing value and a city the model has never seen:
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+rng = np.random.default_rng(1)
+n = 600
+loans = pd.DataFrame({
+    "income": rng.normal(80_000, 25_000, n).round(-2),
+    "debt": rng.normal(20_000, 10_000, n).clip(0).round(-2),
+    "years_employed": rng.integers(0, 30, n).astype(float),
+    "city": rng.choice(["Lahore", "Karachi", "Islamabad"], n),
+    "home": rng.choice(["rent", "own", "family"], n, p=[0.5, 0.3, 0.2]),
+})
+risk = (loans["debt"] / loans["income"] * 6 - loans["years_employed"] * 0.08
+        + (loans["home"] == "rent") * 0.7 - 1.2)
+loans["defaulted"] = (rng.random(n) < 1 / (1 + np.exp(-risk))).astype(int)
+
+numeric = ["income", "debt", "years_employed"]
+categorical = ["city", "home"]
+preprocess = ColumnTransformer([
+    ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), numeric),
+    ("cat", make_pipeline(SimpleImputer(strategy="most_frequent"),
+                          OneHotEncoder(handle_unknown="ignore")), categorical),
+])
+model = Pipeline([("prep", preprocess), ("clf", LogisticRegression())])
+model.fit(loans[numeric + categorical], loans["defaulted"])
+
+new = pd.DataFrame({
+    "income": [95_000, 40_000], "debt": [5_000, 30_000],
+    "years_employed": [12.0, np.nan], "city": ["Lahore", "Multan"], "home": ["own", "rent"],
+})
+print(model.predict_proba(new)[:, 1].round(2))
+```
+
+```text
+[0.13 0.8 ]
+```
+
+The first applicant (high income, low debt, owns a home) gets a low default probability; the second (low income, high debt, renting) a much higher one.
+
+## Common mistakes
+
+- **Fitting the scaler or imputer on all the data before splitting.** That is leakage. Put the steps in a pipeline instead.
+- **Encoding categories as 1, 2, 3** for models that treat numbers as amounts.
+- **Calling `fit_transform` on the test set.** The test set is only ever transformed with steps fitted on training data.
+- **Dropping every row with a missing value** without checking how many rows, and which kind, you lose.
+
+## Summary
+
+- Scale numeric features for distance-based and regularised models; trees do not need it.
+- One-hot encode categories, with `handle_unknown="ignore"` for categories that appear later.
+- Fill missing values with `SimpleImputer`, optionally marking which ones were filled.
+- `ColumnTransformer` sends each column to the right steps, and `Pipeline` chains them with the model, so everything is learned from training data only.$sk$, 15, 6, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('ed0df854-1dad-5504-9159-2c9c0473e6f6', '16872630-29d2-53bb-a703-50e1ff4d89b2', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('bedee102-5bb0-5af0-8b39-dfedb7150ce4', 'ed0df854-1dad-5504-9159-2c9c0473e6f6', 1, 'Why does k-nearest neighbours need scaled features?', 'single', '[{"id":"a","text":"It uses distances, so a feature with large numbers would dominate"},{"id":"b","text":"Scaling makes it run faster"},{"id":"c","text":"k-NN only accepts values between 0 and 1"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('bedee102-5bb0-5af0-8b39-dfedb7150ce4', '{a}', 'If one feature is in thousands and another in single digits, distances are almost entirely decided by the first one.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('17d4ba2d-cdbc-5bc5-9575-305f5239b6a1', 'ed0df854-1dad-5504-9159-2c9c0473e6f6', 2, 'How should a column ''city'' with values Lahore, Karachi and Islamabad be given to a linear model?', 'single', '[{"id":"a","text":"One-hot encoded into three 0/1 columns"},{"id":"b","text":"Replaced by 1, 2 and 3"},{"id":"c","text":"Dropped, because models cannot use text"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('17d4ba2d-cdbc-5bc5-9575-305f5239b6a1', '{a}', 'Numbers 1, 2, 3 would suggest an order and distances that do not exist. One-hot encoding gives each city its own column.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('80de152b-2e55-516e-962e-a0e7b2f8a1b0', 'ed0df854-1dad-5504-9159-2c9c0473e6f6', 3, 'Why must the scaler be fitted on the training set only?', 'single', '[{"id":"a","text":"Fitting it on all data leaks information from the test set"},{"id":"b","text":"The scaler cannot handle test data"},{"id":"c","text":"It is faster"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('80de152b-2e55-516e-962e-a0e7b2f8a1b0', '{a}', 'The test set must play the role of unseen data. Learning means or standard deviations from it is a form of data leakage.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('06a8c6b1-5fd2-56b6-bc42-a634a8f6c5c3', 'ed0df854-1dad-5504-9159-2c9c0473e6f6', 4, 'What is the main benefit of a Pipeline?', 'single', '[{"id":"a","text":"All preprocessing is fitted on training data only and applied the same way everywhere"},{"id":"b","text":"It makes the model more complex"},{"id":"c","text":"It removes the need for a test set"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('06a8c6b1-5fd2-56b6-bc42-a634a8f6c5c3', '{a}', 'The pipeline''s fit learns every step from the training data, and predict applies the same steps to new data. That prevents leakage and copy-paste mistakes.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('a97264a7-7b00-5896-8cd7-82e262d5d5b9', 'ed0df854-1dad-5504-9159-2c9c0473e6f6', 5, 'What does handle_unknown=''ignore'' do in OneHotEncoder?', 'single', '[{"id":"a","text":"A category not seen in training becomes all zeros instead of an error"},{"id":"b","text":"It deletes rows with unknown categories"},{"id":"c","text":"It ignores the whole column"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('a97264a7-7b00-5896-8cd7-82e262d5d5b9', '{a}', 'New categories appear in real data. With ''ignore'' the encoder outputs zeros for them instead of raising an error.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('8713dbe2-0391-54f0-b4d1-04cef0a02f20', '8a63dda6-375e-5ab6-8982-1ccc36d54868', 'ml-cross-validation', 'Cross-validation and tuning', 'Get reliable scores with k-fold cross-validation, compare models fairly, and tune hyperparameters with GridSearchCV while keeping a final test set untouched.', $sk$On the overfitting page you saw that a single validation set of 80 rows is noisy: a different random split could choose a different setting. **Cross-validation** fixes this by repeating the split several times and averaging. It is the standard way to compare models and to tune their settings.
+
+## k-fold cross-validation
+
+In **k-fold cross-validation** the data is cut into `k` equal parts called **folds** (5 is the usual choice):
+
+1. Train on folds 2 to 5, validate on fold 1.
+2. Train on folds 1 and 3 to 5, validate on fold 2.
+3. ...and so on, until every fold has been the validation set once.
+
+You get `k` scores. Their **mean** is the estimate of the model's performance, and their **spread** (standard deviation) shows how much it depends on the particular split. Every row is used for validation exactly once and for training `k − 1` times, so no data is wasted.
+
+`cross_val_score` does all of this in one line:
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_breast_cancer(return_X_y=True)
+model = make_pipeline(StandardScaler(), LogisticRegression())
+
+scores = cross_val_score(model, X, y, cv=5)
+print("fold scores:", scores.round(3))
+print(f"mean {scores.mean():.3f}, standard deviation {scores.std():.3f}")
+```
+
+```text
+fold scores: [0.982 0.982 0.974 0.974 0.991]
+mean 0.981, standard deviation 0.007
+```
+
+Note that the scaler is **inside** the pipeline. In each of the five rounds, the pipeline fits the scaler on the four training folds only. If you scaled all the data first and then cross-validated, every validation fold would have helped compute the means: leakage.
+
+For classification, `cv=5` automatically uses **stratified** folds, so each fold has the same mix of classes as the whole dataset.
+
+## Comparing models fairly
+
+Because every model is scored on the same five folds, cross-validation is a fair way to compare models:
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_breast_cancer(return_X_y=True)
+folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+models = {
+    "baseline": DummyClassifier(),
+    "k-NN": make_pipeline(StandardScaler(), KNeighborsClassifier()),
+    "logistic": make_pipeline(StandardScaler(), LogisticRegression()),
+    "forest": RandomForestClassifier(n_estimators=200, random_state=0),
+}
+for name, model in models.items():
+    scores = cross_val_score(model, X, y, cv=folds)
+    print(f"{name:<9} {scores.mean():.3f} ± {scores.std():.3f}")
+```
+
+```text
+baseline  0.627 ± 0.004
+k-NN      0.965 ± 0.021
+logistic  0.979 ± 0.014
+forest    0.967 ± 0.019
+```
+
+`StratifiedKFold(shuffle=True, random_state=0)` shuffles the rows before cutting them into folds, in a repeatable way. Passing the same `folds` object to every model guarantees they are tested on exactly the same splits.
+
+All three real models beat the baseline (which always predicts the more common class) by a wide margin. Logistic regression has the highest mean, but k-NN and the forest are within about one standard deviation of it. When two models are this close, treat them as equally good and prefer the simpler, faster or easier-to-explain one.
+
+## Hyperparameters
+
+Settings such as `n_neighbors`, `max_depth` and `n_estimators` are **hyperparameters**: you choose them before training. The numbers a model learns during training, such as coefficients and split points, are its **parameters**.
+
+Choosing hyperparameters by hand is slow. `GridSearchCV` tries every combination you list, scores each one with cross-validation, and keeps the best:
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import GridSearchCV, train_test_split
+
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0, stratify=y
+)
+
+grid = {
+    "max_depth": [3, 6, None],
+    "min_samples_leaf": [1, 5],
+}
+search = GridSearchCV(
+    RandomForestClassifier(n_estimators=100, random_state=0),
+    grid, cv=5, scoring="accuracy",
+)
+search.fit(X_train, y_train)
+
+print("combinations tried:", len(search.cv_results_["params"]))
+print("best settings:", search.best_params_)
+print("best CV accuracy:", round(search.best_score_, 3))
+print("test accuracy:", round(search.score(X_test, y_test), 3))
+```
+
+```text
+combinations tried: 6
+best settings: {'max_depth': None, 'min_samples_leaf': 1}
+best CV accuracy: 0.967
+test accuracy: 0.947
+```
+
+The grid has 3 × 2 = 6 combinations and each is cross-validated 5 times, so 30 forests are trained, plus one final forest. After the search, `GridSearchCV` automatically retrains the best combination on the whole training set (`refit=True`), so `search` can be used like a normal model.
+
+Here the search kept the default unlimited trees. On this data the forest's averaging already controls overfitting, so limiting the trees did not help. Notice the order of steps: the test set was split off **first** and was not touched during the search. The best CV score (0.967) was selected as the maximum of six tries, so it is slightly optimistic; the test score (0.947) is the honest final number.
+
+## Tuning a whole pipeline
+
+You can tune the preprocessing and the model together. Name each step's setting as `stepname__setting`, with a double underscore:
+
+```python
+from sklearn.datasets import load_wine
+from sklearn.model_selection import GridSearchCV
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+
+X, y = load_wine(return_X_y=True)
+pipe = Pipeline([("scale", StandardScaler()), ("knn", KNeighborsClassifier())])
+grid = {
+    "scale": [StandardScaler(), MinMaxScaler()],
+    "knn__n_neighbors": [1, 5, 15],
+    "knn__weights": ["uniform", "distance"],
+}
+search = GridSearchCV(pipe, grid, cv=5).fit(X, y)
+print(search.best_params_)
+print("best CV accuracy:", round(search.best_score_, 3))
+```
+
+```text
+{'knn__n_neighbors': 15, 'knn__weights': 'uniform', 'scale': StandardScaler()}
+best CV accuracy: 0.955
+```
+
+Even a whole step can be a choice in the grid, as `"scale"` is here. To keep this example short it searches all the data; in a real project you would split off a test set first, exactly as in the previous example.
+
+## Choosing the scoring metric
+
+`GridSearchCV` and `cross_val_score` use accuracy (classification) or R² (regression) by default. Pick the metric that matches the problem from the classification page, for example `scoring="recall"`, `scoring="f1"` or, for regression, `scoring="neg_mean_absolute_error"`. scikit-learn always maximises the score, so error metrics are given as negative numbers: −20,000 is better than −30,000.
+
+## Grids get big quickly
+
+Each extra setting multiplies the number of combinations. Five settings with four values each is 4⁵ = 1,024 combinations, times 5 folds: over 5,000 models. Two ways to keep it practical:
+
+- Start with a coarse grid (a few values far apart), then search more finely around the best one.
+- Use `RandomizedSearchCV`, which tries a fixed number of random combinations (`n_iter`) and often finds a good setting much faster.
+
+## Common mistakes
+
+- **Preprocessing outside the pipeline before cross-validation.** That is leakage, even if it is only a scaler.
+- **Reporting the best CV score as the final result.** Report the score on an untouched test set.
+- **Forgetting to shuffle** when the data is sorted (for example by date or by class). Use `StratifiedKFold(shuffle=True, random_state=...)` or `KFold(shuffle=True, ...)`.
+- **Shuffling time series.** For data ordered in time, use `TimeSeriesSplit` so the model never trains on the future and validates on the past.
+- **Huge grids.** Start coarse.
+
+## Summary
+
+- k-fold cross-validation trains `k` times, validates on each fold once and averages, giving a steadier score and its spread.
+- Put all preprocessing in a pipeline so each fold is fitted without leakage.
+- Hyperparameters are chosen before training; `GridSearchCV` tries combinations with cross-validation.
+- Keep a test set out of the search and report its score as the final, honest number.$sk$, 14, 7, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('cb2b641d-9f94-5a91-95ed-de8f852c45d9', '8713dbe2-0391-54f0-b4d1-04cef0a02f20', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('2ed4e10d-2596-542c-a2c6-1d6a78fe0446', 'cb2b641d-9f94-5a91-95ed-de8f852c45d9', 1, 'In 5-fold cross-validation, how many times is a model trained?', 'single', '[{"id":"a","text":"5"},{"id":"b","text":"1"},{"id":"c","text":"25"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('2ed4e10d-2596-542c-a2c6-1d6a78fe0446', '{a}', 'The data is split into 5 folds. Each fold is the validation set once while the model trains on the other 4, so the model is trained 5 times.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('847c8b26-adb5-523c-aa56-15c982bf4bd8', 'cb2b641d-9f94-5a91-95ed-de8f852c45d9', 2, 'Why is cross-validation more reliable than one train/validation split?', 'single', '[{"id":"a","text":"Every row is used for validation once, and the scores are averaged"},{"id":"b","text":"It uses more features"},{"id":"c","text":"It removes noise from the data"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('847c8b26-adb5-523c-aa56-15c982bf4bd8', '{a}', 'One split can be lucky or unlucky. Averaging over several splits gives a steadier estimate and also shows how much the score varies.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('4655cd4d-2f2a-5429-b25f-722f6f3f8e2b', 'cb2b641d-9f94-5a91-95ed-de8f852c45d9', 3, 'What is a hyperparameter?', 'single', '[{"id":"a","text":"A setting you choose before training, like max_depth"},{"id":"b","text":"A coefficient the model learns"},{"id":"c","text":"A column of the data"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('4655cd4d-2f2a-5429-b25f-722f6f3f8e2b', '{a}', 'Hyperparameters control how the model learns; parameters such as coefficients are learned from the data.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('59fc96c2-32ab-5dcd-867e-cf7c05037adb', 'cb2b641d-9f94-5a91-95ed-de8f852c45d9', 4, 'After GridSearchCV finds the best settings, where should you report the final score?', 'single', '[{"id":"a","text":"On a test set that the search never saw"},{"id":"b","text":"The best cross-validation score is enough"},{"id":"c","text":"On the training data"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('59fc96c2-32ab-5dcd-867e-cf7c05037adb', '{a}', 'The best CV score is slightly optimistic, because it was selected as the maximum of many tries. An untouched test set gives the honest final number.') on conflict do nothing;
+insert into public.lessons (id, module_id, slug, title, summary, body_md, estimated_minutes, position, status, is_sample) values ('2d36d776-34e1-5e41-82b7-392775514412', 'deca6559-16c7-5992-82f5-06100da65f9b', 'ml-clustering', 'Clustering with k-means', 'Find groups in data without labels using k-means, choose the number of clusters with inertia and the silhouette score, and describe what each cluster means.', $sk$Everything so far has been **supervised**: each training row had the right answer. Often you have no answers at all. A shop has thousands of customers and wants to know which **kinds** of customer it has, so it can treat them differently. Nobody has labelled them. **Clustering** finds groups of similar rows by itself. This page uses the most popular clustering method, **k-means**.
+
+## How k-means works
+
+You choose `k`, the number of clusters. Then:
+
+1. Pick `k` starting points, called **centroids** (scikit-learn chooses them in a smart way called k-means++).
+2. Assign every row to its nearest centroid.
+3. Move each centroid to the average (mean) of the rows assigned to it.
+4. Repeat steps 2 and 3 until the assignments stop changing.
+
+The result is `k` groups in which every row is closer to its own centroid than to any other. Because the starting points are random, `random_state` makes the result repeatable, and `n_init` runs the whole process several times and keeps the best result.
+
+## Customer segments
+
+We create a **Sample** dataset of 300 customers with two features: how many orders they placed last year and their average order value. In reality we would not know the groups; here we built them in so we can check the answer.
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(5)
+groups = [
+    (100, 3, 1, 25, 6),     # (customers, mean orders, sd, mean value, sd)
+    (120, 20, 4, 30, 6),
+    (80, 8, 2, 140, 20),
+]
+rows = []
+for size, orders, orders_sd, value, value_sd in groups:
+    rows.append(pd.DataFrame({
+        "orders": rng.normal(orders, orders_sd, size).clip(1).round(),
+        "avg_value": rng.normal(value, value_sd, size).clip(5).round(2),
+    }))
+customers = pd.concat(rows, ignore_index=True)
+print(customers.describe().round(1))
+```
+
+```text
+       orders  avg_value
+count   300.0      300.0
+mean     11.1       57.0
+std       7.9       49.4
+min       1.0       10.7
+25%       3.0       25.7
+50%       9.0       31.4
+75%      19.0      100.4
+max      31.0      174.1
+```
+
+The two columns are on very different scales (orders up to about 30, values up to about 175), so we scale them first, then run k-means with `k=3`:
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(5)
+groups = [(100, 3, 1, 25, 6), (120, 20, 4, 30, 6), (80, 8, 2, 140, 20)]
+customers = pd.concat([
+    pd.DataFrame({
+        "orders": rng.normal(o, osd, n).clip(1).round(),
+        "avg_value": rng.normal(v, vsd, n).clip(5).round(2),
+    })
+    for n, o, osd, v, vsd in groups
+], ignore_index=True)
+
+model = make_pipeline(StandardScaler(), KMeans(n_clusters=3, n_init=10, random_state=0))
+customers["cluster"] = model.fit_predict(customers[["orders", "avg_value"]])
+print(customers["cluster"].value_counts().sort_index())
+print(customers.groupby("cluster")[["orders", "avg_value"]].mean().round(1))
+```
+
+```text
+cluster
+0    116
+1     79
+2    105
+Name: count, dtype: int64
+         orders  avg_value
+cluster                   
+0          20.1       30.5
+1           8.3      137.2
+2           3.2       26.0
+```
+
+`fit_predict` trains the model and returns the cluster number of every row. The numbers 0, 1 and 2 are only names; they have no order or meaning. The meaning comes from you, by describing each cluster with the **original** (unscaled) features:
+
+- cluster 2 orders rarely (about 3 times) and spends little per order: **occasional shoppers**;
+- cluster 0 orders often (about 20 times) with small baskets: **loyal regulars**;
+- cluster 1 orders about 8 times a year but spends a lot each time (about 137): **big-ticket buyers**.
+
+The cluster sizes (116, 79 and 105) are close to the groups we built in (120, 80 and 100). A few customers at the edges of the regulars and the occasional shoppers ended up in the neighbouring group, which is normal where groups touch.
+
+Giving clusters clear names and describing them with averages, as in the table, is what makes clustering useful to a business.
+
+## Seeing the clusters
+
+With two features we can draw the result:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(5)
+groups = [(100, 3, 1, 25, 6), (120, 20, 4, 30, 6), (80, 8, 2, 140, 20)]
+customers = pd.concat([
+    pd.DataFrame({
+        "orders": rng.normal(o, osd, n).clip(1).round(),
+        "avg_value": rng.normal(v, vsd, n).clip(5).round(2),
+    })
+    for n, o, osd, v, vsd in groups
+], ignore_index=True)
+model = make_pipeline(StandardScaler(), KMeans(n_clusters=3, n_init=10, random_state=0))
+customers["cluster"] = model.fit_predict(customers[["orders", "avg_value"]])
+
+colours = ["#047857", "#d97706", "#6d28d9"]
+markers = ["o", "s", "^"]
+fig, ax = plt.subplots(figsize=(7, 4.5))
+for c in range(3):
+    part = customers[customers["cluster"] == c]
+    ax.scatter(part["orders"], part["avg_value"], s=18, alpha=0.7,
+               color=colours[c], marker=markers[c], label=f"cluster {c}")
+ax.set_xlabel("orders last year")
+ax.set_ylabel("average order value (USD)")
+ax.set_title("Three customer segments found by k-means")
+ax.legend()
+fig.savefig("ml-kmeans-clusters.png")
+print("saved")
+```
+
+```text
+saved
+```
+
+![Scatter plot with three clear groups: few orders and low value at the bottom left, many orders and low value at the bottom right, and few orders with high value at the top](/tutorials/charts/ml-kmeans-clusters.svg)
+
+Each cluster has both its own colour and its own marker shape, so the chart also works for readers who cannot tell the colours apart.
+
+## Choosing k
+
+In real data you do not know how many groups there are. Two common tools help:
+
+- **Inertia** (`model.inertia_`): the sum of squared distances from each row to its centroid. Lower means tighter clusters. It **always** decreases as `k` grows, so do not simply pick the lowest. Look for the **elbow**: the `k` after which the decrease becomes small.
+- **Silhouette score**: for each row, compares the average distance to its own cluster with the average distance to the nearest other cluster. It ranges from −1 to 1; higher is better, and it does not automatically improve with more clusters.
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(5)
+groups = [(100, 3, 1, 25, 6), (120, 20, 4, 30, 6), (80, 8, 2, 140, 20)]
+customers = pd.concat([
+    pd.DataFrame({
+        "orders": rng.normal(o, osd, n).clip(1).round(),
+        "avg_value": rng.normal(v, vsd, n).clip(5).round(2),
+    })
+    for n, o, osd, v, vsd in groups
+], ignore_index=True)
+X = StandardScaler().fit_transform(customers)
+
+for k in range(2, 7):
+    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)
+    print(f"k={k}  inertia={km.inertia_:7.1f}  silhouette={silhouette_score(X, km.labels_):.3f}")
+```
+
+```text
+k=2  inertia=  297.3  silhouette=0.554
+k=3  inertia=   50.0  silhouette=0.776
+k=4  inertia=   33.5  silhouette=0.693
+k=5  inertia=   24.9  silhouette=0.606
+k=6  inertia=   19.3  silhouette=0.591
+```
+
+Inertia falls sharply up to `k=3` and much more slowly afterwards: that is the elbow. The silhouette score is also highest at `k=3`. Both point to the three groups we built in. On real data the signals are rarely this clean, and the final choice also depends on what is useful: five segments a marketing team can act on beat twelve they cannot.
+
+## Assigning new customers
+
+A fitted k-means model can place new rows into the existing clusters with `predict`, which is how segments are used in practice, for example to pick which email a new customer receives:
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(5)
+groups = [(100, 3, 1, 25, 6), (120, 20, 4, 30, 6), (80, 8, 2, 140, 20)]
+customers = pd.concat([
+    pd.DataFrame({
+        "orders": rng.normal(o, osd, n).clip(1).round(),
+        "avg_value": rng.normal(v, vsd, n).clip(5).round(2),
+    })
+    for n, o, osd, v, vsd in groups
+], ignore_index=True)
+model = make_pipeline(StandardScaler(), KMeans(n_clusters=3, n_init=10, random_state=0))
+model.fit(customers)
+
+centres = customers.groupby(model.predict(customers)).mean().round(1)
+new = pd.DataFrame({"orders": [22, 7], "avg_value": [28.0, 150.0]})
+for cluster, row in zip(model.predict(new), new.itertuples(index=False)):
+    print(f"{row.orders} orders, {row.avg_value} per order -> cluster {cluster}",
+          f"(cluster average: {centres.loc[cluster, 'orders']} orders, {centres.loc[cluster, 'avg_value']} per order)")
+```
+
+```text
+22 orders, 28.0 per order -> cluster 0 (cluster average: 20.1 orders, 30.5 per order)
+7 orders, 150.0 per order -> cluster 1 (cluster average: 8.3 orders, 137.2 per order)
+```
+
+## Limits of k-means
+
+- It assumes clusters are roughly **round** and of similar size. Long, curved or very uneven groups confuse it; methods such as DBSCAN handle those better.
+- **Every** row is forced into a cluster, including outliers.
+- Results depend on scaling and on which features you include. Different features give different, equally "correct" segments.
+- There is no accuracy to check against. Judge clusters by whether they are stable (similar with another `random_state`) and useful.
+
+## Common mistakes
+
+- **Not scaling the features.** The largest-valued column decides the clusters.
+- **Treating cluster numbers as meaningful.** Cluster 2 is not "more" than cluster 1, and the numbers can change between runs.
+- **Choosing k by the lowest inertia.** It always falls with more clusters; use the elbow and the silhouette score.
+- **Stopping at the cluster numbers.** Describe each cluster with the original features and give it a name people understand.
+
+## Summary
+
+- Clustering finds groups in data without labels; k-means assigns each row to the nearest of `k` centroids and moves the centroids to the cluster means.
+- Scale features first, and set `random_state` and `n_init` for repeatable, stable results.
+- Choose `k` with the inertia elbow and the silhouette score, plus common sense about what is useful.
+- Describe and name clusters with the original features, and use `predict` to assign new rows.$sk$, 13, 8, 'published', true) on conflict do nothing;
+insert into public.quizzes (id, lesson_id, pass_percent) values ('9a1d6465-9c01-543c-8828-2c9b0f190ae0', '2d36d776-34e1-5e41-82b7-392775514412', 70) on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('b22ec845-ba99-5720-9d71-a2166ba0ee67', '9a1d6465-9c01-543c-8828-2c9b0f190ae0', 1, 'What does k-means need you to choose before it runs?', 'single', '[{"id":"a","text":"The number of clusters"},{"id":"b","text":"The label of every row"},{"id":"c","text":"The test set"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('b22ec845-ba99-5720-9d71-a2166ba0ee67', '{a}', 'k is the number of clusters. There are no labels in clustering, and there is no right answer to test against.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('46c73750-1ba9-5849-9ea6-37c7117edb94', '9a1d6465-9c01-543c-8828-2c9b0f190ae0', 2, 'Inertia always goes down as k goes up. So how do you use it to choose k?', 'single', '[{"id":"a","text":"Look for the ''elbow'' where adding clusters stops helping much"},{"id":"b","text":"Pick the k with the lowest inertia"},{"id":"c","text":"Pick k = 2 always"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('46c73750-1ba9-5849-9ea6-37c7117edb94', '{a}', 'With k equal to the number of rows, inertia is 0, which is useless. The elbow shows where extra clusters bring only small gains.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('d9b656f2-195a-52bc-89aa-18cf7941eecb', '9a1d6465-9c01-543c-8828-2c9b0f190ae0', 3, 'Why should features be scaled before k-means?', 'single', '[{"id":"a","text":"k-means uses distances, so large-valued features would dominate"},{"id":"b","text":"k-means only accepts values between 0 and 1"},{"id":"c","text":"Scaling picks the number of clusters"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('d9b656f2-195a-52bc-89aa-18cf7941eecb', '{a}', 'Like k-NN, k-means measures distance. Without scaling, a feature in thousands outweighs one in single digits.') on conflict do nothing;
+insert into public.quiz_questions (id, quiz_id, position, prompt, kind, options) values ('5492dd50-1c5d-5cdd-afdc-698ad9dcca08', '9a1d6465-9c01-543c-8828-2c9b0f190ae0', 4, 'A silhouette score close to 1 means...', 'single', '[{"id":"a","text":"Points are much closer to their own cluster than to the next one"},{"id":"b","text":"The clusters overlap heavily"},{"id":"c","text":"There is only one cluster"}]'::jsonb) on conflict do nothing;
+insert into public.quiz_answer_keys (question_id, correct_option_ids, explanation) values ('5492dd50-1c5d-5cdd-afdc-698ad9dcca08', '{a}', 'The silhouette compares the distance to a point''s own cluster with the distance to the nearest other cluster. Near 1 is well separated; near 0 is overlapping.') on conflict do nothing;

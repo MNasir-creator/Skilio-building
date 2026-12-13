@@ -21,7 +21,7 @@ const seed = readFileSync(
 );
 
 describe("tutorial content", () => {
-  it("has the four courses in tab order", () => {
+  it("has every course, in tab order", () => {
     expect(courses.map((c) => c.course.slug)).toEqual(tutorialCourses.map((c) => c.slug));
   });
 
@@ -31,6 +31,14 @@ describe("tutorial content", () => {
       for (const p of c.pages) {
         expect(p.body.length, p.slug).toBeGreaterThan(300);
         expect(p.quiz.length, p.slug).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it("quiz options never contain the word 'correct' (the database test forbids it)", () => {
+    for (const c of courses) {
+      for (const p of c.pages) {
+        for (const q of p.quiz) expect(JSON.stringify(q.options), p.slug).not.toMatch(/correct/i);
       }
     }
   });

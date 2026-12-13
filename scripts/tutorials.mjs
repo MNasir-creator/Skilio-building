@@ -6,7 +6,17 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 
 export const TUTORIALS_DIR = join(import.meta.dirname, "..", "content", "tutorials");
-export const COURSE_ORDER = ["python", "numpy", "pandas", "cpp"];
+// New courses go at the end, so existing learning paths keep their positions.
+export const COURSE_ORDER = [
+  "python",
+  "numpy",
+  "pandas",
+  "cpp",
+  "statistics",
+  "sql",
+  "data-visualization",
+  "machine-learning",
+];
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const OPTION_IDS = ["a", "b", "c", "d", "e", "f"];
 
