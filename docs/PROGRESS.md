@@ -27,9 +27,9 @@
 
 **Hire portal:** merged into `main`. Migrations `hiring_needs` and `search_talent_skills` applied to the dev project `skilio` on 2026-12-13. Hiring accounts land on `/hire` after setup and sign-in instead of `/dashboard`.
 
-**Get hired, name search fix and call relay:** code complete on `claude/vigilant-bardeen-goz3wm`, not merged. Learners get a **Get hired** page (one click to be found by hirers, a checklist, their hire requests), a "Let people who hire find me" box at sign-up (adults only) and a dashboard reminder while hidden. Migration `search_literal_underscores` (new, apply to `skilio` after merge) fixes name search: "_" was deleted from what was typed, so a username like `nasir_builder` was never found in the Hire portal or Community. Calls can use Cloudflare's TURN relay (`CLOUDFLARE_TURN_KEY_ID` and `CLOUDFLARE_TURN_API_TOKEN`, SETUP.md Part N) and give up after 25 seconds of "Connecting" with a clear message.
+**Get hired, name search fix and call relay:** merged into `main` (pull request 16). Migration `search_literal_underscores` applied to the dev project `skilio` on 2026-12-13 (version matches the repository; signed-out visitors still cannot search).
 
-**Video calls through LiveKit:** code complete on `claude/vigilant-bardeen-goz3wm` (same pull request), no database change. The product owner added `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` on Vercel (Production and Preview) on 2026-12-13, so after merge every new call's video goes through LiveKit (SETUP.md Part O).
+**Video calls through LiveKit:** merged into `main` and working on the live site (confirmed by the product owner on 2026-12-13 after a new LiveKit key was pasted on Vercel; `/api/health/calls` on a preview build reports `"keys":"accepted"`). The check page itself is on `claude/vigilant-bardeen-goz3wm`, not merged yet.
 
 **Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. **Before LiveKit, no TURN relay was set up on the live site**, so video only connects when both networks allow a direct connection; on mobile data and many home routers the call stays on "Connecting" and then fails. Fix: SETUP.md Part N.
 
