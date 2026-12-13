@@ -27,11 +27,11 @@
 
 **Hire portal:** merged into `main`. Migrations `hiring_needs` and `search_talent_skills` applied to the dev project `skilio` on 2026-12-13. Hiring accounts land on `/hire` after setup and sign-in instead of `/dashboard`.
 
-**Practice problems (150 new, explanations):** code complete on `feature/practice-problems`, not merged. 155 problems in total (58 easy, 55 medium, 42 hard; Python 132, NumPy 11, Pandas 12), each with a detailed explanation that unlocks after the learner passes it. New migration `problem_explanations` (apply to `skilio` after merge), then run `supabase/seeds/problems.sql` on the dev project to load the new problems.
+**Calls no longer drop between the Hire portal and the main site:** code complete on `claude/vigilant-bardeen-goz3wm`, not merged. No migration.
 
 **Get hired, name search fix and call relay:** merged into `main` (pull request 16). Migration `search_literal_underscores` applied to the dev project `skilio` on 2026-12-13 (version matches the repository; signed-out visitors still cannot search).
 
-**Practice problems and explanations:** pull request 18 merged into `main`. Migration `problem_explanations` applied to the dev project `skilio` on 2026-12-13 (version matches the repository) and `supabase/seeds/problems.sql` from that merge loaded: 155 problems, 155 explanations; submissions and XP untouched. The original-examples fix (pull request 19) needs its 9 problems re-seeded after it is merged.
+**Practice problems and explanations:** pull request 18 merged into `main`. Migration `problem_explanations` applied to the dev project `skilio` on 2026-12-13 (version matches the repository) and `supabase/seeds/problems.sql` from that merge loaded: 155 problems, 155 explanations; submissions and XP untouched. The original-examples fix (pull request 19) is merged and the seed from that merge was loaded again on 2026-12-13 (155 problems, 155 explanations; no old examples left).
 
 **Video calls through LiveKit:** merged into `main` and working on the live site (confirmed by the product owner on 2026-12-13 after a new LiveKit key was pasted on Vercel; `/api/health/calls` on a preview build reports `"keys":"accepted"`). The check page itself is on `claude/vigilant-bardeen-goz3wm`, not merged yet.
 
@@ -39,6 +39,12 @@
 
 ## Done
 
+- 2026-12-13 — Calls keep going on every page:
+  - **The bug:** the signed-in area and the Hire portal each started their own call system. Moving from one to the other (for example **Main site** in the portal, or **Hire portal** in the menu) closed the first one, and closing it hung up the call. Public pages such as `/courses` had no call system at all.
+  - **The fix:** one call system for the whole site, in the root layout (`src/components/calls/call-root.tsx`), which stays in place on every page change. The signed-in area and the Hire portal hand it who is signed in (`CallSessionSeed`), so calls are ready straight away there; on public pages it asks the server (`callSessionAction`), tries again a few times if the server does not answer, and asks again only when the person signed in on this browser changes. Signing out, or someone else signing in, still ends a call. Incoming calls now ring on every page, public pages included.
+  - **Minimise:** the call screen covered the whole page with no way out but the browser's Back button. A new **Minimise call** button shrinks it to a small window in the corner (their video, name, timer, mute, back to full screen, hang up), so people can use the site during a call.
+  - The call screen no longer says video goes "straight between your two devices" when it goes through LiveKit.
+  - Tests: a new Playwright test makes a real call, minimises it and moves the client from a chat to the Hire portal, back to the dashboard and on to the home page; both videos keep playing and the call stays active the whole time (desktop and phone, with and without LiveKit). Unit tests for the minimised window, the privacy wording and the call session (signed out, public page, signed-in page with no request, retry, not set up yet). Call buttons now read the call state from a small store instead of a changing React context value: with the call system at the top of every page, a changing value made React redraw parts of pages still streaming in (seen as two copies of the same text for a moment in other tests).
 - 2026-12-13 — Original examples for 8 practice problems: 014, 055, 057, 060, 063, 076, 101 and 102 used the exact example inputs of well-known LeetCode problems. Their statements, sample tests and explanation walkthroughs now use new inputs, with the answers worked out by each problem's reference solution. One hidden test in 017 changed the same way (same answer). Grader tests: all 155 solutions still accepted, all starters still rejected.
 - 2026-12-13 — 150 new practice problems with explanations (branch `feature/practice-problems`):
   - Problems 006–155 in `content/problems/`: 56 easy, 53 medium, 41 hard (130 Python, 10 NumPy, 10 Pandas). Original wording on classic interview patterns (two pointers, sliding window, stacks, heaps, binary search, graphs, dynamic programming, union-find, Fenwick tree, NumPy broadcasting, Pandas groupby/pivot/merge/rolling). Every problem is labelled Sample like the first five.
@@ -333,6 +339,16 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: calls across the site
+
+1. Open the live site in two browsers: a hiring account and a learner with an accepted hire request.
+2. The hiring account opens the chat and clicks **Video call**; the learner accepts.
+3. The hiring account clicks **Minimise call** (top left of the call screen). The call becomes a small window in the bottom-right corner and the page is usable.
+4. Open **Hire portal** from the menu, then **Main site**, then a public page such as **Courses** or the home page. The small window stays, the timer keeps running and the learner still sees and hears you.
+5. Click **Back to full screen** (the arrows button), then **Hang up**: both sides say "Call ended."
+6. While the learner is on a public page (for example `/courses`), call them again: the incoming call card appears there too.
+7. Sign out during a call: the call ends for both sides.
 
 ## Manual test steps: practice problems and explanations
 

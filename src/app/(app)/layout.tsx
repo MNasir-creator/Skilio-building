@@ -1,13 +1,12 @@
 import { AppNav, type NavItem } from "@/components/app/app-nav";
-import { CallProvider } from "@/components/calls/call-provider";
 import { Avatar } from "@/components/community/avatar";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { isAdmin, isJudge, isReviewer, requireOnboardedUser } from "@/server/auth";
 import { canCreateHackathons } from "@/server/hackathons";
-import { getIceServers } from "@/server/hire-chat";
-import { liveKitConfig } from "@/server/livekit";
 import { getMyPremium } from "@/server/premium";
 import { signOutAction } from "@/server/actions/auth";
+import { CallSessionSeed } from "@/components/calls/call-root";
+import { callSessionFor } from "@/server/hire-chat";
 
 // Signed-in pages depend on the session, so they render per request.
 export const instant = false;
@@ -74,40 +73,36 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ];
 
   return (
-    <CallProvider
-      meId={user.id}
-      iceServers={getIceServers()}
-      transport={liveKitConfig() ? "livekit" : "p2p"}
-    >
-      <div className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-8 px-4 py-8 sm:px-6 md:grid-cols-[13rem_minmax(0,1fr)] md:py-12">
-        <aside className="flex min-w-0 flex-col gap-4 md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto">
-          <div className="hidden items-center gap-3 px-3 md:flex">
-            <Avatar
-              username={profile.username ?? ""}
-              name={profile.display_name ?? profile.username ?? ""}
-              hasAvatar={Boolean(profile.avatar_path)}
-              version={profile.avatar_path?.split("/").pop()}
-              size="sm"
-            />
-            <div className="min-w-0">
-              <p className="truncate font-medium">{profile.display_name ?? profile.username}</p>
-              <p className="truncate text-sm text-muted-foreground">@{profile.username}</p>
-            </div>
+    <div className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-8 px-4 py-8 sm:px-6 md:grid-cols-[13rem_minmax(0,1fr)] md:py-12">
+      {/* Calls are ready straight away: who is signed in is already known here. */}
+      <CallSessionSeed session={callSessionFor(user.id)} />
+      <aside className="flex min-w-0 flex-col gap-4 md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto">
+        <div className="hidden items-center gap-3 px-3 md:flex">
+          <Avatar
+            username={profile.username ?? ""}
+            name={profile.display_name ?? profile.username ?? ""}
+            hasAvatar={Boolean(profile.avatar_path)}
+            version={profile.avatar_path?.split("/").pop()}
+            size="sm"
+          />
+          <div className="min-w-0">
+            <p className="truncate font-medium">{profile.display_name ?? profile.username}</p>
+            <p className="truncate text-sm text-muted-foreground">@{profile.username}</p>
           </div>
-          <AppNav items={items} />
-          <form action={signOutAction} className="hidden md:block">
-            <SubmitButton
-              variant="ghost"
-              size="sm"
-              className="w-full justify-start text-muted-foreground"
-              pendingLabel="Signing out…"
-            >
-              Sign out
-            </SubmitButton>
-          </form>
-        </aside>
-        <div className="min-w-0">{children}</div>
-      </div>
-    </CallProvider>
+        </div>
+        <AppNav items={items} />
+        <form action={signOutAction} className="hidden md:block">
+          <SubmitButton
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start text-muted-foreground"
+            pendingLabel="Signing out…"
+          >
+            Sign out
+          </SubmitButton>
+        </form>
+      </aside>
+      <div className="min-w-0">{children}</div>
+    </div>
   );
 }

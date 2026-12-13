@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { CallEndedToast, IncomingCallCard } from "@/components/calls/call-screen";
+import {
+  CallEndedToast,
+  CallMini,
+  IncomingCallCard,
+  privacyNote,
+} from "@/components/calls/call-screen";
 import { createHmac } from "node:crypto";
 import {
   DEFAULT_ICE_SERVERS,
@@ -217,5 +222,56 @@ describe("incoming call card", () => {
   it("announces when a call ends", () => {
     render(<CallEndedToast message="Missed call." />);
     expect(screen.getByRole("status")).toHaveTextContent("Missed call.");
+  });
+});
+
+describe("minimised call", () => {
+  const view = {
+    kind: "call" as const,
+    callId: "c1",
+    requestId: "r1",
+    peer: { name: "Acme Data", username: "buyer", hasAvatar: false },
+    iCalled: true,
+    phase: "connecting" as const,
+    startedAt: null,
+  };
+
+  it("stays out of the way, not a dialog, with mute, full screen and hang up", async () => {
+    const onToggleMic = vi.fn();
+    const onHangUp = vi.fn();
+    const onExpand = vi.fn();
+    const audio = { getTracks: () => [] } as unknown as MediaStream;
+    render(
+      <>
+        <a href="/dashboard">Dashboard</a>
+        <CallMini
+          view={view}
+          localStream={audio}
+          remoteStream={null}
+          micOn
+          onToggleMic={onToggleMic}
+          onHangUp={onHangUp}
+          onExpand={onExpand}
+        />
+      </>,
+    );
+    const mini = screen.getByRole("region", { name: "Video call with Acme Data" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(mini).toHaveTextContent("Connecting");
+    expect(screen.getByRole("button", { name: "Back to full screen" })).toHaveFocus();
+    // The page underneath stays usable.
+    expect(screen.getByRole("link", { name: "Dashboard" })).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Mute microphone" }));
+    await userEvent.click(screen.getByRole("button", { name: "Back to full screen" }));
+    await userEvent.click(screen.getByRole("button", { name: "Hang up" }));
+    expect(onToggleMic).toHaveBeenCalledOnce();
+    expect(onExpand).toHaveBeenCalledOnce();
+    expect(onHangUp).toHaveBeenCalledOnce();
+  });
+
+  it("says where the video goes for each kind of call", () => {
+    expect(privacyNote(false)).toMatch(/straight between your two devices/);
+    expect(privacyNote(true)).not.toMatch(/straight between/);
+    expect(privacyNote(true)).toMatch(/never recorded/);
   });
 });
