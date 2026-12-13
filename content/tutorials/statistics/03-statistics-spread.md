@@ -11,7 +11,7 @@ quiz:
     explain: "A small standard deviation means values sit close to the mean; a large one means they are spread widely."
   - q: "Why does the sample variance divide by n - 1 instead of n?"
     kind: single
-    options: ["To correct for a sample's tendency to underestimate the population's spread", "To make the number smaller", "Because Python counts from zero"]
+    options: ["To make up for a sample's tendency to underestimate the population's spread", "To make the number smaller", "Because Python counts from zero"]
     correct: [0]
     explain: "A sample's values sit closer to their own mean than to the population mean, so dividing by n - 1 corrects the underestimate."
   - q: "What is the interquartile range (IQR)?"

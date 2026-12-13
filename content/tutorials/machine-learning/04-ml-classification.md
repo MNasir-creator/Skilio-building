@@ -11,7 +11,7 @@ quiz:
     explain: "It is right on every normal payment, so accuracy is 98%, yet it is useless. On imbalanced data, accuracy alone is misleading."
   - q: "Recall for the 'fraud' class answers which question?"
     kind: single
-    options: ["Of all real fraud, how much did we catch?", "Of everything we flagged, how much was really fraud?", "How many predictions were correct overall?"]
+    options: ["Of all real fraud, how much did we catch?", "Of everything we flagged, how much was really fraud?", "How many predictions were right overall?"]
     correct: [0]
     explain: "Recall = true positives ÷ all actual positives. Precision is the other question: true positives ÷ all predicted positives."
   - q: "You lower the decision threshold from 0.5 to 0.2. What usually happens?"
