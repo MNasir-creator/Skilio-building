@@ -194,4 +194,6 @@ LiveKit carries call audio and video through its servers, so calls connect on mo
 3. Vercel → your project → **Settings → Environment Variables**. Add three, each for Production and Preview: Key `LIVEKIT_URL` with the WebSocket URL, Key `LIVEKIT_API_KEY` with the API Key, Key `LIVEKIT_API_SECRET` with the API Secret (mark it Sensitive). Leave Note empty.
 4. Redeploy. New calls now use LiveKit. Ringing, Accept and Decline work as before; the screen says "The video could not connect" if LiveKit cannot be reached within 25 seconds.
 
+To check the setup, open `/api/health/calls` on the site. `"keys":"accepted"` means LiveKit takes the key and secret. `"keys":"rejected"` means the API key and secret do not match (make a new key and paste both again, then redeploy). `"mode":"p2p"` with `problems` names which variable is wrong. The values are never shown.
+
 Each person gets a join pass made on our server for one call's room only, valid for 10 minutes, that can send only their camera and microphone. The API secret never reaches the browser. To go back to browser-to-browser calls, delete the three variables and redeploy.

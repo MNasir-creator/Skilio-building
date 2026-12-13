@@ -35,6 +35,7 @@
 
 ## Done
 
+- 2026-12-13 — Calls still stuck on "Connecting" after the LiveKit merge. Added `/api/health/calls` (mode, LiveKit host, whether LiveKit accepts the key and secret; never the values; checked at most once a minute). It showed the address was right but LiveKit rejected the key and secret saved on Vercel; the product owner made a new key and pasted it again. `LIVEKIT_URL` pasted as https:// or in quotes now also works.
 - 2026-12-13 — Video calls through LiveKit (branch `claude/vigilant-bardeen-goz3wm`):
   - Ringing, Accept, Decline and call records are unchanged (database `hire_calls`). When LiveKit is set up, the caller stores the marker `livekit:v1` instead of connection details, and once the call is answered both sides join the room `hire-call-<call id>`. An incoming call follows the caller's choice.
   - `src/server/livekit.ts` makes a 10-minute join pass (one room, camera and microphone only, no data, no room admin). `getLiveKitJoin` gives one only to the caller or callee of a call that is active right now, rate limited. The secret stays on the server.
