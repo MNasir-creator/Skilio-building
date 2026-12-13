@@ -11,7 +11,7 @@ import {
   sdpSchema,
 } from "@/lib/validation/hire-chat";
 import { callEndMessage, formatCallDuration, mediaErrorMessage } from "@/lib/webrtc";
-import { TURN_TTL_SECONDS, turnServerFor } from "@/server/turn";
+import { TURN_TTL_SECONDS, cloudflareTurnServer, turnServerFor } from "@/server/turn";
 
 vi.mock("next/image", () => ({
   default: (props: { alt: string }) => <span role="img" aria-label={props.alt} />,
@@ -82,6 +82,79 @@ describe("TURN relay passwords", () => {
     expect(turnServerFor(user, "turn:t.example.com", undefined)).toBeNull();
     expect(turnServerFor(user, "turn:t.example.com", "short")).toBeNull();
     expect(turnServerFor(user, "https://evil.example", secret)).toBeNull();
+  });
+});
+
+describe("Cloudflare TURN relay", () => {
+  const reply = (body: unknown, status = 200) =>
+    vi.fn(async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+
+  it("asks Cloudflare for short-lived credentials and drops port 53", async () => {
+    const fetcher = reply({
+      iceServers: [
+        { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudflare.com:53"] },
+        {
+          urls: [
+            "turn:turn.cloudflare.com:3478?transport=udp",
+            "turn:turn.cloudflare.com:53?transport=udp",
+            "turns:turn.cloudflare.com:443?transport=tcp",
+          ],
+          username: "u-123",
+          credential: "p-456",
+        },
+      ],
+    });
+    const server = await cloudflareTurnServer("key_abcdef12", "token-xyz", fetcher);
+    expect(server).toEqual({
+      urls: [
+        "turn:turn.cloudflare.com:3478?transport=udp",
+        "turns:turn.cloudflare.com:443?transport=tcp",
+      ],
+      username: "u-123",
+      credential: "p-456",
+    });
+    const [url, init] = (fetcher as unknown as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(url).toBe(
+      "https://rtc.live.cloudflare.com/v1/turn/keys/key_abcdef12/credentials/generate-ice-servers",
+    );
+    expect(init.headers.Authorization).toBe("Bearer token-xyz");
+    expect(JSON.parse(init.body)).toEqual({ ttl: TURN_TTL_SECONDS });
+  });
+
+  it("accepts the older single-object reply", async () => {
+    const server = await cloudflareTurnServer(
+      "key_abcdef12",
+      "t",
+      reply({
+        iceServers: { urls: ["turn:turn.cloudflare.com:3478"], username: "a", credential: "b" },
+      }),
+    );
+    expect(server?.username).toBe("a");
+  });
+
+  it("returns nothing when not set up, refused or broken", async () => {
+    const never = vi.fn() as unknown as typeof fetch;
+    expect(await cloudflareTurnServer(undefined, "t", never)).toBeNull();
+    expect(await cloudflareTurnServer("key_abcdef12", "", never)).toBeNull();
+    expect(await cloudflareTurnServer("../evil/path", "t", never)).toBeNull();
+    expect(never).not.toHaveBeenCalled();
+    expect(await cloudflareTurnServer("key_abcdef12", "t", reply({ error: "no" }, 401))).toBeNull();
+    expect(await cloudflareTurnServer("key_abcdef12", "t", reply({ nope: 1 }))).toBeNull();
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const throwing = vi.fn(async () => {
+      throw new Error("timeout");
+    }) as unknown as typeof fetch;
+    expect(await cloudflareTurnServer("key_abcdef12", "t", throwing)).toBeNull();
+    errors.mockRestore();
+  });
+
+  it("never hands out a server without a password", async () => {
+    const server = await cloudflareTurnServer(
+      "key_abcdef12",
+      "t",
+      reply({ iceServers: [{ urls: ["turn:turn.cloudflare.com:3478"] }] }),
+    );
+    expect(server).toBeNull();
   });
 });
 

@@ -71,6 +71,10 @@ const canCall = () =>
 const noopSubscribe = () => () => {};
 
 const DISCONNECT_GRACE_MS = 12000;
+/** After the answer, how long the video may take to connect before we give up. */
+export const CONNECT_TIMEOUT_MS = 25000;
+export const CONNECT_FAILED_MESSAGE =
+  "The video could not connect. One of you may be on a network that blocks direct calls (often mobile data or office Wi-Fi). Try another network, or try again later.";
 const POLL_MS = 3000;
 
 /** Soft two-tone ring through Web Audio while a call is incoming. */
@@ -236,9 +240,7 @@ export function CallProvider({
             DISCONNECT_GRACE_MS,
           );
         } else if (pc.connectionState === "failed") {
-          fail(
-            "The call could not connect. A strict network (for example at an office or school) may be blocking it.",
-          );
+          fail(CONNECT_FAILED_MESSAGE);
         }
       };
       pcRef.current = pc;
@@ -271,6 +273,11 @@ export function CallProvider({
           answered = true;
           clearTimer(ringTimerRef);
           setPhase("connecting");
+          // Cleared when the connection comes up ("connected" clears this timer).
+          ringTimerRef.current = window.setTimeout(
+            () => fail(CONNECT_FAILED_MESSAGE),
+            CONNECT_TIMEOUT_MS,
+          );
           try {
             await pc.setRemoteDescription({ type: "answer", sdp: row.answer });
           } catch {
@@ -441,7 +448,15 @@ export function CallProvider({
       if (stale()) return;
       unwatchRef.current = watchCall(v.callId, false);
       const result = await answerHireCallAction(v.callId, pc.localDescription?.sdp ?? "");
-      if (!stale() && !result.ok) teardown(result.error);
+      if (stale()) return;
+      if (!result.ok) return teardown(result.error);
+      if (pc.connectionState !== "connected") {
+        clearTimer(ringTimerRef);
+        ringTimerRef.current = window.setTimeout(
+          () => fail(CONNECT_FAILED_MESSAGE),
+          CONNECT_TIMEOUT_MS,
+        );
+      }
     })();
   }, [show, teardown, fail, createPeer, watchCall, callServers]);
 

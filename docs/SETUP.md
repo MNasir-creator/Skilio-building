@@ -172,3 +172,15 @@ No payment provider is connected yet, so Premium runs in **test mode** (no real 
 3. Prices and AI Tutor Plus limits: **Admin → Game settings** (prices in US cents; new checkouts only).
 
 When a payment provider approves the business, tell me which one: it needs its own `PaymentProvider` implementation and keys, and its webhook pointed at `/api/webhooks/payments`. A real AI model for the tutor is a paid service too: choose a provider, then add `AI_PROVIDER`, `AI_MODEL` and `AI_API_KEY`.
+
+## Part N: Video call relay with Cloudflare (10 minutes, free up to 1,000 GB a month)
+
+Without a relay, video only connects when both people's networks allow a direct connection. On mobile data and many home routers the call stays on "Connecting". A relay (TURN) passes the video through when the direct way is blocked.
+
+1. Sign in at dash.cloudflare.com (a free account is enough).
+2. Open **Realtime** in the left menu (it was called **Calls** before), then **TURN Server**, and click **Create**. Give it a name such as `skilio-calls`.
+3. Cloudflare shows a **Turn Token ID** and an **API Token**. Copy both now: the API token is shown only once.
+4. Vercel → your project → **Settings → Environment Variables** → add `CLOUDFLARE_TURN_KEY_ID` (the Turn Token ID) and `CLOUDFLARE_TURN_API_TOKEN` (the API token) for Production and Preview. Mark the token as Sensitive.
+5. Redeploy. Each call now gets its own relay password that expires after 4 hours; the API token never reaches the browser.
+
+Cloudflare charges only above 1,000 GB of relayed video a month (a one-hour video call through the relay is about 1–1.5 GB; calls that connect directly use none). Its usage page shows how much is used.

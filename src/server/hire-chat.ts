@@ -3,7 +3,7 @@ import { readPublicEnv } from "@/lib/env";
 import { parseIceServers, type EndCallReason, type IceServer } from "@/lib/validation/hire-chat";
 import { getSessionUser } from "@/server/auth";
 import { RATE_LIMITS, consumeRateLimit } from "@/server/rate-limit";
-import { turnServerFor } from "@/server/turn";
+import { cloudflareTurnServer, turnServerFor } from "@/server/turn";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import type { RequestStatus } from "@/server/portfolio";
@@ -35,10 +35,16 @@ export function getIceServers(): IceServer[] {
 
 /**
  * The servers for one call: the public STUN list plus, when a relay is set
- * up, a TURN entry with a short-lived password made for this person only.
+ * up (our own relay, else Cloudflare's), a TURN entry with a short-lived
+ * password made for this person only.
  */
-export function getCallIceServers(userId: string): IceServer[] {
-  const turn = turnServerFor(userId, process.env.WEBRTC_TURN_URLS, process.env.WEBRTC_TURN_SECRET);
+export async function getCallIceServers(userId: string): Promise<IceServer[]> {
+  const turn =
+    turnServerFor(userId, process.env.WEBRTC_TURN_URLS, process.env.WEBRTC_TURN_SECRET) ??
+    (await cloudflareTurnServer(
+      process.env.CLOUDFLARE_TURN_KEY_ID,
+      process.env.CLOUDFLARE_TURN_API_TOKEN,
+    ));
   return turn ? [...getIceServers(), turn] : getIceServers();
 }
 

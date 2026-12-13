@@ -8,7 +8,7 @@ import {
   type EndCallReason,
   type IceServer,
 } from "@/lib/validation/hire-chat";
-import { endHireCall, getCallIceServers } from "@/server/hire-chat";
+import { endHireCall, getCallIceServers, getIceServers } from "@/server/hire-chat";
 import { requireOnboardedUser } from "@/server/auth";
 import { RATE_LIMITS, consumeRateLimit } from "@/server/rate-limit";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
@@ -147,6 +147,11 @@ export async function endHireCallAction(
  */
 export async function callIceServersAction(): Promise<IceServer[]> {
   const { user } = await requireOnboardedUser("/requests");
+  const { limit, windowSeconds } = RATE_LIMITS.callServersPerUser;
+  // Over the limit: public servers only (no relay password), so a call can still try.
+  if (!(await consumeRateLimit(`call-servers:${user.id}`, limit, windowSeconds))) {
+    return getIceServers();
+  }
   return getCallIceServers(user.id);
 }
 
