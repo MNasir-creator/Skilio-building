@@ -57,7 +57,7 @@ async function person(browser: Browser, prefix: string, projectName: string, cli
   await page.getByLabel("Time zone").selectOption("Europe/London");
   if (client) await page.getByLabel(/To hire people/).check();
   await page.getByRole("button", { name: "Finish setting up" }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(client ? /\/hire\?welcome=1/ : /\/dashboard/);
   const { data } = await adminClient()
     .from("profiles")
     .select("id")
