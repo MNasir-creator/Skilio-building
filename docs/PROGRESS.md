@@ -25,12 +25,28 @@
 
 **Content and pictures:** the four courses now have long pages: Python 50, Pandas 30, NumPy 25 and C++ 50 (155 pages, about 180,000 words). Every Python, Pandas and NumPy example is run by `npm run content:check` and its shown output must match; every complete C++ program is compiled with g++ (C++20, warnings as errors) and run the same way, so all 1,448 examples are checked. The home page, sign-in pages and courses use licensed photos and course logos, listed on the Picture credits page (`/credits`). Python, Pandas and NumPy are merged and need **Admin → Content → Update courses from content files** on the dev site to appear; C++ is in review.
 
-**Hire portal:** code complete on branch `feature/hire-portal`, not merged. Migrations `hiring_needs` and `search_talent_skills` are new and must be applied to the dev project `skilio` after merge. Hiring accounts now land on `/hire` after setup and sign-in instead of `/dashboard`.
+**Hire portal:** merged into `main`. Migrations `hiring_needs` and `search_talent_skills` applied to the dev project `skilio` on 2026-12-13. Hiring accounts land on `/hire` after setup and sign-in instead of `/dashboard`.
 
-**Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. Calls use free STUN only; on very strict networks a call may not connect until a TURN relay is set up with `WEBRTC_TURN_URLS` and `WEBRTC_TURN_SECRET` (see `.env.example`).
+**Get hired, name search fix and call relay:** code complete on `claude/vigilant-bardeen-goz3wm`, not merged. Learners get a **Get hired** page (one click to be found by hirers, a checklist, their hire requests), a "Let people who hire find me" box at sign-up (adults only) and a dashboard reminder while hidden. Migration `search_literal_underscores` (new, apply to `skilio` after merge) fixes name search: "_" was deleted from what was typed, so a username like `nasir_builder` was never found in the Hire portal or Community. Calls can use Cloudflare's TURN relay (`CLOUDFLARE_TURN_KEY_ID` and `CLOUDFLARE_TURN_API_TOKEN`, SETUP.md Part N) and give up after 25 seconds of "Connecting" with a clear message.
+
+**Video calls through LiveKit:** code complete on `claude/vigilant-bardeen-goz3wm` (same pull request), no database change. The product owner added `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` on Vercel (Production and Preview) on 2026-12-13, so after merge every new call's video goes through LiveKit (SETUP.md Part O).
+
+**Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. **Before LiveKit, no TURN relay was set up on the live site**, so video only connects when both networks allow a direct connection; on mobile data and many home routers the call stays on "Connecting" and then fails. Fix: SETUP.md Part N.
 
 ## Done
 
+- 2026-12-13 — Video calls through LiveKit (branch `claude/vigilant-bardeen-goz3wm`):
+  - Ringing, Accept, Decline and call records are unchanged (database `hire_calls`). When LiveKit is set up, the caller stores the marker `livekit:v1` instead of connection details, and once the call is answered both sides join the room `hire-call-<call id>`. An incoming call follows the caller's choice.
+  - `src/server/livekit.ts` makes a 10-minute join pass (one room, camera and microphone only, no data, no room admin). `getLiveKitJoin` gives one only to the caller or callee of a call that is active right now, rate limited. The secret stays on the server.
+  - `src/lib/livekit-call.ts` joins the room and hands the other person's tracks to the existing call screen; `livekit-client` loads only when a call starts. Reconnecting and a lost connection show as before.
+  - Tests: 7 unit tests (settings, pass contents, who gets a pass). The existing call e2e now checks which way the video went; it passed through a local LiveKit server (Docker, dev keys) on desktop and mobile, and still passes without LiveKit. CI runs it both ways.
+- 2026-12-13 — Get hired (branch `claude/vigilant-bardeen-goz3wm`):
+  - Diagnosis on `skilio`: none of the 3 learner accounts had a portfolio row, so hirers saw nobody. Nothing was broken; the switch was hard to find. Everyone stays private until they say yes (rule 10).
+  - `/get-hired` (learners): "Let hirers find me" / "Hide me from hirers" (`setHireVisibilityAction`, rate limited, audited; the database still refuses it for under-18s), a "Stand out" checklist and a hire request summary. Under-18s see why they cannot be listed; hiring accounts are sent to the Hire portal.
+  - Sign-up: learners can tick "Let people who hire find me" (shown only while "To learn and practise" is chosen; ignored for under-18s). Dashboard card "Want to be hired?" while hidden. Hire portal empty states explain that only people who chose to be found appear.
+  - Migration `20261213170000_search_literal_underscores`: `private.contains_pattern()` escapes `\`, `%` and `_` instead of deleting `%` and `_`; `search_talent` also matches usernames; `community_search` uses the same rule. pgTAP `14_search_literal_underscores` (10 tests).
+  - Video calls: `cloudflareTurnServer()` gets short-lived relay credentials from Cloudflare (port 53 addresses dropped, 4 s timeout, falls back to STUN), used when our own `WEBRTC_TURN_*` relay is not set. `callServersPerUser` rate limit. After the answer, "Connecting" gives up after 25 seconds with a message about blocking networks.
+  - Tests: 4 unit tests for the Cloudflare relay, e2e `get-hired.spec.ts` (sign-up opt-in, one-click on/off, hirer finds by username with "_", under-18 never listed).
 - 2026-11-29 — Wrote SPEC, ARCHITECTURE, ROADMAP, PROGRESS and CLAUDE.md.
 - 2026-11-29 — Phase 0 foundation:
   - Next.js 16.4 (App Router, Cache Components), React 19, TypeScript strict, Tailwind CSS 4.
@@ -269,7 +285,7 @@
 - Hackathon dates show in the viewer's time zone; signed-out visitors see UTC.
 - Portfolio files are not virus-scanned (that needs a paid service). Only PDFs and images are accepted, checked by their bytes, and they download as attachments.
 - An upload whose browser never confirms it can leave an unused file in storage (no cleanup job yet).
-- Client and learner can message and video call on the site after acceptance (one-to-one only: no group calls, screen sharing or recording). Without a TURN relay a call can fail on strict networks; the screen then says so. No TURN relay is set up (it needs a server or a paid service: ask first). If a browser crashes without closing the page, its call stays "active" until either side starts a new call on that request. Hire messages cannot be edited or deleted yet. Projects and qualifications can be added and deleted but not edited or reordered yet.
+- Client and learner can message and video call on the site after acceptance (one-to-one only: no group calls, screen sharing or recording). Without a TURN relay a call fails on many networks (mobile data, many home routers); the screen then says so after 25 seconds. The code supports Cloudflare's relay (free up to 1,000 GB a month) but no key is set on Vercel yet (SETUP.md Part N). If a browser crashes without closing the page, its call stays "active" until either side starts a new call on that request. Hire messages cannot be edited or deleted yet. Projects and qualifications can be added and deleted but not edited or reordered yet.
 - Client accounts cannot be switched to learner accounts (or back) yet.
 - Messages cannot be edited, deleted one by one or reported individually yet (report the profile; ending a connection deletes the conversation). No typing indicators or read receipts.
 - Profile pictures are not resized or cropped; they are shown as uploaded (up to 2 MB) inside a round frame.
@@ -303,6 +319,23 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: video calls through LiveKit
+
+1. After merge and deploy, open the live site in two browsers (or a phone on mobile data and a computer on Wi-Fi): one hiring account and one learner with an accepted hire request.
+2. Click **Video call**, accept on the other side. Within a few seconds both see each other's video and a running timer.
+3. In the LiveKit dashboard → your project → **Sessions** (or Rooms), a room named `hire-call-…` with 2 participants appears during the call.
+4. Hang up: both screens close and say "Call ended."; the room disappears from LiveKit shortly after.
+5. Try mute, camera off, decline and no answer as in the steps for messages and video calls below.
+
+## Manual test steps: Get hired
+
+1. Sign up a new adult learner and tick **Let people who hire find me**. On the dashboard there is no "Want to be hired?" card.
+2. Sign up a second adult learner without ticking it. The dashboard shows **Want to be hired?**; click **Get hired**. The page says Hidden. Click **Let hirers find me**: it now says Visible to hirers, with **See what hirers see**.
+3. In another browser, as a hiring account, search Discover for each learner's username (including the "_"). Both appear.
+4. As the second learner, click **Hide me from hirers**. Search again as the hirer: "Nobody matches these filters".
+5. Sign up a learner with a date of birth under 18 and tick the box. **Get hired** says hiring is for adults only and has no switch; hirers never find them.
+6. In Community, search for a username with "_": it is found.
 
 ## Manual test steps: Hire portal
 

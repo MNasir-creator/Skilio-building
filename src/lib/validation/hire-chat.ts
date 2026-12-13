@@ -3,6 +3,13 @@ import { z } from "zod";
 export { messageSchema } from "@/lib/validation/community";
 
 /**
+ * Stored as the offer and answer of a call that runs through LiveKit, where
+ * the browsers do not exchange connection details (10 characters: the
+ * database's minimum).
+ */
+export const LIVEKIT_SIGNAL = "livekit:v1";
+
+/**
  * A WebRTC session description (SDP) passed between the two browsers. The
  * server never reads it; it only checks the shape and size before storing it.
  */
@@ -10,7 +17,7 @@ export const sdpSchema = z
   .string()
   .min(10, "The call could not be set up.")
   .max(20000, "The call could not be set up.")
-  .refine((v) => v.startsWith("v=0"), "The call could not be set up.");
+  .refine((v) => v.startsWith("v=0") || v === LIVEKIT_SIGNAL, "The call could not be set up.");
 
 /** Why a ringing call stopped when it was not a refusal. */
 export const endCallSchema = z.object({

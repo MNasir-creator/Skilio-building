@@ -8,7 +8,7 @@ import {
   type EndCallReason,
   type IceServer,
 } from "@/lib/validation/hire-chat";
-import { endHireCall, getCallIceServers } from "@/server/hire-chat";
+import { endHireCall, getCallIceServers, getIceServers, getLiveKitJoin } from "@/server/hire-chat";
 import { requireOnboardedUser } from "@/server/auth";
 import { RATE_LIMITS, consumeRateLimit } from "@/server/rate-limit";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
@@ -147,7 +147,21 @@ export async function endHireCallAction(
  */
 export async function callIceServersAction(): Promise<IceServer[]> {
   const { user } = await requireOnboardedUser("/requests");
+  const { limit, windowSeconds } = RATE_LIMITS.callServersPerUser;
+  // Over the limit: public servers only (no relay password), so a call can still try.
+  if (!(await consumeRateLimit(`call-servers:${user.id}`, limit, windowSeconds))) {
+    return getIceServers();
+  }
   return getCallIceServers(user.id);
+}
+
+/** A LiveKit join pass for a live call this person is part of (see getLiveKitJoin). */
+export async function liveKitJoinAction(
+  callId: string,
+): Promise<{ ok: true; url: string; token: string } | Fail> {
+  const { user } = await requireOnboardedUser("/requests");
+  if (!isUuid(callId)) return { ok: false, error: "This call is not available." };
+  return getLiveKitJoin(user.id, callId);
 }
 
 export type CallPeer = { name: string; username: string; hasAvatar: boolean };

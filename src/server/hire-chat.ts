@@ -3,7 +3,8 @@ import { readPublicEnv } from "@/lib/env";
 import { parseIceServers, type EndCallReason, type IceServer } from "@/lib/validation/hire-chat";
 import { getSessionUser } from "@/server/auth";
 import { RATE_LIMITS, consumeRateLimit } from "@/server/rate-limit";
-import { turnServerFor } from "@/server/turn";
+import { liveKitConfig, liveKitTokenFor } from "@/server/livekit";
+import { cloudflareTurnServer, turnServerFor } from "@/server/turn";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import type { RequestStatus } from "@/server/portfolio";
@@ -35,10 +36,16 @@ export function getIceServers(): IceServer[] {
 
 /**
  * The servers for one call: the public STUN list plus, when a relay is set
- * up, a TURN entry with a short-lived password made for this person only.
+ * up (our own relay, else Cloudflare's), a TURN entry with a short-lived
+ * password made for this person only.
  */
-export function getCallIceServers(userId: string): IceServer[] {
-  const turn = turnServerFor(userId, process.env.WEBRTC_TURN_URLS, process.env.WEBRTC_TURN_SECRET);
+export async function getCallIceServers(userId: string): Promise<IceServer[]> {
+  const turn =
+    turnServerFor(userId, process.env.WEBRTC_TURN_URLS, process.env.WEBRTC_TURN_SECRET) ??
+    (await cloudflareTurnServer(
+      process.env.CLOUDFLARE_TURN_KEY_ID,
+      process.env.CLOUDFLARE_TURN_API_TOKEN,
+    ));
   return turn ? [...getIceServers(), turn] : getIceServers();
 }
 
@@ -67,6 +74,36 @@ export async function endHireCall(
     return { ok: false, error: "The call could not be ended." };
   }
   return { ok: true };
+}
+
+/**
+ * A LiveKit join pass for one call. Only the caller or the callee of a call
+ * that is live right now gets one (a ringing, ended or someone else's call
+ * gets nothing), and only while LiveKit is set up.
+ */
+export async function getLiveKitJoin(
+  userId: string,
+  callId: string,
+): Promise<{ ok: true; url: string; token: string } | { ok: false; error: string }> {
+  const config = liveKitConfig();
+  if (!config) return { ok: false, error: "Video calls are not set up on this server." };
+  const { limit, windowSeconds } = RATE_LIMITS.callServersPerUser;
+  if (!(await consumeRateLimit(`livekit:${userId}`, limit, windowSeconds))) {
+    return { ok: false, error: "Too many call actions. Please wait a moment." };
+  }
+  const { data, error } = await createSupabaseAdminClient()
+    .from("hire_calls")
+    .select("id")
+    .eq("id", callId)
+    .eq("status", "active")
+    .or(`caller_id.eq.${userId},callee_id.eq.${userId}`)
+    .maybeSingle();
+  if (error) {
+    console.error("livekit join check failed", error.code, error.message);
+    return { ok: false, error: "The call could not connect." };
+  }
+  if (!data) return { ok: false, error: "This call has already ended." };
+  return { ok: true, url: config.url, token: await liveKitTokenFor(config, userId, callId) };
 }
 
 /**

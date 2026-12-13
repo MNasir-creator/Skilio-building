@@ -63,6 +63,7 @@ export const RATE_LIMITS = {
   hireMessagePerUserMinute: { limit: 20, windowSeconds: 60 },
   hireCallPerUser: { limit: 20, windowSeconds: 600 },
   hireCallSignalPerUser: { limit: 60, windowSeconds: 600 },
+  callServersPerUser: { limit: 40, windowSeconds: 600 },
   checkoutPerUser: { limit: 10, windowSeconds: 3600 },
   tutorPerUserMinute: { limit: 6, windowSeconds: 60 },
   certificatePerUser: { limit: 20, windowSeconds: 3600 },
