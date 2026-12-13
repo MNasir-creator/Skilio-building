@@ -12,7 +12,13 @@ import {
 import { IncomingCallCard, CallEndedToast, CallScreen } from "@/components/calls/call-screen";
 import { readPublicEnv } from "@/lib/env";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { RING_SECONDS, type EndCallReason, type IceServer } from "@/lib/validation/hire-chat";
+import { joinLiveKitCall, type LiveKitCall } from "@/lib/livekit-call";
+import {
+  LIVEKIT_SIGNAL,
+  RING_SECONDS,
+  type EndCallReason,
+  type IceServer,
+} from "@/lib/validation/hire-chat";
 import {
   callEndMessage,
   getCallMedia,
@@ -26,6 +32,7 @@ import {
   callIceServersAction,
   endHireCallAction,
   incomingHireCallAction,
+  liveKitJoinAction,
   startHireCallAction,
   type CallPeer,
 } from "@/server/actions/hire-chat";
@@ -75,7 +82,12 @@ const DISCONNECT_GRACE_MS = 12000;
 export const CONNECT_TIMEOUT_MS = 25000;
 export const CONNECT_FAILED_MESSAGE =
   "The video could not connect. One of you may be on a network that blocks direct calls (often mobile data or office Wi-Fi). Try another network, or try again later.";
+export const LIVEKIT_FAILED_MESSAGE =
+  "The video could not connect. Check your internet connection and try again.";
 const POLL_MS = 3000;
+
+/** How a call's audio and video travel: through LiveKit, or straight between the browsers. */
+export type CallTransport = "livekit" | "p2p";
 
 /** Soft two-tone ring through Web Audio while a call is incoming. */
 function useRingtone(active: boolean) {
@@ -123,10 +135,13 @@ function useRingtone(active: boolean) {
 export function CallProvider({
   meId,
   iceServers,
+  transport = "p2p",
   children,
 }: {
   meId: string;
   iceServers: IceServer[];
+  /** For calls this person starts; an incoming call follows the caller's choice. */
+  transport?: CallTransport;
   children: React.ReactNode;
 }) {
   const [view, setView] = useState<CallView>({ kind: "idle" });
@@ -138,6 +153,7 @@ export function CallProvider({
 
   const viewRef = useRef<CallView>(view);
   const pcRef = useRef<RTCPeerConnection | null>(null);
+  const roomRef = useRef<LiveKitCall | null>(null);
   const localRef = useRef<MediaStream | null>(null);
   const callIdRef = useRef<string | null>(null);
   const attemptRef = useRef(0);
@@ -167,6 +183,8 @@ export function CallProvider({
       clearTimer(disconnectTimerRef);
       pcRef.current?.close();
       pcRef.current = null;
+      roomRef.current?.leave();
+      roomRef.current = null;
       stopStream(localRef.current);
       localRef.current = null;
       callIdRef.current = null;
@@ -249,6 +267,60 @@ export function CallProvider({
     [fail, setPhase],
   );
 
+  /** Starts the "Connecting" deadline (cleared once the other person's media arrives). */
+  const startConnectTimer = useCallback(
+    (message: string) => {
+      clearTimer(ringTimerRef);
+      ringTimerRef.current = window.setTimeout(() => fail(message), CONNECT_TIMEOUT_MS);
+    },
+    [fail],
+  );
+
+  /** Joins the LiveKit room of a live call with this side's camera and microphone. */
+  const joinRoom = useCallback(
+    async (callId: string) => {
+      const attempt = attemptRef.current;
+      const stale = () => attempt !== attemptRef.current || callIdRef.current !== callId;
+      const media = localRef.current;
+      if (!media) return;
+      const pass = await liveKitJoinAction(callId).catch(() => null);
+      if (stale()) return;
+      if (!pass?.ok) return fail(pass?.error ?? LIVEKIT_FAILED_MESSAGE);
+      try {
+        const call = await joinLiveKitCall({
+          url: pass.url,
+          token: pass.token,
+          media,
+          onRemoteStream: (stream) => {
+            if (!stale()) setRemoteStream(stream);
+          },
+          onState: (state) => {
+            if (stale()) return;
+            if (state === "live") {
+              clearTimer(disconnectTimerRef);
+              clearTimer(ringTimerRef);
+              setPhase("live");
+            } else if (state === "lost") {
+              fail("The connection was lost.");
+            } else {
+              setPhase("reconnecting");
+              clearTimer(disconnectTimerRef);
+              disconnectTimerRef.current = window.setTimeout(
+                () => fail("The connection was lost."),
+                DISCONNECT_GRACE_MS,
+              );
+            }
+          },
+        });
+        if (stale()) return call.leave();
+        roomRef.current = call;
+      } catch {
+        if (!stale()) fail(LIVEKIT_FAILED_MESSAGE);
+      }
+    },
+    [fail, setPhase],
+  );
+
   /** Follows one call row: the answer arriving, or the other side hanging up. */
   const watchCall = useCallback(
     (callId: string, iCalled: boolean) => {
@@ -269,15 +341,18 @@ export function CallProvider({
           return;
         }
         const pc = pcRef.current;
+        if (iCalled && row.status === "active" && row.answer === LIVEKIT_SIGNAL && !answered) {
+          answered = true;
+          setPhase("connecting");
+          startConnectTimer(LIVEKIT_FAILED_MESSAGE);
+          await joinRoom(callId);
+          return;
+        }
         if (iCalled && row.status === "active" && row.answer && pc && !answered) {
           answered = true;
-          clearTimer(ringTimerRef);
           setPhase("connecting");
           // Cleared when the connection comes up ("connected" clears this timer).
-          ringTimerRef.current = window.setTimeout(
-            () => fail(CONNECT_FAILED_MESSAGE),
-            CONNECT_TIMEOUT_MS,
-          );
+          startConnectTimer(CONNECT_FAILED_MESSAGE);
           try {
             await pc.setRemoteDescription({ type: "answer", sdp: row.answer });
           } catch {
@@ -320,7 +395,7 @@ export function CallProvider({
         if (channel) void supabase.removeChannel(channel);
       };
     },
-    [teardown, fail, setPhase],
+    [teardown, fail, setPhase, joinRoom, startConnectTimer],
   );
 
   const attachMedia = (pc: RTCPeerConnection, media: MediaStream) => {
@@ -344,7 +419,7 @@ export function CallProvider({
         startedAt: null,
       });
       void (async () => {
-        const servers = callServers();
+        const servers = transport === "p2p" ? callServers() : null;
         let media: MediaStream;
         try {
           media = await getCallMedia();
@@ -356,21 +431,26 @@ export function CallProvider({
         localRef.current = media;
         setLocalStream(media);
         setCamOn(media.getVideoTracks().length > 0);
-        const list = await servers;
-        if (stale()) return;
-        const pc = createPeer(list);
-        attachMedia(pc, media);
-        // Without a camera we still want to see theirs.
-        if (!media.getVideoTracks().length) pc.addTransceiver("video", { direction: "recvonly" });
-        try {
-          await pc.setLocalDescription(await pc.createOffer());
-          await waitForIceGathering(pc);
-        } catch {
-          if (!stale()) teardown("The call could not be set up.");
-          return;
+        // LiveKit: no connection details to swap; the room is joined once answered.
+        let offer = LIVEKIT_SIGNAL;
+        if (servers) {
+          const list = await servers;
+          if (stale()) return;
+          const pc = createPeer(list);
+          attachMedia(pc, media);
+          // Without a camera we still want to see theirs.
+          if (!media.getVideoTracks().length) pc.addTransceiver("video", { direction: "recvonly" });
+          try {
+            await pc.setLocalDescription(await pc.createOffer());
+            await waitForIceGathering(pc);
+          } catch {
+            if (!stale()) teardown("The call could not be set up.");
+            return;
+          }
+          if (stale()) return;
+          offer = pc.localDescription?.sdp ?? "";
         }
-        if (stale()) return;
-        const result = await startHireCallAction(requestId, pc.localDescription?.sdp ?? "");
+        const result = await startHireCallAction(requestId, offer);
         if (stale()) {
           if (result.ok) void endHireCallAction(result.callId);
           return;
@@ -386,7 +466,7 @@ export function CallProvider({
         );
       })();
     },
-    [show, teardown, createPeer, watchCall, fail, callServers],
+    [show, teardown, createPeer, watchCall, fail, callServers, transport],
   );
 
   const stopWatchingIncoming = () => {
@@ -411,7 +491,6 @@ export function CallProvider({
       startedAt: null,
     });
     void (async () => {
-      const servers = callServers();
       const supabase = createSupabaseBrowserClient();
       const { data: row } = await supabase
         .from("hire_calls")
@@ -421,6 +500,8 @@ export function CallProvider({
       if (stale()) return;
       if (!row || row.status !== "ringing" || !row.offer)
         return teardown("This call has already ended.");
+      const viaLiveKit = row.offer === LIVEKIT_SIGNAL;
+      const servers = viaLiveKit ? null : callServers();
       let media: MediaStream;
       try {
         media = await getCallMedia();
@@ -433,6 +514,15 @@ export function CallProvider({
       localRef.current = media;
       setLocalStream(media);
       setCamOn(media.getVideoTracks().length > 0);
+      if (!servers) {
+        unwatchRef.current = watchCall(v.callId, false);
+        const answered = await answerHireCallAction(v.callId, LIVEKIT_SIGNAL);
+        if (stale()) return;
+        if (!answered.ok) return teardown(answered.error);
+        startConnectTimer(LIVEKIT_FAILED_MESSAGE);
+        await joinRoom(v.callId);
+        return;
+      }
       const list = await servers;
       if (stale()) return;
       const pc = createPeer(list);
@@ -450,15 +540,9 @@ export function CallProvider({
       const result = await answerHireCallAction(v.callId, pc.localDescription?.sdp ?? "");
       if (stale()) return;
       if (!result.ok) return teardown(result.error);
-      if (pc.connectionState !== "connected") {
-        clearTimer(ringTimerRef);
-        ringTimerRef.current = window.setTimeout(
-          () => fail(CONNECT_FAILED_MESSAGE),
-          CONNECT_TIMEOUT_MS,
-        );
-      }
+      if (pc.connectionState !== "connected") startConnectTimer(CONNECT_FAILED_MESSAGE);
     })();
-  }, [show, teardown, fail, createPeer, watchCall, callServers]);
+  }, [show, teardown, fail, createPeer, watchCall, callServers, joinRoom, startConnectTimer]);
 
   const decline = useCallback(() => {
     const v = viewRef.current;
@@ -611,6 +695,7 @@ export function CallProvider({
       const id = callIdRef.current;
       unwatchRef.current?.();
       pcRef.current?.close();
+      roomRef.current?.leave();
       stopStream(localRef.current);
       if (id) void endHireCallAction(id);
     },

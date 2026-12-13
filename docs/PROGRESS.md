@@ -29,10 +29,17 @@
 
 **Get hired, name search fix and call relay:** code complete on `claude/vigilant-bardeen-goz3wm`, not merged. Learners get a **Get hired** page (one click to be found by hirers, a checklist, their hire requests), a "Let people who hire find me" box at sign-up (adults only) and a dashboard reminder while hidden. Migration `search_literal_underscores` (new, apply to `skilio` after merge) fixes name search: "_" was deleted from what was typed, so a username like `nasir_builder` was never found in the Hire portal or Community. Calls can use Cloudflare's TURN relay (`CLOUDFLARE_TURN_KEY_ID` and `CLOUDFLARE_TURN_API_TOKEN`, SETUP.md Part N) and give up after 25 seconds of "Connecting" with a clear message.
 
-**Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. **No TURN relay is set up on the live site yet**, so video only connects when both networks allow a direct connection; on mobile data and many home routers the call stays on "Connecting" and then fails. Fix: SETUP.md Part N.
+**Video calls through LiveKit:** code complete on `claude/vigilant-bardeen-goz3wm` (same pull request), no database change. The product owner added `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` on Vercel (Production and Preview) on 2026-12-13, so after merge every new call's video goes through LiveKit (SETUP.md Part O).
+
+**Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. **Before LiveKit, no TURN relay was set up on the live site**, so video only connects when both networks allow a direct connection; on mobile data and many home routers the call stays on "Connecting" and then fails. Fix: SETUP.md Part N.
 
 ## Done
 
+- 2026-12-13 — Video calls through LiveKit (branch `claude/vigilant-bardeen-goz3wm`):
+  - Ringing, Accept, Decline and call records are unchanged (database `hire_calls`). When LiveKit is set up, the caller stores the marker `livekit:v1` instead of connection details, and once the call is answered both sides join the room `hire-call-<call id>`. An incoming call follows the caller's choice.
+  - `src/server/livekit.ts` makes a 10-minute join pass (one room, camera and microphone only, no data, no room admin). `getLiveKitJoin` gives one only to the caller or callee of a call that is active right now, rate limited. The secret stays on the server.
+  - `src/lib/livekit-call.ts` joins the room and hands the other person's tracks to the existing call screen; `livekit-client` loads only when a call starts. Reconnecting and a lost connection show as before.
+  - Tests: 7 unit tests (settings, pass contents, who gets a pass). The existing call e2e now checks which way the video went; it passed through a local LiveKit server (Docker, dev keys) on desktop and mobile, and still passes without LiveKit. CI runs it both ways.
 - 2026-12-13 — Get hired (branch `claude/vigilant-bardeen-goz3wm`):
   - Diagnosis on `skilio`: none of the 3 learner accounts had a portfolio row, so hirers saw nobody. Nothing was broken; the switch was hard to find. Everyone stays private until they say yes (rule 10).
   - `/get-hired` (learners): "Let hirers find me" / "Hide me from hirers" (`setHireVisibilityAction`, rate limited, audited; the database still refuses it for under-18s), a "Stand out" checklist and a hire request summary. Under-18s see why they cannot be listed; hiring accounts are sent to the Hire portal.
@@ -312,6 +319,14 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: video calls through LiveKit
+
+1. After merge and deploy, open the live site in two browsers (or a phone on mobile data and a computer on Wi-Fi): one hiring account and one learner with an accepted hire request.
+2. Click **Video call**, accept on the other side. Within a few seconds both see each other's video and a running timer.
+3. In the LiveKit dashboard → your project → **Sessions** (or Rooms), a room named `hire-call-…` with 2 participants appears during the call.
+4. Hang up: both screens close and say "Call ended."; the room disappears from LiveKit shortly after.
+5. Try mute, camera off, decline and no answer as in the steps for messages and video calls below.
 
 ## Manual test steps: Get hired
 

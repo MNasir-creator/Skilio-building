@@ -155,6 +155,18 @@ test("client and learner message live, video call, decline, and stay private", a
   await videoPlays(learner.page, new RegExp(`Video from ${client.username}`));
   await expect(callScreen.locator("#call-status")).toHaveText(/^\d+:\d\d$/);
   await expectAccessible(client.page);
+  // With LIVEKIT_* set, video goes through LiveKit and no connection details are stored.
+  const { data: liveCall } = await admin
+    .from("hire_calls")
+    .select("offer, answer")
+    .eq("request_id", request!.id)
+    .eq("status", "active")
+    .single();
+  if (process.env.LIVEKIT_URL) {
+    expect(liveCall).toEqual({ offer: "livekit:v1", answer: "livekit:v1" });
+  } else {
+    expect(liveCall!.offer).toMatch(/^v=0/);
+  }
 
   // Mute and camera buttons report their state.
   await learnerCall.getByRole("button", { name: "Mute microphone" }).click();

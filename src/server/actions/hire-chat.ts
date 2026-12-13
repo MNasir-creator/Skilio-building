@@ -8,7 +8,7 @@ import {
   type EndCallReason,
   type IceServer,
 } from "@/lib/validation/hire-chat";
-import { endHireCall, getCallIceServers, getIceServers } from "@/server/hire-chat";
+import { endHireCall, getCallIceServers, getIceServers, getLiveKitJoin } from "@/server/hire-chat";
 import { requireOnboardedUser } from "@/server/auth";
 import { RATE_LIMITS, consumeRateLimit } from "@/server/rate-limit";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
@@ -153,6 +153,15 @@ export async function callIceServersAction(): Promise<IceServer[]> {
     return getIceServers();
   }
   return getCallIceServers(user.id);
+}
+
+/** A LiveKit join pass for a live call this person is part of (see getLiveKitJoin). */
+export async function liveKitJoinAction(
+  callId: string,
+): Promise<{ ok: true; url: string; token: string } | Fail> {
+  const { user } = await requireOnboardedUser("/requests");
+  if (!isUuid(callId)) return { ok: false, error: "This call is not available." };
+  return getLiveKitJoin(user.id, callId);
 }
 
 export type CallPeer = { name: string; username: string; hasAvatar: boolean };

@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { isAdmin, isJudge, isReviewer, requireOnboardedUser } from "@/server/auth";
 import { canCreateHackathons } from "@/server/hackathons";
 import { getIceServers } from "@/server/hire-chat";
+import { liveKitConfig } from "@/server/livekit";
 import { getMyPremium } from "@/server/premium";
 import { signOutAction } from "@/server/actions/auth";
 
@@ -73,7 +74,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ];
 
   return (
-    <CallProvider meId={user.id} iceServers={getIceServers()}>
+    <CallProvider
+      meId={user.id}
+      iceServers={getIceServers()}
+      transport={liveKitConfig() ? "livekit" : "p2p"}
+    >
       <div className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-8 px-4 py-8 sm:px-6 md:grid-cols-[13rem_minmax(0,1fr)] md:py-12">
         <aside className="flex min-w-0 flex-col gap-4 md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto">
           <div className="hidden items-center gap-3 px-3 md:flex">

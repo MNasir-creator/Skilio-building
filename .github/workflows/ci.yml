@@ -99,6 +99,18 @@ jobs:
         env:
           E2E_AUTH: "1"
           GRADER_BACKEND: docker
+      - name: Start a local LiveKit server (dev mode, public test keys)
+        run: >
+          docker run -d --name livekit --network host livekit/livekit-server:v1.14.0
+          --dev --bind 127.0.0.1 --node-ip 127.0.0.1
+      - name: Video calls through LiveKit
+        run: npm run test:e2e -- tests/e2e/hire-calls.spec.ts --trace off
+        env:
+          E2E_AUTH: "1"
+          # LiveKit's built-in development key and secret (not real secrets).
+          LIVEKIT_URL: ws://127.0.0.1:7880
+          LIVEKIT_API_KEY: devkey
+          LIVEKIT_API_SECRET: secret
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

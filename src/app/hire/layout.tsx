@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { isAdmin, requireOnboardedUser } from "@/server/auth";
 import { getIceServers } from "@/server/hire-chat";
+import { liveKitConfig } from "@/server/livekit";
 import { getOwnCompany, getOwnHiringRestriction } from "@/server/portfolio";
 
 // The portal depends on who is signed in, so it renders per request.
@@ -77,7 +78,11 @@ export default async function HireLayout({ children }: LayoutProps<"/hire">) {
       </div>
       <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 md:py-10">
         {gate ?? (
-          <CallProvider meId={user.id} iceServers={getIceServers()}>
+          <CallProvider
+            meId={user.id}
+            iceServers={getIceServers()}
+            transport={liveKitConfig() ? "livekit" : "p2p"}
+          >
             {children}
           </CallProvider>
         )}
