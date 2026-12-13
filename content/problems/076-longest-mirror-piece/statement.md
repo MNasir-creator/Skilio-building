@@ -3,7 +3,7 @@ Write `longest_mirror(text)` that returns the longest **substring** of `text` th
 **Example**
 
 ```python
-longest_mirror("babad")   # "bab"
-longest_mirror("cbbd")    # "bb"
+longest_mirror("kayaks")  # "kayak"
+longest_mirror("xyyz")    # "yy"
 longest_mirror("a")       # "a"
 ```

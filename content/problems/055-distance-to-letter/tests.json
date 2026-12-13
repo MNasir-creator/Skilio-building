@@ -1,6 +1,6 @@
 {
  "samples": [
-  {"args": ["loveleetcode", "e"], "expected": [3, 2, 1, 0, 1, 0, 0, 1, 2, 2, 1, 0]},
+  {"args": ["streetlamp", "t"], "expected": [1, 0, 1, 2, 1, 0, 1, 2, 3, 4]},
   {"args": ["aaab", "b"], "expected": [3, 2, 1, 0]},
   {"args": ["a", "a"], "expected": [0]}
  ],

@@ -18,21 +18,22 @@ When we stand at number `x`, the partner we need is `need = target - x`. If we h
    - if `need` is in `position`, return `[position[need], j]`;
    - otherwise store `position[x] = j`.
 
-We check **before** storing `x`, so a number is never paired with itself (for target 6 and `x = 3`, the single 3 does not count twice).
+We check **before** storing `x`, so a number is never paired with itself (for target 4 and `x = 2`, the single 2 does not count twice).
 
 ## Walk through an example
 
-`[3, 2, 4]`, target 6:
+`[2, 5, 1, 3]`, target 4:
 
 | j | x | need | position before | result |
 | --- | --- | --- | --- | --- |
-| 0 | 3 | 3 | {} | store 3→0 |
-| 1 | 2 | 4 | {3:0} | store 2→1 |
-| 2 | 4 | 2 | {3:0, 2:1} | found 2 at 1 → `[1, 2]` |
+| 0 | 2 | 2 | {} | store 2→0 |
+| 1 | 5 | -1 | {2:0} | store 5→1 |
+| 2 | 1 | 3 | {2:0, 5:1} | store 1→2 |
+| 3 | 3 | 1 | {2:0, 5:1, 1:2} | found 1 at 2 → `[2, 3]` |
 
 ## Common mistakes
 
-- Storing first, then checking: `[3, 2, 4]` with target 6 would return `[0, 0]`.
+- Storing first, then checking: `[2, 5, 1, 3]` with target 4 would return `[0, 0]`.
 - Sorting the list first: that loses the original positions.
 - Returning values instead of positions.
 

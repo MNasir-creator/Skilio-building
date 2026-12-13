@@ -22,11 +22,13 @@ We only replace the best answer when the new one is **strictly** longer, so on t
 
 ## Walk through an example
 
-`"babad"`: around centre `a` (index 1) we expand `b a b` → `"bab"` (length 3). Around index 2 (`b`) we get `"aba"`, also length 3, but not longer, so `"bab"` stays.
+`"kayaks"`: around centre `y` (index 2) we expand to `a y a`, then to `k a y a k` → `"kayak"` (length 5). The next step would compare the character before `k` (there is none) with `s`, so it stops. No other centre gives anything as long, so `"kayak"` is the answer.
+
+`"xyyz"`: no single letter grows, but the centre **between** the two `y`s gives `"yy"` (length 2). That is why even-length centres are needed.
 
 ## Common mistakes
 
-- Only checking odd-length palindromes, which misses `"bb"`.
+- Only checking odd-length palindromes, which misses `"yy"`.
 - Checking every substring with `s == s[::-1]`: O(n³).
 - Returning a later palindrome of the same length.
 

@@ -17,19 +17,20 @@ The answer is the largest `current` we ever see.
 
 ## Walk through an example
 
-`[-2, 1, -3, 4, -1, 2, 1, -5, 4]`
+`[3, -4, 2, 5, -1, 4, -6, 1]`
 
 | x | current | best |
 | --- | --- | --- |
-| -2 | -2 | -2 |
-| 1 | 1 | 1 |
-| -3 | -2 | 1 |
-| 4 | 4 | 4 |
-| -1 | 3 | 4 |
-| 2 | 5 | 5 |
-| 1 | 6 | 6 |
-| -5 | 1 | 6 |
-| 4 | 5 | 6 |
+| 3 | 3 | 3 |
+| -4 | -1 | 3 |
+| 2 | 2 | 3 |
+| 5 | 7 | 7 |
+| -1 | 6 | 7 |
+| 4 | 10 | 10 |
+| -6 | 4 | 10 |
+| 1 | 5 | 10 |
+
+At `2`, the slice so far has sum −1, so it is dropped and a new slice starts. The best slice is `2, 5, -1, 4` = **10**.
 
 ## Common mistakes
 

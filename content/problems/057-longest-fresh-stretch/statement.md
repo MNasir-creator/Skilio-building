@@ -3,7 +3,7 @@ Write `longest_unique(text)` that returns the length of the longest **substring*
 **Example**
 
 ```python
-longest_unique("abcabcbb")  # 3   ("abc")
-longest_unique("bbbbb")     # 1
-longest_unique("pwwkew")    # 3   ("wke")
+longest_unique("tomorrow")  # 3   ("tom")
+longest_unique("zzzz")      # 1
+longest_unique("abcdcef")   # 4   ("dcef")
 ```

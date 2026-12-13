@@ -1198,8 +1198,8 @@ insert into public.problems (id, slug, title, summary, topic, difficulty, statem
 **Example**
 
 ```python
-pair_for_target([2, 7, 11, 15], 9)  # [0, 1]
-pair_for_target([3, 2, 4], 6)       # [1, 2]
+pair_for_target([7, 12, 3, 9], 19)  # [0, 1]
+pair_for_target([2, 5, 1, 3], 4)    # [2, 3]
 ```', 'pair_for_target', 'def pair_for_target(numbers, target):
     # Your code here
     return []
@@ -1207,8 +1207,8 @@ pair_for_target([3, 2, 4], 6)       # [1, 2]
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', '39fea109-e9a2-5783-bd9b-9475003e07da', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = '39fea109-e9a2-5783-bd9b-9475003e07da';
 delete from public.problem_hidden_tests where problem_id = '39fea109-e9a2-5783-bd9b-9475003e07da';
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('39fea109-e9a2-5783-bd9b-9475003e07da', 1, '[[2,7,11,15],9]'::jsonb, '[0,1]'::jsonb);
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('39fea109-e9a2-5783-bd9b-9475003e07da', 2, '[[3,2,4],6]'::jsonb, '[1,2]'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('39fea109-e9a2-5783-bd9b-9475003e07da', 1, '[[7,12,3,9],19]'::jsonb, '[0,1]'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('39fea109-e9a2-5783-bd9b-9475003e07da', 2, '[[2,5,1,3],4]'::jsonb, '[2,3]'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('39fea109-e9a2-5783-bd9b-9475003e07da', 3, '[[3,3],6]'::jsonb, '[0,1]'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('39fea109-e9a2-5783-bd9b-9475003e07da', 1, '[[1,5],6]'::jsonb, '[0,1]'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('39fea109-e9a2-5783-bd9b-9475003e07da', 2, '[[-3,4,3,90],0]'::jsonb, '[0,2]'::jsonb);
@@ -1245,21 +1245,22 @@ When we stand at number `x`, the partner we need is `need = target - x`. If we h
    - if `need` is in `position`, return `[position[need], j]`;
    - otherwise store `position[x] = j`.
 
-We check **before** storing `x`, so a number is never paired with itself (for target 6 and `x = 3`, the single 3 does not count twice).
+We check **before** storing `x`, so a number is never paired with itself (for target 4 and `x = 2`, the single 2 does not count twice).
 
 ## Walk through an example
 
-`[3, 2, 4]`, target 6:
+`[2, 5, 1, 3]`, target 4:
 
 | j | x | need | position before | result |
 | --- | --- | --- | --- | --- |
-| 0 | 3 | 3 | {} | store 3→0 |
-| 1 | 2 | 4 | {3:0} | store 2→1 |
-| 2 | 4 | 2 | {3:0, 2:1} | found 2 at 1 → `[1, 2]` |
+| 0 | 2 | 2 | {} | store 2→0 |
+| 1 | 5 | -1 | {2:0} | store 5→1 |
+| 2 | 1 | 3 | {2:0, 5:1} | store 1→2 |
+| 3 | 3 | 1 | {2:0, 5:1, 1:2} | found 1 at 2 → `[2, 3]` |
 
 ## Common mistakes
 
-- Storing first, then checking: `[3, 2, 4]` with target 6 would return `[0, 0]`.
+- Storing first, then checking: `[2, 5, 1, 3]` with target 4 would return `[0, 0]`.
 - Sorting the list first: that loses the original positions.
 - Returning values instead of positions.
 
@@ -1441,7 +1442,7 @@ insert into public.problem_sample_tests (problem_id, position, args, expected) v
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('91ea2e41-4d7f-5af2-a30f-285cc2844378', 3, '["x"]'::jsonb, '0'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('91ea2e41-4d7f-5af2-a30f-285cc2844378', 1, '[""]'::jsonb, '-1'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('91ea2e41-4d7f-5af2-a30f-285cc2844378', 2, '["leetcode"]'::jsonb, '0'::jsonb);
-insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('91ea2e41-4d7f-5af2-a30f-285cc2844378', 3, '["loveleetcode"]'::jsonb, '2'::jsonb);
+insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('91ea2e41-4d7f-5af2-a30f-285cc2844378', 3, '["streetwise"]'::jsonb, '2'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('91ea2e41-4d7f-5af2-a30f-285cc2844378', 4, '["aabbc"]'::jsonb, '4'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('91ea2e41-4d7f-5af2-a30f-285cc2844378', 5, '["abcabcd"]'::jsonb, '6'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('91ea2e41-4d7f-5af2-a30f-285cc2844378', 6, '["zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzy"]'::jsonb, '1000'::jsonb);
@@ -4635,8 +4636,8 @@ insert into public.problems (id, slug, title, summary, topic, difficulty, statem
 **Example**
 
 ```python
-distance_to("loveleetcode", "e")
-# [3, 2, 1, 0, 1, 0, 0, 1, 2, 2, 1, 0]
+distance_to("streetlamp", "t")
+# [1, 0, 1, 2, 1, 0, 1, 2, 3, 4]
 ```', 'distance_to', 'def distance_to(text, letter):
     # Your code here
     return []
@@ -4644,7 +4645,7 @@ distance_to("loveleetcode", "e")
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', '18e61f4f-884b-55d8-94b1-0165aa20130f', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = '18e61f4f-884b-55d8-94b1-0165aa20130f';
 delete from public.problem_hidden_tests where problem_id = '18e61f4f-884b-55d8-94b1-0165aa20130f';
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('18e61f4f-884b-55d8-94b1-0165aa20130f', 1, '["loveleetcode","e"]'::jsonb, '[3,2,1,0,1,0,0,1,2,2,1,0]'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('18e61f4f-884b-55d8-94b1-0165aa20130f', 1, '["streetlamp","t"]'::jsonb, '[1,0,1,2,1,0,1,2,3,4]'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('18e61f4f-884b-55d8-94b1-0165aa20130f', 2, '["aaab","b"]'::jsonb, '[3,2,1,0]'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('18e61f4f-884b-55d8-94b1-0165aa20130f', 3, '["a","a"]'::jsonb, '[0]'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('18e61f4f-884b-55d8-94b1-0165aa20130f', 1, '["baaa","b"]'::jsonb, '[0,1,2,3]'::jsonb);
@@ -4683,11 +4684,11 @@ Positions with no letter on one side keep the value from the other sweep (we sta
 
 ## Walk through an example
 
-`"loveleetcode"`, letter `e` (at 3, 5, 6, 11):
+`"streetlamp"`, letter `t` (at 1 and 5):
 
-- left sweep: `[n, n, n, 0, 1, 0, 0, 1, 2, 3, 4, 0]`
-- right sweep: `[3, 2, 1, 0, 1, 0, 0, 4, 3, 2, 1, 0]`
-- minimum: `[3, 2, 1, 0, 1, 0, 0, 1, 2, 2, 1, 0]`
+- left sweep: `[n, 0, 1, 2, 3, 0, 1, 2, 3, 4]`
+- right sweep: `[1, 0, 3, 2, 1, 0, n, n, n, n]`
+- minimum: `[1, 0, 1, 2, 1, 0, 1, 2, 3, 4]`
 
 ## Common mistakes
 
@@ -4823,9 +4824,9 @@ insert into public.problems (id, slug, title, summary, topic, difficulty, statem
 **Example**
 
 ```python
-longest_unique("abcabcbb")  # 3   ("abc")
-longest_unique("bbbbb")     # 1
-longest_unique("pwwkew")    # 3   ("wke")
+longest_unique("tomorrow")  # 3   ("tom")
+longest_unique("zzzz")      # 1
+longest_unique("abcdcef")   # 4   ("dcef")
 ```', 'longest_unique', 'def longest_unique(text):
     # Your code here
     return 0
@@ -4833,9 +4834,9 @@ longest_unique("pwwkew")    # 3   ("wke")
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', '2d207e14-3386-5f13-b2d4-f14eaed27488', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = '2d207e14-3386-5f13-b2d4-f14eaed27488';
 delete from public.problem_hidden_tests where problem_id = '2d207e14-3386-5f13-b2d4-f14eaed27488';
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('2d207e14-3386-5f13-b2d4-f14eaed27488', 1, '["abcabcbb"]'::jsonb, '3'::jsonb);
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('2d207e14-3386-5f13-b2d4-f14eaed27488', 2, '["bbbbb"]'::jsonb, '1'::jsonb);
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('2d207e14-3386-5f13-b2d4-f14eaed27488', 3, '["pwwkew"]'::jsonb, '3'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('2d207e14-3386-5f13-b2d4-f14eaed27488', 1, '["tomorrow"]'::jsonb, '3'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('2d207e14-3386-5f13-b2d4-f14eaed27488', 2, '["zzzz"]'::jsonb, '1'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('2d207e14-3386-5f13-b2d4-f14eaed27488', 3, '["abcdcef"]'::jsonb, '4'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('2d207e14-3386-5f13-b2d4-f14eaed27488', 1, '[""]'::jsonb, '0'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('2d207e14-3386-5f13-b2d4-f14eaed27488', 2, '[" "]'::jsonb, '1'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('2d207e14-3386-5f13-b2d4-f14eaed27488', 3, '["a"]'::jsonb, '1'::jsonb);
@@ -5103,8 +5104,8 @@ The list has at least one number, and the numbers can be negative.
 **Example**
 
 ```python
-best_slice([-2, 1, -3, 4, -1, 2, 1, -5, 4])  # 6   (4 + -1 + 2 + 1)
-best_slice([-3, -1, -2])                     # -1
+best_slice([3, -4, 2, 5, -1, 4, -6, 1])  # 10   (2 + 5 + -1 + 4)
+best_slice([-3, -1, -2])                 # -1
 ```', 'best_slice', 'def best_slice(numbers):
     # Your code here
     return 0
@@ -5112,7 +5113,7 @@ best_slice([-3, -1, -2])                     # -1
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', 'e767d493-13af-57de-92fa-5090d82a2768', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = 'e767d493-13af-57de-92fa-5090d82a2768';
 delete from public.problem_hidden_tests where problem_id = 'e767d493-13af-57de-92fa-5090d82a2768';
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('e767d493-13af-57de-92fa-5090d82a2768', 1, '[[-2,1,-3,4,-1,2,1,-5,4]]'::jsonb, '6'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('e767d493-13af-57de-92fa-5090d82a2768', 1, '[[3,-4,2,5,-1,4,-6,1]]'::jsonb, '10'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('e767d493-13af-57de-92fa-5090d82a2768', 2, '[[-3,-1,-2]]'::jsonb, '-1'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('e767d493-13af-57de-92fa-5090d82a2768', 3, '[[5]]'::jsonb, '5'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('e767d493-13af-57de-92fa-5090d82a2768', 1, '[[1,2,3]]'::jsonb, '6'::jsonb);
@@ -5149,19 +5150,20 @@ The answer is the largest `current` we ever see.
 
 ## Walk through an example
 
-`[-2, 1, -3, 4, -1, 2, 1, -5, 4]`
+`[3, -4, 2, 5, -1, 4, -6, 1]`
 
 | x | current | best |
 | --- | --- | --- |
-| -2 | -2 | -2 |
-| 1 | 1 | 1 |
-| -3 | -2 | 1 |
-| 4 | 4 | 4 |
-| -1 | 3 | 4 |
-| 2 | 5 | 5 |
-| 1 | 6 | 6 |
-| -5 | 1 | 6 |
-| 4 | 5 | 6 |
+| 3 | 3 | 3 |
+| -4 | -1 | 3 |
+| 2 | 2 | 3 |
+| 5 | 7 | 7 |
+| -1 | 6 | 7 |
+| 4 | 10 | 10 |
+| -6 | 4 | 10 |
+| 1 | 5 | 10 |
+
+At `2`, the slice so far has sum −1, so it is dropped and a new slice starts. The best slice is `2, 5, -1, 4` = **10**.
 
 ## Common mistakes
 
@@ -5399,8 +5401,8 @@ Write `biggest_tank(heights)` that returns the largest amount of water any two w
 **Example**
 
 ```python
-biggest_tank([1, 8, 6, 2, 5, 4, 8, 3, 7])  # 49   (walls at 1 and 8: 7 × 7)
-biggest_tank([1, 1])                       # 1
+biggest_tank([2, 7, 3, 6, 4, 8, 1, 5])  # 30   (walls at 1 and 7: 5 × 6)
+biggest_tank([1, 1])                    # 1
 ```', 'biggest_tank', 'def biggest_tank(heights):
     # Your code here
     return 0
@@ -5408,7 +5410,7 @@ biggest_tank([1, 1])                       # 1
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', 'ca4aa1b2-19be-562b-bee2-3691a4f56847', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = 'ca4aa1b2-19be-562b-bee2-3691a4f56847';
 delete from public.problem_hidden_tests where problem_id = 'ca4aa1b2-19be-562b-bee2-3691a4f56847';
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('ca4aa1b2-19be-562b-bee2-3691a4f56847', 1, '[[1,8,6,2,5,4,8,3,7]]'::jsonb, '49'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('ca4aa1b2-19be-562b-bee2-3691a4f56847', 1, '[[2,7,3,6,4,8,1,5]]'::jsonb, '30'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('ca4aa1b2-19be-562b-bee2-3691a4f56847', 2, '[[1,1]]'::jsonb, '1'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('ca4aa1b2-19be-562b-bee2-3691a4f56847', 3, '[[5]]'::jsonb, '0'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('ca4aa1b2-19be-562b-bee2-3691a4f56847', 1, '[[]]'::jsonb, '0'::jsonb);
@@ -5447,17 +5449,19 @@ Always move the **shorter** wall. Here is why: the water is limited by the short
 
 ## Walk through an example
 
-`[1, 8, 6, 2, 5, 4, 8, 3, 7]`
+`[2, 7, 3, 6, 4, 8, 1, 5]`
 
 | left | right | heights | water | move |
 | --- | --- | --- | --- | --- |
-| 0 | 8 | 1, 7 | 1 × 8 = 8 | left (1 is shorter) |
-| 1 | 8 | 8, 7 | 7 × 7 = **49** | right |
-| 1 | 7 | 8, 3 | 3 × 6 = 18 | right |
-| 1 | 6 | 8, 8 | 8 × 5 = 40 | right |
-| ... | | | smaller widths | |
+| 0 | 7 | 2, 5 | 2 × 7 = 14 | left (2 is shorter) |
+| 1 | 7 | 7, 5 | 5 × 6 = **30** | right |
+| 1 | 6 | 7, 1 | 1 × 5 = 5 | right |
+| 1 | 5 | 7, 8 | 7 × 4 = 28 | left |
+| 2 | 5 | 3, 8 | 3 × 3 = 9 | left |
+| 3 | 5 | 6, 8 | 6 × 2 = 12 | left |
+| 4 | 5 | 4, 8 | 4 × 1 = 4 | left |
 
-Best: **49**.
+Best: **30**.
 
 ## Common mistakes
 
@@ -6741,8 +6745,8 @@ insert into public.problems (id, slug, title, summary, topic, difficulty, statem
 **Example**
 
 ```python
-longest_mirror("babad")   # "bab"
-longest_mirror("cbbd")    # "bb"
+longest_mirror("kayaks")  # "kayak"
+longest_mirror("xyyz")    # "yy"
 longest_mirror("a")       # "a"
 ```', 'longest_mirror', 'def longest_mirror(text):
     # Your code here
@@ -6751,8 +6755,8 @@ longest_mirror("a")       # "a"
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', '44c2336b-f8c9-5397-95d2-138c0ee2473e', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = '44c2336b-f8c9-5397-95d2-138c0ee2473e';
 delete from public.problem_hidden_tests where problem_id = '44c2336b-f8c9-5397-95d2-138c0ee2473e';
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('44c2336b-f8c9-5397-95d2-138c0ee2473e', 1, '["babad"]'::jsonb, '"bab"'::jsonb);
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('44c2336b-f8c9-5397-95d2-138c0ee2473e', 2, '["cbbd"]'::jsonb, '"bb"'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('44c2336b-f8c9-5397-95d2-138c0ee2473e', 1, '["kayaks"]'::jsonb, '"kayak"'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('44c2336b-f8c9-5397-95d2-138c0ee2473e', 2, '["xyyz"]'::jsonb, '"yy"'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('44c2336b-f8c9-5397-95d2-138c0ee2473e', 3, '["a"]'::jsonb, '"a"'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('44c2336b-f8c9-5397-95d2-138c0ee2473e', 1, '[""]'::jsonb, '""'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('44c2336b-f8c9-5397-95d2-138c0ee2473e', 2, '["ac"]'::jsonb, '"a"'::jsonb);
@@ -6800,11 +6804,13 @@ We only replace the best answer when the new one is **strictly** longer, so on t
 
 ## Walk through an example
 
-`"babad"`: around centre `a` (index 1) we expand `b a b` → `"bab"` (length 3). Around index 2 (`b`) we get `"aba"`, also length 3, but not longer, so `"bab"` stays.
+`"kayaks"`: around centre `y` (index 2) we expand to `a y a`, then to `k a y a k` → `"kayak"` (length 5). The next step would compare the character before `k` (there is none) with `s`, so it stops. No other centre gives anything as long, so `"kayak"` is the answer.
+
+`"xyyz"`: no single letter grows, but the centre **between** the two `y`s gives `"yy"` (length 2). That is why even-length centres are needed.
 
 ## Common mistakes
 
-- Only checking odd-length palindromes, which misses `"bb"`.
+- Only checking odd-length palindromes, which misses `"yy"`.
 - Checking every substring with `s == s[::-1]`: O(n³).
 - Returning a later palindrome of the same length.
 
@@ -9218,8 +9224,8 @@ Write `trapped_rain(heights)` that returns the total amount of water held (in sq
 **Example**
 
 ```python
-trapped_rain([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])  # 6
-trapped_rain([4, 2, 0, 3, 2, 5])                    # 9
+trapped_rain([1, 0, 2, 1, 0, 1, 3])  # 5
+trapped_rain([3, 0, 2, 0, 4])        # 7
 ```', 'trapped_rain', 'def trapped_rain(heights):
     # Your code here
     return 0
@@ -9227,8 +9233,8 @@ trapped_rain([4, 2, 0, 3, 2, 5])                    # 9
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', 'f0b2ace3-e887-52e6-a79e-a9a704d8326d', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = 'f0b2ace3-e887-52e6-a79e-a9a704d8326d';
 delete from public.problem_hidden_tests where problem_id = 'f0b2ace3-e887-52e6-a79e-a9a704d8326d';
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('f0b2ace3-e887-52e6-a79e-a9a704d8326d', 1, '[[0,1,0,2,1,0,1,3,2,1,2,1]]'::jsonb, '6'::jsonb);
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('f0b2ace3-e887-52e6-a79e-a9a704d8326d', 2, '[[4,2,0,3,2,5]]'::jsonb, '9'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('f0b2ace3-e887-52e6-a79e-a9a704d8326d', 1, '[[1,0,2,1,0,1,3]]'::jsonb, '5'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('f0b2ace3-e887-52e6-a79e-a9a704d8326d', 2, '[[3,0,2,0,4]]'::jsonb, '7'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('f0b2ace3-e887-52e6-a79e-a9a704d8326d', 3, '[[]]'::jsonb, '0'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('f0b2ace3-e887-52e6-a79e-a9a704d8326d', 1, '[[1]]'::jsonb, '0'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('f0b2ace3-e887-52e6-a79e-a9a704d8326d', 2, '[[3,0,3]]'::jsonb, '3'::jsonb);
@@ -9274,15 +9280,16 @@ The key insight: if `heights[left] < heights[right]`, then the right side alread
 
 ## Walk through an example
 
-`[4, 2, 0, 3, 2, 5]`
+`[3, 0, 2, 0, 4]`
 
 | left | right | compare | settle | water added | total |
 | --- | --- | --- | --- | --- | --- |
-| 0 (4) | 5 (5) | 4 < 5 | left, left_max 4 | 0 | 0 |
-| 1 (2) | 5 | 2 < 5 | left | 4 − 2 = 2 | 2 |
-| 2 (0) | 5 | 0 < 5 | left | 4 | 6 |
-| 3 (3) | 5 | 3 < 5 | left | 1 | 7 |
-| 4 (2) | 5 | 2 < 5 | left | 2 | **9** |
+| 0 (3) | 4 (4) | 3 < 4 | left, left_max 3 | 0 | 0 |
+| 1 (0) | 4 | 0 < 4 | left | 3 − 0 = 3 | 3 |
+| 2 (2) | 4 | 2 < 4 | left | 3 − 2 = 1 | 4 |
+| 3 (0) | 4 | 0 < 4 | left | 3 − 0 = 3 | **7** |
+
+Now `left` meets `right`, so we stop: **7**.
 
 ## Common mistakes
 
@@ -9323,8 +9330,8 @@ insert into public.problems (id, slug, title, summary, topic, difficulty, statem
 **Example**
 
 ```python
-smallest_window("ADOBECODEBANC", "ABC")  # "BANC"
-smallest_window("a", "aa")               # ""
+smallest_window("CXAYBZAQCB", "ABC")  # "AQCB"
+smallest_window("a", "aa")            # ""
 ```', 'smallest_window', 'def smallest_window(text, word):
     # Your code here
     return ""
@@ -9332,7 +9339,7 @@ smallest_window("a", "aa")               # ""
 insert into public.activity_skills (activity_type, activity_id, skill_id, is_primary) select 'problem', '6a2a82a8-54f9-573b-b0a4-d1435da7e73a', id, true from public.skills where slug = 'python' on conflict do nothing;
 delete from public.problem_sample_tests where problem_id = '6a2a82a8-54f9-573b-b0a4-d1435da7e73a';
 delete from public.problem_hidden_tests where problem_id = '6a2a82a8-54f9-573b-b0a4-d1435da7e73a';
-insert into public.problem_sample_tests (problem_id, position, args, expected) values ('6a2a82a8-54f9-573b-b0a4-d1435da7e73a', 1, '["ADOBECODEBANC","ABC"]'::jsonb, '"BANC"'::jsonb);
+insert into public.problem_sample_tests (problem_id, position, args, expected) values ('6a2a82a8-54f9-573b-b0a4-d1435da7e73a', 1, '["CXAYBZAQCB","ABC"]'::jsonb, '"AQCB"'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('6a2a82a8-54f9-573b-b0a4-d1435da7e73a', 2, '["a","aa"]'::jsonb, '""'::jsonb);
 insert into public.problem_sample_tests (problem_id, position, args, expected) values ('6a2a82a8-54f9-573b-b0a4-d1435da7e73a', 3, '["a","a"]'::jsonb, '"a"'::jsonb);
 insert into public.problem_hidden_tests (problem_id, position, args, expected) values ('6a2a82a8-54f9-573b-b0a4-d1435da7e73a', 1, '["","a"]'::jsonb, '""'::jsonb);
@@ -9395,11 +9402,11 @@ When shrinking: a left character with `need < 0` is an extra copy, so dropping i
 
 ## Walk through an example
 
-`text = "ADOBECODEBANC"`, `word = "ABC"`
+`text = "CXAYBZAQCB"`, `word = "ABC"`
 
-- First full cover: `"ADOBEC"` (length 6). Nothing extra on the left. Record it, drop `A`.
-- Moving on, the next cover is at `"...CODEBA"`; shrinking gives `"CODEBA"` (6, not better). Drop `C`.
-- Next cover ends at the final `C`: window `"ODEBANC"`, shrink extras `O`, `D`, `E` → `"BANC"` (length 4) → new best.
+- First full cover ends at the first `B`: `"CXAYB"` (length 5). The `C` on the left is needed, so nothing can be dropped. Record it, then drop `C`.
+- The next cover ends at the second `C`: window `"XAYBZAQC"`. Shrink the extras `X`, `A` (there is another `A` later) and `Y` → `"BZAQC"` (length 5, not better). Drop `B`.
+- The next cover ends at the last `B`: window `"ZAQCB"`. Shrink the extra `Z` → `"AQCB"` (length 4) → new best.
 
 ## Common mistakes
 

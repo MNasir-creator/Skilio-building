@@ -1,6 +1,6 @@
 {
  "samples": [
-  {"args": ["ADOBECODEBANC", "ABC"], "expected": "BANC"},
+  {"args": ["CXAYBZAQCB", "ABC"], "expected": "AQCB"},
   {"args": ["a", "aa"], "expected": ""},
   {"args": ["a", "a"], "expected": "a"}
  ],

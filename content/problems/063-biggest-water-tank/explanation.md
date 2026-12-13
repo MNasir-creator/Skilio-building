@@ -14,17 +14,19 @@ Always move the **shorter** wall. Here is why: the water is limited by the short
 
 ## Walk through an example
 
-`[1, 8, 6, 2, 5, 4, 8, 3, 7]`
+`[2, 7, 3, 6, 4, 8, 1, 5]`
 
 | left | right | heights | water | move |
 | --- | --- | --- | --- | --- |
-| 0 | 8 | 1, 7 | 1 × 8 = 8 | left (1 is shorter) |
-| 1 | 8 | 8, 7 | 7 × 7 = **49** | right |
-| 1 | 7 | 8, 3 | 3 × 6 = 18 | right |
-| 1 | 6 | 8, 8 | 8 × 5 = 40 | right |
-| ... | | | smaller widths | |
+| 0 | 7 | 2, 5 | 2 × 7 = 14 | left (2 is shorter) |
+| 1 | 7 | 7, 5 | 5 × 6 = **30** | right |
+| 1 | 6 | 7, 1 | 1 × 5 = 5 | right |
+| 1 | 5 | 7, 8 | 7 × 4 = 28 | left |
+| 2 | 5 | 3, 8 | 3 × 3 = 9 | left |
+| 3 | 5 | 6, 8 | 6 × 2 = 12 | left |
+| 4 | 5 | 4, 8 | 4 × 1 = 4 | left |
 
-Best: **49**.
+Best: **30**.
 
 ## Common mistakes
 
