@@ -66,6 +66,16 @@ export default function CreditsPage() {
           ))}
         </ul>
       </section>
+
+      <section aria-labelledby="banners-title" className="flex flex-col gap-4">
+        <h2 id="banners-title" className="text-2xl font-bold">
+          Course banners
+        </h2>
+        <p className="text-muted-foreground">
+          The Python, NumPy, Pandas and C++ banners on the course cards were made for this site. The
+          logos shown in them belong to their projects, as listed above.
+        </p>
+      </section>
     </div>
   );
 }

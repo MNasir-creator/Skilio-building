@@ -27,14 +27,16 @@
 
 **Hire portal:** merged into `main`. Migrations `hiring_needs` and `search_talent_skills` applied to the dev project `skilio` on 2026-12-13. Hiring accounts land on `/hire` after setup and sign-in instead of `/dashboard`.
 
-**Get hired, name search fix and call relay:** code complete on `claude/vigilant-bardeen-goz3wm`, not merged. Learners get a **Get hired** page (one click to be found by hirers, a checklist, their hire requests), a "Let people who hire find me" box at sign-up (adults only) and a dashboard reminder while hidden. Migration `search_literal_underscores` (new, apply to `skilio` after merge) fixes name search: "_" was deleted from what was typed, so a username like `nasir_builder` was never found in the Hire portal or Community. Calls can use Cloudflare's TURN relay (`CLOUDFLARE_TURN_KEY_ID` and `CLOUDFLARE_TURN_API_TOKEN`, SETUP.md Part N) and give up after 25 seconds of "Connecting" with a clear message.
+**Get hired, name search fix and call relay:** merged into `main` (pull request 16). Migration `search_literal_underscores` applied to the dev project `skilio` on 2026-12-13 (version matches the repository; signed-out visitors still cannot search).
 
-**Video calls through LiveKit:** code complete on `claude/vigilant-bardeen-goz3wm` (same pull request), no database change. The product owner added `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` on Vercel (Production and Preview) on 2026-12-13, so after merge every new call's video goes through LiveKit (SETUP.md Part O).
+**Video calls through LiveKit:** merged into `main` and working on the live site (confirmed by the product owner on 2026-12-13 after a new LiveKit key was pasted on Vercel; `/api/health/calls` on a preview build reports `"keys":"accepted"`). The check page itself is on `claude/vigilant-bardeen-goz3wm`, not merged yet.
 
 **Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. **Before LiveKit, no TURN relay was set up on the live site**, so video only connects when both networks allow a direct connection; on mobile data and many home routers the call stays on "Connecting" and then fails. Fix: SETUP.md Part N.
 
 ## Done
 
+- 2026-12-13 — Course banners: the product owner's Python, NumPy, Pandas and C++ banners (resized to 1280 px WebP in `public/covers`) now show on the course cards in **Courses** and **Learning paths**. They replace the drawn covers and the white logo badge on those cards; other cards (people, Premium) keep their drawn covers, and a path without a banner falls back to one. Credited on **Picture credits**. Unit test `course-banners.test.ts`.
+- 2026-12-13 — Calls still stuck on "Connecting" after the LiveKit merge. Added `/api/health/calls` (mode, LiveKit host, whether LiveKit accepts the key and secret; never the values; checked at most once a minute). It showed the address was right but LiveKit rejected the key and secret saved on Vercel; the product owner made a new key and pasted it again. `LIVEKIT_URL` pasted as https:// or in quotes now also works.
 - 2026-12-13 — Video calls through LiveKit (branch `claude/vigilant-bardeen-goz3wm`):
   - Ringing, Accept, Decline and call records are unchanged (database `hire_calls`). When LiveKit is set up, the caller stores the marker `livekit:v1` instead of connection details, and once the call is answered both sides join the room `hire-call-<call id>`. An incoming call follows the caller's choice.
   - `src/server/livekit.ts` makes a 10-minute join pass (one room, camera and microphone only, no data, no room admin). `getLiveKitJoin` gives one only to the caller or callee of a call that is active right now, rate limited. The secret stays on the server.
@@ -437,6 +439,13 @@ You need an admin account, a Premium member (buy Premium in test mode first) and
 3. Admin: **Leads (admin)** → **Add a lead** (all permission fields are required) → **Save lead for review** → **Approve**. The Premium member can now find it. The access log at the bottom shows who opened what.
 4. In a private window (signed out): footer → **Remove a business listing** → enter the lead's email → **Ask for removal**. The Premium member's list no longer shows that lead.
 5. Admin: the request appears under **Removal requests** with its due date → **Remove listing** (or **Reject and restore**).
+
+## Manual test steps: course banners
+
+1. Open **Courses**: each of the four cards shows its banner (Python, NumPy, Pandas, C++), with the name and page count under it. Hover a card: the picture zooms in slightly.
+2. Open **Learning paths**: the same four banners show on the path cards.
+3. Switch to dark mode and to a phone-sized window: the banners still fit their cards with nothing cut off.
+4. Open **Picture credits** (page footer): the **Course banners** section is there.
 
 ## Manual test steps: Premium (test mode)
 

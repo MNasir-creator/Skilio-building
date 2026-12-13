@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CourseTabs } from "@/components/courses/course-tabs";
-import { CourseCover } from "@/components/learn/course-cover";
 import { Badge } from "@/components/ui/badge";
 import { tutorialCourses } from "@/config/courses";
 import { getTutorialSummaries } from "@/server/tutorials";
@@ -33,21 +32,15 @@ export default async function CoursesPage() {
                   href={href}
                   className="group flex h-full flex-col gap-3 rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none"
                 >
-                  <span className="relative block aspect-[16/9] overflow-hidden rounded-2xl border border-border">
-                    <CourseCover
-                      slug={c.slug}
-                      className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                  <span className="relative block aspect-[5/2] overflow-hidden rounded-2xl border border-border bg-stage">
+                    <Image
+                      src={c.cover}
+                      alt=""
+                      width={1280}
+                      height={517}
+                      sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw"
+                      className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
                     />
-                    <span className="absolute bottom-3 left-3 flex size-14 items-center justify-center rounded-2xl bg-white p-2.5 shadow-md">
-                      <Image
-                        src={c.logo}
-                        alt=""
-                        width={40}
-                        height={40}
-                        unoptimized
-                        className="size-full object-contain"
-                      />
-                    </span>
                   </span>
                   <span className="flex items-start justify-between gap-2">
                     <span className="font-display text-2xl font-bold group-hover:text-primary">

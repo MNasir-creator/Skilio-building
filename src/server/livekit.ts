@@ -39,12 +39,79 @@ const configSchema = z.object({
 export function liveKitConfig(
   env: Record<string, string | undefined> = process.env,
 ): LiveKitConfig | null {
-  const parsed = configSchema.safeParse({
-    url: env.LIVEKIT_URL ?? "",
-    apiKey: env.LIVEKIT_API_KEY ?? "",
-    apiSecret: env.LIVEKIT_API_SECRET ?? "",
-  });
+  const parsed = configSchema.safeParse(readEnv(env));
   return parsed.success ? parsed.data : null;
+}
+
+/** Strips quotes people paste by mistake and turns an https:// project address into wss://. */
+function readEnv(env: Record<string, string | undefined>) {
+  const clean = (v: string | undefined) =>
+    (v ?? "")
+      .trim()
+      .replace(/^["']|["']$/g, "")
+      .trim();
+  return {
+    url: clean(env.LIVEKIT_URL).replace(/^https:\/\//i, "wss://"),
+    apiKey: clean(env.LIVEKIT_API_KEY),
+    apiSecret: clean(env.LIVEKIT_API_SECRET),
+  };
+}
+
+export type LiveKitStatus =
+  | { mode: "p2p"; reason: "not_set" }
+  | { mode: "p2p"; reason: "invalid"; problems: string[] }
+  | { mode: "livekit"; host: string; keys: "accepted" | "rejected" | "unreachable" };
+
+/**
+ * Whether calls go through LiveKit and, if so, whether LiveKit accepts the
+ * key and secret (one small "list rooms" request). Never returns the values.
+ */
+export async function liveKitStatus(
+  env: Record<string, string | undefined> = process.env,
+  fetcher: typeof fetch = fetch,
+): Promise<LiveKitStatus> {
+  const raw = readEnv(env);
+  if (!raw.url && !raw.apiKey && !raw.apiSecret) return { mode: "p2p", reason: "not_set" };
+  const config = liveKitConfig(env);
+  if (!config) {
+    const problems: string[] = [];
+    if (!raw.url) problems.push("LIVEKIT_URL is empty");
+    else if (!configSchema.shape.url.safeParse(raw.url).success)
+      problems.push(
+        "LIVEKIT_URL is not a LiveKit project address (it should look like wss://your-project.livekit.cloud, not the dashboard page link)",
+      );
+    if (!raw.apiKey) problems.push("LIVEKIT_API_KEY is empty");
+    if (!raw.apiSecret) problems.push("LIVEKIT_API_SECRET is empty");
+    else if (!configSchema.shape.apiSecret.safeParse(raw.apiSecret).success)
+      problems.push("LIVEKIT_API_SECRET is too short");
+    return { mode: "p2p", reason: "invalid", problems };
+  }
+  const host = new URL(config.url.replace(/^ws/, "http")).host;
+  const token = new AccessToken(config.apiKey, config.apiSecret, { ttl: 60 });
+  token.addGrant({ roomList: true });
+  try {
+    const res = await fetcher(
+      `${config.url.replace(/^ws/, "http").replace(/\/$/, "")}/twirp/livekit.RoomService/ListRooms`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${await token.toJwt()}`,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      },
+    );
+    if (res.ok) return { mode: "livekit", host, keys: "accepted" };
+    return {
+      mode: "livekit",
+      host,
+      keys: res.status === 401 || res.status === 403 ? "rejected" : "unreachable",
+    };
+  } catch {
+    return { mode: "livekit", host, keys: "unreachable" };
+  }
 }
 
 /** One private room per call. */

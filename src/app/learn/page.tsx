@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CourseCover } from "@/components/learn/course-cover";
 import { ProgressBar } from "@/components/learn/progress-bar";
 import { EmptyState } from "@/components/states/empty-state";
 import { Badge } from "@/components/ui/badge";
+import { coverImageFor } from "@/config/courses";
 import { getSessionUser } from "@/server/auth";
 import { getCompletedLessonIds, listPublishedPaths, progressOf } from "@/server/content";
 
@@ -30,14 +32,26 @@ export default async function LearnPage() {
         <ul className="grid gap-4 md:grid-cols-2">
           {paths.map((p) => {
             const progress = progressOf(p.lessonIds, completed);
+            const cover = coverImageFor(p.slug);
             return (
               <li key={p.id}>
                 <Link
                   href={`/learn/${p.slug}`}
                   className="m-lift group flex h-full flex-col gap-5 overflow-hidden rounded-2xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <span className="block aspect-[21/9] overflow-hidden border-b border-border">
-                    <CourseCover slug={p.slug} />
+                  <span className="block aspect-[5/2] overflow-hidden border-b border-border bg-stage">
+                    {cover ? (
+                      <Image
+                        src={cover}
+                        alt=""
+                        width={1280}
+                        height={517}
+                        sizes="(min-width: 768px) 50vw, 100vw"
+                        className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                      />
+                    ) : (
+                      <CourseCover slug={p.slug} />
+                    )}
                   </span>
                   <div className="flex items-start justify-between gap-3 px-6">
                     <h2 className="text-2xl font-bold">{p.title}</h2>
