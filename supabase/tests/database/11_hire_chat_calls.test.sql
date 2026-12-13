@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(57);
+select plan(66);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'buyer@example.test'),   -- client
@@ -167,8 +167,25 @@ select is((select count(*)::int from public.hire_calls
   'so there is only one live call per request');
 update public.hire_calls set created_at = now() - interval '2 minutes' where id = (select v from ids where k = 'call4');
 set local role service_role;
-select throws_ok($$ select public.answer_hire_call('00000000-0000-0000-0000-0000000000c1', (select v from ids where k = 'call4'), 'v=0 late answer') $$,
-  'P0001', 'call_over', 'a call that rang too long cannot be answered');
+select is(public.answer_hire_call('00000000-0000-0000-0000-0000000000c1', (select v from ids where k = 'call4'), 'v=0 late answer'),
+  false, 'a call that rang too long cannot be answered');
+reset role;
+select ok((select status = 'missed' and offer is null and answer is null and answered_at is null
+             from public.hire_calls where id = (select v from ids where k = 'call4')),
+  'and the late answer closes it as missed (the close is not rolled back)');
+
+-- Why a ringing call stopped
+set local role service_role;
+select throws_ok($$ select public.end_hire_call('00000000-0000-0000-0000-0000000000c2', gen_random_uuid(), 'other') $$,
+  'P0002', 'call_not_found', 'an unknown call is not found');
+insert into ids values ('callT', public.start_hire_call('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000d001', 'v=0 offer timeout'));
+select throws_ok($$ select public.end_hire_call('00000000-0000-0000-0000-0000000000c2', (select v from ids where k = 'callT'), 'because') $$,
+  '22023', 'invalid_reason', 'an unknown reason is refused');
+select is(public.end_hire_call('00000000-0000-0000-0000-0000000000c2', (select v from ids where k = 'callT'), 'timeout'),
+  'missed'::public.hire_call_status, 'a callee whose ring timed out records a missed call, not a refusal');
+insert into ids values ('callM', public.start_hire_call('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000d001', 'v=0 offer media'));
+select is(public.end_hire_call('00000000-0000-0000-0000-0000000000c2', (select v from ids where k = 'callM'), 'media'),
+  'failed'::public.hire_call_status, 'a callee whose camera failed records a failed call, not a refusal');
 reset role;
 
 -- Closing the request ends calls and messaging
@@ -193,17 +210,31 @@ set local role service_role;
 select lives_ok($$ select public.send_hire_message('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-00000000d003', 'Before the block') $$,
   'another accepted request is open');
 reset role;
+set local role service_role;
+insert into ids values ('call6', public.start_hire_call('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-00000000d003', 'v=0 offer six'));
+select lives_ok($$ select public.answer_hire_call('00000000-0000-0000-0000-0000000000c1', (select v from ids where k = 'call6'), 'v=0 answer six') $$,
+  'a call goes live on it');
+reset role;
 insert into public.hiring_restrictions (user_id, suspended) values ('00000000-0000-0000-0000-0000000000c1', true);
+select ok((select status = 'ended' and offer is null and answer is null from public.hire_calls where id = (select v from ids where k = 'call6')),
+  'a hiring suspension ends the live call at once');
 set local role service_role;
 select throws_ok($$ select public.send_hire_message('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-00000000d003', 'After suspension') $$,
   '42501', 'blocked', 'a suspended client cannot be messaged');
 reset role;
 delete from public.hiring_restrictions where user_id = '00000000-0000-0000-0000-0000000000c1';
+set local role service_role;
+insert into ids values ('call7', public.start_hire_call('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000d003', 'v=0 offer seven'));
+select lives_ok($$ select public.answer_hire_call('00000000-0000-0000-0000-0000000000c3', (select v from ids where k = 'call7'), 'v=0 answer seven') $$,
+  'after the suspension is lifted a call goes live again');
+reset role;
 insert into public.blocks (blocker_id, blocked_id) values ('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000c1');
 set local role service_role;
 select throws_ok($$ select public.start_hire_call('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000d003', 'v=0 offer blocked') $$,
   '42501', 'blocked', 'a block stops calls');
 reset role;
+select ok((select status = 'ended' and offer is null and answer is null from public.hire_calls where id = (select v from ids where k = 'call7')),
+  'and ends the live call on an accepted request at once');
 
 select * from finish();
 rollback;

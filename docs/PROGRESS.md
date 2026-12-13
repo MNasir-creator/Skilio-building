@@ -25,7 +25,7 @@
 
 **Content and pictures:** the four courses now have long pages: Python 50, Pandas 30, NumPy 25 and C++ 50 (155 pages, about 180,000 words). Every Python, Pandas and NumPy example is run by `npm run content:check` and its shown output must match; every complete C++ program is compiled with g++ (C++20, warnings as errors) and run the same way, so all 1,448 examples are checked. The home page, sign-in pages and courses use licensed photos and course logos, listed on the Picture credits page (`/credits`). Python, Pandas and NumPy are merged and need **Admin → Content → Update courses from content files** on the dev site to appear; C++ is in review.
 
-**Client and learner messages and video calls:** code complete on branch `feature/client-messaging-video`, not merged. Migration `hire_chat_calls` is new: it must be applied to the dev project `skilio` after review. Calls use free STUN only; on very strict networks a call may not connect until a TURN relay is added in `WEBRTC_ICE_SERVERS` (see `.env.example`).
+**Client and learner messages and video calls:** code complete on branch `feature/client-messaging-video`, not merged. Migration `hire_chat_calls` is new: it must be applied to the dev project `skilio` after review. Calls use free STUN only; on very strict networks a call may not connect until a TURN relay is set up with `WEBRTC_TURN_URLS` and `WEBRTC_TURN_SECRET` (see `.env.example`).
 
 ## Done
 
@@ -172,6 +172,14 @@
   - `Permissions-Policy` now allows camera and microphone for this site only (`self`); they stay blocked for embedded content.
   - Community direct messages and hire messages share one `ChatThread` component. Message times no longer use faded text (it failed the 4.5:1 contrast check).
   - Tests: 57 pgTAP tests (`11_hire_chat_calls`), unit tests for offers, ICE settings and call helpers, and a two-browser Playwright test with fake cameras that checks live messages, a real connected video call both ways, mute/camera state, hang-up, decline, privacy for outsiders and a finished job (desktop and mobile).
+- 2026-12-13 — Review fixes for messages and video calls (same branch, before merge):
+  - A late answer now closes the call as missed and stays closed (before, the error rolled the close back and the call stayed "ringing").
+  - Blocking someone, or an admin suspending hiring for someone, ends their live calls at once (triggers on `blocks` and `hiring_restrictions`). Before, only pending requests were closed, so an accepted request kept a call going.
+  - Accepting a call can no longer decline it: the ringing-call catch-up skips the call being accepted.
+  - Closing or leaving the tab mid-call ends the call for both sides: the page sends a beacon to `POST /api/hire-calls/end` (signed-in session, only the two sides, same-site only, rate limited). A ringing card that times out also closes the call as missed in the database.
+  - New call status `failed`: if the callee's camera or microphone cannot start, the caller sees "They could not join…" instead of "They declined the call."
+  - TURN passwords no longer go to browsers as fixed values. `WEBRTC_ICE_SERVERS` takes public STUN servers only (entries with a password are refused); a relay uses `WEBRTC_TURN_URLS` and `WEBRTC_TURN_SECRET`, and each person gets a password that expires after 4 hours, fetched only when a call starts.
+  - Tests: 66 pgTAP tests (late answer, timeout and camera-failure reasons, block and suspension end live calls), unit tests for TURN passwords and hang-up reasons, and a new two-browser test: closing the tab mid-call ends it on the other side and wipes the connection details, a hang-up from another site is refused (403), and accepting is not undone.
 
 ## Decisions log
 
@@ -239,7 +247,7 @@
 - Hackathon dates show in the viewer's time zone; signed-out visitors see UTC.
 - Portfolio files are not virus-scanned (that needs a paid service). Only PDFs and images are accepted, checked by their bytes, and they download as attachments.
 - An upload whose browser never confirms it can leave an unused file in storage (no cleanup job yet).
-- Client and learner can message and video call on the site after acceptance (one-to-one only: no group calls, screen sharing or recording). Without a TURN relay a call can fail on strict networks; the screen then says so. Hire messages cannot be edited or deleted yet. Projects and qualifications can be added and deleted but not edited or reordered yet.
+- Client and learner can message and video call on the site after acceptance (one-to-one only: no group calls, screen sharing or recording). Without a TURN relay a call can fail on strict networks; the screen then says so. No TURN relay is set up (it needs a server or a paid service: ask first). If a browser crashes without closing the page, its call stays "active" until either side starts a new call on that request. Hire messages cannot be edited or deleted yet. Projects and qualifications can be added and deleted but not edited or reordered yet.
 - Client accounts cannot be switched to learner accounts (or back) yet.
 - Messages cannot be edited, deleted one by one or reported individually yet (report the profile; ending a connection deletes the conversation). No typing indicators or read receipts.
 - Profile pictures are not resized or cropped; they are shown as uploaded (up to 2 MB) inside a round frame.
@@ -283,8 +291,11 @@ Use two browsers (or one normal and one private window), each with a camera.
 3. With the learner on any page (for example the dashboard), the client clicks Video call. The browser asks for camera and microphone; allow them. The client sees "Ringing…"; the learner hears a soft ring and sees a card with Accept and Decline.
 4. Accept: both see each other's video full screen and their own video small, with a running timer. Try Mute and camera off. Hang up: both screens close and say "Call ended."
 5. Call again and press Decline: the caller sees "They declined the call." Call and do not answer: after 45 seconds the caller sees "No answer." and the learner "Missed call."
-6. Mark the job finished: the conversation stays readable but says new messages and calls are off.
-7. Sign in as a third person and open the conversation link: "Page not found".
+6. During a live call, close the caller's tab: within a few seconds the other side's call screen closes and says "Call ended."
+7. During a live call, block the other person from their profile: the call ends on both sides.
+8. Call, then on the learner's side deny camera access in the browser and press Accept: the caller sees "They could not join…", not "declined".
+9. Mark the job finished: the conversation stays readable but says new messages and calls are off.
+10. Sign in as a third person and open the conversation link: "Page not found".
 
 ## Manual test steps: pictures and longer courses
 

@@ -12,7 +12,7 @@ import {
 import { IncomingCallCard, CallEndedToast, CallScreen } from "@/components/calls/call-screen";
 import { readPublicEnv } from "@/lib/env";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { RING_SECONDS, type IceServer } from "@/lib/validation/hire-chat";
+import { RING_SECONDS, type EndCallReason, type IceServer } from "@/lib/validation/hire-chat";
 import {
   callEndMessage,
   getCallMedia,
@@ -23,6 +23,7 @@ import {
 } from "@/lib/webrtc";
 import {
   answerHireCallAction,
+  callIceServersAction,
   endHireCallAction,
   incomingHireCallAction,
   startHireCallAction,
@@ -182,14 +183,23 @@ export function CallProvider({
     [show],
   );
 
-  /** Ends the call on both sides with a message for this side. */
+  /**
+   * Ends the call on both sides with a message for this side. `reason` tells
+   * the other side why a ringing call stopped when it was not a refusal.
+   */
   const fail = useCallback(
-    (message: string) => {
+    (message: string, reason?: EndCallReason) => {
       const id = callIdRef.current;
       teardown(message);
-      if (id) void endHireCallAction(id);
+      if (id) void endHireCallAction(id, reason);
     },
     [teardown],
+  );
+
+  /** The servers for this call (adds a TURN relay when one is set up). */
+  const callServers = useCallback(
+    () => callIceServersAction().catch(() => iceServers),
+    [iceServers],
   );
 
   const setPhase = useCallback(
@@ -205,34 +215,37 @@ export function CallProvider({
     [show],
   );
 
-  const createPeer = useCallback(() => {
-    const pc = new RTCPeerConnection({ iceServers });
-    pc.ontrack = (event) => {
-      const [stream] = event.streams;
-      if (stream) setRemoteStream(stream);
-    };
-    pc.onconnectionstatechange = () => {
-      if (pcRef.current !== pc) return;
-      if (pc.connectionState === "connected") {
-        clearTimer(disconnectTimerRef);
-        clearTimer(ringTimerRef);
-        setPhase("live");
-      } else if (pc.connectionState === "disconnected") {
-        setPhase("reconnecting");
-        clearTimer(disconnectTimerRef);
-        disconnectTimerRef.current = window.setTimeout(
-          () => fail("The connection was lost."),
-          DISCONNECT_GRACE_MS,
-        );
-      } else if (pc.connectionState === "failed") {
-        fail(
-          "The call could not connect. A strict network (for example at an office or school) may be blocking it.",
-        );
-      }
-    };
-    pcRef.current = pc;
-    return pc;
-  }, [iceServers, fail, setPhase]);
+  const createPeer = useCallback(
+    (servers: IceServer[]) => {
+      const pc = new RTCPeerConnection({ iceServers: servers });
+      pc.ontrack = (event) => {
+        const [stream] = event.streams;
+        if (stream) setRemoteStream(stream);
+      };
+      pc.onconnectionstatechange = () => {
+        if (pcRef.current !== pc) return;
+        if (pc.connectionState === "connected") {
+          clearTimer(disconnectTimerRef);
+          clearTimer(ringTimerRef);
+          setPhase("live");
+        } else if (pc.connectionState === "disconnected") {
+          setPhase("reconnecting");
+          clearTimer(disconnectTimerRef);
+          disconnectTimerRef.current = window.setTimeout(
+            () => fail("The connection was lost."),
+            DISCONNECT_GRACE_MS,
+          );
+        } else if (pc.connectionState === "failed") {
+          fail(
+            "The call could not connect. A strict network (for example at an office or school) may be blocking it.",
+          );
+        }
+      };
+      pcRef.current = pc;
+      return pc;
+    },
+    [fail, setPhase],
+  );
 
   /** Follows one call row: the answer arriving, or the other side hanging up. */
   const watchCall = useCallback(
@@ -244,7 +257,12 @@ export function CallProvider({
 
       const handle = async (row: CallRow) => {
         if (stopped || callIdRef.current !== callId) return;
-        if (row.status === "ended" || row.status === "declined" || row.status === "missed") {
+        if (
+          row.status === "ended" ||
+          row.status === "declined" ||
+          row.status === "missed" ||
+          row.status === "failed"
+        ) {
           teardown(callEndMessage(row.status as CallEndStatus, iCalled));
           return;
         }
@@ -319,6 +337,7 @@ export function CallProvider({
         startedAt: null,
       });
       void (async () => {
+        const servers = callServers();
         let media: MediaStream;
         try {
           media = await getCallMedia();
@@ -330,7 +349,9 @@ export function CallProvider({
         localRef.current = media;
         setLocalStream(media);
         setCamOn(media.getVideoTracks().length > 0);
-        const pc = createPeer();
+        const list = await servers;
+        if (stale()) return;
+        const pc = createPeer(list);
         attachMedia(pc, media);
         // Without a camera we still want to see theirs.
         if (!media.getVideoTracks().length) pc.addTransceiver("video", { direction: "recvonly" });
@@ -352,10 +373,13 @@ export function CallProvider({
         const v = viewRef.current;
         if (v.kind === "call") show({ ...v, callId: result.callId, phase: "ringing" });
         unwatchRef.current = watchCall(result.callId, true);
-        ringTimerRef.current = window.setTimeout(() => fail("No answer."), RING_SECONDS * 1000);
+        ringTimerRef.current = window.setTimeout(
+          () => fail("No answer.", "timeout"),
+          RING_SECONDS * 1000,
+        );
       })();
     },
-    [show, teardown, createPeer, watchCall, fail],
+    [show, teardown, createPeer, watchCall, fail, callServers],
   );
 
   const stopWatchingIncoming = () => {
@@ -380,6 +404,7 @@ export function CallProvider({
       startedAt: null,
     });
     void (async () => {
+      const servers = callServers();
       const supabase = createSupabaseBrowserClient();
       const { data: row } = await supabase
         .from("hire_calls")
@@ -393,14 +418,17 @@ export function CallProvider({
       try {
         media = await getCallMedia();
       } catch (error) {
-        if (!stale()) fail(mediaErrorMessage(error));
+        // Tell the caller it failed on this side; it was not a refusal.
+        if (!stale()) fail(mediaErrorMessage(error), "media");
         return;
       }
       if (stale()) return stopStream(media);
       localRef.current = media;
       setLocalStream(media);
       setCamOn(media.getVideoTracks().length > 0);
-      const pc = createPeer();
+      const list = await servers;
+      if (stale()) return;
+      const pc = createPeer(list);
       try {
         await pc.setRemoteDescription({ type: "offer", sdp: row.offer as string });
         attachMedia(pc, media);
@@ -415,7 +443,7 @@ export function CallProvider({
       const result = await answerHireCallAction(v.callId, pc.localDescription?.sdp ?? "");
       if (!stale() && !result.ok) teardown(result.error);
     })();
-  }, [show, teardown, fail, createPeer, watchCall]);
+  }, [show, teardown, fail, createPeer, watchCall, callServers]);
 
   const decline = useCallback(() => {
     const v = viewRef.current;
@@ -438,7 +466,9 @@ export function CallProvider({
       // Generous: tolerates clock differences; the server refuses late answers anyway.
       if (Date.now() - Date.parse(row.created_at) > 5 * 60 * 1000) return;
       const v = viewRef.current;
-      if (v.kind === "incoming" && v.callId === row.id) return;
+      // Already showing this call, or already accepting it (a catch-up can
+      // still see it ringing for a moment after Accept): never decline it.
+      if ((v.kind === "incoming" || v.kind === "call") && v.callId === row.id) return;
       if (v.kind === "call" || v.kind === "incoming") {
         void endHireCallAction(row.id);
         return;
@@ -479,6 +509,8 @@ export function CallProvider({
           const cur = viewRef.current;
           if (cur.kind === "incoming" && cur.callId === row.id) {
             stopWatchingIncoming();
+            // Close it in the database too, in case the caller's tab is gone.
+            void endHireCallAction(row.id, "timeout");
             show({ kind: "ended", message: "Missed call." });
             endedTimerRef.current = window.setTimeout(() => {
               if (viewRef.current.kind === "ended") show({ kind: "idle" });
@@ -543,6 +575,19 @@ export function CallProvider({
       if (channel) void supabase.removeChannel(channel);
     };
   }, [available, meId, onIncoming]);
+
+  // Closing or leaving the tab ends a call in progress. A server action would
+  // be cancelled as the page goes away; a beacon is delivered anyway.
+  useEffect(() => {
+    const onPageHide = () => {
+      const id = callIdRef.current;
+      if (!id) return;
+      const body = new Blob([JSON.stringify({ callId: id })], { type: "application/json" });
+      if (!navigator.sendBeacon?.("/api/hire-calls/end", body)) void endHireCallAction(id);
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => window.removeEventListener("pagehide", onPageHide);
+  }, []);
 
   // Leaving the signed-in area (sign out) ends any call.
   useEffect(

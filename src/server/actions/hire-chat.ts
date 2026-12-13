@@ -1,7 +1,14 @@
 "use server";
 
 import { z } from "zod";
-import { messageSchema, sdpSchema } from "@/lib/validation/hire-chat";
+import {
+  endCallSchema,
+  messageSchema,
+  sdpSchema,
+  type EndCallReason,
+  type IceServer,
+} from "@/lib/validation/hire-chat";
+import { endHireCall, getCallIceServers } from "@/server/hire-chat";
 import { requireOnboardedUser } from "@/server/auth";
 import { RATE_LIMITS, consumeRateLimit } from "@/server/rate-limit";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
@@ -108,27 +115,39 @@ export async function answerHireCallAction(
   if (!(await limited(user.id, "hireCallSignalPerUser"))) {
     return { ok: false, error: "Too many call actions. Please wait a moment." };
   }
-  const { error } = await createSupabaseAdminClient().rpc("answer_hire_call", {
+  const { data, error } = await createSupabaseAdminClient().rpc("answer_hire_call", {
     p_user: user.id,
     p_call: callId,
     p_answer: parsed.data,
   });
   if (error) return { ok: false, error: friendly(error, "The call could not be answered.") };
+  // false: it rang too long; the database has closed it as missed.
+  if (data !== true) return { ok: false, error: MESSAGES.call_over! };
   return { ok: true };
 }
 
-export async function endHireCallAction(callId: string): Promise<{ ok: true } | Fail> {
+/**
+ * Hangs up. `reason` says why a ringing call stopped when it was not a refusal:
+ * "timeout" (nobody answered in time) or "media" (the camera or microphone failed).
+ */
+export async function endHireCallAction(
+  callId: string,
+  reason?: EndCallReason,
+): Promise<{ ok: true } | Fail> {
   const { user } = await requireOnboardedUser("/requests");
-  if (!isUuid(callId)) return { ok: false, error: "This call is not available." };
-  if (!(await limited(user.id, "hireCallSignalPerUser"))) {
-    return { ok: false, error: "Too many call actions. Please wait a moment." };
-  }
-  const { error } = await createSupabaseAdminClient().rpc("end_hire_call", {
-    p_user: user.id,
-    p_call: callId,
-  });
-  if (error) return { ok: false, error: friendly(error, "The call could not be ended.") };
-  return { ok: true };
+  const parsed = endCallSchema.safeParse({ callId, reason });
+  if (!parsed.success) return { ok: false, error: "This call is not available." };
+  return endHireCall(user.id, parsed.data.callId, parsed.data.reason);
+}
+
+/**
+ * The network servers for one call, fetched when a call starts or is
+ * accepted. A TURN relay, when set up, comes with a short-lived password made
+ * for this person only.
+ */
+export async function callIceServersAction(): Promise<IceServer[]> {
+  const { user } = await requireOnboardedUser("/requests");
+  return getCallIceServers(user.id);
 }
 
 export type CallPeer = { name: string; username: string; hasAvatar: boolean };
