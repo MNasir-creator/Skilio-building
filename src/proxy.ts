@@ -11,6 +11,7 @@ const PROTECTED_PREFIXES = [
   "/organize",
   "/judge",
   "/talent",
+  "/hire",
   "/requests",
   "/notifications",
   "/community",

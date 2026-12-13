@@ -50,7 +50,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { href: "/community", label: "Community", icon: "community", group: "People" },
     { href: "/messages", label: "Messages", icon: "messages", group: "People" },
     ...(client
-      ? [{ href: "/talent", label: "Find talent", icon: "talent", group: "People" } as NavItem]
+      ? ([
+          { href: "/hire", label: "Hire portal", icon: "hire", group: "People" },
+          { href: "/talent", label: "Find talent", icon: "talent", group: "People" },
+        ] as NavItem[])
       : []),
     { href: "/requests", label: "Hire requests", icon: "requests", group: "People" },
     { href: "/leads", label: "Business leads", icon: "leads", group: "Account" },

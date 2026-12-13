@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck, Trophy } from "lucide-react";
+import { Briefcase, ShieldCheck, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Avatar } from "@/components/community/avatar";
 import { FormMessage } from "@/components/forms/form-message";
@@ -110,6 +110,28 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <div className="mb-6">
           <FormMessage state={{ status: "success", message: "Your password was changed." }} />
         </div>
+      ) : null}
+
+      {profile.account_type === "client" ? (
+        <section
+          aria-labelledby="hire-portal"
+          className="mb-6 flex flex-col gap-3 rounded-xl border border-primary/40 bg-accent p-5 text-accent-foreground sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-center gap-3">
+            <Briefcase className="size-5 shrink-0" aria-hidden="true" />
+            <div>
+              <h2 id="hire-portal" className="font-semibold">
+                Your Hire portal
+              </h2>
+              <p className="text-sm">
+                Discover skilled people, invite them, then message and video call.
+              </p>
+            </div>
+          </div>
+          <Button asChild>
+            <Link href="/hire">Open Hire portal</Link>
+          </Button>
+        </section>
       ) : null}
 
       {admin ? (

@@ -11,7 +11,12 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <SitePhoto
         photo={photos.learning}
         sizes="(min-width: 1024px) 600px, 0px"
-        className="hidden aspect-[4/5] lg:block"
+        className="for-learners hidden aspect-[4/5] lg:block"
+      />
+      <SitePhoto
+        photo={photos.hiring}
+        sizes="(min-width: 1024px) 600px, 0px"
+        className="for-hirers hidden aspect-[4/5] lg:block"
       />
     </div>
   );

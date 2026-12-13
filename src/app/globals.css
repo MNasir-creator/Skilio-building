@@ -79,6 +79,53 @@
   --stage-foreground: #e6f5ec;
 }
 
+/*
+ * Hire portal: a calmer "workspace" look for people who hire. Any page that
+ * contains [data-portal="hire"] switches the whole window (header and footer
+ * too): cool paper greys, Ink for actions, and Lime highlights in dark mode.
+ * Same names as the main tokens, so every component follows.
+ */
+:root:has([data-portal="hire"]) {
+  --background: #f3f6f4;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --primary: #0f2e24;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ede8;
+  --secondary-foreground: #0f2e24;
+  --muted: #eaf0ec;
+  --muted-foreground: #46594f;
+  --accent: #e9f6cf;
+  --accent-foreground: #2c4a0c;
+  --border: #d5e0d9;
+  --input: #bfcfc5;
+  --ring: #0f2e24;
+  --portal: #0f2e24;
+  --portal-foreground: #f1f7f3;
+  --portal-muted: #b9cdc2;
+  --portal-highlight: #c6f36f;
+}
+:root.dark:has([data-portal="hire"]) {
+  --background: #070e0b;
+  --card: #0e1814;
+  --popover: #0e1814;
+  --primary: #c6f36f;
+  --primary-foreground: #10200a;
+  --secondary: #15221c;
+  --secondary-foreground: #e4eee8;
+  --muted: #0e1814;
+  --muted-foreground: #a2b5ab;
+  --accent: #1d2d15;
+  --accent-foreground: #d7f3a4;
+  --border: #1f2f28;
+  --input: #2d4037;
+  --ring: #c6f36f;
+  --portal: #0b1511;
+  --portal-foreground: #eef5f0;
+  --portal-muted: #a2b5ab;
+  --portal-highlight: #c6f36f;
+}
+
 @theme inline {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
@@ -117,6 +164,10 @@
   --color-lime: var(--lime);
   --color-stage: var(--stage);
   --color-stage-foreground: var(--stage-foreground);
+  --color-portal: var(--portal);
+  --color-portal-foreground: var(--portal-foreground);
+  --color-portal-muted: var(--portal-muted);
+  --color-portal-highlight: var(--portal-highlight);
 }
 
 @layer base {
@@ -387,4 +438,11 @@
     font-size: 0.75rem;
     color: var(--muted-foreground);
   }
+}
+
+/* Pages shared by both audiences (sign-in, sign-up) show the matching picture.
+ * Unlayered on purpose, so it wins over responsive display utilities. */
+:root:has([data-portal="hire"]) .for-learners,
+:root:not(:has([data-portal="hire"])) .for-hirers {
+  display: none;
 }

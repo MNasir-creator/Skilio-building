@@ -10,7 +10,13 @@ import { completeOnboardingAction } from "@/server/actions/account";
 
 const noop = () => () => {};
 
-export function OnboardingForm({ timeZones }: { timeZones: string[] }) {
+export function OnboardingForm({
+  timeZones,
+  defaultAccountType = "learner",
+}: {
+  timeZones: string[];
+  defaultAccountType?: "learner" | "client";
+}) {
   const [state, action] = useActionState(completeOnboardingAction, initialFormState);
   // The browser's own time zone as the default (server renders UTC first).
   const browserZone = useSyncExternalStore(
@@ -20,7 +26,7 @@ export function OnboardingForm({ timeZones }: { timeZones: string[] }) {
   );
   const defaultZone =
     state.values?.timezone || (timeZones.includes(browserZone) ? browserZone : "UTC");
-  const accountType = state.values?.accountType || "learner";
+  const accountType = state.values?.accountType || defaultAccountType;
 
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>

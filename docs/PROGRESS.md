@@ -25,7 +25,9 @@
 
 **Content and pictures:** the four courses now have long pages: Python 50, Pandas 30, NumPy 25 and C++ 50 (155 pages, about 180,000 words). Every Python, Pandas and NumPy example is run by `npm run content:check` and its shown output must match; every complete C++ program is compiled with g++ (C++20, warnings as errors) and run the same way, so all 1,448 examples are checked. The home page, sign-in pages and courses use licensed photos and course logos, listed on the Picture credits page (`/credits`). Python, Pandas and NumPy are merged and need **Admin → Content → Update courses from content files** on the dev site to appear; C++ is in review.
 
-**Client and learner messages and video calls:** code complete on branch `feature/client-messaging-video`, not merged. Migration `hire_chat_calls` is new: it must be applied to the dev project `skilio` after review. Calls use free STUN only; on very strict networks a call may not connect until a TURN relay is set up with `WEBRTC_TURN_URLS` and `WEBRTC_TURN_SECRET` (see `.env.example`).
+**Hire portal:** code complete on branch `feature/hire-portal`, not merged. Migrations `hiring_needs` and `search_talent_skills` are new and must be applied to the dev project `skilio` after merge. Hiring accounts now land on `/hire` after setup and sign-in instead of `/dashboard`.
+
+**Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. Calls use free STUN only; on very strict networks a call may not connect until a TURN relay is set up with `WEBRTC_TURN_URLS` and `WEBRTC_TURN_SECRET` (see `.env.example`).
 
 ## Done
 
@@ -190,11 +192,21 @@
   - Migration `audit_log_grant`: trusted server code could not write the audit log on the dev project (every entry failed with "permission denied", for example on picture changes). Browsers still have no access.
   - Google sign-in was switched off in Supabase ("provider is not enabled"); the steps to switch it on are in `docs/SETUP.md` Part E, including publishing the Google app so everyone can use it.
   - Tests: 2 pgTAP tests (server can write and read the audit log), 2 new browser tests (unconfirmed email and resend; cancelled Google sign-in), desktop and mobile.
+- 2026-12-13 — Hire portal (a separate workspace for people who hire):
+  - Sign-in and sign-up have "I want to learn / I want to hire". Hiring mode switches the whole window to the portal look (`[data-portal="hire"]` tokens in `globals.css`), with its own picture and text, and onboarding preselects "To hire people". Hiring accounts land on `/hire` after setup and sign-in.
+  - `/hire` (Discover talent): skill chips, filters (name or headline, skill, level, job status, country, rating, verified work), talent cards, loading/empty/error states. With saved hiring needs and no filters, matches show first. Only adults who switched their portfolio on appear (the existing `search_talent` rules).
+  - `/hire/needs`: what talent the hirer wants (up to 8 skills, minimum level, job status, country, a private note). Migration `hiring_needs`: `client_hiring_needs`, RLS so only the owner reads it and only active clients write their own row.
+  - `/hire/talent/<username>`: profile summary with checked skills and work, and the invitation form; after acceptance, Message and Video call.
+  - `/hire/requests` and `/hire/requests/<id>`: invitations grouped as Talking now / Waiting / Past, with the same messages and video calls as the main site.
+  - Learners who open `/hire` see a short explanation instead. Clients get "Hire portal" in the main menu and a banner on the dashboard.
+  - Review fix: "Matches for your hiring needs" searches all saved skills (up to 8) in one query (migration `search_talent_skills`: `search_talent` takes `p_skills`, people with more of the skills come first), so paging is exact. Before, one search per skill was merged, which hid people after the first 20 and used only 4 skills. Hiring accounts that sign in with Google also land on `/hire`.
+  - Tests: 15 pgTAP tests (`12_hiring_needs`), unit tests for the hiring needs schema and the audience switch, and a Playwright test from "I want to hire" to a live chat (desktop and mobile, axe checks). The portfolios test now expects clients to land on `/hire`.
 
 ## Decisions log
 
 | Date       | Decision                                                                                                         |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| 2026-12-13 | Hire portal is a separate area of the same app (`/hire`, own look), not a second site or domain.                 |
 | 2026-12-12 | Video calls: browser WebRTC with Supabase Realtime signalling (free). Jitsi/JaaS, Daily, LiveKit need accounts.  |
 | 2026-11-29 | Payments: decide later. Mock provider behind `PaymentProvider`.                                                  |
 | 2026-11-29 | Grading: self-hosted Piston (the public Piston API is closed to commercial use since 15 Feb 2026).               |
@@ -291,6 +303,16 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: Hire portal
+
+1. As a learner (adult), switch on your portfolio in Settings → Portfolio with a headline.
+2. In another browser, open Sign in and click **I want to hire**: the page changes look and says "Sign in to hire". Click **Create a hiring account**, sign up; on setup "To hire people" is already chosen.
+3. After setup you land on **Discover talent** with three welcome steps. The learner's card is listed. Try the skill chips and the filters; a filter nobody matches shows "Nobody matches these filters".
+4. **Hiring needs**: pick skills or a job status and save. Discover now shows "Matches for your hiring needs" first; **Show everyone** shows all.
+5. Open the learner's card → send an invitation. The box now says you invited them.
+6. As the learner, accept on Hire requests. As the hirer, **Invitations & chats** shows them under Talking now with Message and Video call, both working as in the steps below.
+7. Sign out and sign in again as the hirer: you land straight in the portal. A learner who opens `/hire` sees "The Hire portal is for hiring accounts".
 
 ## Manual test steps: sign-in
 

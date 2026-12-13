@@ -165,6 +165,8 @@ export interface TalentFilters {
   country?: string;
   verified?: boolean;
   rating?: number;
+  /** Any of these skills (Hire portal matches); people matching more come first. */
+  skills?: string[];
   page?: number;
 }
 
@@ -182,6 +184,7 @@ export async function searchTalent(f: TalentFilters): Promise<TalentResult[]> {
     p_country: f.country || null,
     p_verified_only: f.verified ?? false,
     p_min_rating: f.rating ?? null,
+    p_skills: f.skills?.length ? f.skills : null,
     p_limit: SEARCH_PAGE_SIZE + 1,
     p_offset: (page - 1) * SEARCH_PAGE_SIZE,
   });
