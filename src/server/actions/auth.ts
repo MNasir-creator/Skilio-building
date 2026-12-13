@@ -33,6 +33,8 @@ function text(formData: FormData, key: string): string {
 
 export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const values = { email: text(formData, "email") };
+  // People who chose "I want to hire" go on to a hiring setup.
+  const onboardingPath = text(formData, "as") === "hire" ? "/onboarding?as=hire" : "/onboarding";
   const parsed = signUpSchema.safeParse({
     email: values.email,
     password: text(formData, "password"),
@@ -49,7 +51,9 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=/onboarding` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(onboardingPath)}`,
+    },
   });
 
   if (error) {
@@ -69,7 +73,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     };
   }
 
-  if (data.session) redirect("/onboarding"); // email confirmation is off (local development)
+  if (data.session) redirect(onboardingPath); // email confirmation is off (local development)
   return checkEmail(values);
 }
 
@@ -122,6 +126,11 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
         "The email or password is not correct. If you created your account with Google, use Continue with Google.",
       values,
     };
+  }
+  // Without a specific page to return to, hiring accounts open their Hire portal.
+  if (next === "/dashboard") {
+    const { data: profile } = await supabase.from("profiles").select("account_type").maybeSingle();
+    if (profile?.account_type === "client") redirect("/hire");
   }
   redirect(next);
 }

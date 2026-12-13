@@ -83,7 +83,7 @@ export async function completeOnboardingAction(
       values,
     };
   }
-  redirect("/dashboard?welcome=1");
+  redirect(parsed.data.accountType === "client" ? "/hire?welcome=1" : "/dashboard?welcome=1");
 }
 
 export async function updateProfileAction(

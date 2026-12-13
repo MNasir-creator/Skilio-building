@@ -8,12 +8,13 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { Input } from "@/components/ui/input";
 import { signUpAction } from "@/server/actions/auth";
 
-export function SignUpForm() {
+export function SignUpForm({ audience = "learn" }: { audience?: "learn" | "hire" }) {
   const [state, action] = useActionState(signUpAction, initialFormState);
   if (state.status === "success") return <FormMessage state={state} />;
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
       <FormMessage state={state} />
+      {audience === "hire" ? <input type="hidden" name="as" value="hire" /> : null}
       <Field id="email" label="Email" error={state.fields?.email}>
         {(p) => (
           <Input
@@ -37,7 +38,7 @@ export function SignUpForm() {
         )}
       </Field>
       <SubmitButton size="lg" pendingLabel="Creating account…">
-        Create account
+        {audience === "hire" ? "Create hiring account" : "Create account"}
       </SubmitButton>
     </form>
   );

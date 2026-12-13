@@ -407,6 +407,7 @@ export async function sendHireRequestAction(
   if (error)
     return { status: "error", message: friendly(error, "The request could not be sent."), values };
   revalidatePath("/requests");
+  revalidatePath("/hire", "layout");
   return { status: "success", message: "Request sent. You will be notified when they answer." };
 }
 
@@ -435,6 +436,7 @@ export async function hireRequestStepAction(
   if (error) return { status: "error", message: friendly(error, "That could not be done.") };
   await audit(user.id, `hire_request.${step}`, "hire_request", id);
   revalidatePath("/requests");
+  revalidatePath("/hire", "layout");
   return { status: "success" };
 }
 
@@ -455,6 +457,7 @@ export async function leaveReviewAction(_prev: FormState, formData: FormData): P
   if (error)
     return { status: "error", message: friendly(error, "Your review could not be saved."), values };
   revalidatePath("/requests");
+  revalidatePath("/hire", "layout");
   return { status: "success", message: "Thank you. Your review is on their portfolio." };
 }
 
@@ -477,6 +480,7 @@ export async function replyToReviewAction(
   });
   if (error) return { status: "error", message: friendly(error, "Your reply could not be saved.") };
   revalidatePath("/requests");
+  revalidatePath("/hire", "layout");
   if (profile.username) revalidatePath(`/u/${profile.username}`);
   return { status: "success", message: "Reply posted." };
 }
@@ -498,6 +502,7 @@ export async function blockAction(_prev: FormState, formData: FormData): Promise
     return { status: "error", message: friendly(error, "That person could not be blocked.") };
   await audit(user.id, "block", "user", username);
   revalidatePath("/requests");
+  revalidatePath("/hire", "layout");
   revalidatePath(`/u/${username}`);
   return { status: "success", message: `@${username} is blocked. You will not see each other.` };
 }
