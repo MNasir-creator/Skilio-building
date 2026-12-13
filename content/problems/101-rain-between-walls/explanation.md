@@ -18,15 +18,16 @@ The key insight: if `heights[left] < heights[right]`, then the right side alread
 
 ## Walk through an example
 
-`[4, 2, 0, 3, 2, 5]`
+`[3, 0, 2, 0, 4]`
 
 | left | right | compare | settle | water added | total |
 | --- | --- | --- | --- | --- | --- |
-| 0 (4) | 5 (5) | 4 < 5 | left, left_max 4 | 0 | 0 |
-| 1 (2) | 5 | 2 < 5 | left | 4 − 2 = 2 | 2 |
-| 2 (0) | 5 | 0 < 5 | left | 4 | 6 |
-| 3 (3) | 5 | 3 < 5 | left | 1 | 7 |
-| 4 (2) | 5 | 2 < 5 | left | 2 | **9** |
+| 0 (3) | 4 (4) | 3 < 4 | left, left_max 3 | 0 | 0 |
+| 1 (0) | 4 | 0 < 4 | left | 3 − 0 = 3 | 3 |
+| 2 (2) | 4 | 2 < 4 | left | 3 − 2 = 1 | 4 |
+| 3 (0) | 4 | 0 < 4 | left | 3 − 0 = 3 | **7** |
+
+Now `left` meets `right`, so we stop: **7**.
 
 ## Common mistakes
 

@@ -7,6 +7,6 @@ Write `biggest_tank(heights)` that returns the largest amount of water any two w
 **Example**
 
 ```python
-biggest_tank([1, 8, 6, 2, 5, 4, 8, 3, 7])  # 49   (walls at 1 and 8: 7 × 7)
-biggest_tank([1, 1])                       # 1
+biggest_tank([2, 7, 3, 6, 4, 8, 1, 5])  # 30   (walls at 1 and 7: 5 × 6)
+biggest_tank([1, 1])                    # 1
 ```

@@ -13,11 +13,11 @@ Positions with no letter on one side keep the value from the other sweep (we sta
 
 ## Walk through an example
 
-`"loveleetcode"`, letter `e` (at 3, 5, 6, 11):
+`"streetlamp"`, letter `t` (at 1 and 5):
 
-- left sweep: `[n, n, n, 0, 1, 0, 0, 1, 2, 3, 4, 0]`
-- right sweep: `[3, 2, 1, 0, 1, 0, 0, 4, 3, 2, 1, 0]`
-- minimum: `[3, 2, 1, 0, 1, 0, 0, 1, 2, 2, 1, 0]`
+- left sweep: `[n, 0, 1, 2, 3, 0, 1, 2, 3, 4]`
+- right sweep: `[1, 0, 3, 2, 1, 0, n, n, n, n]`
+- minimum: `[1, 0, 1, 2, 1, 0, 1, 2, 3, 4]`
 
 ## Common mistakes
 

@@ -3,6 +3,6 @@ Write `distance_to(text, letter)` that returns a list with one number per charac
 **Example**
 
 ```python
-distance_to("loveleetcode", "e")
-# [3, 2, 1, 0, 1, 0, 0, 1, 2, 2, 1, 0]
+distance_to("streetlamp", "t")
+# [1, 0, 1, 2, 1, 0, 1, 2, 3, 4]
 ```

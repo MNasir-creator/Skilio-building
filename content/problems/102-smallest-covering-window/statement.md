@@ -6,6 +6,6 @@ Write `smallest_window(text, word)` that returns the **shortest substring** of `
 **Example**
 
 ```python
-smallest_window("ADOBECODEBANC", "ABC")  # "BANC"
-smallest_window("a", "aa")               # ""
+smallest_window("CXAYBZAQCB", "ABC")  # "AQCB"
+smallest_window("a", "aa")            # ""
 ```

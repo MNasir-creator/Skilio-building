@@ -5,6 +5,6 @@ Write `trapped_rain(heights)` that returns the total amount of water held (in sq
 **Example**
 
 ```python
-trapped_rain([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])  # 6
-trapped_rain([4, 2, 0, 3, 2, 5])                    # 9
+trapped_rain([1, 0, 2, 1, 0, 1, 3])  # 5
+trapped_rain([3, 0, 2, 0, 4])        # 7
 ```

@@ -1,7 +1,7 @@
 {
  "samples": [
-  {"args": ["babad"], "expected": "bab"},
-  {"args": ["cbbd"], "expected": "bb"},
+  {"args": ["kayaks"], "expected": "kayak"},
+  {"args": ["xyyz"], "expected": "yy"},
   {"args": ["a"], "expected": "a"}
  ],
  "hidden": [

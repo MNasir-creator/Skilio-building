@@ -1,6 +1,6 @@
 {
  "samples": [
-  {"args": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "expected": 49},
+  {"args": [[2, 7, 3, 6, 4, 8, 1, 5]], "expected": 30},
   {"args": [[1, 1]], "expected": 1},
   {"args": [[5]], "expected": 0}
  ],

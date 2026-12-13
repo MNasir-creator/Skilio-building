@@ -1,8 +1,8 @@
 {
  "samples": [
-  {"args": ["abcabcbb"], "expected": 3},
-  {"args": ["bbbbb"], "expected": 1},
-  {"args": ["pwwkew"], "expected": 3}
+  {"args": ["tomorrow"], "expected": 3},
+  {"args": ["zzzz"], "expected": 1},
+  {"args": ["abcdcef"], "expected": 4}
  ],
  "hidden": [
   {"args": [""], "expected": 0},

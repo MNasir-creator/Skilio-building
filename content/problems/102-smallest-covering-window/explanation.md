@@ -23,11 +23,11 @@ When shrinking: a left character with `need < 0` is an extra copy, so dropping i
 
 ## Walk through an example
 
-`text = "ADOBECODEBANC"`, `word = "ABC"`
+`text = "CXAYBZAQCB"`, `word = "ABC"`
 
-- First full cover: `"ADOBEC"` (length 6). Nothing extra on the left. Record it, drop `A`.
-- Moving on, the next cover is at `"...CODEBA"`; shrinking gives `"CODEBA"` (6, not better). Drop `C`.
-- Next cover ends at the final `C`: window `"ODEBANC"`, shrink extras `O`, `D`, `E` → `"BANC"` (length 4) → new best.
+- First full cover ends at the first `B`: `"CXAYB"` (length 5). The `C` on the left is needed, so nothing can be dropped. Record it, then drop `C`.
+- The next cover ends at the second `C`: window `"XAYBZAQC"`. Shrink the extras `X`, `A` (there is another `A` later) and `Y` → `"BZAQC"` (length 5, not better). Drop `B`.
+- The next cover ends at the last `B`: window `"ZAQCB"`. Shrink the extra `Z` → `"AQCB"` (length 4) → new best.
 
 ## Common mistakes
 

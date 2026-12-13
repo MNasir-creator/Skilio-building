@@ -31,12 +31,15 @@
 
 **Get hired, name search fix and call relay:** merged into `main` (pull request 16). Migration `search_literal_underscores` applied to the dev project `skilio` on 2026-12-13 (version matches the repository; signed-out visitors still cannot search).
 
+**Practice problems and explanations:** pull request 18 merged into `main`. Migration `problem_explanations` applied to the dev project `skilio` on 2026-12-13 (version matches the repository) and `supabase/seeds/problems.sql` from that merge loaded: 155 problems, 155 explanations; submissions and XP untouched. The original-examples fix (pull request 19) needs its 9 problems re-seeded after it is merged.
+
 **Video calls through LiveKit:** merged into `main` and working on the live site (confirmed by the product owner on 2026-12-13 after a new LiveKit key was pasted on Vercel; `/api/health/calls` on a preview build reports `"keys":"accepted"`). The check page itself is on `claude/vigilant-bardeen-goz3wm`, not merged yet.
 
 **Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. **Before LiveKit, no TURN relay was set up on the live site**, so video only connects when both networks allow a direct connection; on mobile data and many home routers the call stays on "Connecting" and then fails. Fix: SETUP.md Part N.
 
 ## Done
 
+- 2026-12-13 — Original examples for 8 practice problems: 014, 055, 057, 060, 063, 076, 101 and 102 used the exact example inputs of well-known LeetCode problems. Their statements, sample tests and explanation walkthroughs now use new inputs, with the answers worked out by each problem's reference solution. One hidden test in 017 changed the same way (same answer). Grader tests: all 155 solutions still accepted, all starters still rejected.
 - 2026-12-13 — 150 new practice problems with explanations (branch `feature/practice-problems`):
   - Problems 006–155 in `content/problems/`: 56 easy, 53 medium, 41 hard (130 Python, 10 NumPy, 10 Pandas). Original wording on classic interview patterns (two pointers, sliding window, stacks, heaps, binary search, graphs, dynamic programming, union-find, Fenwick tree, NumPy broadcasting, Pandas groupby/pivot/merge/rolling). Every problem is labelled Sample like the first five.
   - Every problem has `explanation.md`: the idea, steps, a worked example, common mistakes, the full solution and its time and memory cost. The first five got one too, and their folders are now `001-`…`005-` (slugs unchanged).

@@ -6,6 +6,6 @@ Write `pair_for_target(numbers, target)` that finds two **different positions** 
 **Example**
 
 ```python
-pair_for_target([2, 7, 11, 15], 9)  # [0, 1]
-pair_for_target([3, 2, 4], 6)       # [1, 2]
+pair_for_target([7, 12, 3, 9], 19)  # [0, 1]
+pair_for_target([2, 5, 1, 3], 4)    # [2, 3]
 ```
