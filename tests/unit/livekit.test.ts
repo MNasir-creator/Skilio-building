@@ -4,6 +4,7 @@ import { LIVEKIT_SIGNAL, sdpSchema } from "@/lib/validation/hire-chat";
 import {
   LIVEKIT_TOKEN_TTL_SECONDS,
   liveKitConfig,
+  liveKitStatus,
   liveKitTokenFor,
   roomForCall,
 } from "@/server/livekit";
@@ -37,7 +38,10 @@ describe("LiveKit settings", () => {
     // Plain ws:// only for a server on this machine; never http or another host.
     expect(liveKitConfig({ ...env, LIVEKIT_URL: "ws://example-project.livekit.cloud" })).toBeNull();
     expect(
-      liveKitConfig({ ...env, LIVEKIT_URL: "https://example-project.livekit.cloud" }),
+      liveKitConfig({ ...env, LIVEKIT_URL: "https://example-project.livekit.cloud" })?.url,
+    ).toBe("wss://example-project.livekit.cloud");
+    expect(
+      liveKitConfig({ ...env, LIVEKIT_URL: "http://example-project.livekit.cloud" }),
     ).toBeNull();
     expect(liveKitConfig({ ...env, LIVEKIT_URL: "wss://evil.example/path?x=1" })).toBeNull();
     expect(liveKitConfig({ ...env, LIVEKIT_URL: "ws://127.0.0.1:7880" })?.url).toBe(
@@ -154,5 +158,66 @@ describe("LiveKit join check", () => {
       error: "Video calls are not set up on this server.",
     });
     expect(filters).toEqual([]);
+  });
+});
+
+describe("LiveKit status check", () => {
+  const good = {
+    LIVEKIT_URL: config.url,
+    LIVEKIT_API_KEY: config.apiKey,
+    LIVEKIT_API_SECRET: config.apiSecret,
+  };
+  const answer = (status: number) =>
+    vi.fn(async () => new Response("{}", { status })) as unknown as typeof fetch;
+
+  it("says when nothing is set, without calling LiveKit", async () => {
+    const f = answer(200);
+    expect(await liveKitStatus({}, f)).toEqual({ mode: "p2p", reason: "not_set" });
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("names what is wrong without showing any value", async () => {
+    const f = answer(200);
+    const status = await liveKitStatus(
+      { ...good, LIVEKIT_URL: "https://cloud.livekit.io/projects/p_123/settings" },
+      f,
+    );
+    expect(status).toMatchObject({ mode: "p2p", reason: "invalid" });
+    expect(JSON.stringify(status)).toContain("LIVEKIT_URL is not a LiveKit project address");
+    expect(JSON.stringify(status)).not.toContain(config.apiSecret);
+    expect(JSON.stringify(status)).not.toContain(config.apiKey);
+    expect(f).not.toHaveBeenCalled();
+    expect(await liveKitStatus({ ...good, LIVEKIT_API_SECRET: "" }, f)).toMatchObject({
+      problems: ["LIVEKIT_API_SECRET is empty"],
+    });
+  });
+
+  it("forgives pasted quotes and an https:// project address", async () => {
+    expect(
+      liveKitConfig({
+        ...good,
+        LIVEKIT_URL: ' "https://example-project.livekit.cloud" ',
+        LIVEKIT_API_SECRET: `'${config.apiSecret}'`,
+      }),
+    ).toEqual(config);
+  });
+
+  it("asks LiveKit whether it accepts the keys", async () => {
+    const ok = answer(200);
+    expect(await liveKitStatus(good, ok)).toEqual({
+      mode: "livekit",
+      host: "example-project.livekit.cloud",
+      keys: "accepted",
+    });
+    const [url, init] = (ok as unknown as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(url).toBe("https://example-project.livekit.cloud/twirp/livekit.RoomService/ListRooms");
+    const c = claims(String(init.headers.Authorization).replace("Bearer ", ""));
+    expect(c.video).toEqual({ roomList: true });
+    expect(await liveKitStatus(good, answer(401))).toMatchObject({ keys: "rejected" });
+    expect(await liveKitStatus(good, answer(500))).toMatchObject({ keys: "unreachable" });
+    const throwing = vi.fn(async () => {
+      throw new Error("down");
+    }) as unknown as typeof fetch;
+    expect(await liveKitStatus(good, throwing)).toMatchObject({ keys: "unreachable" });
   });
 });
