@@ -156,6 +156,43 @@ export async function savePortfolioAction(
   };
 }
 
+const hireVisibilitySchema = z.object({ on: z.enum(["1", "0"]) });
+
+/**
+ * One-click "Let hirers find me" switch on the Get hired page. Only changes
+ * is_public; the database still refuses it for anyone under 18 or not a learner.
+ */
+export async function setHireVisibilityAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { user, profile } = await requireOnboardedUser("/get-hired");
+  const parsed = hireVisibilitySchema.safeParse({ on: formData.get("on") });
+  if (!parsed.success) return { status: "error", message: "Something went wrong. Try again." };
+  if (profile.account_type !== "learner") {
+    return { status: "error", message: "Only learner accounts can be hired." };
+  }
+  if (!(await limited(user.id, "portfolioPerUser"))) return TOO_MANY;
+  const on = parsed.data.on === "1";
+  const { error } = await saveOwnRow("portfolios", user.id, { is_public: on });
+  if (error) {
+    return {
+      status: "error",
+      message: error.message.includes("portfolio_adults_only")
+        ? "Only adults (18 or older) can be shown to hirers."
+        : friendly(error, "That did not save. Try again."),
+    };
+  }
+  await audit(user.id, "portfolio.visibility", "portfolio", user.id, { is_public: on });
+  refresh(profile.username ?? undefined);
+  revalidatePath("/get-hired");
+  revalidatePath("/dashboard");
+  return {
+    status: "success",
+    message: on ? "Hirers can now find you." : "You are hidden from hirers.",
+  };
+}
+
 export async function saveContactAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const { user } = await requireOnboardedUser("/settings/portfolio");
   const values = { email: text(formData, "email").trim(), phone: text(formData, "phone").trim() };

@@ -29,7 +29,7 @@ export function OnboardingForm({
   const accountType = state.values?.accountType || defaultAccountType;
 
   return (
-    <form action={action} className="flex flex-col gap-6" noValidate>
+    <form action={action} className="group flex flex-col gap-6" noValidate>
       <FormMessage state={state} />
       <Field
         id="username"
@@ -132,6 +132,22 @@ export function OnboardingForm({
           </p>
         ) : null}
       </fieldset>
+      {/* Learners only (hidden while "To hire people" is chosen). Adults only: the server and database refuse it for under-18s. */}
+      <label className="hidden cursor-pointer gap-3 rounded-lg border border-border p-4 group-has-[input[name=accountType][value=learner]:checked]:flex has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+        <input
+          type="checkbox"
+          name="findable"
+          defaultChecked={state.values?.findable === "on"}
+          className="mt-1 size-4 accent-[var(--primary)]"
+        />
+        <span>
+          <span className="block font-medium">Let people who hire find me</span>
+          <span className="block text-sm text-muted-foreground">
+            Hirers can see your skills and send you a hire request. 18 or older only. You can switch
+            it off any time on the Get hired page.
+          </span>
+        </span>
+      </label>
       <SubmitButton size="lg" pendingLabel="Saving…">
         Finish setting up
       </SubmitButton>

@@ -284,8 +284,8 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/hire">)
               title={matchMode ? "Nobody matches your needs yet" : "Nobody matches these filters"}
               description={
                 matchMode
-                  ? "New people switch their portfolio on often. Try a lower level or fewer skills."
-                  : "Try fewer filters or a lower skill level."
+                  ? "Only adult learners who chose to be found by hirers appear here, and more do every day. Try a lower level or fewer skills."
+                  : "Try fewer filters or a lower skill level. Only adult learners who chose to be found by hirers appear here; nobody is listed without saying yes."
               }
               action={
                 <Button asChild variant="outline">

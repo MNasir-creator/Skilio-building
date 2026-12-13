@@ -34,6 +34,7 @@ import {
   settingValue,
 } from "@/server/game";
 import { signOutAction } from "@/server/actions/auth";
+import { createSupabaseServerClient } from "@/server/supabase/server";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -58,6 +59,18 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       getOwnXpSince(ACTIVITY_DAYS),
     ]);
   const levels = levelSettings(settings);
+  // Learners who are not yet visible to hirers get a nudge to the Get hired page.
+  const hiddenFromHirers =
+    profile.account_type === "learner" &&
+    !(
+      await (
+        await createSupabaseServerClient()
+      )
+        .from("portfolios")
+        .select("is_public")
+        .eq("user_id", profile.id)
+        .maybeSingle()
+    ).data?.is_public;
   const progress = levelProgress(stats.totalXp, levels);
   const today = localDate(new Date(), profile.timezone);
   const earned = new Set(medals.map((m) => m.medal));
@@ -130,6 +143,28 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </div>
           <Button asChild>
             <Link href="/hire">Open Hire portal</Link>
+          </Button>
+        </section>
+      ) : null}
+
+      {hiddenFromHirers ? (
+        <section
+          aria-labelledby="get-hired"
+          className="mb-6 flex flex-col gap-3 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-center gap-3">
+            <Briefcase className="size-5 shrink-0 text-primary" aria-hidden="true" />
+            <div>
+              <h2 id="get-hired" className="font-semibold">
+                Want to be hired?
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                You are hidden from hirers. Let them find you by your skills.
+              </p>
+            </div>
+          </div>
+          <Button asChild variant="outline">
+            <Link href="/get-hired">Get hired</Link>
           </Button>
         </section>
       ) : null}

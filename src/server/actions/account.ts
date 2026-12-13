@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/forms/form-state";
 import { TIMEZONE_CHANGE_COOLDOWN_DAYS } from "@/lib/timezones";
+import { ADULT_AGE, ageInYears } from "@/lib/age";
 import {
   fieldErrors,
   isUnderMinimumAge,
@@ -46,6 +47,7 @@ export async function completeOnboardingAction(
     dateOfBirth: text(formData, "dateOfBirth"),
     timezone: text(formData, "timezone"),
     accountType: text(formData, "accountType"),
+    findable: formData.get("findable") === "on" ? "on" : "",
   };
 
   // Under 13: refuse and keep nothing. The account that was just created is removed.
@@ -82,6 +84,19 @@ export async function completeOnboardingAction(
       message: "We could not save your details. Please try again.",
       values,
     };
+  }
+  if (
+    parsed.data.accountType === "learner" &&
+    values.findable === "on" &&
+    ageInYears(parsed.data.dateOfBirth) >= ADULT_AGE
+  ) {
+    // User-scoped client: RLS limits this to the new user's own row, and the
+    // database refuses it for anyone under 18. Failing here never blocks sign-up.
+    const supabase = await createSupabaseServerClient();
+    const { error: listError } = await supabase
+      .from("portfolios")
+      .insert({ user_id: user.id, is_public: true });
+    if (listError) console.error("onboarding: listing for hirers failed", listError.code);
   }
   redirect(parsed.data.accountType === "client" ? "/hire?welcome=1" : "/dashboard?welcome=1");
 }
