@@ -21,6 +21,27 @@ Run `npm run content:build` to regenerate `supabase/seeds/tutorials.sql`.
 The database is the source of truth after the first load: re-running the seed
 never overwrites pages an admin has edited (inserts use `on conflict do nothing`).
 
+## Career tracks (courses for a job, shown as a tree)
+
+`src/config/tracks.ts` lists the career tracks shown on **Learning paths** and
+at `/learn/tracks/<slug>`. Each track is a tree of learning-path slugs (the
+`path.slug` in each `course.json`): a child course builds on its parent.
+
+To add a new field, for example Web development:
+
+1. Write its courses here: one folder per course, as above.
+2. Add each new folder name to the end of `COURSE_ORDER` in
+   `scripts/tutorials.mjs`, its card to `src/config/courses.ts` (with a banner
+   in `public/covers`), and its skill (slug = folder name) in a new migration.
+3. Add a track to `careerTracks` in `src/config/tracks.ts`, with a `why` for
+   every course. A course may be used in several tracks.
+4. Run `npm run content:build` and `npm test`; `tests/unit/tracks.test.tsx`
+   fails if a track names a course that does not exist.
+
+Pictures: put generated charts in `public/tutorials/charts/` and show them with
+`![what the chart shows](/tutorials/charts/name.svg)`. Describe the message of
+the chart in the alt text, not just its type.
+
 ## Writing long pages (house style)
 
 Every page teaches one topic in depth, in plain English, for beginners and

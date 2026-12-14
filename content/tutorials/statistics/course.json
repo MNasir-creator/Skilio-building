@@ -1,0 +1,6 @@
+{
+  "path": { "slug": "statistics", "title": "Statistics", "summary": "Averages, spread, probability, correlation and confident conclusions from data, using Python." },
+  "course": { "slug": "statistics-tutorial", "title": "Statistics tutorial", "summary": "The statistics every data scientist uses: averages, spread, distributions, probability, correlation, sampling and A/B tests, all with Python.", "position": 1 },
+  "short": "Statistics",
+  "accent": "violet"
+}

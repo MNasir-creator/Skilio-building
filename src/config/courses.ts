@@ -40,6 +40,38 @@ export const tutorialCourses = [
     accent: "rose",
     blurb: "A fast, compiled language for systems and games.",
   },
+  {
+    slug: "statistics-tutorial",
+    path: "statistics",
+    cover: "/covers/statistics-1280.webp",
+    short: "Statistics",
+    accent: "violet",
+    blurb: "Describe data, measure uncertainty and test ideas.",
+  },
+  {
+    slug: "sql-tutorial",
+    path: "sql",
+    cover: "/covers/sql-1280.webp",
+    short: "SQL",
+    accent: "sky",
+    blurb: "Ask questions of databases with queries.",
+  },
+  {
+    slug: "data-visualization-tutorial",
+    path: "data-visualization",
+    cover: "/covers/dataviz-1280.webp",
+    short: "Data visualization",
+    accent: "orange",
+    blurb: "Clear, honest charts with Matplotlib.",
+  },
+  {
+    slug: "machine-learning-tutorial",
+    path: "machine-learning",
+    cover: "/covers/ml-1280.webp",
+    short: "Machine learning",
+    accent: "emerald",
+    blurb: "Train and test models with scikit-learn.",
+  },
 ] as const;
 
 export type TutorialCourse = (typeof tutorialCourses)[number];

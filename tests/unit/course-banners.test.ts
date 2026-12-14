@@ -19,6 +19,10 @@ describe("course banner pictures", () => {
     expect(coverImageFor("pandas")).toBe("/covers/pandas-1280.webp");
     expect(coverImageFor("cpp")).toBe("/covers/cpp-1280.webp");
     expect(coverImageFor("cpp-tutorial")).toBe("/covers/cpp-1280.webp");
+    expect(coverImageFor("statistics")).toBe("/covers/statistics-1280.webp");
+    expect(coverImageFor("sql-tutorial")).toBe("/covers/sql-1280.webp");
+    expect(coverImageFor("data-visualization")).toBe("/covers/dataviz-1280.webp");
+    expect(coverImageFor("machine-learning-tutorial")).toBe("/covers/ml-1280.webp");
   });
 
   it("has no banner for an unknown slug, so the generated cover is drawn", () => {

@@ -1,0 +1,6 @@
+{
+  "path": { "slug": "sql", "title": "SQL", "summary": "Ask questions of databases: filter, sort, group, join and rank data with SQL." },
+  "course": { "slug": "sql-tutorial", "title": "SQL tutorial", "summary": "SELECT, WHERE, ORDER BY, GROUP BY, joins, subqueries, window functions and SQL from Pandas, practised on a real SQLite database from Python.", "position": 1 },
+  "short": "SQL",
+  "accent": "sky"
+}

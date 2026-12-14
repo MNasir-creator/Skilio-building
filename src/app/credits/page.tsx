@@ -72,8 +72,10 @@ export default function CreditsPage() {
           Course banners
         </h2>
         <p className="text-muted-foreground">
-          The Python, NumPy, Pandas and C++ banners on the course cards were made for this site. The
-          logos shown in them belong to their projects, as listed above.
+          All banners on the course cards (Python, NumPy, Pandas, C++, Statistics, SQL, Data
+          visualization and Machine learning) were made for this site. The logos shown in the
+          Python, NumPy, Pandas and C++ banners belong to their projects, as listed above; the other
+          four use simple drawn icons.
         </p>
       </section>
     </div>

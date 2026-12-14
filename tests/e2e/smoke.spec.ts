@@ -188,12 +188,24 @@ test("with reduced motion the hero is fully visible straight away", async ({ pag
   for (const o of opacities) expect(o).toBe("1");
 });
 
-test("the courses page lists the four courses", async ({ page }) => {
+test("the courses page lists every course", async ({ page }) => {
   await page.goto("/courses");
   await expect(page.getByRole("heading", { name: "Courses", level: 1 })).toBeVisible();
   const tabs = page.getByRole("navigation", { name: "Courses" });
-  for (const name of ["Python", "NumPy", "Pandas", "C++"]) {
-    await expect(tabs.getByRole("link", { name, exact: true })).toBeVisible();
+  for (const name of [
+    "Python",
+    "NumPy",
+    "Pandas",
+    "C++",
+    "Statistics",
+    "SQL",
+    "Data visualization",
+    "Machine learning",
+  ]) {
+    // The bar scrolls sideways on small screens.
+    const tab = tabs.getByRole("link", { name, exact: true });
+    await tab.scrollIntoViewIfNeeded();
+    await expect(tab).toBeVisible();
   }
 });
 
