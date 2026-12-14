@@ -297,6 +297,29 @@
   }
 }
 
+/* Confetti for a passed quiz or an accepted solution: one fall, then gone. */
+@layer components {
+  .m-confetti {
+    position: absolute;
+    top: -1rem;
+    width: 0.5rem;
+    height: 0.8rem;
+    border-radius: 2px;
+    animation: m-confetti 1.8s cubic-bezier(0.3, 0.4, 0.6, 1) both;
+    animation-delay: var(--delay);
+  }
+}
+
+@keyframes m-confetti {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--drift), 100vh, 0) rotate(var(--spin));
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * Lesson prose (Markdown). One type scale, code on a quiet surface.
  * ------------------------------------------------------------------------ */
