@@ -6,6 +6,7 @@ import { Markdown } from "@/components/content/markdown";
 import { CourseSidebar } from "@/components/courses/course-sidebar";
 import { CourseTabs } from "@/components/courses/course-tabs";
 import { PrevNext } from "@/components/courses/prev-next";
+import { ReadingProgress } from "@/components/courses/reading-progress";
 import { CompleteLesson } from "@/components/learn/complete-lesson";
 import { QuizForm } from "@/components/learn/quiz-form";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +52,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[course
 
   return (
     <div className={`accent-${accent}`}>
+      <ReadingProgress />
       <CourseTabs active={tutorial.slug} />
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:py-10">
         <aside className="min-w-0">

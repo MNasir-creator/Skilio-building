@@ -39,6 +39,8 @@
 
 **Success celebration:** code complete, no database change. A short confetti burst when a quiz is passed or a submitted solution is accepted. Not shown for Run, or when reduced motion is on.
 
+**Quick search, reading bar and scroll reveal:** code complete, no database change. Ctrl+K or the header button jumps to a main page or course (not to single problems or lessons). Lesson pages have a reading progress bar and a back-to-top button. Home page sections fade up on scroll where the browser supports it and reduced motion is off.
+
 ## Done
 
 - 2026-12-13 — Calls keep going on every page:
@@ -341,6 +343,12 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: quick search, reading bar and scroll reveal
+
+1. Press Ctrl+K (Cmd+K on a Mac), type "num" and press Enter: the NumPy course opens. The header search button does the same on a phone.
+2. Open a long lesson and scroll: the bar under the header fills, and a back-to-top button appears.
+3. Scroll the home page: sections fade up. With "reduce motion" on they are simply there.
 
 ## Manual test steps: success celebration
 
