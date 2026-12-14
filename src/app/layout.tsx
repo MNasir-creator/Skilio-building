@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
+import { CallRoot } from "@/components/calls/call-root";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
@@ -49,7 +50,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SkipLink />
         <SiteHeader />
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
-          {children}
+          {/* One call system for the whole site, so calls survive every page change. */}
+          <CallRoot>{children}</CallRoot>
         </main>
         <SiteFooter />
       </body>

@@ -1,6 +1,11 @@
 import "server-only";
 import { readPublicEnv } from "@/lib/env";
-import { parseIceServers, type EndCallReason, type IceServer } from "@/lib/validation/hire-chat";
+import {
+  parseIceServers,
+  type CallSession,
+  type EndCallReason,
+  type IceServer,
+} from "@/lib/validation/hire-chat";
 import { getSessionUser } from "@/server/auth";
 import { RATE_LIMITS, consumeRateLimit } from "@/server/rate-limit";
 import { liveKitConfig, liveKitTokenFor } from "@/server/livekit";
@@ -27,6 +32,11 @@ export interface HireConversation {
   other: { id: string; name: string; username: string | null; hasAvatar: boolean };
   blocked: boolean;
   messages: HireMessage[];
+}
+
+/** The call settings for a signed-in, onboarded person. No passwords in it. */
+export function callSessionFor(meId: string): NonNullable<CallSession> {
+  return { meId, iceServers: getIceServers(), transport: liveKitConfig() ? "livekit" : "p2p" };
 }
 
 /** Public STUN servers for video calls. They hold no passwords. */

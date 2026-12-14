@@ -12,3 +12,6 @@ skills-lock.json
 src/generated
 content
 supabase/seeds
+
+# All front-end files in one document, generated for upload
+skilio-frontend.md

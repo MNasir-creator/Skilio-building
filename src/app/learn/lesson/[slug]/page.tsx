@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Clock } from "lucide-react";
 import { Markdown } from "@/components/content/markdown";
+import { ReadingProgress } from "@/components/courses/reading-progress";
 import { CompleteLesson } from "@/components/learn/complete-lesson";
 import { QuizForm } from "@/components/learn/quiz-form";
 import { TutorPanel } from "@/components/premium/tutor-panel";
@@ -42,6 +43,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/lesson/[s
 
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-10">
+      <ReadingProgress />
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
         <Link href="/learn" className="m-link hover:text-foreground">
           Learning paths

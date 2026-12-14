@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { Logo } from "@/components/layout/logo";
 import { MobileMenu } from "@/components/layout/mobile-menu";
+import { QuickSearch } from "@/components/layout/quick-search";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { siteConfig } from "@/config/site";
 
@@ -41,6 +42,7 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
+          <QuickSearch pages={nav} />
           <ThemeToggle className="hidden md:inline-flex" />
           <Suspense fallback={<div className="h-8 w-20" aria-hidden="true" />}>
             <HeaderAccount />

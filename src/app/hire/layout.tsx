@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { ArrowLeft, Briefcase } from "lucide-react";
-import { CallProvider } from "@/components/calls/call-provider";
 import { PortalNav } from "@/components/hire/portal-nav";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { isAdmin, requireOnboardedUser } from "@/server/auth";
-import { getIceServers } from "@/server/hire-chat";
-import { liveKitConfig } from "@/server/livekit";
 import { getOwnCompany, getOwnHiringRestriction } from "@/server/portfolio";
+import { CallSessionSeed } from "@/components/calls/call-root";
+import { callSessionFor } from "@/server/hire-chat";
 
 // The portal depends on who is signed in, so it renders per request.
 export const instant = false;
@@ -52,6 +51,8 @@ export default async function HireLayout({ children }: LayoutProps<"/hire">) {
 
   return (
     <div data-portal="hire" className="flex flex-1 flex-col">
+      {/* Calls are ready straight away: who is signed in is already known here. */}
+      <CallSessionSeed session={callSessionFor(user.id)} />
       <div className="border-b border-portal bg-portal text-portal-foreground">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pt-5 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -77,15 +78,7 @@ export default async function HireLayout({ children }: LayoutProps<"/hire">) {
         </div>
       </div>
       <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 md:py-10">
-        {gate ?? (
-          <CallProvider
-            meId={user.id}
-            iceServers={getIceServers()}
-            transport={liveKitConfig() ? "livekit" : "p2p"}
-          >
-            {children}
-          </CallProvider>
-        )}
+        {gate ?? children}
       </div>
     </div>
   );

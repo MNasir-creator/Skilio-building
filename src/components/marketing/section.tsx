@@ -28,7 +28,7 @@ export function Section({
         className,
       )}
     >
-      <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
+      <div className="m-reveal mx-auto w-full max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
         <div className="max-w-2xl">
           <h2 id={headingId} className="text-4xl font-bold text-balance sm:text-5xl">
             {title}

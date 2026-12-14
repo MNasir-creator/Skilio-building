@@ -6,10 +6,17 @@ import {
   messageSchema,
   sdpSchema,
   type EndCallReason,
+  type CallSession,
   type IceServer,
 } from "@/lib/validation/hire-chat";
-import { endHireCall, getCallIceServers, getIceServers, getLiveKitJoin } from "@/server/hire-chat";
-import { requireOnboardedUser } from "@/server/auth";
+import {
+  callSessionFor,
+  endHireCall,
+  getCallIceServers,
+  getIceServers,
+  getLiveKitJoin,
+} from "@/server/hire-chat";
+import { getOwnProfile, getSessionUser, requireOnboardedUser } from "@/server/auth";
 import { RATE_LIMITS, consumeRateLimit } from "@/server/rate-limit";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
 import { createSupabaseServerClient } from "@/server/supabase/server";
@@ -18,8 +25,9 @@ import { createSupabaseServerClient } from "@/server/supabase/server";
  * Messages and video calls between a client and a learner on an accepted
  * hire request. Every write goes through a service_role SQL function that
  * re-checks the request status, both sides, blocks and suspensions.
- * Video and audio never pass through our servers: only the call offer and
- * answer are relayed so the two browsers can connect directly.
+ * Video and audio never pass through our own servers: they go through LiveKit
+ * when it is set up, otherwise straight between the two browsers (we only
+ * relay the call offer and answer).
  */
 
 const isUuid = (v: string) => z.uuid().safeParse(v).success;
@@ -138,6 +146,20 @@ export async function endHireCallAction(
   const parsed = endCallSchema.safeParse({ callId, reason });
   if (!parsed.success) return { ok: false, error: "This call is not available." };
   return endHireCall(user.id, parsed.data.callId, parsed.data.reason);
+}
+
+/**
+ * Who may take part in calls in this browser, and how calls travel. The call
+ * system lives in the root layout (so a call survives every page change), and
+ * asks for this when the signed-in person changes. Null when signed out or
+ * not onboarded yet; every call action checks the session again anyway.
+ */
+export async function callSessionAction(): Promise<CallSession> {
+  const user = await getSessionUser();
+  if (!user) return null;
+  const profile = await getOwnProfile();
+  if (!profile?.onboarded_at) return null;
+  return callSessionFor(user.id);
 }
 
 /**
