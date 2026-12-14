@@ -76,12 +76,11 @@ async function person(browser: Browser, prefix: string, projectName: string) {
 }
 
 /** True once a <video> in the call screen shows moving frames. */
-async function videoPlays(page: Page, label: RegExp) {
+async function videoPlays(page: Page, label: RegExp, where = page.getByRole("dialog")) {
   await expect
     .poll(
       () =>
-        page
-          .getByRole("dialog")
+        where
           .getByLabel(label)
           .evaluate((v: HTMLVideoElement) => v.readyState >= 2 && v.videoWidth > 0),
       { timeout: 30_000, message: `${label} video plays` },
@@ -271,6 +270,94 @@ test("closing the tab mid-call ends it for both sides and wipes the connection d
     .toMatchObject({ status: "ended", offer: null, answer: null });
   await expect(learnerCall).toBeHidden({ timeout: 10_000 });
   await expect(learner.page.getByRole("status")).toContainText("Call ended.");
+
+  await Promise.all([client.context.close(), learner.context.close()]);
+});
+
+test("a call keeps going while the client moves between the Hire portal and the main site", async ({
+  browser,
+}, info) => {
+  test.setTimeout(300_000);
+  const client = await person(browser, "corp", info.project.name);
+  const learner = await person(browser, "nora", info.project.name);
+  const admin = adminClient();
+  await admin.from("profiles").update({ account_type: "client" }).eq("id", client.id);
+  const { data: request } = await admin
+    .from("hire_requests")
+    .insert({
+      client_id: client.id,
+      learner_id: learner.id,
+      title: "Forecast notebook",
+      message: "We need a forecast notebook built in Pandas.",
+      status: "accepted",
+      responded_at: new Date().toISOString(),
+    })
+    .select("id")
+    .single();
+  const chatUrl = `/requests/${request!.id}`;
+
+  await learner.page.goto("/dashboard");
+  await client.page.goto(chatUrl);
+  await client.page.getByRole("button", { name: "Video call" }).click();
+  const ring = learner.page.getByRole("alertdialog", { name: client.username });
+  await expect(ring).toBeVisible({ timeout: 20_000 });
+  await ring.getByRole("button", { name: "Accept" }).click();
+  const learnerCall = learner.page.getByRole("dialog", { name: client.username });
+  await videoPlays(learner.page, new RegExp(`Video from ${client.username}`));
+  await videoPlays(client.page, new RegExp(`Video from ${learner.username}`));
+  const { data: live } = await admin
+    .from("hire_calls")
+    .select("id")
+    .eq("request_id", request!.id)
+    .eq("status", "active")
+    .single();
+
+  // Minimise: the call shrinks to a corner and the page underneath is usable.
+  await client.page.getByRole("button", { name: "Minimise call" }).click();
+  const mini = client.page.getByRole("region", { name: `Video call with ${learner.username}` });
+  await expect(mini).toBeVisible();
+  await expect(client.page.getByRole("dialog")).toHaveCount(0);
+  await expectAccessible(client.page);
+
+  const stillLive = async (page: Page) => {
+    await videoPlays(page, new RegExp(`Video from ${learner.username}`), mini);
+    await expect(learnerCall).toBeVisible();
+    await videoPlays(learner.page, new RegExp(`Video from ${client.username}`));
+    const { data } = await admin.from("hire_calls").select("status").eq("id", live!.id).single();
+    expect(data!.status).toBe("active");
+  };
+
+  // Main site -> Hire portal (on phones the account menu opens first).
+  if (info.project.name === "mobile") {
+    await client.page.getByText("Menu:").click();
+  }
+  await client.page
+    .getByRole("navigation", { name: "Account" })
+    .getByRole("link", { name: "Hire portal" })
+    .filter({ visible: true })
+    .click();
+  await expect(client.page).toHaveURL(/\/hire$/);
+  await expect(client.page.getByRole("navigation", { name: "Hire portal" })).toBeVisible();
+  await stillLive(client.page);
+
+  // Hire portal -> main site dashboard.
+  await client.page.getByRole("link", { name: "Main site" }).click();
+  await expect(client.page).toHaveURL(/\/dashboard$/);
+  await stillLive(client.page);
+
+  // Dashboard -> a public page (the home page), still the same call.
+  await client.page.getByRole("link", { name: /home$/ }).first().click();
+  await expect(client.page).toHaveURL(/\/$/);
+  await stillLive(client.page);
+
+  // Back to full screen, then hang up: both sides end.
+  await mini.getByRole("button", { name: "Back to full screen" }).click();
+  const callScreen = client.page.getByRole("dialog", { name: learner.username });
+  await expect(callScreen).toBeVisible();
+  await videoPlays(client.page, new RegExp(`Video from ${learner.username}`));
+  await callScreen.getByRole("button", { name: "Hang up" }).click();
+  await expect(learnerCall).toBeHidden({ timeout: 10_000 });
+  await expect(learner.page.getByRole("status").filter({ hasText: "Call ended." })).toBeVisible();
 
   await Promise.all([client.context.close(), learner.context.close()]);
 });

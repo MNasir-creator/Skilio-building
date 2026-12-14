@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, PhoneOff, ShieldCheck, Video, VideoOff } from "lucide-react";
+import {
+  Maximize2,
+  Mic,
+  MicOff,
+  Minimize2,
+  PhoneOff,
+  ShieldCheck,
+  Video,
+  VideoOff,
+} from "lucide-react";
 import { Avatar } from "@/components/community/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -95,6 +104,27 @@ function RoundControl({
   );
 }
 
+type CallScreenProps = {
+  view: Extract<CallView, { kind: "call" }>;
+  localStream: MediaStream | null;
+  remoteStream: MediaStream | null;
+  micOn: boolean;
+  camOn: boolean;
+  hasCamera: boolean;
+  /** True when the video travels through LiveKit rather than straight between the devices. */
+  relayed: boolean;
+  onToggleMic: () => void;
+  onToggleCam: () => void;
+  onHangUp: () => void;
+};
+
+/** What the call says about where the video goes. */
+export function privacyNote(relayed: boolean) {
+  return relayed
+    ? "Video goes through an encrypted connection and is never recorded."
+    : "Video goes straight between your two devices and is never recorded.";
+}
+
 /** Full-screen call: their video large, yours small, controls at the bottom. */
 export function CallScreen({
   view,
@@ -103,20 +133,12 @@ export function CallScreen({
   micOn,
   camOn,
   hasCamera,
+  relayed,
   onToggleMic,
   onToggleCam,
   onHangUp,
-}: {
-  view: Extract<CallView, { kind: "call" }>;
-  localStream: MediaStream | null;
-  remoteStream: MediaStream | null;
-  micOn: boolean;
-  camOn: boolean;
-  hasCamera: boolean;
-  onToggleMic: () => void;
-  onToggleCam: () => void;
-  onHangUp: () => void;
-}) {
+  onMinimise,
+}: CallScreenProps & { onMinimise: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const live = view.phase === "live" || view.phase === "reconnecting";
   const showRemote = live && remoteStream;
@@ -168,6 +190,17 @@ export function CallScreen({
           <div className="absolute inset-0 bg-stage/60" aria-hidden="true" />
         ) : null}
       </div>
+
+      {/* Shrink the call to a corner, to use the site while talking. */}
+      <button
+        type="button"
+        onClick={onMinimise}
+        aria-label="Minimise call"
+        title="Minimise call"
+        className="absolute top-4 left-4 z-20 inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-stage-foreground/12 text-stage-foreground transition-colors outline-none hover:bg-stage-foreground/20 focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 focus-visible:ring-offset-stage [&_svg]:size-5"
+      >
+        <Minimize2 aria-hidden="true" />
+      </button>
 
       {/* Name and state */}
       <header className="relative z-10 flex flex-col items-center gap-1 bg-gradient-to-b from-stage/80 to-transparent px-4 pt-8 pb-12 text-center">
@@ -232,10 +265,126 @@ export function CallScreen({
         </div>
         <p className="flex items-center gap-1.5 text-xs text-stage-foreground/70">
           <ShieldCheck className="size-3.5" aria-hidden="true" />
-          Video goes straight between your two devices and is never recorded.
+          {privacyNote(relayed)}
         </p>
       </footer>
     </div>
+  );
+}
+
+/**
+ * The call shrunk to a corner: their video small, with mute, hang up and a
+ * button back to full screen. Not modal, so the rest of the site stays usable
+ * and the call keeps going on every page.
+ */
+export function CallMini({
+  view,
+  localStream,
+  remoteStream,
+  micOn,
+  onToggleMic,
+  onHangUp,
+  onExpand,
+}: Pick<
+  CallScreenProps,
+  "view" | "localStream" | "remoteStream" | "micOn" | "onToggleMic" | "onHangUp"
+> & { onExpand: () => void }) {
+  const expandRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    expandRef.current?.focus();
+  }, []);
+  const live = view.phase === "live" || view.phase === "reconnecting";
+  const showRemote = live && remoteStream;
+  return (
+    <section
+      aria-label={`Video call with ${view.peer.name}`}
+      className="m-enter fixed right-4 bottom-4 z-50 w-64 overflow-hidden rounded-2xl border border-stage-foreground/15 bg-stage text-stage-foreground shadow-2xl sm:right-6 sm:bottom-6 sm:w-72"
+    >
+      <div className="relative aspect-video bg-stage">
+        {showRemote ? (
+          <StreamVideo stream={remoteStream} label={`Video from ${view.peer.name}`} />
+        ) : (
+          <div className="flex size-full items-center justify-center">
+            <Avatar
+              username={view.peer.username}
+              name={view.peer.name}
+              hasAvatar={view.peer.hasAvatar}
+              size="md"
+              className="border-stage-foreground/20"
+            />
+          </div>
+        )}
+        {view.phase === "reconnecting" ? (
+          <div className="absolute inset-0 bg-stage/60" aria-hidden="true" />
+        ) : null}
+      </div>
+      <div className="flex items-center gap-2 p-2.5">
+        <div className="min-w-0 flex-1 px-1">
+          <p className="truncate text-sm font-semibold">{view.peer.name}</p>
+          <p aria-live="polite" className="truncate text-xs text-stage-foreground/80">
+            {view.phase === "live" && view.startedAt ? (
+              <CallTimer since={view.startedAt} />
+            ) : (
+              phaseText[view.phase]
+            )}
+          </p>
+        </div>
+        <MiniControl
+          label={micOn ? "Mute microphone" : "Unmute microphone"}
+          pressed={!micOn}
+          onClick={onToggleMic}
+          disabled={!localStream}
+        >
+          {micOn ? <Mic aria-hidden="true" /> : <MicOff aria-hidden="true" />}
+        </MiniControl>
+        <MiniControl ref={expandRef} label="Back to full screen" onClick={onExpand}>
+          <Maximize2 aria-hidden="true" />
+        </MiniControl>
+        <MiniControl label="Hang up" onClick={onHangUp} danger>
+          <PhoneOff aria-hidden="true" />
+        </MiniControl>
+      </div>
+    </section>
+  );
+}
+
+function MiniControl({
+  label,
+  pressed,
+  onClick,
+  children,
+  danger,
+  disabled,
+  ref,
+}: {
+  label: string;
+  pressed?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  danger?: boolean;
+  disabled?: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
+}) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 focus-visible:ring-offset-stage disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4",
+        danger
+          ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          : pressed
+            ? "bg-stage-foreground text-stage hover:bg-stage-foreground/90"
+            : "bg-stage-foreground/12 text-stage-foreground hover:bg-stage-foreground/20",
+      )}
+    >
+      {children}
+    </button>
   );
 }
 

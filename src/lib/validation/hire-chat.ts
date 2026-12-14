@@ -59,3 +59,10 @@ export function parseIceServers(raw: string | undefined): IceServer[] {
 
 /** Waiting time before an unanswered call counts as missed (the database allows 60 s). */
 export const RING_SECONDS = 45;
+
+/** Who may take part in calls in this browser, and how calls travel. */
+export type CallSession = {
+  meId: string;
+  iceServers: IceServer[];
+  transport: "livekit" | "p2p";
+} | null;

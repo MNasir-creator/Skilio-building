@@ -9,7 +9,12 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { IncomingCallCard, CallEndedToast, CallScreen } from "@/components/calls/call-screen";
+import {
+  CallEndedToast,
+  CallMini,
+  CallScreen,
+  IncomingCallCard,
+} from "@/components/calls/call-screen";
 import { readPublicEnv } from "@/lib/env";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { joinLiveKitCall, type LiveKitCall } from "@/lib/livekit-call";
@@ -62,13 +67,44 @@ interface CallContextValue {
   startCall: (requestId: string, peer: CallPeer) => void;
 }
 
-const CallContext = createContext<CallContextValue>({
-  available: false,
-  busy: false,
-  startCall: () => {},
-});
+const idle: CallContextValue = { available: false, busy: false, startCall: () => {} };
 
-export const useCalls = () => useContext(CallContext);
+/**
+ * What call buttons read, kept in a small store rather than as the context
+ * value. The context value then never changes, so the call system starting
+ * up (or a call starting) never makes React redraw parts of a page that are
+ * still streaming in; only the buttons that read it update.
+ */
+type CallStore = {
+  get: () => CallContextValue;
+  set: (value: CallContextValue) => void;
+  subscribe: (listener: () => void) => () => void;
+};
+
+function createCallStore(): CallStore {
+  let value = idle;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set: (next) => {
+      value = next;
+      listeners.forEach((listener) => listener());
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
+const CallContext = createContext<CallStore>(createCallStore());
+
+export function useCalls(): CallContextValue {
+  const store = useContext(CallContext);
+  return useSyncExternalStore(store.subscribe, store.get, () => idle);
+}
 
 /** Whether this browser can make calls (checked on the client only). */
 const canCall = () =>
@@ -129,8 +165,9 @@ function useRingtone(active: boolean) {
 
 /**
  * One-to-one video calls between a client and a learner on an accepted hire
- * request. Lives in the signed-in layout, so a call rings on any page and
- * survives moving between pages.
+ * request. Mounted once for the whole site (see CallRoot), so a call rings on
+ * any page and survives moving between pages. `meId` is null while nobody
+ * (or someone not onboarded yet) is signed in: then calls are off.
  */
 export function CallProvider({
   meId,
@@ -138,7 +175,7 @@ export function CallProvider({
   transport = "p2p",
   children,
 }: {
-  meId: string;
+  meId: string | null;
   iceServers: IceServer[];
   /** For calls this person starts; an incoming call follows the caller's choice. */
   transport?: CallTransport;
@@ -149,6 +186,10 @@ export function CallProvider({
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
+  /** Shrunk to a corner so the person can use the site during the call. */
+  const [minimised, setMinimised] = useState(false);
+  /** The video of this call goes through LiveKit. */
+  const [relayed, setRelayed] = useState(false);
   const available = useSyncExternalStore(noopSubscribe, canCall, () => false);
 
   const viewRef = useRef<CallView>(view);
@@ -192,6 +233,8 @@ export function CallProvider({
       setRemoteStream(null);
       setMicOn(true);
       setCamOn(true);
+      setMinimised(false);
+      setRelayed(false);
       clearTimer(endedTimerRef);
       if (message) {
         show({ kind: "ended", message });
@@ -314,6 +357,7 @@ export function CallProvider({
         });
         if (stale()) return call.leave();
         roomRef.current = call;
+        setRelayed(true);
       } catch {
         if (!stale()) fail(LIVEKIT_FAILED_MESSAGE);
       }
@@ -688,7 +732,23 @@ export function CallProvider({
     return () => window.removeEventListener("pagehide", onPageHide);
   }, []);
 
-  // Leaving the signed-in area (sign out) ends any call.
+  // Signing out, or another person signing in on this browser, ends any call
+  // and closes an incoming call card.
+  const meRef = useRef(meId);
+  useEffect(() => {
+    const before = meRef.current;
+    meRef.current = meId;
+    // Nobody was signed in before, so there is no call to end (and no state to
+    // reset, which would redraw parts of the page still streaming in).
+    if (before === meId || before === null) return;
+    const id = callIdRef.current;
+    unwatchIncomingRef.current?.();
+    unwatchIncomingRef.current = null;
+    teardown();
+    if (id) void endHireCallAction(id);
+  }, [meId, teardown]);
+
+  // The page itself going away (the provider unmounting) ends any call too.
   useEffect(
     () => () => {
       unwatchIncomingRef.current?.();
@@ -715,14 +775,16 @@ export function CallProvider({
     setCamOn(next);
   };
 
+  // Call buttons read this through the store (see createCallStore).
+  const canStart = available && meId !== null;
+  const busy = view.kind === "call" || view.kind === "incoming";
+  const [store] = useState(createCallStore);
+  useEffect(() => {
+    store.set({ available: canStart, busy, startCall });
+  }, [store, canStart, busy, startCall]);
+
   return (
-    <CallContext.Provider
-      value={{
-        available,
-        busy: view.kind === "call" || view.kind === "incoming",
-        startCall,
-      }}
-    >
+    <CallContext.Provider value={store}>
       {children}
       {view.kind === "incoming" ? (
         <IncomingCallCard
@@ -732,7 +794,18 @@ export function CallProvider({
           onDecline={decline}
         />
       ) : null}
-      {view.kind === "call" ? (
+      {view.kind === "call" && minimised ? (
+        <CallMini
+          view={view}
+          localStream={localStream}
+          remoteStream={remoteStream}
+          micOn={micOn}
+          onToggleMic={toggleMic}
+          onHangUp={hangUp}
+          onExpand={() => setMinimised(false)}
+        />
+      ) : null}
+      {view.kind === "call" && !minimised ? (
         <CallScreen
           view={view}
           localStream={localStream}
@@ -740,9 +813,11 @@ export function CallProvider({
           micOn={micOn}
           camOn={camOn}
           hasCamera={Boolean(localStream?.getVideoTracks().length)}
+          relayed={relayed}
           onToggleMic={toggleMic}
           onToggleCam={toggleCam}
           onHangUp={hangUp}
+          onMinimise={() => setMinimised(true)}
         />
       ) : null}
       {view.kind === "ended" ? <CallEndedToast message={view.message} /> : null}
