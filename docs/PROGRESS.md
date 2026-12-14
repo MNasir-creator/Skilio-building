@@ -27,11 +27,11 @@
 
 **Hire portal:** merged into `main`. Migrations `hiring_needs` and `search_talent_skills` applied to the dev project `skilio` on 2026-12-13. Hiring accounts land on `/hire` after setup and sign-in instead of `/dashboard`.
 
-**Calls no longer drop between the Hire portal and the main site:** code complete on `claude/vigilant-bardeen-goz3wm`, not merged. No migration.
+**Calls no longer drop between the Hire portal and the main site:** merged into `main` (pull request 20). No migration.
 
 **Get hired, name search fix and call relay:** merged into `main` (pull request 16). Migration `search_literal_underscores` applied to the dev project `skilio` on 2026-12-13 (version matches the repository; signed-out visitors still cannot search).
 
-**Data Science career track (branch `feature/career-tracks`):** code complete, in review. Four new courses (Statistics, SQL, Data visualization, Machine learning; 8 pages each) and a course tree at `/learn/tracks/data-science`. After merge: apply migration `career_track_skills` to the dev project `skilio`, then **Admin → Content → Update courses from content files**.
+**Data Science career track (pull request 21, by Talha Ali; brought up to date with `main` in pull request 25):** code complete, in review. After merge: apply migration `career_track_skills` to `skilio`, then **Admin → Content → Update courses from content files**. Four new courses (Statistics, SQL, Data visualization, Machine learning; 8 pages each) and a course tree at `/learn/tracks/data-science`. After merge: apply migration `career_track_skills` to the dev project `skilio`, then **Admin → Content → Update courses from content files**.
 
 **Practice problems and explanations:** pull request 18 merged into `main`. Migration `problem_explanations` applied to the dev project `skilio` on 2026-12-13 (version matches the repository) and `supabase/seeds/problems.sql` from that merge loaded: 155 problems, 155 explanations; submissions and XP untouched. The original-examples fix (pull request 19) is merged and the seed from that merge was loaded again on 2026-12-13 (155 problems, 155 explanations; no old examples left).
 
