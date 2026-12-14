@@ -2,9 +2,11 @@
 
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
-import { CircleCheck, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { CircleCheck, Search, Shuffle } from "lucide-react";
 import { DifficultyBadge } from "@/components/problems/difficulty-badge";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Difficulty } from "@/server/problems";
 
@@ -78,6 +80,7 @@ const selectClass =
 
 export function ProblemList({ rows, signedIn }: { rows: ProblemRow[]; signedIn: boolean }) {
   const id = useId();
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [difficulty, setDifficulty] = useState<"" | Difficulty>("");
   const [topic, setTopic] = useState("");
@@ -93,6 +96,14 @@ export function ProblemList({ rows, signedIn }: { rows: ProblemRow[]; signedIn: 
       (!status || (status === "solved" ? r.solved : !r.solved)),
   );
   const filtered = Boolean(q || difficulty || topic || status);
+
+  /** A random problem from what is on screen, unsolved ones first. */
+  const surprise = () => {
+    const unsolved = shown.filter((r) => !r.solved);
+    const pool = unsolved.length ? unsolved : shown;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) router.push(`/problems/${pick.slug}`);
+  };
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
@@ -164,6 +175,15 @@ export function ProblemList({ rows, signedIn }: { rows: ProblemRow[]; signedIn: 
               </select>
             </>
           ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={surprise}
+            disabled={shown.length === 0}
+            className="h-10 rounded-full"
+          >
+            <Shuffle aria-hidden="true" className="size-4" /> Surprise me
+          </Button>
         </div>
 
         <p aria-live="polite" className="text-sm text-muted-foreground">

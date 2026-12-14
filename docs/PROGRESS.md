@@ -43,6 +43,8 @@
 
 **Quick search, reading bar and scroll reveal:** code complete, no database change. Ctrl+K or the header button jumps to a main page or course (not to single problems or lessons). Lesson pages have a reading progress bar and a back-to-top button. Home page sections fade up on scroll where the browser supports it and reduced motion is off.
 
+**Surprise me:** code complete, no database change. A button on the Problems page opens a random problem from the filtered list, unsolved ones first.
+
 ## Done
 
 - 2026-12-14 — Data Science career track (branch `feature/career-tracks`):
@@ -362,6 +364,11 @@ The "unclear rules" from the planning message are still open (freezes, time zone
 4. Finish one Python lesson (pass its quiz), go back to the tree: Python shows 1 lesson of progress and its connector line turns green.
 5. Signed out, the tree shows lesson counts instead of progress and a "Sign in" link.
 6. Open a Data visualization or Machine learning lesson: the charts show inside the page, framed, in light and dark mode.
+
+## Manual test steps: surprise me
+
+1. Open Problems and click **Surprise me**: a problem opens.
+2. Choose level Easy, then click it again: the problem that opens is Easy. When signed in, it is one you have not solved (if any are left).
 
 ## Manual test steps: quick search, reading bar and scroll reveal
 
