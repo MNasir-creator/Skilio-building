@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, Play, RotateCcw, Send, Square } from "lucide-react";
+import { Celebration } from "@/components/game/celebration";
 import { CodeEditor } from "@/components/problems/code-editor";
 import { TutorPanel } from "@/components/premium/tutor-panel";
 import { VerdictBadge } from "@/components/problems/status-badge";
@@ -377,6 +378,7 @@ function ResultsPanel({ panel, problem }: { panel: Panel; problem: WorkspaceProb
           {v.passed} of {v.total} tests passed
         </span>
       </div>
+      {v.status === "accepted" ? <Celebration /> : null}
       {v.status === "accepted" ? (
         <p className="text-sm">
           Every test passed, including the hidden ones. Well done.

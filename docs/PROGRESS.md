@@ -37,6 +37,8 @@
 
 **Client and learner messages and video calls:** merged into `main`; migration `hire_chat_calls` is applied to the dev project `skilio`. **Before LiveKit, no TURN relay was set up on the live site**, so video only connects when both networks allow a direct connection; on mobile data and many home routers the call stays on "Connecting" and then fails. Fix: SETUP.md Part N.
 
+**Success celebration:** code complete, no database change. A short confetti burst when a quiz is passed or a submitted solution is accepted. Not shown for Run, or when reduced motion is on.
+
 ## Done
 
 - 2026-12-13 — Calls keep going on every page:
@@ -339,6 +341,12 @@
 ## Open questions
 
 The "unclear rules" from the planning message are still open (freezes, time zone limit, verified project meaning, leaderboard opt-in, certificates, hackathon ties, leads data, learner+client accounts). They must be answered before Phase 1 milestone 6 (gamification).
+
+## Manual test steps: success celebration
+
+1. Open a published lesson and answer the quiz correctly: confetti falls once. A failed attempt shows none.
+2. Open a problem and Submit a correct solution: confetti falls once. Run shows none.
+3. Turn on "reduce motion" on your device and repeat: no confetti, and the result text still appears.
 
 ## Manual test steps: calls across the site
 

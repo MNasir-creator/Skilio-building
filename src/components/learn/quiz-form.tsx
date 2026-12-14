@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useState } from "react";
 import { CheckCircle2, LoaderCircle, XCircle } from "lucide-react";
 import { InlineCode } from "@/components/content/inline-code";
+import { Celebration } from "@/components/game/celebration";
 import { Button } from "@/components/ui/button";
 import { submitQuizAction, type QuizResult } from "@/server/actions/learn";
 import type { QuizQuestion } from "@/server/content";
@@ -53,6 +54,9 @@ export function QuizForm({
     >
       <input type="hidden" name="quizId" value={quizId} />
       <input type="hidden" name="lessonSlug" value={lessonSlug} />
+
+      {/* Unmounted while checking, so passing again plays it again. */}
+      {state.status === "graded" && state.passed && !pending ? <Celebration /> : null}
 
       {state.status === "graded" ? (
         <div

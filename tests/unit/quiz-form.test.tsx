@@ -15,6 +15,7 @@ vi.mock("@/server/actions/learn", () => ({
 }));
 
 import { QuizForm } from "@/components/learn/quiz-form";
+import { submitQuizAction } from "@/server/actions/learn";
 
 const questions = [
   {
@@ -45,11 +46,35 @@ describe("QuizForm", () => {
     await userEvent.click(two);
     await userEvent.click(screen.getByRole("button", { name: "Check my answers" }));
     expect(await screen.findByText(/Not passed yet/)).toBeInTheDocument();
+    expect(screen.queryByTestId("celebration")).not.toBeInTheDocument();
     expect(screen.getByLabelText("2")).toBeChecked();
     // Adding one more answer keeps the first one too.
     await userEvent.click(screen.getByLabelText("4"));
     expect(screen.getByLabelText("2")).toBeChecked();
     expect(screen.getByLabelText("4")).toBeChecked();
+  });
+
+  it("celebrates a pass, hidden from screen readers", async () => {
+    vi.mocked(submitQuizAction).mockResolvedValueOnce({
+      status: "graded",
+      passed: true,
+      scorePercent: 100,
+      passPercent: 100,
+      correctCount: 1,
+      totalCount: 1,
+      results: [],
+    });
+    render(
+      <QuizForm
+        quizId="q1"
+        lessonSlug="l1"
+        passPercent={100}
+        questions={questions}
+        alreadyPassed={false}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Check my answers" }));
+    expect(await screen.findByTestId("celebration")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("never renders correct answers before grading", () => {
